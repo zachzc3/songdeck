@@ -228,6 +228,31 @@
   button:disabled{opacity:.5}
   /* in Streams the video box scrolls with the page, so a long row never hides under it */
   html.scrollvid #ytbox{position:absolute}
+  /* ---- Years picker (setup) */
+  .decades{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .decades button{padding:8px 2px;border-radius:12px;font-size:14px;line-height:1.1;color:var(--muted)}
+  .decades button small{display:block;font-size:10px;font-weight:600;opacity:.8}
+  .decades button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  .daterow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .daterow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+  .daterow input{font:inherit;font-size:15px;width:100%;min-width:0;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 8px;-webkit-appearance:none;appearance:none;min-height:44px}
+  .ycount{font-size:.9rem;color:var(--muted)}
+  .ycount b{color:var(--ink)}
+  .ycount.warn b{color:#d9534f}
+  /* ---- Closest year: everyone's guess */
+  .guesses{display:grid;gap:8px;text-align:left}
+  .grow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .grow .gname{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grow button{width:44px;height:44px;padding:0;border-radius:12px;font-size:20px;flex:none}
+  .grow input{width:4.6em;flex:none;font:inherit;font-size:1.3rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;
+              background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:6px 4px;height:44px}
+  .grow.win{border:2px solid #4fae5e;background:rgba(79,174,94,.12)}
+  .grow .gres{flex:none;font-weight:800;font-variant-numeric:tabular-nums}
+  .grow .goff{flex:none;color:var(--muted);font-size:.85rem;min-width:4.5em;text-align:right}
+  .pickrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .pickrow button{padding:8px 12px;border-radius:999px;font-size:14px}
+  .pickrow button.on{background:#2f6f3a;border-color:#4fae5e;color:#fff}
+  .heard{font-size:.95rem;font-weight:700;color:var(--accent-text)}
 </style>
 </head>
 <body>
@@ -249,7 +274,7 @@
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
-/* Track Record (Song Deck BETA)
+/* Track Record — modes: Classic, Buckhouse, Streams, Closest year, Human Shazam; years picker (decades or exact dates)
  *  - Game: setup (players, names, colors, icons, clip length per player,
  *    Classic or Buckhouse, points to win), then turn by turn: whose turn,
  *    scan, play, flip, score. Saved on the phone (sd_game) so a reload resumes.
@@ -276,22 +301,27 @@
   var MODES = [
     { key:"classic",   name:"Classic",   icon:"🎴", desc:"Each card plays its own song." },
     { key:"buckhouse", name:"Buckhouse", icon:"🎲", desc:"The card only picks the year. The song is a surprise from that year." },
-    { key:"streams",   name:"Streams",   icon:"📈", desc:"Place each song in your row by its all-time Spotify streams." }
+    { key:"streams",   name:"Streams",   icon:"📈", desc:"Place each song in your row by its all-time Spotify streams." },
+    { key:"closest",   name:"Closest year", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point." },
+    { key:"shazam",    name:"Human Shazam", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
   ];
+  // modes where the whole table plays every song (no one player's turn to guess)
+  function groupMode(m){ return m === "closest" || m === "shazam"; }
   function modeName(m){ for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Classic"; }
-  // Streams is saved under its own key, so classic.html and beta.html (which read sd_mode) never see it.
+  // Streams, Closest year and Human Shazam are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
+  var OWN_KEY_MODES = { streams:1, closest:1, shazam:1 };
   function setMode(m){
-    if(m === "streams"){ Store.setRaw(MODE_KEY, "streams"); return "streams"; }
+    if(OWN_KEY_MODES[m]){ Store.setRaw(MODE_KEY, m); return m; }
     Store.setRaw(MODE_KEY, ""); return Store.setMode(m);
   }
   var CHIPS_PER_POINT = 7, STEAL_COST = 3, MAX_PLAYERS = 8;
 
   var clipKey = Store.getRaw("sd_cliplen", "30");
   var peek = false;          // "Peek at video" for the current song only (the cover is the default)
-  var mode = Store.getRaw(MODE_KEY, "") === "streams" ? "streams" : Store.mode();
+  var mode = OWN_KEY_MODES[Store.getRaw(MODE_KEY, "")] ? Store.getRaw(MODE_KEY, "") : Store.mode();
 
-  var DATA = null, EXTRAS = {}, BY_YEAR = {};
+  var DATA = null, EXTRAS = {}, BY_YEAR = {}, DATES = {};
   var player = null, apiReady = false, wantPlay = false;
   var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
   var note = "", deadIds = {}, watchdog = null;
@@ -348,6 +378,8 @@
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
   function currentLen(){
     var p = currentPlayer();
+    if(p && game.mode === "shazam"){ var a = shazamAllowed(); return { key:"snip", label: a + "s", secs: a }; }
+    if(p && game.mode === "closest") return lenByKey(game.clip);   // everyone hears the same length
     if(p) return lenByKey(p.clip || game.clip);
     return lenByKey(clipKey);
   }
@@ -369,6 +401,70 @@
     if(n >= 1e3) return sig(n / 1e3, "K");
     return "" + n;
   }
+  // ---- Years picker. Ranges go by the card's printed year. Inside that year the exact
+  // release date (dates.json) places the song, so a range can start or end mid-year.
+  // A song with no exact day, or whose found date is in another year than its card
+  // (cards still being checked), sits in the middle of its card's year (month only: the 15th).
+  var FIRST_DECADE = 1930, LAST_DECADE = 2020, DATE_MIN = "1939-01-01", DATE_MAX = "2026-12-31";
+  function songDate(id){
+    var s = songById(id); if(!s || typeof s.year !== "number") return null;
+    var y = String(s.year), d = DATES[id] || "";
+    if(d.slice(0, 4) !== y) return y + "-07-01";
+    if(d.length === 10) return d;
+    if(d.length === 7) return d + "-15";
+    return y + "-07-01";
+  }
+  function yearsRanges(spec){
+    if(!spec || spec.kind === "all") return null;
+    if(spec.kind === "decades"){
+      return (spec.decades || []).slice().sort().map(function(dc){ return { from: dc + "-01-01", to: (dc + 9) + "-12-31" }; });
+    }
+    var f = spec.from || DATE_MIN, t = spec.to || DATE_MAX;
+    if(f > t){ var x = f; f = t; t = x; }
+    return [{ from: f, to: t }];
+  }
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function fmtDate(d){ return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + ", " + d.slice(0, 4); }
+  function yearsLabel(spec){
+    if(!spec || spec.kind === "all") return "All years";
+    if(spec.kind === "decades"){
+      var ds = (spec.decades || []).slice().sort();
+      return ds.length > 3 ? ds.length + " decades" : ds.map(function(d){ return d + "s"; }).join(" + ");
+    }
+    var r = yearsRanges(spec)[0];
+    return fmtDate(r.from) + " – " + fmtDate(r.to);
+  }
+  function yearsShort(y){
+    if(!y || y.kind !== "dates" || !y.ranges || !y.ranges[0]) return y ? y.label : "";
+    function sh(d){ return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + " '" + d.slice(2, 4); }
+    return sh(y.ranges[0].from) + " – " + sh(y.ranges[0].to);
+  }
+  function inRanges(id, ranges){
+    if(!ranges || !ranges.length) return true;
+    var d = songDate(id); if(!d) return false;
+    for(var i=0;i<ranges.length;i++) if(d >= ranges[i].from && d <= ranges[i].to) return true;
+    return false;
+  }
+  function gameRanges(){ return inGame() && game.years ? game.years.ranges : null; }
+  function cardsIn(ranges){
+    if(!DATA || !DATA.songs) return [];
+    return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges); });
+  }
+  function decadeCount(dc){ return cardsIn([{ from: dc + "-01-01", to: (dc + 9) + "-12-31" }]).length; }
+  function freezeYears(spec){
+    spec = spec || { kind:"all" };
+    var out = { kind: spec.kind, decades: (spec.decades || []).slice(), from: spec.from, to: spec.to };
+    out.ranges = yearsRanges(out); out.label = yearsLabel(out);
+    return out;
+  }
+  // Closest year: where the +/- buttons start when a player has no number yet
+  function defaultGuess(){
+    var r = gameRanges();
+    if(!r || !r.length) return 1990;
+    var a = +r[0].from.slice(0, 4), b = +r[r.length - 1].to.slice(0, 4);
+    return Math.round((a + b) / 2);
+  }
+  function shazamAllowed(){ return (judge && judge.allowed) || +((game && game.snip) || 5); }
   function fullNum(n){ return ("" + Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function rowOf(p){
     var r = ((game && game.rows && game.rows[p.id]) || []).slice();
@@ -382,7 +478,7 @@
   function rightGap(row, n){ for(var i=0;i<=row.length;i++) if(gapFits(row, i, n)) return i; return row.length; }
   function streamsPool(){
     var used = (game && game.used) || [];
-    return Object.keys((DATA && DATA.songs) || {}).filter(function(id){ return streamsOf(id) && used.indexOf(id) === -1 && !deadIds[id]; });
+    return Object.keys((DATA && DATA.songs) || {}).filter(function(id){ return streamsOf(id) && used.indexOf(id) === -1 && !deadIds[id] && inRanges(id, game && game.years ? game.years.ranges : null); });
   }
   function dealStarters(){
     game.rows = {}; game.used = [];
@@ -412,6 +508,7 @@
       player.playVideo();
     }catch(e){}
     Store.emit("play", { songId: song.id, cardId: song.cardId, mode: song.mode, player: currentPlayer() });
+    if(judge) judge.played = true;
     startClock();
     render();
   }
@@ -449,6 +546,16 @@
     var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
     var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "listen…" : "starting…";
     if(len.secs && clipPlayed >= len.secs){ stopTimers(); render(); }
+  }
+  // Human Shazam: nobody got it, so play a few more seconds from where it stopped
+  function moreClip(){
+    if(!song || !judge) return;
+    judge.allowed = shazamAllowed() + (+game.snip || 5);
+    judge.extra = (judge.extra || 0) + 1;
+    if(!apiReady || !judge.played){ playClip(); return; }
+    if(!cdTimer){ lastT = null; cdTimer = setInterval(tick, 250); }
+    try{ player.playVideo(); }catch(e){}
+    render();
   }
   // Restart timer: back to the start of the song with a full clock
   function restartClip(){
@@ -502,7 +609,8 @@
   function loadData(){
     var deck = fetchJSON("./songs.json").then(function(j){ DATA = j; });
     var extras = fetchJSON("./extras.json").then(function(j){ EXTRAS = (j && j.songs) || {}; }).catch(function(){ EXTRAS = {}; });
-    return Promise.all([deck, extras]).then(function(){
+    var dates = fetchJSON("./dates.json").then(function(j){ DATES = (j && j.dates) || {}; }).catch(function(){ DATES = {}; });
+    return Promise.all([deck, extras, dates]).then(function(){
       indexYears();
       updateStatus();
       Store.emit("ready", { cards: Object.keys(DATA.songs || {}).length, extras: Object.keys(EXTRAS).length });
@@ -537,6 +645,8 @@
 
   function pickFromYear(year, cardId, avoidId){
     var pool = (BY_YEAR[year] || []).filter(function(id){ return !deadIds[id]; });
+    var inside = pool.filter(function(id){ return inRanges(id, gameRanges()); });
+    if(inside.length) pool = inside;
     if(!pool.length) pool = [cardId];
     var played = Store.played().ids;
     var candidates = pool.filter(function(id){ return played.indexOf(id) === -1 && id !== avoidId; });
@@ -552,7 +662,15 @@
 
   function randomSong(){
     if(!DATA || !DATA.songs) return;
-    var ids = (inGame() && game.mode === "streams") ? streamsPool() : Object.keys(DATA.songs);
+    var ids;
+    if(inGame() && game.mode === "streams") ids = streamsPool();
+    else {
+      ids = cardsIn(gameRanges());
+      if(inGame()){
+        var fresh = ids.filter(function(id){ return (game.used || []).indexOf(id) === -1; });
+        if(fresh.length) ids = fresh;
+      }
+    }
     if(!ids.length) ids = Object.keys(DATA.songs);
     var pick = ids[Math.floor(Math.random() * ids.length)];
     if(ids.length > 1 && song && pick === song.cardId) pick = ids[(ids.indexOf(pick) + 1) % ids.length];
@@ -569,12 +687,20 @@
       game.players.forEach(function(p){ if(rowOf(p).indexOf(cardId) !== -1) inRow = p; });
       if(inRow){ alert("That song is already in " + inRow.name + "'s row. Scan a different card."); return; }
     }
+    var rg = gameRanges();
+    if(rg){
+      var ok = (game.mode === "buckhouse") ? (BY_YEAR[DATA.songs[cardId].year] || []).some(function(id){ return inRanges(id, rg); })
+                                           : inRanges(cardId, rg);
+      if(!ok && !confirm("That card is outside this game's years (" + game.years.label + "). Play it anyway?")) return;
+    }
     stopTimers();
     note = "";
     if(mode === "buckhouse" && !streamsGame) song = pickFromYear(DATA.songs[cardId].year, cardId, song && song.id);
-    else song = makeSong(cardId, cardId, streamsGame ? "streams" : "classic");
+    else song = makeSong(cardId, cardId, streamsGame ? "streams" : (inGame() && groupMode(game.mode)) ? game.mode : "classic");
     revealed = false; peek = false;
-    judge = { year:false, title:false, artist:false, steal:null, gap:null, right:null };
+    judge = (inGame() && groupMode(game.mode))
+      ? { guesses:{}, raw:{}, first:null, title:null, artist:null, allowed: +(game.snip || 5), extra:0, played:false }
+      : { year:false, title:false, artist:false, steal:null, gap:null, right:null };
     history.replaceState(null, "", location.pathname);
     Store.emit("pick", pickDetail(song));
     render();
@@ -596,10 +722,11 @@
   function startSetup(fromGame){
     stopTimers(); song = null;
     if(fromGame && game){
-      draft = { mode: game.mode, clip: game.clip, target: game.target,
+      draft = { mode: game.mode, clip: game.clip, target: game.target, snip: game.snip || "5",
+                years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] },
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: mode, clip: "60", target: 10, players: [] };   // everyone starts at 1 min
+      draft = { mode: mode, clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -608,12 +735,17 @@
   }
   function startGame(){
     readDraftNames();
+    var yrs = freezeYears(draft.years);
+    if(draft.years.kind === "decades" && !yrs.ranges.length){ alert("Pick at least one decade, or choose All years."); return; }
+    var nIn = cardsIn(yrs.ranges).length;
+    if(!nIn){ alert("No songs fall in those dates. Widen the range."); return; }
+    if(nIn < 15 && !confirm("Only " + nIn + " songs fall in " + yrs.label + ". Play anyway?")) return;
     var players = draft.players.map(function(p, i){
       return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
                clip: p.clip, points: 0, chips: 0, turns: 0 };
     });
-    game = { started: Date.now(), mode: draft.mode, clip: draft.clip, target: draft.target,
-             players: players, turn: 0, round: 1, over: false, winner: null, log: [] };
+    game = { started: Date.now(), mode: draft.mode, clip: draft.clip, target: draft.target, snip: draft.snip || "5", years: yrs,
+             players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(game.mode === "streams") dealStarters();
     mode = setMode(game.mode);
     clipKey = game.clip; Store.setRaw("sd_cliplen", clipKey);
@@ -648,7 +780,9 @@
       if(taker){ (game.rows[taker.id] = game.rows[taker.id] || []).push(song.id); }
       if((game.used || []).indexOf(song.id) === -1) (game.used = game.used || []).push(song.id);
     }
-    if(song && judge){
+    if(song && judge && groupMode(game.mode)){
+      scoreTableTurn(p);
+    } else if(song && judge){
       if(judge.steal){
         var thief = game.players.filter(function(x){ return x.id === judge.steal; })[0];
         if(thief){ changeScore(thief, "chips", -STEAL_COST, "steal"); changeScore(thief, "points", 1, "steal"); }
@@ -661,6 +795,7 @@
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
       if(game.log.length > 300) game.log = game.log.slice(-300);
     }
+    if(song && game.mode !== "streams" && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     game.players.forEach(applyChipTrade);
     p.turns += 1;
     stopTimers();
@@ -678,6 +813,34 @@
     Store.emit("turn", { player: currentPlayer(), round: game.round, game: game });
     render();
   }
+  function playerById(id){ return game.players.filter(function(x){ return x.id === id; })[0] || null; }
+  // Closest year: everyone whose guess is nearest the card's year (ties all score)
+  function closestWinners(){
+    var best = null, out = [];
+    game.players.forEach(function(p){
+      var g = judge.guesses[p.id]; if(typeof g !== "number") return;
+      var d = Math.abs(g - song.year);
+      if(best === null || d < best){ best = d; out = [p]; } else if(d === best) out.push(p);
+    });
+    return out;
+  }
+  function scoreTableTurn(p){
+    var winners = [];
+    if(game.mode === "closest"){
+      winners = closestWinners();
+      winners.forEach(function(w){ changeScore(w, "points", 1, "closest"); });
+    } else if(judge.first){
+      var f = playerById(judge.first); if(f){ winners = [f]; changeScore(f, "points", 1, "named"); }
+    }
+    var t = judge.title && playerById(judge.title), a = judge.artist && playerById(judge.artist);
+    if(t) changeScore(t, "chips", 1, "title");
+    if(a) changeScore(a, "chips", 1, "artist");
+    game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, mode: game.mode,
+                    guesses: game.mode === "closest" ? judge.guesses : undefined,
+                    heard: game.mode === "shazam" ? shazamAllowed() : undefined,
+                    winners: winners.map(function(w){ return w.id; }), title: judge.title || null, artist: judge.artist || null });
+    if(game.log.length > 300) game.log = game.log.slice(-300);
+  }
   function winnerIfAny(){
     var best = null;
     game.players.forEach(function(p){ if(p.points >= game.target && (!best || p.points > best.points)) best = p; });
@@ -685,7 +848,7 @@
   }
   function rematch(){
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; });
-    game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.started = Date.now();
+    game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.used = []; game.started = Date.now();
     if(game.mode === "streams") dealStarters();
     Store.newGame("game"); saveGame();
     view = "game";
@@ -710,9 +873,10 @@
     cover.classList.toggle("off", !covered);
     if(covered){
       var p = currentPlayer(), len = currentLen();
+      if(p && groupMode(game.mode)) p = { color: "", icon: game.mode === "shazam" ? "⚡" : "🎯" };
       var t = playing() ? (len.secs ? clipLeft + "s" : mmss(clipElapsed)) : (len.secs ? len.label : "Full song");
       cover.style.background = p ? p.color : "";
-      cover.classList.toggle("tinted", !!p);
+      cover.classList.toggle("tinted", !!(p && p.color));
       cover.innerHTML = '<div class="cov"><div class="covicon">' + (p ? p.icon : "&#9834;") + '</div>' +
         '<div class="covcd" id="covercd">' + t + '</div>' +
         '<div class="covsub" id="coversub">' + (playing() ? (songStarted ? "listen…" : "starting…") : "tap Play") + '</div></div>';
@@ -720,7 +884,7 @@
     shield.classList.toggle("off", !(song && !revealed && peek));
     document.documentElement.classList.toggle("noytbox", !song);
     document.documentElement.classList.toggle("spinning", playing());
-    document.documentElement.classList.toggle("scrollvid", !!song && inGame() && game.mode === "streams");
+    document.documentElement.classList.toggle("scrollvid", !!song && inGame() && (game.mode === "streams" || game.mode === "closest"));
   }
   function render(){
     updateVideoBox();
@@ -739,12 +903,14 @@
     var len = currentLen(), p = [];
     if(note) p.push('<div class="note">' + esc(note) + '</div>');
     if(playing()) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
-    else if(!revealed) p.push('<div class="sub">tap Play, then guess where it goes on the timeline</div>');
+    else if(!revealed) p.push('<div class="sub">' + (song.mode === "closest" ? "tap Play, then everyone say a year at once" :
+                                                    song.mode === "shazam" ? "tap Play. First to shout the song wins the card" :
+                                                    "tap Play, then guess where it goes on the timeline") + '</div>');
     if(revealed){
       p.push('<div class="big">' + (song.year || "—") + '</div>');
       p.push('<div class="answer">' + esc(song.title) + '</div>');
       p.push('<div class="sub">' + esc(song.artist) + '</div>');
-      p.push('<div class="sub">' + esc(song.length || "") + (song.genre ? " · " + esc(song.genre) : "") + (song.mode === "classic" ? " · " + song.id : "") + '</div>');
+      p.push('<div class="sub">' + esc(song.length || "") + (song.genre ? " · " + esc(song.genre) : "") + (song.mode !== "buckhouse" ? " · " + song.id : "") + '</div>');
       if(song.streams) p.push('<div class="sub">&#127925; ' + fmtNum(song.streams) + ' Spotify streams</div>');
       if(song.mode === "buckhouse") p.push('<div class="bonus">Card ' + esc(song.cardId) + ' · ' + (song.bonus ? "bonus song" : "the card's own song") + '</div>');
     }
@@ -782,7 +948,7 @@
     var h = [], live = game && !game.over;
     if(live){
       h.push('<div class="fld"><label>Game in progress</label>' +
-        '<div class="sub">' + modeName(game.mode) + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
+        '<div class="sub">' + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(game.years.label) : '') + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
         game.players.map(function(p){
           return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips</div>';
         }).join("") +
@@ -811,8 +977,13 @@
     h.push('<div class="fld"><label>Mode</label>' + seg("mode", MODES.map(function(m){ return { v:m.key, t:m.name }; }), d.mode) +
            '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." :
                                   d.mode === "streams" ? "Everyone starts with one song. Place each new song in your row by its all-time Spotify streams. Right spot = 1 point." :
+                                  d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
+                                  d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
                                   "Each card plays its own song.") + '</div></div>');
-    h.push('<div class="fld"><label>Default song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
+    if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
+                                   '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
+    else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
+    h.push(yearsField(d));
     h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) + '</div>');
     h.push('<div class="fld"><label>Players</label>');
     d.players.forEach(function(p, i){
@@ -828,9 +999,9 @@
         '<div class="icons">' + ICONS.map(function(ic){
           return '<button data-icon="' + i + '" data-v="' + ic + '" class="' + (p.icon === ic ? "active" : "") + '">' + ic + '</button>';
         }).join("") + '</div>' +
-        '<div class="fld"><span class="lbl">Song length for ' + esc(p.name || ("Player " + (i + 1))) + '</span>' +
-          playerLenSeg("pclip" + i, p.clip) +
-        '</div></div>');
+        (groupMode(d.mode) ? '' : '<div class="fld"><span class="lbl">Song length for ' + esc(p.name || ("Player " + (i + 1))) + '</span>' +
+          playerLenSeg("pclip" + i, p.clip) + '</div>') +
+        '</div>');
     });
     h.push('</div>');
     document.getElementById("stage").innerHTML = h.join("");
@@ -840,6 +1011,32 @@
     b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
     document.getElementById("btns").innerHTML = b.join("");
+  }
+
+  // Years: all, whole decades, or exact dates (to split a decade any way you like)
+  function yearsField(d){
+    var y = d.years || (d.years = { kind:"all", decades:[] });
+    var h = ['<div class="fld"><label>Years</label>' +
+      seg("ykind", [{ v:"all", t:"All years" }, { v:"decades", t:"Pick decades" }, { v:"dates", t:"Exact dates" }], y.kind)];
+    if(y.kind === "decades"){
+      var ds = [];
+      for(var dc = FIRST_DECADE; dc <= LAST_DECADE; dc += 10) ds.push(dc);
+      h.push('<div class="decades">' + ds.map(function(dc){
+        return '<button data-dec="' + dc + '" class="' + ((y.decades || []).indexOf(dc) !== -1 ? "active" : "") + '">' + dc + 's<small>' + decadeCount(dc) + '</small></button>';
+      }).join("") + '</div>');
+    } else if(y.kind === "dates"){
+      h.push('<div class="daterow"><label>From<input type="date" data-yd="from" min="' + DATE_MIN + '" max="' + DATE_MAX + '" value="' + esc(y.from || "1980-01-01") + '"></label>' +
+             '<label>To<input type="date" data-yd="to" min="' + DATE_MIN + '" max="' + DATE_MAX + '" value="' + esc(y.to || "1984-12-31") + '"></label></div>');
+    }
+    h.push(yearsCountHtml(y) + '</div>');
+    return h.join("");
+  }
+  function yearsCountHtml(y){
+    if(y.kind === "all") return '<div class="ycount" id="ycount"><b>' + cardsIn(null).length + '</b> songs, 1939 to 2026</div>';
+    var f = freezeYears(y), n = f.ranges && f.ranges.length ? cardsIn(f.ranges).length : 0;
+    if(y.kind === "decades" && !f.ranges.length) return '<div class="ycount" id="ycount">Tap one or more decades</div>';
+    return '<div class="ycount' + (n < 15 ? " warn" : "") + '" id="ycount"><b>' + n + '</b> songs · ' + esc(f.label) +
+           (y.kind === "dates" ? '<br>Uses each song\'s release date. Songs without an exact day count as mid-month or mid-year.' : '') + '</div>';
   }
 
   // ------------------------------------------------------------ render: game
@@ -852,11 +1049,12 @@
   function renderGame(){
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
-      '<div class="pill">' + modeName(game.mode) + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
+      '<div class="pill">' + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
       '<button class="newgame" data-a="menu">Menu</button>';
     document.getElementById("lenrow").innerHTML = song ? videoButton() : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
     if(game.mode === "streams") return renderStreamsGame(p, len, stage, btns);
+    if(groupMode(game.mode)) return renderTableGame(p, len, stage, btns);
 
     if(!song){ // turn screen
       stage.innerHTML =
@@ -884,6 +1082,89 @@
     h.push(boardHtml());
     btns.innerHTML = h.join("");
   }
+  // ------------------------------------------------------------ render: Closest year and Human Shazam
+  // One player picks the song (scan, Random or a number) and everyone at the table plays it.
+  function renderTableGame(p, len, stage, btns){
+    var closest = game.mode === "closest";
+    if(!song){ // turn screen: whose turn it is to pick the song
+      stage.innerHTML =
+        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
+        '<div class="tname">' + esc(p.name) + ' picks the song</div>' +
+        '<div class="tsub">' + (closest ? "Everyone guesses the year · " + (len.secs ? len.label : "full song")
+                                        : "Everyone races to name it · " + len.label + " clip") + '</div></div>';
+      btns.innerHTML =
+        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
+        '<div class="row2"><button data-a="random">&#127922; Random card</button><button data-a="typecard">Type a number</button></div>' +
+        boardHtml() +
+        '<button class="linkbtn" data-a="skipturn">Skip this song</button>';
+      return;
+    }
+    var head = '<div class="minibar">' + (closest ? "🎯 Everyone guesses the year" : "⚡ First to name it wins the card") + '</div>';
+    var parts = [head, songStageParts()];
+    if(!closest && (judge.extra || revealed)) parts.push('<div class="heard">Heard ' + shazamAllowed() + ' seconds</div>');
+    stage.innerHTML = parts.join("");
+    var h = [];
+    if(!revealed){
+      if(closest){
+        var pb = playButtons();
+        h.push(pb[0]);
+        h.push(guessPanel());
+        h.push('<button class="primary stickybar" data-a="reveal">Flip card</button>');
+        h.push(pb[1]);
+      } else {
+        h.push(playing() ? '<div class="row2"><button class="primary" data-a="stop">&#9632; Stop</button><button data-a="replay">&#8634; From the top</button></div>'
+                         : '<button class="' + (judge.played ? "" : "primary") + '" data-a="play">&#9654; ' + (judge.played ? "Replay " : "Play ") + shazamAllowed() + 's</button>');
+        if(judge.played && !playing()) h.push('<button class="primary" data-a="more">Nobody yet? Play ' + (+game.snip || 5) + ' more seconds</button>');
+        h.push('<button data-a="reveal">Flip card</button>');
+      }
+      h.push(closest ? '<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">&#128247; Different card</button></div>'
+                     : '<button data-a="scan">&#128247; Different card</button>');
+    } else {
+      if(closest) h.push(guessResults());
+      h.push(tableJudgeHtml());
+      h.push('<button class="primary" data-a="endturn">' + nextLabel().replace("'s turn next", " picks next") + '</button>');
+      h.push('<button data-a="replay">Replay</button>');
+    }
+    h.push(boardHtml());
+    btns.innerHTML = h.join("");
+  }
+  function guessPanel(){
+    return '<div class="guesses"><div class="lbl">Everyone\'s year · say them at once, then put them in</div>' +
+      game.players.map(function(p){
+        var raw = judge.raw[p.id] != null ? judge.raw[p.id] : "";
+        return '<div class="grow">' + avatar(p, 30) + '<span class="gname">' + esc(p.name) + '</span>' +
+          '<button data-gstep="' + p.id + '" data-d="-1" aria-label="one year earlier">−</button>' +
+          '<input data-guess="' + p.id + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="year" value="' + esc(raw) + '">' +
+          '<button data-gstep="' + p.id + '" data-d="1" aria-label="one year later">+</button></div>';
+      }).join("") + '</div>';
+  }
+  function guessResults(){
+    var winners = closestWinners().map(function(w){ return w.id; });
+    var rows = game.players.map(function(p){ var g = judge.guesses[p.id]; return { p:p, g:g, d: typeof g === "number" ? Math.abs(g - song.year) : null }; });
+    rows.sort(function(a, b){ return (a.d === null) - (b.d === null) || (a.d - b.d); });
+    return '<div class="guesses"><div class="lbl">' + (winners.length ? (winners.length > 1 ? "Tie! They all get a point" : "Closest gets the point") : "Nobody put in a year") + '</div>' +
+      rows.map(function(r){
+        var win = winners.indexOf(r.p.id) !== -1;
+        return '<div class="grow' + (win ? " win" : "") + '">' + avatar(r.p, 30) + '<span class="gname">' + (win ? "★ " : "") + esc(r.p.name) + '</span>' +
+          '<span class="gres">' + (r.g == null ? "—" : r.g) + '</span>' +
+          '<span class="goff">' + (r.d === null ? "no guess" : r.d === 0 ? "spot on" : r.d + " off") + (win ? " · +1" : "") + '</span></div>';
+      }).join("") + '</div>';
+  }
+  function pickRow(key, label){
+    return '<div class="lbl">' + label + '</div><div class="pickrow">' + game.players.map(function(o){
+      var on = judge[key] === o.id;
+      return '<button data-jp="' + key + '" data-pid="' + o.id + '" class="' + (on ? "on" : "") + '">' + o.icon + ' ' + esc(o.name) + '</button>';
+    }).join("") + '</div>';
+  }
+  function tableJudgeHtml(){
+    var h = ['<div class="judge">'];
+    if(game.mode === "shazam") h.push(pickRow("first", "Who named the song first? · +1 point, wins the card"));
+    else h.push(pickRow("title", "Who named the title? · +1 chip"));
+    h.push(pickRow("artist", "Who named the artist? · +1 chip"));
+    h.push('</div>');
+    return h.join("");
+  }
+
   // ------------------------------------------------------------ render: Streams mode
   // The row is the player's songs, most streams at the top. While a song is up you tap
   // the gap where you think it goes, then Lock it in. After the flip the row shows
@@ -1160,6 +1441,11 @@
       if(k === "mode") draft.mode = v;
       else if(k === "clip") draft.clip = v;
       else if(k === "target") draft.target = +v;
+      else if(k === "snip") draft.snip = v;
+      else if(k === "ykind"){
+        draft.years.kind = v;
+        if(v === "dates"){ draft.years.from = draft.years.from || "1980-01-01"; draft.years.to = draft.years.to || "1984-12-31"; }
+      }
       else if(k.indexOf("pclip") === 0){
         var dp = draft.players[+k.slice(5)];
         if(v === "custom"){ var cc = askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip); if(cc) dp.clip = cc; }
@@ -1185,6 +1471,21 @@
     if(jb && judge){ var key = jb.dataset.j; judge[key] = !judge[key]; if(key === "year" && judge.year) judge.steal = null; render(); return; }
     var stb = t.closest("button[data-steal]");
     if(stb && judge){ judge.steal = judge.steal === stb.dataset.steal ? null : stb.dataset.steal; if(judge.steal) judge.year = false; render(); return; }
+    var jp = t.closest("button[data-jp]");
+    if(jp && judge){ var jk = jp.dataset.jp; judge[jk] = judge[jk] === jp.dataset.pid ? null : jp.dataset.pid; render(); return; }
+    var gs = t.closest("button[data-gstep]");
+    if(gs && judge && judge.guesses){
+      var gid = gs.dataset.gstep, cur = judge.guesses[gid];
+      var nv2 = typeof cur === "number" ? cur + (+gs.dataset.d) : defaultGuess();
+      judge.guesses[gid] = nv2; judge.raw[gid] = String(nv2); render(); return;
+    }
+    var dcb = t.closest("button[data-dec]");
+    if(dcb && view === "setup"){
+      readDraftNames();
+      var dv = +dcb.dataset.dec, list = draft.years.decades || (draft.years.decades = []), at = list.indexOf(dv);
+      if(at === -1) list.push(dv); else list.splice(at, 1);
+      render(); return;
+    }
     var gb = t.closest("button[data-gap]");
     if(gb && judge && !revealed){ var gi = +gb.dataset.gap; judge.gap = judge.gap === gi ? null : gi; render(); return; }
     var eb = t.closest("button[data-edit]");
@@ -1196,7 +1497,10 @@
       case "play": case "replay": note = ""; playClip(); break;
       case "stop": stopTimers(); render(); break;
       case "restart": note = ""; restartClip(); break;
+      case "more": moreClip(); break;
       case "reveal":
+        if(inGame() && game.mode === "closest" && !Object.keys(judge.guesses).length &&
+           !confirm("Nobody has a year in yet. Flip anyway?")) break;
         revealed = true; stopTimers();
         Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
         render(); break;
@@ -1224,6 +1528,25 @@
       case "skipturn": judge = null; song = null; endTurn(); break;
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;
+    }
+  });
+
+  // typing: Closest year guesses and the exact-dates boxes
+  document.addEventListener("input", function(e){
+    var t = e.target;
+    if(t.dataset && t.dataset.guess && judge && judge.guesses){
+      var v = t.value.replace(/[^0-9]/g, "").slice(0, 4);
+      if(v !== t.value) t.value = v;
+      judge.raw[t.dataset.guess] = v;
+      if(v.length === 4) judge.guesses[t.dataset.guess] = +v; else delete judge.guesses[t.dataset.guess];
+    }
+  });
+  document.addEventListener("change", function(e){
+    var t = e.target;
+    if(t.dataset && t.dataset.yd && draft && view === "setup"){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)) draft.years[t.dataset.yd] = t.value;
+      var c = document.getElementById("ycount");
+      if(c) c.outerHTML = yearsCountHtml(draft.years);
     }
   });
 

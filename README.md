@@ -189,11 +189,12 @@ so `classic.html` and `beta.html` (which read `sd_mode`) never see an unknown mo
 
 The page before Streams is commit `e6528e0`'s `index.html` if it ever needs to go back.
 
-## Test page: years picker, Closest year, Human Shazam (Dec 11)
+## Years picker, Closest year, Human Shazam (live Dec 11)
 
-`test.html` (https://zachzc3.github.io/songdeck/test.html) has three additions.
-It keeps its own saved game and mode (`sd_game_test`, `sd_mode_test`) and no service
-worker, so the main page, `classic.html`, `songs.json` and the printed cards are untouched.
+Three additions on the main page (`index.html`). Closest year and Human Shazam are
+stored under the same own mode key as Streams (`sd_mode_streams`), so `classic.html`
+and `beta.html` never see them. `songs.json` and the printed cards are unchanged;
+`dates.json` is cached by the service worker (cache `songdeck-v10`).
 
 - **Years** (on every game's setup): All years, Pick decades (tap any mix, each shows
   its song count), or Exact dates (from / to, to split a decade any way you like).
@@ -215,6 +216,4 @@ worker, so the main page, `classic.html`, `songs.json` and the printed cards are
 - 7 chips still trade for a point. Steals aren't used in these two modes, since
   everyone is already guessing.
 
-To make it live: copy the changes into `index.html` (keys back to `sd_game` /
-`sd_mode_streams`-style own key, service worker on), add `dates.json` to `sw.js`
-SHELL and bump the cache, then delete `test.html`.
+The page before these three additions is commit `5fb6222`'s `index.html` if it ever needs to go back.
