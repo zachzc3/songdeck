@@ -173,11 +173,11 @@ the QR addresses didn't change.
   they're online and use the saved copy offline. A phone that had the old page
   saved may show it once more; the next open shows Track Record.
 
-## Test page: Streams mode (Dec 11)
+## Streams mode (live Dec 11)
 
-`test.html` is a copy of the main page with a third mode, **Streams**, to try on a
-phone before it goes live. It keeps its own saved game (`sd_game_test`) and mode
-(`sd_mode_test`), registers no service worker, and never touches the main page's game.
+The main page has a third mode, **Streams**. The game in progress is saved in
+`sd_game` like the others; the Streams choice itself is kept in `sd_mode_streams`,
+so `classic.html` and `beta.html` (which read `sd_mode`) never see an unknown mode.
 
 - Everyone starts with one face-up song in their row, sorted by all-time Spotify streams.
 - On your turn, play the song, tap the gap in your row where you think it goes,
@@ -187,5 +187,4 @@ phone before it goes live. It keeps its own saved game (`sd_game_test`) and mode
 - Title and artist still earn a chip each; 7 chips trade for a point.
 - Stream numbers show 3 significant figures (1.02B, 845M) so close songs don't look equal.
 
-To make it live, copy the Streams changes from `test.html` into `index.html`
-(drop the test-only storage keys and the "test" tag), then delete `test.html`.
+The page before Streams is commit `e6528e0`'s `index.html` if it ever needs to go back.
