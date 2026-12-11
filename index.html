@@ -225,6 +225,7 @@
   .sresult .tally{display:block;font-weight:700;font-size:.85rem;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
   .turnbanner .tstats{margin-top:6px;font-weight:700;font-size:.9rem;opacity:.95}
   .solotiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .solotiles button.active{border:2px solid var(--accent);background:rgba(224,98,63,.12)}
   .solotiles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:16px}
   .solotiles .micon{font-size:28px;line-height:1.1}
   .solotiles .mname{font-weight:800;font-size:.9rem;line-height:1.15}
@@ -284,7 +285,7 @@
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
-/* Track Record — modes: Classic, Buckhouse, Streams, Closest year, Human Shazam; years picker; solo 10-song rounds (incl. solo Timeline)
+/* Track Record — modes: Classic, Buckhouse, Streams, Closest year, Human Shazam; years picker; solo rounds (set songs or race to a score; incl. solo Track Record)
  *  - Game: setup (players, names, colors, icons, clip length per player,
  *    Classic or Buckhouse, points to win), then turn by turn: whose turn,
  *    scan, play, flip, score. Saved on the phone (sd_game) so a reload resumes.
@@ -314,7 +315,7 @@
     { key:"streams",   name:"Streams",   icon:"📈", desc:"Place each song in your row by its all-time Spotify streams." },
     { key:"closest",   name:"Closest year", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point." },
     { key:"shazam",    name:"Human Shazam", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." },
-    { key:"timeline",  name:"Timeline", icon:"📅", desc:"Place each song by year among the others in your row.", soloOnly:true }
+    { key:"timeline",  name:"Track Record", icon:"📅", desc:"Place each song by year among the others in your row.", soloOnly:true }
   ];
   function groupModes(){ return MODES.filter(function(m){ return !m.soloOnly; }); }
   // modes where the whole table plays every song (no one player's turn to guess)
@@ -417,7 +418,7 @@
   function streakText(n){ return n >= 3 ? n + " in a row 🔥" : n + " in a row"; }
   function statLine(p){ var st = streamStats(p); return st.right + " right · " + st.wrong + " wrong · " + streakText(st.streak); }
 
-  // ---- Solo: one player, 10 songs, score out of 10. Fits the modes the phone can judge:
+  // ---- Solo: one player. A round is a set number of songs (score out of N) or a race to N right (score = songs it took). Fits the modes the phone can judge:
   // Streams (row placement), Closest year (within N years counts) and Human Shazam (you say if you named it).
   var SOLO_OF = 10, SOLO_MODES = ["timeline", "streams", "closest", "shazam"], BEST_KEY = "sd_solo_best";
   var SOLO_DESC = { timeline: "You start with one song. Place each new song in your row by its release year, oldest at the top.",
@@ -434,15 +435,31 @@
     });
   }
   function soloRight(){ return soloResults().filter(function(r){ return r.ok; }).length; }
-  function soloKey(){ return game.mode + (game.mode === "closest" ? ":" + soloTol() : ""); }
+  var SOLO_COUNTS = [5, 10, 20], SOLO_CAP = 100;   // a race stops at 100 songs whatever happens
+  function soloN(){ return game && game.solo ? +(game.solo.of || SOLO_OF) : SOLO_OF; }
+  function soloRace(){ return isSolo() && game.solo.kind === "race"; }
+  // best-score keys: "streams", "closest:2" are the old 10-song bests; other rounds add "|songs:5" or "|race:10"
+  function roundKey(kind, n){ return kind === "race" ? "|race:" + n : (+n === SOLO_OF ? "" : "|songs:" + n); }
+  function modeKey(m, tol){ return m + (m === "closest" ? ":" + (tol == null ? 2 : tol) : ""); }
+  function soloKey(){ return modeKey(game.mode, soloTol()) + roundKey(game.solo.kind, soloN()); }
+  function soloDone(){
+    var played = game.players[0].turns;
+    return soloRace() ? (soloRight() >= soloN() || played >= SOLO_CAP) : played >= soloN();
+  }
+  function bestText(v, kind, n){ return v == null ? "" : kind === "race" ? "Best " + v + " songs" : "Best " + v + "/" + n; }
+  function soloBanner(){
+    return soloRace() ? "Song " + (game.players[0].turns + 1) + " · " + soloRight() + " of " + soloN() + " right" : "Song " + soloSongNo() + " of " + soloN();
+  }
   function soloBest(key){ var b = Store.getJSON(BEST_KEY, {}) || {}; return b[key]; }
   function saveSoloBest(){
-    var b = Store.getJSON(BEST_KEY, {}) || {}, key = soloKey(), n = soloRight(), prev = b[key];
+    var b = Store.getJSON(BEST_KEY, {}) || {}, key = soloKey(), prev = b[key], race = soloRace();
+    var n = race ? soloResults().length : soloRight();          // race: fewer songs is better
+    var complete = race ? soloRight() >= soloN() : soloResults().length >= soloN();
     game.solo.prevBest = prev == null ? null : prev;
-    if(soloResults().length >= SOLO_OF && (prev == null || n > prev)){ b[key] = n; Store.setJSON(BEST_KEY, b); return true; }
+    if(complete && (prev == null || (race ? n < prev : n > prev))){ b[key] = n; Store.setJSON(BEST_KEY, b); return true; }
     return false;
   }
-  function soloSongNo(){ return Math.min(game.players[0].turns + 1, SOLO_OF); }
+  function soloSongNo(){ return soloRace() ? game.players[0].turns + 1 : Math.min(game.players[0].turns + 1, soloN()); }
   function bestLine(m){
     var keys = m === "closest" ? [0,1,2,3].map(function(t){ return "closest:" + t; }) : [m];
     var parts = keys.map(function(k){ var v = soloBest(k); return v == null ? null : v + "/" + SOLO_OF + (m === "closest" ? " (" + tolText(k.split(":")[1]) + ")" : ""); }).filter(Boolean);
@@ -787,6 +804,7 @@
     stopTimers(); song = null;
     if(fromGame && game){
       draft = { mode: game.mode, clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
+                round: game.solo ? { kind: game.solo.kind || "songs", n: +(game.solo.of || SOLO_OF) } : null,
                 years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] },
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
@@ -804,7 +822,8 @@
     var nIn = cardsIn(yrs.ranges).length;
     if(!nIn){ alert("No songs fall in those dates. Widen the range."); return; }
     if(nIn < 15 && !confirm("Only " + nIn + " songs fall in " + yrs.label + ". Play anyway?")) return;
-    if(draft.solo && nIn < SOLO_OF + ((draft.mode === "streams" || draft.mode === "timeline") ? 1 : 0)){ alert("Solo needs at least " + SOLO_OF + " songs in those dates. Widen the range."); return; }
+    var rnd = draft.round || { kind: "songs", n: SOLO_OF };
+    if(draft.solo && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline") ? 1 : 0)){ alert("Solo needs at least " + rnd.n + " songs in those dates. Widen the range."); return; }
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
@@ -813,7 +832,7 @@
     });
     game = { started: Date.now(), mode: draft.mode, clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
-    if(draft.solo) game.solo = { of: SOLO_OF, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
+    if(draft.solo) game.solo = { of: rnd.n, kind: rnd.kind, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
     if(rowGame()) dealStarters();
     mode = setMode(game.mode);
     clipKey = game.clip; Store.setRaw("sd_cliplen", clipKey);
@@ -912,7 +931,7 @@
     if(game.log.length > 300) game.log = game.log.slice(-300);
   }
   function winnerIfAny(){
-    if(isSolo()) return game.players[0].turns >= SOLO_OF ? game.players[0] : null;
+    if(isSolo()) return soloDone() ? game.players[0] : null;
     var best = null;
     game.players.forEach(function(p){ if(p.points >= game.target && (!best || p.points > best.points)) best = p; });
     return best;
@@ -1021,19 +1040,15 @@
     if(live){
       h.push('<div class="fld"><label>Game in progress</label>' +
         '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(game.years.label) : '') +
-          (isSolo() ? ' · song ' + soloSongNo() + ' of ' + SOLO_OF + ' · ' + soloRight() + ' right' : ' · Round ' + game.round + ' · first to ' + game.target) + '</div>' +
+          (isSolo() ? ' · ' + (soloRace() ? 'song ' + soloSongNo() + ' · ' + soloRight() + ' of ' + soloN() + ' right' : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + soloRight() + ' right') : ' · Round ' + game.round + ' · first to ' + game.target) + '</div>' +
         (isSolo() ? [] : game.players).map(function(p){
           return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips' +
                  (game.mode === "streams" ? ' · ' + streamStats(p).wrong + ' wrong' : '') + '</div>';
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
-    h.push('<div class="fld"><label>Play solo · ' + SOLO_OF + ' songs</label>' +
-      '<div class="solotiles">' + SOLO_MODES.map(function(k){
-        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(k === "closest" ? "closest:2" : k);
-        return '<button data-solo="' + k + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
-               '<span class="mbest">' + (b == null ? "&nbsp;" : "Best " + b + "/" + SOLO_OF) + '</span></button>';
-      }).join("") + '</div><div class="sub">Just you and the phone: ten songs, then your score out of ' + SOLO_OF + '.</div></div>');
+    h.push('<div class="fld"><button class="modecard" data-a="solo"><span class="micon">🎧</span>' +
+      '<span><span class="mname">Play solo</span><span class="mdesc">Just you and the phone. Pick a game, then a set number of songs or a race to a score.</span></span></button></div>');
     h.push('<div class="fld"><label>' + (live ? "Or start a group game" : "Group game") + '</label>' +
       groupModes().map(function(m){
         return '<button class="modecard" data-newmode="' + m.key + '"><span class="micon">' + m.icon + '</span>' +
@@ -1096,10 +1111,19 @@
   }
 
   function renderSoloSetup(d, h){
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Solo · ' + SOLO_OF + ' songs</div></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Play solo</div></div>';
     if(SOLO_MODES.indexOf(d.mode) === -1) d.mode = "timeline";
-    h.push('<div class="fld"><label>Mode</label>' + seg("mode", SOLO_MODES.map(function(k){ return { v:k, t:modeName(k) }; }), d.mode) +
+    var r = d.round || (d.round = { kind: "songs", n: SOLO_OF });
+    h.push('<div class="fld"><label>Game</label><div class="solotiles">' + SOLO_MODES.map(function(k){
+        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(modeKey(k, d.tol) + roundKey(r.kind, r.n));
+        return '<button data-set="mode" data-v="' + k + '" class="' + (k === d.mode ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
+               '<span class="mbest">' + (b == null ? "&nbsp;" : esc(bestText(b, r.kind, r.n))) + '</span></button>';
+      }).join("") + '</div>' +
            '<div class="sub">' + esc(SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
+    h.push('<div class="fld"><label>Round</label>' + seg("rkind", [{ v:"songs", t:"Set number of songs" }, { v:"race", t:"Race to a score" }], r.kind) +
+      seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: n + (r.kind === "race" ? " right" : " songs") }; }), r.n) +
+      '<div class="sub">' + (r.kind === "race" ? "Keep going until you get " + r.n + " right. Your score is how many songs it took, so fewer is better."
+                                               : "Play " + r.n + " songs, then see your score out of " + r.n + ".") + '</div></div>');
     if(d.mode === "closest") h.push('<div class="fld"><label>Counts as right</label>' +
       seg("tol", [{ v:0, t:"Exact year" }, { v:1, t:"Within 1" }, { v:2, t:"Within 2" }, { v:3, t:"Within 3" }], d.tol == null ? 2 : d.tol) + '</div>');
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
@@ -1107,7 +1131,7 @@
     else h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     h.push(yearsField(d));
     document.getElementById("stage").innerHTML = h.join("");
-    var b = ['<button class="primary" data-a="go">Start ' + SOLO_OF + ' songs</button>'];
+    var b = ['<button class="primary" data-a="go">' + (r.kind === "race" ? "Start: race to " + r.n + " right" : "Start " + r.n + " songs") + '</button>'];
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
     document.getElementById("btns").innerHTML = b.join("");
   }
@@ -1191,7 +1215,7 @@
     if(!song){ // turn screen: whose turn it is to pick the song
       stage.innerHTML =
         '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
-        '<div class="tname">' + (isSolo() ? 'Song ' + soloSongNo() + ' of ' + SOLO_OF : esc(p.name) + ' picks the song') + '</div>' +
+        '<div class="tname">' + (isSolo() ? soloBanner() : esc(p.name) + ' picks the song') + '</div>' +
         '<div class="tsub">' + (isSolo() ? (closest ? "Guess the year · " + tolText(soloTol()) + " counts" : "Name it from a " + len.label + " clip")
                               : closest ? "Everyone guesses the year · " + (len.secs ? len.label : "full song")
                                         : "Everyone races to name it · " + len.label + " clip") + '</div>' +
@@ -1328,7 +1352,7 @@
     if(!song){ // turn screen
       stage.innerHTML =
         '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
-        '<div class="tname">' + (isSolo() ? 'Song ' + soloSongNo() + ' of ' + SOLO_OF : esc(p.name) + "'s turn") + '</div>' +
+        '<div class="tname">' + (isSolo() ? soloBanner() : esc(p.name) + "'s turn") + '</div>' +
         '<div class="tsub">Listen, then place it by ' + (isTimeline() ? "year" : "streams") + ' · ' + (len.secs ? len.label : "full song") + '</div>' +
         '<div class="tstats">' + esc(statLine(p)) + '</div></div>' +
         rowHtml(p, {});
@@ -1408,7 +1432,7 @@
     window.scrollTo(0, 0);
   }
   function nextLabel(){
-    if(isSolo()) return game.players[0].turns + 1 >= SOLO_OF ? "See your score →" : "Next song →";
+    if(isSolo()) return !soloRace() && game.players[0].turns + 1 >= soloN() ? "See your score →" : "Next song →";
     if(game.players.length === 1) return "Score it and next card →";
     var n = game.players[(game.turn + 1) % game.players.length];
     return "Score it · " + esc(n.name) + "'s turn next →";
@@ -1429,16 +1453,19 @@
     return h.join("");
   }
   function renderSoloScore(){
-    var n = soloRight(), res = soloResults(), of = res.length;
-    var icon = n >= 8 ? "🏆" : n >= 5 ? "🎉" : "🎧", s = game.solo;
-    var bestTxt = s.newBest ? (s.prevBest == null ? "First score saved as your best" : "New best! Old best was " + s.prevBest + "/" + SOLO_OF)
-                            : (s.prevBest != null ? "Your best is " + s.prevBest + "/" + SOLO_OF : "");
+    var n = soloRight(), res = soloResults(), of = res.length, s = game.solo, race = soloRace(), goal = soloN();
+    var ratio = of ? n / of : 0, icon = ratio >= .8 ? "🏆" : ratio >= .5 ? "🎉" : "🎧";
+    var unit = function(v){ return race ? v + " songs" : v + "/" + goal; };
+    var headline = race ? (n >= goal ? n + " right in " + of + " songs" : "Stopped at " + of + " songs · " + n + " right") : n + " out of " + of;
+    var bestTxt = s.newBest ? (s.prevBest == null ? "First score saved as your best" : "New best! Old best was " + unit(s.prevBest))
+                            : (s.prevBest != null ? "Your best is " + unit(s.prevBest) : "");
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Solo · ' + esc(modeName(game.mode)) +
-      (game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : '') + (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>';
+      (game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : '') + ' · ' + (race ? 'race to ' + goal + ' right' : goal + ' songs') +
+      (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon">' + icon + '</div>' +
-      '<div class="winner">' + n + ' out of ' + of + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
+      '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
       (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
       res.map(function(r){
         var e = r.e, sg = songById(e.song) || DATA.songs[e.card] || {}, extra = "";
@@ -1448,8 +1475,8 @@
                (sg.year ? ' · ' + sg.year : '') + esc(extra) + '</span></div>';
       }).join("");
     document.getElementById("btns").innerHTML =
-      '<button class="primary" data-a="rematch">Play ' + SOLO_OF + ' more</button>' +
-      '<button data-a="setup">Change mode or years</button>' +
+      '<button class="primary" data-a="rematch">Play again</button>' +
+      '<button data-a="setup">Change game, round or years</button>' +
       '<button class="linkbtn" data-a="gohome">Home</button>';
   }
   function renderWinner(){
@@ -1586,7 +1613,7 @@
     var nm = t.closest("button[data-newmode]");
     if(nm){ startSetup(false); draft.mode = nm.dataset.newmode; render(); return; }
     var sl = t.closest("button[data-solo]");
-    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.tol = 2; render(); return; }
+    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.tol = 2; draft.round = { kind: "songs", n: SOLO_OF }; render(); return; }
     if(t.closest("button[data-vid]")){ peek = !peek; render(); return; }
     var lb = t.closest("button[data-len]");
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
@@ -1601,6 +1628,8 @@
       else if(k === "target") draft.target = +v;
       else if(k === "snip") draft.snip = v;
       else if(k === "tol") draft.tol = +v;
+      else if(k === "rkind") (draft.round = draft.round || { kind: "songs", n: SOLO_OF }).kind = v;
+      else if(k === "rn") (draft.round = draft.round || { kind: "songs", n: SOLO_OF }).n = +v;
       else if(k === "ykind"){
         draft.years.kind = v;
         if(v === "dates"){ draft.years.from = draft.years.from || "1980-01-01"; draft.years.to = draft.years.to || "1984-12-31"; }
@@ -1688,6 +1717,8 @@
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;
       case "gohome": goHome(); break;
+      case "solo": startSetup(false); draft.mode = "timeline"; draft.solo = true; draft.tol = 2;
+                   draft.round = { kind: "songs", n: SOLO_OF }; render(); break;
     }
   });
 

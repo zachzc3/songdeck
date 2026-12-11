@@ -240,12 +240,26 @@ game (`sd_game`); best scores are kept on the phone in `sd_solo_best`.
 
 The page before solo is commit `05a02e3`'s `index.html` if it ever needs to go back.
 
-### Solo Timeline (live Dec 11)
+### Solo Track Record (live Dec 11)
 
-The first solo tile is **Timeline**: the real Track Record game on the screen. You start
+The first solo game is **Track Record** (code name `timeline`): the real game on the screen. You start
 with one song in your row; each new song you hear, you tap where it goes by release
 year, oldest at the top. Right spot keeps the song in your row and counts toward your
 score out of 10. Two songs from the same year count as right either way round (the
 card's printed year decides). It only shows in solo, not in the group game list.
 
 The page before solo Timeline is commit `3c101f4`'s `index.html` if it ever needs to go back.
+
+### One Play solo button, then a round (live Dec 11)
+
+Home has one **Play solo** button. It opens a screen to pick the game (Track Record,
+Streams, Closest year, Human Shazam) and the round:
+
+- **Set number of songs:** 5, 10 or 20. Score is right out of N.
+- **Race to a score:** 5, 10 or 20 right. Score is how many songs it took (fewer is
+  better). A race stops at 100 songs.
+
+Bests are kept per game and round in `sd_solo_best`. The old 10-song keys (`streams`,
+`closest:2`, ...) are still the 10-song bests; other rounds add `|songs:5` or `|race:10`.
+
+The page before this change is commit `ae18d9b`'s `index.html` if it ever needs to go back.
