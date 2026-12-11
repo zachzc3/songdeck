@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""
+Guard for the printed Song Deck cards.
+
+The 963 printed cards point at songs.json by id (s001 to s963). If a card's id,
+year, title or artist ever changes, a printed card starts answering wrong.
+This script compares songs.json with build/card-lock.json and fails if anything
+a card depends on has moved. It also checks extras.json (Buckhouse bonus songs).
+
+Run it locally:   python build/check_deck.py
+It also runs on every push (.github/workflows/check-deck.yml).
+
+What fails:
+  - a card id added, removed or renamed
+  - a card's year, title or artist changed
+  - songs.json meta.count isn't 963
+  - an extras id that isn't "x" plus digits, or that clashes with a card id
+  - an extras year that isn't a whole number, or a yt id that isn't 11 characters
+  - an extra that duplicates a card or another extra (same title + artist)
+What only warns:
+  - a card's yt id changed (you may swap a dead video, and that's fine)
+
+The Monday streams job only touches stream fields, so it always passes.
+"""
+
+import json
+import os
+import re
+import sys
+import unicodedata
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXPECTED_CARDS = 963
+YT_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+EXTRA_ID_RE = re.compile(r"^x\d{4,}$")
+
+
+def load(name):
+    with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\(.*?\)|\[.*?\]", "", s)
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def first_artist(a):
+    # "Nelly, Kelly Rowland" / "Judy Garland/Wizard of Oz" / "X & Y" -> first name only
+    return norm(re.split(r",|/|&| feat\.? | ft\.? | and ", str(a or ""), maxsplit=1)[0])
+
+
+def main():
+    errors, warnings = [], []
+
+    deck = load("songs.json")
+    lock = load("build/card-lock.json")["cards"]
+    songs = deck.get("songs", {})
+
+    count = (deck.get("meta") or {}).get("count")
+    if count != EXPECTED_CARDS:
+        errors.append(f"songs.json meta.count is {count}, expected {EXPECTED_CARDS}")
+    if len(songs) != EXPECTED_CARDS:
+        errors.append(f"songs.json has {len(songs)} songs, expected {EXPECTED_CARDS}")
+
+    for cid in sorted(set(lock) - set(songs)):
+        errors.append(f"card {cid} is missing from songs.json")
+    for cid in sorted(set(songs) - set(lock)):
+        errors.append(f"songs.json has a new id {cid} that isn't a printed card")
+
+    for cid, want in lock.items():
+        have = songs.get(cid)
+        if not have:
+            continue
+        for field in ("year", "title", "artist"):
+            if have.get(field) != want[field]:
+                errors.append(f"card {cid} {field} changed: {want[field]!r} -> {have.get(field)!r}")
+        if not YT_RE.match(str(have.get("yt", ""))):
+            warnings.append(f"card {cid} yt id looks wrong: {have.get('yt')!r}")
+
+    # yt changes are only a warning; compare with the previous commit when git is around
+    try:
+        import subprocess
+        prev = subprocess.run(["git", "show", "HEAD~1:songs.json"], cwd=ROOT,
+                              capture_output=True, text=True, check=True).stdout
+        prev_songs = json.loads(prev).get("songs", {})
+        for cid, s in songs.items():
+            p = prev_songs.get(cid)
+            if p and p.get("yt") != s.get("yt"):
+                warnings.append(f"card {cid} yt changed: {p.get('yt')} -> {s.get('yt')}")
+    except Exception:
+        pass
+
+    # ---- extras.json
+    card_keys = {(norm(s["title"]), first_artist(s["artist"])) for s in songs.values()}
+    try:
+        extras = load("extras.json")
+    except FileNotFoundError:
+        extras = {"songs": {}}
+        warnings.append("extras.json not found (Buckhouse will use the cards alone)")
+    ex = extras.get("songs", {})
+    ex_meta = extras.get("meta", {})
+    if "count" in ex_meta and ex_meta["count"] != len(ex):
+        errors.append(f"extras.json meta.count is {ex_meta['count']} but it holds {len(ex)} songs")
+    seen = {}
+    for xid, s in ex.items():
+        if not EXTRA_ID_RE.match(xid):
+            errors.append(f"extras id {xid!r} must be x plus digits (x0001)")
+        if xid in songs:
+            errors.append(f"extras id {xid} clashes with a card id")
+        y = s.get("year")
+        if not isinstance(y, int) or isinstance(y, bool):
+            errors.append(f"extra {xid} year {y!r} isn't a whole number")
+        if not YT_RE.match(str(s.get("yt", ""))):
+            errors.append(f"extra {xid} yt id {s.get('yt')!r} isn't 11 characters")
+        for field in ("title", "artist"):
+            if not str(s.get(field, "")).strip():
+                errors.append(f"extra {xid} has no {field}")
+        key = (norm(s.get("title")), first_artist(s.get("artist")))
+        if key in card_keys:
+            errors.append(f"extra {xid} duplicates a card: {s.get('title')} / {s.get('artist')}")
+        if key in seen:
+            errors.append(f"extra {xid} duplicates extra {seen[key]}: {s.get('title')} / {s.get('artist')}")
+        seen[key] = xid
+
+    for w in warnings:
+        print("warning:", w)
+    for e in errors:
+        print("ERROR:", e)
+    if errors:
+        print(f"\nDeck check FAILED with {len(errors)} problem(s). The printed cards depend on songs.json; see build/card-lock.json.")
+        sys.exit(1)
+    print(f"Deck check passed: {len(songs)} cards locked, {len(ex)} Buckhouse extras OK.")
+
+
+if __name__ == "__main__":
+    main()

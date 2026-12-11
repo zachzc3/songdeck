@@ -1,0 +1,24 @@
+name: Check the printed cards
+
+# Fails the push if songs.json drifts from build/card-lock.json (the 963 printed
+# cards), or if extras.json has a bad entry. See build/check_deck.py.
+on:
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check deck
+        run: python build/check_deck.py

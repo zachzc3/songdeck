@@ -1,0 +1,42 @@
+name: Build Buckhouse extras
+
+# Run by hand from the Actions tab (Build Buckhouse extras > Run workflow).
+# Looks up a YouTube video for each row in build/extras.csv that doesn't have
+# one, checks it can be embedded, writes extras.json, runs the card guard and
+# commits the result. YouTube sometimes refuses GitHub's servers; if most rows
+# come back empty, run `python build/build_extras.py` on your own computer instead.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only look up this many rows (0 = all)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: python -m pip install yt-dlp
+      - name: Look up videos and write extras.json
+        env:
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: python build/build_extras.py --limit "$LIMIT"
+      - name: Check the printed cards
+        run: python build/check_deck.py
+      - name: Commit
+        run: |
+          git config user.name "songdeck-bot"
+          git config user.email "actions@github.com"
+          git add extras.json build/extras.csv
+          git diff --cached --quiet || git commit -m "Build Buckhouse extras"
+          git push

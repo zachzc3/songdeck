@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="./manifest-beta.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Song Deck β">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Song Deck (beta)</title>
+<style>
+  :root{ --bg:#0f1115; --panel:#1a1d24; --line:#2b2f38; --ink:#f0f1f4; --muted:#9aa1ae; --accent:#e0623f; }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;flex-direction:column;min-height:100dvh;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  /* the YouTube iframe has to be a real, on-screen box for mobile Safari to
+     play it — so we render it and lay an opaque cover over the top */
+  :root{ --vw:min(92vw,420px); }
+  #ytbox{position:fixed;left:50%;top:12px;transform:translateX(-50%);
+         width:var(--vw);aspect-ratio:16/9;border-radius:14px;overflow:hidden;z-index:1;background:#000}
+  #ytbox iframe, #ytbox #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #ytcover, #ytshield{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;
+           font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  #ytcover{inset:0;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  #ytshield{left:0;right:0;top:0;height:13%;min-height:30px;background:#000;color:#555}
+  .off{display:none !important}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;
+       width:100%;max-width:520px;margin:0 auto;padding:calc(var(--vw) * 9 / 16 + 30px) 24px 24px}
+  .pill{align-self:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .lenrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .lenrow button{padding:9px 14px;font-size:13px;font-weight:650;border-radius:999px;
+                 border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+  .lenrow button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+         padding:28px 20px;text-align:center;min-height:180px;
+         display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .stage .big{font-size:clamp(2.6rem,14vw,4.2rem);font-weight:800;letter-spacing:-.02em;line-height:1}
+  .stage .answer{font-size:1.35rem;font-weight:700;line-height:1.15}
+  .stage .sub{color:var(--muted);font-size:.95rem}
+  .cd{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800;font-size:2rem}
+  .btns{display:grid;gap:10px}
+  button, a.btn{font:inherit;font-weight:650;border:1px solid var(--line);background:var(--panel);
+         color:var(--ink);border-radius:14px;padding:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+         display:block;text-align:center;text-decoration:none}
+  button:active, a.btn:active{transform:translateY(1px)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#1b0f0b;font-weight:750}
+  a.btn .hint{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .idbox{display:flex;gap:8px}
+  .idbox input{flex:1;font:inherit;background:#12141a;border:1px solid var(--line);color:var(--ink);
+               border-radius:12px;padding:12px;text-transform:lowercase}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+
+  /* ---- beta additions */
+  .moderow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .modetog{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .modetog button{border:0;border-radius:0;padding:8px 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+                  background:transparent;color:var(--muted)}
+  .modetog button.active{background:var(--ink);color:var(--bg)}
+  .newgame{padding:8px 12px;font-size:12px;border-radius:999px;color:var(--muted)}
+  .bonus{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .note{color:var(--accent);font-size:.9rem}
+  .betatag{color:var(--accent);font-weight:700}
+  #scanner{position:fixed;inset:0;z-index:50;background:#000;display:none}
+  #scanner.on{display:block}
+  #scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #scanner .scanframe{position:absolute;left:50%;top:45%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);
+                      border:3px solid rgba(255,255,255,.85);border-radius:22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  #scanner .scanmsg{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 18px);text-align:center;
+                    color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+  #scanner .scancancel{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom) + 24px);
+                       background:rgba(26,29,36,.92);color:#fff;font-size:1.05rem}
+  html.scanning body{overflow:hidden}
+</style>
+</head>
+<body>
+<div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
+
+<main>
+  <div class="moderow" id="moderow"></div>
+  <div class="lenrow" id="lenrow"></div>
+  <div class="stage" id="stage"></div>
+  <div class="btns" id="btns"></div>
+</main>
+<footer><span class="betatag">BETA</span> · <span id="status">loading&hellip;</span></footer>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="./js/store.js"></script>
+<script src="./js/scanner.js"></script>
+<!-- your local-save layer goes in this file; see the README -->
+<script src="./js/local-save.js"></script>
+<script>
+/* Song Deck BETA: Classic + Buckhouse modes and an in-page card scanner.
+ * Classic plays exactly the song on the card, as the live page does.
+ * Buckhouse takes the card's YEAR and plays a random song from that year
+ * (the card's own song or a bonus song from extras.json), without repeats
+ * in a game. The printed QR codes (?s=<card id>) work in both modes. */
+(function(){
+  "use strict";
+  var Store = window.SongDeckStore;
+  var Scanner = window.SongDeckScanner;
+
+  var LENGTHS = [
+    { key:"15",   label:"15s",       secs:15 },
+    { key:"30",   label:"30s",       secs:30 },
+    { key:"60",   label:"1 min",     secs:60 },
+    { key:"full", label:"Full song", secs:null }
+  ];
+  var clipKey = Store.getRaw("sd_cliplen", "30");
+  var showVideo = Store.getRaw("sd_video", "1") !== "0";
+  var mode = Store.mode();
+
+  var DATA = null, EXTRAS = {}, BY_YEAR = {};
+  var player = null, apiReady = false, wantPlay = false;
+  var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
+  var note = "", deadIds = {}, watchdog = null;
+
+  var DEAD_CODES = { 100:1, 101:1, 150:1 }; // removed, or the owner blocks embedding
+
+  window.onYouTubeIframeAPIReady = function(){
+    player = new YT.Player("yt", {
+      width:"100%", height:"100%",
+      playerVars:{ controls:1, modestbranding:1, playsinline:1, rel:0, fs:1 },
+      events:{
+        onReady:function(){ apiReady = true; if(wantPlay){ wantPlay = false; playClip(); } },
+        onStateChange:function(e){
+          if(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) clearWatchdog();
+          if(e.data === YT.PlayerState.ENDED){ stopTimers(); render(); }
+        },
+        onError:function(e){ onVideoError(e && e.data); }
+      }
+    });
+  };
+
+  function currentLen(){
+    for(var i=0;i<LENGTHS.length;i++) if(LENGTHS[i].key === clipKey) return LENGTHS[i];
+    return LENGTHS[1];
+  }
+  function mmss(s){ var m=Math.floor(s/60), r=s%60; return m+":"+(r<10?"0":"")+r; }
+  function fmtNum(n){
+    if(n >= 1e9) return (n / 1e9).toFixed(n >= 10e9 ? 0 : 1) + "B";
+    if(n >= 1e6) return (n / 1e6).toFixed(n >= 100e6 ? 0 : 1) + "M";
+    if(n >= 1e3) return (n / 1e3).toFixed(0) + "K";
+    return "" + n;
+  }
+  function ytWatchUrl(s){
+    return "https://www.youtube.com/watch?v=" + encodeURIComponent(s.yt) + (s.start ? "&t=" + s.start + "s" : "");
+  }
+
+  // ------------------------------------------------------------ playback
+  function playClip(){
+    if(!song || !song.yt) return;
+    stopTimers();
+    if(!apiReady){ wantPlay = true; return; }
+    try{
+      player.loadVideoById({ videoId: song.yt, startSeconds: song.start || 0 });
+      player.playVideo();
+    }catch(e){}
+    Store.emit("play", { songId: song.id, cardId: song.cardId, mode: song.mode });
+    var len = currentLen();
+    clipLeft = len.secs || 0;
+    clipElapsed = 0;
+    cdTimer = setInterval(function(){
+      if(!len.secs){
+        clipElapsed++;
+        var el = document.getElementById("cd");
+        if(el) el.textContent = mmss(clipElapsed);
+        return;
+      }
+      clipLeft--;
+      var el2 = document.getElementById("cd");
+      if(el2) el2.textContent = clipLeft + "s";
+      if(clipLeft <= 0){ stopTimers(); render(); }
+    }, 1000);
+    if(len.secs){
+      clipTimer = setTimeout(function(){ stopTimers(); render(); }, len.secs * 1000);
+    }
+    render();
+  }
+  function stopTimers(){
+    clearWatchdog();
+    if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
+    if(clipTimer){ clearTimeout(clipTimer); clipTimer = null; }
+    try{ if(player && player.pauseVideo) player.pauseVideo(); }catch(e){}
+  }
+  function playing(){ return !!cdTimer; }
+  function clearWatchdog(){ if(watchdog){ clearTimeout(watchdog); watchdog = null; } }
+
+  // YouTube refused this video (removed or embedding blocked)
+  function onVideoError(code){
+    if(!song || !DEAD_CODES[code]) return;
+    deadIds[song.id] = 1;
+    Store.emit("deadvideo", { songId: song.id, code: code });
+    if(song.mode === "buckhouse"){
+      var replacement = pickFromYear(song.year, song.cardId, song.id);
+      if(replacement && !deadIds[replacement.id]){
+        stopTimers();
+        song = replacement; revealed = false;
+        note = "That video wouldn't play, so I picked another song from the same year.";
+        Store.emit("pick", pickDetail(song));
+        playClip();
+        // the phone may refuse to start this one without a tap; fall back to the Play button
+        watchdog = setTimeout(function(){
+          watchdog = null;
+          var st = -1; try{ st = player.getPlayerState(); }catch(e){}
+          if(st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING){
+            stopTimers(); note = "Picked another song from the same year. Tap Play."; render();
+          }
+        }, 2500);
+        return;
+      }
+    }
+    stopTimers();
+    note = "This video won't play here. Try Open in YouTube.";
+    render();
+  }
+
+  // ------------------------------------------------------------ data
+  function fetchJSON(url){
+    return fetch(url, { cache:"no-cache" }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function loadData(){
+    var deck = fetchJSON("./songs.json").then(function(j){ DATA = j; });
+    var extras = fetchJSON("./extras.json").then(function(j){ EXTRAS = (j && j.songs) || {}; }).catch(function(){ EXTRAS = {}; });
+    return Promise.all([deck, extras]).then(function(){
+      indexYears();
+      updateStatus();
+      Store.emit("ready", { cards: Object.keys(DATA.songs || {}).length, extras: Object.keys(EXTRAS).length });
+    }).catch(function(){ document.getElementById("status").textContent = "offline \u2014 data not cached yet"; });
+  }
+  function indexYears(){
+    BY_YEAR = {};
+    function add(id, s){ if(!s || !s.yt || typeof s.year !== "number") return; (BY_YEAR[s.year] = BY_YEAR[s.year] || []).push(id); }
+    Object.keys(DATA.songs || {}).forEach(function(id){ add(id, DATA.songs[id]); });
+    Object.keys(EXTRAS).forEach(function(id){ if(!(DATA.songs || {})[id]) add(id, EXTRAS[id]); });
+  }
+  function updateStatus(){
+    if(!DATA) return;
+    var c = Object.keys(DATA.songs || {}).length, x = Object.keys(EXTRAS).length;
+    document.getElementById("status").textContent = (mode === "buckhouse" ? "Buckhouse" : "Classic") + " \u00b7 " + c + " cards" + (x ? " + " + x + " bonus songs" : "");
+  }
+  function songById(id){
+    if(DATA && DATA.songs && DATA.songs[id]) return DATA.songs[id];
+    return EXTRAS[id] || null;
+  }
+  function cardById(id){
+    if(!DATA || !DATA.songs) return null;
+    id = Scanner.normalizeId(id) || ("" + id).toLowerCase().trim();
+    return DATA.songs[id] ? id : null;
+  }
+  function makeSong(songId, cardId, m){
+    var s = songById(songId);
+    return Object.assign({ id: songId, cardId: cardId, mode: m, bonus: songId !== cardId }, s);
+  }
+  function pickDetail(s){
+    return { mode: s.mode, cardId: s.cardId, songId: s.id, year: s.year, bonus: s.bonus, song: s };
+  }
+
+  // Buckhouse: a random song from the card's year, skipping songs played this game.
+  // When the year runs out, repeats are allowed but never the same song twice in a row.
+  function pickFromYear(year, cardId, avoidId){
+    var pool = (BY_YEAR[year] || []).filter(function(id){ return !deadIds[id]; });
+    if(!pool.length) pool = [cardId];
+    var played = Store.played().ids;
+    var fresh = pool.filter(function(id){ return played.indexOf(id) === -1 && id !== avoidId; });
+    var candidates = fresh;
+    if(!candidates.length){
+      var last = Store.lastPlayed();
+      candidates = pool.filter(function(id){ return id !== last && id !== avoidId; });
+      if(!candidates.length) candidates = pool;
+    }
+    var pick = candidates[Math.floor(Math.random() * candidates.length)];
+    Store.markPlayed(pick);
+    return makeSong(pick, cardId, "buckhouse");
+  }
+
+  function randomSong(){
+    if(!DATA || !DATA.songs) return;
+    var ids = Object.keys(DATA.songs);
+    if(!ids.length) return;
+    var pick = ids[Math.floor(Math.random() * ids.length)];
+    if(ids.length > 1 && song && pick === song.cardId){
+      pick = ids[(ids.indexOf(pick) + 1) % ids.length];
+    }
+    setSong(pick);
+  }
+
+  // every card id comes through here: URL, typed, Random, scanner
+  function setSong(raw){
+    var cardId = cardById(raw);
+    if(!cardId){ alert("No card " + raw + " in this deck"); return; }
+    stopTimers();
+    note = "";
+    if(mode === "buckhouse"){
+      song = pickFromYear(DATA.songs[cardId].year, cardId, song && song.id);
+    }else{
+      song = makeSong(cardId, cardId, "classic");
+    }
+    revealed = false;
+    history.replaceState(null, "", location.pathname); // keep the id out of the address bar
+    Store.emit("pick", pickDetail(song));
+    render();
+  }
+
+  function openScanner(){
+    stopTimers(); render();
+    Scanner.open({
+      accept: function(id){ return !!cardById(id); },
+      onCard: function(id){ setSong(id); }
+    });
+  }
+
+  // ------------------------------------------------------------ render
+  function renderMode(){
+    var row = document.getElementById("moderow");
+    var html = '<div class="modetog">' +
+      '<button data-mode="classic" class="' + (mode === "classic" ? "active" : "") + '">Classic</button>' +
+      '<button data-mode="buckhouse" class="' + (mode === "buckhouse" ? "active" : "") + '">Buckhouse</button></div>';
+    if(mode === "buckhouse"){
+      var n = Store.played().ids.length;
+      html += '<button class="newgame" data-a="newgame">New game' + (n ? " \u00b7 " + n + " played" : "") + '</button>';
+    }
+    row.innerHTML = html;
+  }
+  function renderLen(){
+    var row = document.getElementById("lenrow");
+    row.innerHTML = LENGTHS.map(function(l){
+      return '<button data-len="' + l.key + '" class="' + (l.key === clipKey ? "active" : "") + '">' + l.label + "</button>";
+    }).join("") + '<button data-vid="1" class="' + (showVideo ? "active" : "") + '">&#9654; Video ' + (showVideo ? "on" : "off") + "</button>";
+  }
+  function updateVideoBox(){
+    var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
+    cover.classList.toggle("off", showVideo && !!song);
+    cover.innerHTML = showVideo ? "&#9654; video" : "&#9834; audio only";
+    shield.classList.toggle("off", !(showVideo && song && !revealed));
+  }
+  function render(){
+    updateVideoBox();
+    renderMode();
+    renderLen();
+    var stage = document.getElementById("stage");
+    var btns  = document.getElementById("btns");
+    if(!song){
+      stage.innerHTML =
+        '<div class="sub">' + (mode === "buckhouse"
+          ? "Buckhouse: the card picks the year, the song is a surprise"
+          : "Scan a card, or type its number") + '</div>' +
+        '<div class="idbox"><input id="idInput" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="e.g. s042 or 42">' +
+        '<button id="idGo">Go</button></div>';
+      document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
+      document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
+      btns.innerHTML =
+        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
+        '<button data-a="random">&#127922; Random Card (no cards needed)</button>';
+      return;
+    }
+    var len = currentLen();
+    var isPlaying = playing();
+    var p = [];
+    if(note) p.push('<div class="note">' + esc(note) + '</div>');
+    if(isPlaying)         p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub">playing\u2026</div>');
+    else if(!revealed)    p.push('<div class="sub">tap Play, then guess where it goes on the timeline</div>');
+    if(revealed){
+      p.push('<div class="big">' + (song.year || "\u2014") + '</div>');
+      p.push('<div class="answer">' + esc(song.title) + '</div>');
+      p.push('<div class="sub">' + esc(song.artist) + '</div>');
+      p.push('<div class="sub">' + esc(song.length || "") + (song.genre ? " \u00b7 " + esc(song.genre) : "") + (song.mode === "classic" ? " \u00b7 " + song.id : "") + '</div>');
+      if(song.streams) p.push('<div class="sub">&#127925; ' + fmtNum(song.streams) + ' Spotify streams</div>');
+      if(song.mode === "buckhouse"){
+        p.push('<div class="bonus">Card ' + esc(song.cardId) + ' \u00b7 ' + (song.bonus ? "bonus song" : "the card's own song") + '</div>');
+      }
+    }
+    stage.innerHTML = p.join("");
+
+    var html = [];
+    if(isPlaying) html.push('<button class="primary" data-a="stop">&#9632; Stop</button>');
+    else          html.push('<button class="primary" data-a="play">&#9654; Play ' + len.label + '</button>');
+    html.push('<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">Open in YouTube &#8599;<span class="hint">ad-free if the phone is signed into Premium</span></a>');
+    if(!revealed) html.push('<button data-a="reveal">Flip card</button>');
+    html.push('<div class="row3"><button data-a="replay">Replay</button><button data-a="random">&#127922; Random</button><button data-a="next">Next card</button></div>');
+    html.push('<button data-a="scan">&#128247; Scan next card</button>');
+    btns.innerHTML = html.join("");
+  }
+
+  document.addEventListener("click", function(e){
+    var mb = e.target.closest("button[data-mode]");
+    if(mb){
+      mode = Store.setMode(mb.dataset.mode); // applies from the next card; the current song stays
+      updateStatus();
+      render();
+      return;
+    }
+    var vb = e.target.closest("button[data-vid]");
+    if(vb){
+      showVideo = !showVideo;
+      Store.setRaw("sd_video", showVideo ? "1" : "0");
+      render();
+      return;
+    }
+    var lb = e.target.closest("button[data-len]");
+    if(lb){
+      clipKey = lb.dataset.len;
+      Store.setRaw("sd_cliplen", clipKey);
+      render();
+      return;
+    }
+    var b = e.target.closest("button[data-a]");
+    if(!b) return;
+    switch(b.dataset.a){
+      case "play": case "replay": note = ""; playClip(); break;
+      case "stop": stopTimers(); render(); break;
+      case "reveal": revealed = true; stopTimers(); Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song }); render(); break;
+      case "random": randomSong(); break;
+      case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
+      case "scan": openScanner(); break;
+      case "newgame":
+        if(confirm("Start a new game? Songs already played can come up again.")){ Store.newGame("button"); render(); }
+        break;
+    }
+  });
+
+  function esc(s){ return ("" + (s == null ? "" : s)).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  // The live page's service worker (sw.js) also covers this page; it isn't
+  // registered or changed here so the live Song Deck stays exactly as it is.
+  loadData().then(function(){
+    var q = new URLSearchParams(location.search).get("s");
+    if(q && DATA) setSong(q); else render();
+  });
+})();
+</script>
+</body>
+</html>

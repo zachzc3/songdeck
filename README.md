@@ -1,0 +1,111 @@
+# Song Deck
+
+The phone companion for the Name That Song card game. Each printed card's QR
+code opens this site with `?s=<card id>` (s001 to s963) and plays that song.
+
+- `index.html` is the live page (Classic only). **Untouched by the beta.**
+- `beta.html` is the beta: Classic and Buckhouse modes plus a built-in card scanner.
+
+## The printed cards are locked
+
+`build/card-lock.json` is a snapshot of all 963 cards (id, year, title, artist).
+`build/check_deck.py` runs on every push (`.github/workflows/check-deck.yml`) and
+fails if songs.json drifts from it: a card added, removed or renumbered, or a
+card's year, title or artist changed. A changed YouTube id only warns, so you
+can swap a dead video. The Monday streams job only touches stream numbers, so it
+always passes. Run it yourself with `python build/check_deck.py`.
+
+## Beta: what's in it
+
+| Piece | File |
+| --- | --- |
+| Page (mode toggle, Buckhouse, scanner buttons) | `beta.html` |
+| Saved settings and game events | `js/store.js` |
+| In-page camera scanner | `js/scanner.js` |
+| QR decoder for iPhone (jsQR 1.4.0, Apache-2.0) | `vendor/jsQR.js` |
+| **Your local-save layer** | `js/local-save.js` |
+| Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
+| Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
+
+**Classic** plays exactly the song on the card, the same as the live page.
+
+**Buckhouse** takes the card's year and plays a random song from that year: the
+card's own song or a bonus song from `extras.json`. No repeats within a game;
+once a year runs out it allows repeats but never the same song twice in a row.
+Flip card shows the song that actually played, plus "Card s042 · bonus song"
+(or "the card's own song"). If YouTube refuses a video, Buckhouse picks another
+song from the same year; Classic shows "This video won't play here".
+**New game** clears the played list; it also clears after 8 hours without a pick.
+The mode is saved per phone (`sd_mode`) and applies from the next card.
+
+**Scan card** opens the camera inside the page, so a whole game stays in one tab.
+It reads the full card URL, `s042`, or `42`, and ignores QR codes that aren't
+cards. The camera turns off as soon as it reads a card, on Cancel, and when you
+leave the page. You still tap Play, so the phone never blocks the sound.
+
+## Try the beta on your phone
+
+Open `https://zachzc3.github.io/songdeck/beta.html` (same folder as the live
+page; the camera only works over https, which GitHub Pages gives you).
+
+1. Tap **Scan card**, allow the camera, point it at a card. Tap Play.
+2. Switch to **Buckhouse**, scan the same card a few times: same year, different songs.
+3. A printed card scanned with the phone's own camera still opens the **live** page,
+   as before. The beta only reads cards through its own Scan button (or the number box).
+4. To add the beta to your home screen: Safari Share > Add to Home Screen.
+   On iPhone the home screen app and Safari keep separate settings, so pick the
+   mode in the one you play from.
+
+If Safari asks for the camera every time: aA menu > Website Settings > Camera > Allow.
+
+## Bonus songs (extras.json)
+
+`build/extras.csv` lists the first round: 237 songs so every year from 1960 to
+2025 has at least 15 songs and every earlier year with cards has 6.
+2026 is still short (2 cards); add rows for it when you like.
+Rows marked `check` in the `confidence` column are ones where the year was a
+judgment call (album vs single, or a 2025 song near the edge of what I knew);
+the `note` column says why.
+
+The YouTube ids are **not filled yet**. They come from a real lookup, never a guess:
+
+```
+python -m pip install yt-dlp
+python build/build_extras.py --limit 10   # try 10 first
+python build/build_extras.py              # then the rest
+python build/check_deck.py
+```
+
+The script searches YouTube for each row, prefers official uploads, checks each
+video can be embedded, writes the id and length back into the CSV, and writes
+`extras.json`. You can also run it from GitHub: Actions > Build Buckhouse extras >
+Run workflow (YouTube sometimes refuses GitHub's servers; if most rows come back
+empty, run it on your computer). Listen to a few per decade before you push.
+
+Until extras.json has songs, Buckhouse picks from the cards of that year alone.
+
+## Your local-save layer
+
+Put it in `js/local-save.js`. beta.html loads it after `js/store.js` and before
+the game starts. Listen for game events with `SongDeckStore.on(name, fn)`:
+`pick`, `play`, `reveal`, `newgame`, `mode`, `deadvideo`, `ready` (what each
+sends is listed at the top of `js/store.js`). Read and write with
+`SongDeckStore.getJSON(key, fallback)` / `SongDeckStore.setJSON(key, value)`,
+using your own `sd_` keys. Don't reuse `sd_cliplen`, `sd_video`, `sd_mode` or `sd_played`.
+
+## Moving the beta to the live page (later)
+
+When the beta has passed on your phone:
+
+1. Copy `beta.html` over `index.html`, change its manifest link to
+   `./manifest.webmanifest` and its title back to "Song Deck", and add the
+   `icons` block from `manifest-beta.webmanifest` to `manifest.webmanifest`.
+2. In `sw.js`: bump `CACHE` to `songdeck-v8`; add `./js/store.js`, `./js/scanner.js`,
+   `./js/local-save.js`, `./vendor/jsQR.js` and the three icons to `SHELL`; and treat
+   `extras.json` like `songs.json` (network-first) by changing the check to
+   `url.pathname.endsWith("songs.json") || url.pathname.endsWith("extras.json")`.
+   Register the service worker from the page as index.html does today.
+3. Keep `?s=` reading as it is, so every printed card keeps working.
+
+The beta doesn't touch `sw.js` or register a service worker, so the live page
+stays exactly as it is until you do this.
