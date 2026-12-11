@@ -42,9 +42,9 @@ the scoreboard to fix their points, chips or song length. Menu has Change
 players, Free play (the game stays saved) and End game. The game survives a
 reload (`sd_game`). No typing answers: players judge out loud.
 
-**Light or dark:** the page follows the phone's setting until someone picks Light
-or Dark (on the setup screen, or the Look button at the bottom). Each phone
-remembers its own pick (`sd_theme`). The video box stays hidden until a song is up.
+**Light or dark:** the page follows the phone's setting until someone taps the
+sun / moon switch at the top (on every screen). Each phone remembers its own
+pick (`sd_theme`). The video box stays hidden until a song is up.
 
 **Free play** is the old one-screen DJ page, with no players or scores. A link
 with `?s=` opens straight into free play on that card.
