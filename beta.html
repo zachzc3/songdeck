@@ -145,6 +145,22 @@
           padding:env(safe-area-inset-top) 14px 0;height:calc(env(safe-area-inset-top) + 46px);
           display:flex;align-items:center;justify-content:space-between}
   #topbar .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  #topbar .tbleft{display:flex;align-items:center;gap:10px}
+  #homebtn{width:38px;height:36px;padding:0;border-radius:999px;font-size:18px;display:flex;align-items:center;justify-content:center}
+  /* video cover: the player's color, their icon and the timer */
+  #ytcover .cov{display:flex;flex-direction:column;align-items:center;gap:2px;text-transform:none;letter-spacing:0}
+  #ytcover .covicon{font-size:40px;line-height:1}
+  #ytcover .covcd{font-size:32px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  #ytcover .covsub{font-size:13px;font-weight:600;color:var(--muted)}
+  #ytcover.tinted{border:0}
+  #ytcover.tinted .covcd, #ytcover.tinted .covsub{color:#111}
+  #ytcover.tinted .covsub{opacity:.7}
+  /* home page */
+  .modecard{display:flex;gap:12px;align-items:center;text-align:left;padding:14px}
+  .modecard .micon{font-size:30px;flex:none}
+  .modecard .mname{display:block;font-weight:800;font-size:1.1rem}
+  .modecard .mdesc{display:block;color:var(--muted);font-size:.9rem;font-weight:500}
+  .homerow{justify-content:flex-start}
   #themebtn{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
   #themebtn span{width:32px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
   :root[data-theme=light] #themebtn span[data-t=light],
@@ -160,7 +176,7 @@
 </style>
 </head>
 <body>
-<div id="topbar"><span class="brand">Song Deck <span class="betatag">β</span></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
+<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand">Song Deck <span class="betatag">β</span></span></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -201,10 +217,15 @@
   var ICONS  = ["🎸","🎤","🎹","🥁","🎷","🎺","🎻","🎧","🪕","📻","💿","🎼"];
   // Chip rules: a chip for the title, a chip for the artist, 7 chips trade for a point,
   // 3 chips to steal a card. Points = cards placed right on the timeline.
+  // Game modes on the home page. Add a new mode here (and teach setSong how to pick for it).
+  var MODES = [
+    { key:"classic",   name:"Classic",   icon:"🎴", desc:"Each card plays its own song." },
+    { key:"buckhouse", name:"Buckhouse", icon:"🎲", desc:"The card only picks the year. The song is a surprise from that year." }
+  ];
   var CHIPS_PER_POINT = 7, STEAL_COST = 3, MAX_PLAYERS = 8;
 
   var clipKey = Store.getRaw("sd_cliplen", "30");
-  var showVideo = Store.getRaw("sd_video", "1") !== "0";
+  var peek = false;          // "Peek at video" for the current song only (the cover is the default)
   var mode = Store.mode();
 
   var DATA = null, EXTRAS = {}, BY_YEAR = {};
@@ -212,7 +233,7 @@
   var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
   var note = "", deadIds = {}, watchdog = null;
 
-  var view = "free";         // "setup" | "game" | "free"
+  var view = "home";         // "home" | "setup" | "game" | "free"
   var game = Store.getJSON("sd_game", null);   // the game in progress, if any
   var draft = null;          // setup screen state
   var judge = null;          // { year, title, artist, steal } for the current turn
@@ -303,11 +324,15 @@
         clipElapsed++;
         var el = document.getElementById("cd");
         if(el) el.textContent = mmss(clipElapsed);
+        var ce = document.getElementById("covercd");
+        if(ce) ce.textContent = mmss(clipElapsed);
         return;
       }
       clipLeft--;
       var el2 = document.getElementById("cd");
       if(el2) el2.textContent = clipLeft + "s";
+      var ce2 = document.getElementById("covercd");
+      if(ce2) ce2.textContent = clipLeft + "s";
       if(clipLeft <= 0){ stopTimers(); render(); }
     }, 1000);
     if(len.secs){
@@ -422,7 +447,7 @@
     note = "";
     if(mode === "buckhouse") song = pickFromYear(DATA.songs[cardId].year, cardId, song && song.id);
     else                     song = makeSong(cardId, cardId, "classic");
-    revealed = false;
+    revealed = false; peek = false;
     judge = { year:false, title:false, artist:false, steal:null };
     history.replaceState(null, "", location.pathname);
     Store.emit("pick", pickDetail(song));
@@ -540,27 +565,40 @@
     stopTimers();
     Store.emit("game:end", { winner: null, game: game, ended: true });
     game = null; Store.setJSON("sd_game", null); song = null;
-    startSetup(false);
+    goHome();
   }
 
   // ------------------------------------------------------------ render: shared
+  // The video stays under a solid cover while you guess (the sound still plays).
+  // Flip card lifts it; "Peek at video" lifts it early for this song only.
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
-    cover.classList.toggle("off", showVideo && !!song);
-    cover.innerHTML = showVideo ? "&#9654; video" : "&#9834; audio only";
-    shield.classList.toggle("off", !(showVideo && song && !revealed));
+    var covered = !!song && !revealed && !peek;
+    cover.classList.toggle("off", !covered);
+    if(covered){
+      var p = currentPlayer(), len = currentLen();
+      var t = playing() ? (len.secs ? clipLeft + "s" : mmss(clipElapsed)) : (len.secs ? len.label : "Full song");
+      cover.style.background = p ? p.color : "";
+      cover.classList.toggle("tinted", !!p);
+      cover.innerHTML = '<div class="cov"><div class="covicon">' + (p ? p.icon : "&#9834;") + '</div>' +
+        '<div class="covcd" id="covercd">' + t + '</div>' +
+        '<div class="covsub">' + (playing() ? "listen…" : "tap Play") + '</div></div>';
+    }
+    shield.classList.toggle("off", !(song && !revealed && peek));
     document.documentElement.classList.toggle("noytbox", !song);
   }
   function render(){
     updateVideoBox();
     var stage = document.getElementById("stage");
-    stage.classList.toggle("form", view === "setup");
+    stage.classList.toggle("form", view === "setup" || view === "home");
+    if(view === "home") return renderHome();
     if(view === "setup") return renderSetup();
     if(view === "game" && game) return game.over ? renderWinner() : renderGame();
     return renderFree();
   }
   function videoButton(){
-    return '<button data-vid="1" class="' + (showVideo ? "active" : "") + '">&#9654; Video ' + (showVideo ? "on" : "off") + "</button>";
+    if(revealed) return "";
+    return '<button data-vid="1" class="' + (peek ? "active" : "") + '">' + (peek ? "Cover video" : "&#128065; Peek at video") + "</button>";
   }
   function songStageParts(){
     var len = currentLen(), p = [];
@@ -583,6 +621,33 @@
                      : '<button class="primary" data-a="play">&#9654; Play ' + len.label + '</button>');
     h.push('<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">Open in YouTube &#8599;<span class="hint">ad-free if the phone is signed into Premium</span></a>');
     return h;
+  }
+
+  // ------------------------------------------------------------ render: home
+  function goHome(){
+    stopTimers(); song = null; note = ""; draft = null; peek = false;
+    view = "home"; closeSheet(); render();
+  }
+  function renderHome(){
+    document.getElementById("moderow").innerHTML = '<div class="pill">Home</div>';
+    document.getElementById("lenrow").innerHTML = "";
+    var h = [], live = game && !game.over;
+    if(live){
+      h.push('<div class="fld"><label>Game in progress</label>' +
+        '<div class="sub">' + (game.mode === "buckhouse" ? "Buckhouse" : "Classic") + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
+        game.players.map(function(p){
+          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips</div>';
+        }).join("") +
+        '<button class="primary" data-a="resume">Resume game</button></div>');
+    }
+    h.push('<div class="fld"><label>' + (live ? "Or start a new game" : "New game") + '</label>' +
+      MODES.map(function(m){
+        return '<button class="modecard" data-newmode="' + m.key + '"><span class="micon">' + m.icon + '</span>' +
+               '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
+      }).join("") +
+      (live ? '<div class="sub">The game in progress stays saved until you press Go on a new one.</div>' : "") + '</div>');
+    document.getElementById("stage").innerHTML = h.join("");
+    document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
 
   // ------------------------------------------------------------ render: setup
@@ -780,6 +845,7 @@
     document.getElementById("sheet").innerHTML =
       '<div class="sheet" data-a="closesheet"><div class="inner">' +
       '<button data-m="edit">Change players or settings</button>' +
+      '<button data-m="restart">Restart with the same players</button>' +
       '<button data-m="free">Free play (game stays saved)</button>' +
       '<button data-m="end">End game</button>' +
       '<button class="primary" data-m="close">Back to the game</button></div></div>';
@@ -791,6 +857,10 @@
       if(m === "edit") startSetup(true);
       else if(m === "free"){ stopTimers(); song = null; view = "free"; render(); }
       else if(m === "end") endGame();
+      else if(m === "restart"){
+        if(confirm("Restart with the same players? Points and chips go back to zero.")){ stopTimers(); song = null; rematch(); }
+        else render();
+      }
       else render();
     };
   }
@@ -810,9 +880,10 @@
     }
     var mb = t.closest("button[data-mode]");
     if(mb){ mode = Store.setMode(mb.dataset.mode); updateStatus(); render(); return; }
-    if(t.closest("button[data-vid]")){
-      showVideo = !showVideo; Store.setRaw("sd_video", showVideo ? "1" : "0"); render(); return;
-    }
+    if(t.closest("#homebtn")){ goHome(); return; }
+    var nm = t.closest("button[data-newmode]");
+    if(nm){ startSetup(false); draft.mode = nm.dataset.newmode; render(); return; }
+    if(t.closest("button[data-vid]")){ peek = !peek; render(); return; }
     var lb = t.closest("button[data-len]");
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
 
@@ -875,6 +946,7 @@
       case "go": startGame(); break;
       case "freeplay": readDraftNames(); view = "free"; song = null; render(); break;
       case "backtogame": view = "game"; draft = null; render(); break;
+      case "resume": view = "game"; draft = null; mode = Store.setMode(game.mode); updateStatus(); render(); break;
       case "setup":
         if(game && !game.over && view === "free"){ stopTimers(); song = null; view = "game"; render(); }
         else startSetup(!!game);
@@ -887,12 +959,12 @@
   });
 
   // Start: a card in the address (?s=) goes straight to free play with that card;
-  // otherwise resume a saved game, or open the game setup.
+  // otherwise resume a saved game, or open the home page.
   loadData().then(function(){
     var q = new URLSearchParams(location.search).get("s");
     if(q && DATA){ view = "free"; setSong(q); return; }
     if(game && !game.over){ view = "game"; mode = Store.setMode(game.mode); updateStatus(); render(); }
-    else startSetup(!!game);
+    else goHome();
   });
 })();
 </script>

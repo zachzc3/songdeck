@@ -5,7 +5,8 @@
  *
  * Keys (shared with the live page, so old settings carry over):
  *   sd_cliplen   clip length ("15" | "30" | "60" | "full")      existing
- *   sd_video     "1" video on, "0" audio only                   existing
+ *   sd_video     "1" video on, "0" audio only                   existing (the beta no longer
+ *                uses it: the video is covered until Flip card, with a per-song Peek)
  *   sd_mode      "classic" | "buckhouse"                         new
  *   sd_played    { ids: [song ids played this game], last: ms }  new (Buckhouse no-repeat list)
  *   sd_game      the game in progress (players, scores, turn); see below      new

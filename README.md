@@ -27,7 +27,17 @@ always passes. Run it yourself with `python build/check_deck.py`.
 | Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
 | Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
 
-**Game setup** is the first screen. Pick Classic or Buckhouse, a default song
+**Home page** is the first screen (unless a game is in progress, which reopens
+where it was). It lists the game modes (Classic, Buckhouse; add more in `MODES`
+in beta.html), Resume game when one is going, and Free play. The house button in
+the top bar goes home from any screen without losing the game. Menu has
+Restart with the same players (scores back to zero, after a confirm).
+
+**The video is covered** while a song plays: a card in the player's color with
+their icon and the timer, so nobody sees the title. Flip card lifts it. Peek at
+video lifts it early for that song only.
+
+**Game setup** comes after picking a mode. Pick Classic or Buckhouse, a default song
 length (starts at 1 min), and points to win (5, 8, 10, 15 or 20). Add up to 8
 players, each with a name, a color, a music icon and a song length: Default,
 15s, 30s, 1 min, Full song, or Custom (any number of seconds, 5 to 600). Press Go.
