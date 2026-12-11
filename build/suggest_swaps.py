@@ -87,6 +87,8 @@ def find_replacement(ydl, title, artist, old_yt, country):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--max-minutes", type=float, default=0,
+                    help="stop after this long and save what's found (run again to continue)")
     ap.add_argument("--include-unknown", action="store_true",
                     help="also look for swaps for videos the check couldn't decide on")
     args = ap.parse_args()
@@ -106,7 +108,14 @@ def main():
 
     rows = dict(existing)
     done = found = 0
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True}
+    # flat search results (id, title, channel, duration) are enough to rank;
+    # each candidate is then checked with the same embed check as the report
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "extract_flat": "in_playlist",
+            "socket_timeout": 20}
+    deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
+    stopped_early = False
+    # cards never looked up come first, then retries of ones with no pick yet
+    todo.sort(key=lambda r: bool(existing.get(r["id"]) and existing[r["id"]].get("old_yt") == r["yt"]))
     with yt_dlp.YoutubeDL(opts) as ydl:
         for r in todo:
             old = existing.get(r["id"])
@@ -114,6 +123,9 @@ def main():
             if old and old.get("old_yt") == r["yt"] and old.get("new_yt"):
                 continue
             if args.limit and done >= args.limit:
+                break
+            if deadline and time.time() > deadline:
+                stopped_early = True
                 break
             done += 1
             print(f"  {r['id']} {r['title']} - {r['artist']} ({r['status']})")
@@ -131,13 +143,18 @@ def main():
             else:
                 print("    -> no playable upload found; left blank for a hand pick")
             rows[r["id"]] = row
+            if done % 10 == 0:
+                save(list(rows.values()))   # keep progress if the run is cut short
 
     # drop proposals for cards that now play fine (fixed already, or the video came back)
     still_bad = {r["id"] for r in report["results"] if r["status"] in BLOCKED | {"unknown"}}
-    if not report.get("partial"):
+    if not report.get("partial") and not stopped_early:
         rows = {k: v for k, v in rows.items() if k in still_bad or (v.get("apply") or "").lower() == "done"}
     save(list(rows.values()))
     print(f"\nLooked for {done} swaps, found {found}. Proposals are in build/video-swaps.csv.")
+    if stopped_early:
+        left = sum(1 for r in todo if not (rows.get(r["id"]) or {}).get("old_yt") == r["yt"])
+        print(f"Stopped at the time limit; {left} still to look up. Run it again to continue.")
 
 
 if __name__ == "__main__":
