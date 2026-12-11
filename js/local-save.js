@@ -13,11 +13,18 @@
  *   SongDeckStore.on("reveal",  function(d){ ... });  // Flip card (d.song has year, title, artist)
  *   SongDeckStore.on("newgame", function(d){ ... });  // New game, or reset after 8 idle hours
  *   SongDeckStore.on("mode",    function(d){ ... });  // Classic / Buckhouse switched
+ *   SongDeckStore.on("game:start", function(d){ ... }); // d.game: players, mode, target
+ *   SongDeckStore.on("turn",    function(d){ ... });  // d.player's turn, d.round
+ *   SongDeckStore.on("score",   function(d){ ... });  // d.player, d.field, d.delta, d.reason
+ *   SongDeckStore.on("game:end", function(d){ ... }); // d.winner (null if ended early), d.game
+ *
+ * The game in progress already survives a reload (sd_game). Your layer is the
+ * place for anything beyond that: game history, player profiles, all-time stats.
  *
  * For reading and writing, use SongDeckStore.getJSON(key, fallback) and
  * SongDeckStore.setJSON(key, value) (localStorage, errors swallowed).
  * Pick your own key names starting with "sd_" so they sit with the others,
- * and don't reuse sd_cliplen, sd_video, sd_mode or sd_played.
+ * and don't reuse sd_cliplen, sd_video, sd_mode, sd_played or sd_game.
  *
  * On iPhone, the home screen app and Safari keep separate storage, so a save
  * made in one won't show in the other.

@@ -8,6 +8,7 @@
  *   sd_video     "1" video on, "0" audio only                   existing
  *   sd_mode      "classic" | "buckhouse"                         new
  *   sd_played    { ids: [song ids played this game], last: ms }  new (Buckhouse no-repeat list)
+ *   sd_game      the game in progress (players, scores, turn); see below      new
  *
  * Events: the page calls SongDeckStore.emit(name, detail) at key moments, and
  * anything can listen with SongDeckStore.on(name, fn). Your local-save layer
@@ -19,6 +20,17 @@
  *   "reveal"   { songId, cardId, mode, song }          Flip card pressed
  *   "newgame"  { reason: "button" | "idle" }           played list cleared
  *   "deadvideo"{ songId, code }                        YouTube refused a video
+ *   "game:start" { game }                              Go pressed, or a rematch
+ *   "turn"     { player, round, game }                 a player's turn begins
+ *   "score"    { player, field: "points"|"chips", delta, reason, game }
+ *              reason: "year" | "title" | "artist" | "steal" | "edit"
+ *   "game:end" { winner, game, ended? }                someone reached the target, or End game
+ * pick / play / reveal also carry { player } during a game (null in free play).
+ *
+ * The game itself is saved under sd_game:
+ *   { mode, clip, target, turn, round, over, winner, started,
+ *     players: [{ id, name, color, icon, clip, points, chips, turns }],
+ *     log: [{ at, player, card, song, year, title, artist, stolenBy }] }   (last 300 turns)
  */
 (function(){
   "use strict";

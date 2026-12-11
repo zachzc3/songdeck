@@ -27,6 +27,24 @@ always passes. Run it yourself with `python build/check_deck.py`.
 | Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
 | Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
 
+**Game setup** is the first screen. Pick Classic or Buckhouse, a song length for
+everyone, and points to win (5, 8, 10, 15 or 20). Add up to 8 players, each with
+a name, a color, a music icon and their own song length if they want one
+(15s hard, 30s medium, 1 min easy, full song chill). Press Go.
+
+**Turns:** the screen says "Kai's turn" in Kai's color. Scan a card (or Random,
+or type a number), Play plays Kai's length, Flip card shows the answer. Then tap
+what Kai got: placed it right on the timeline (+1 point), title (+1 chip),
+artist (+1 chip), or "Stolen?" if another player pays 3 chips to take the
+point. 7 chips turn into a point at the end of each turn. Next passes to the next
+player; the first to the target wins, with a Rematch button. Tap any player on
+the scoreboard to fix their points, chips or song length. Menu has Change
+players, Free play (the game stays saved) and End game. The game survives a
+reload (`sd_game`). No typing answers: players judge out loud.
+
+**Free play** is the old one-screen DJ page, with no players or scores. A link
+with `?s=` opens straight into free play on that card.
+
 **Classic** plays exactly the song on the card, the same as the live page.
 
 **Buckhouse** takes the card's year and plays a random song from that year: the
@@ -48,8 +66,9 @@ leave the page. You still tap Play, so the phone never blocks the sound.
 Open `https://zachzc3.github.io/songdeck/beta.html` (same folder as the live
 page; the camera only works over https, which GitHub Pages gives you).
 
-1. Tap **Scan card**, allow the camera, point it at a card. Tap Play.
-2. Switch to **Buckhouse**, scan the same card a few times: same year, different songs.
+1. Set up two players and press Go. On the turn screen tap **Scan card**, allow
+   the camera, point it at a card. Tap Play, then Flip card and score it.
+2. Try a Buckhouse game and scan the same card a few times: same year, different songs.
 3. A printed card scanned with the phone's own camera still opens the **live** page,
    as before. The beta only reads cards through its own Scan button (or the number box).
 4. To add the beta to your home screen: Safari Share > Add to Home Screen.
@@ -91,7 +110,8 @@ the game starts. Listen for game events with `SongDeckStore.on(name, fn)`:
 `pick`, `play`, `reveal`, `newgame`, `mode`, `deadvideo`, `ready` (what each
 sends is listed at the top of `js/store.js`). Read and write with
 `SongDeckStore.getJSON(key, fallback)` / `SongDeckStore.setJSON(key, value)`,
-using your own `sd_` keys. Don't reuse `sd_cliplen`, `sd_video`, `sd_mode` or `sd_played`.
+using your own `sd_` keys. Don't reuse `sd_cliplen`, `sd_video`, `sd_mode`,
+`sd_played` or `sd_game`. Game events: `game:start`, `turn`, `score`, `game:end`.
 
 ## Moving the beta to the live page (later)
 
