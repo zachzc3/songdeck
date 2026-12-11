@@ -152,6 +152,12 @@ the US. The page then can only offer Open in YouTube.
    video id changes, and the card guard runs before it commits. Card numbers,
    titles, artists and years never change, so the printed cards keep working.
 
+How sure it is: "removed" and "owner turned off playing on other sites" come from
+YouTube's own embed check and are reliable. From GitHub's servers YouTube's player
+won't say whether a public video is age-restricted or region-blocked, so those
+videos show as *unverified* (public and allowed on other sites) rather than blocked.
+The replacement search stops after 35 minutes and the next run carries on.
+
 Locally: `python build/check_videos.py`, `python build/suggest_swaps.py` (needs
 `pip install yt-dlp`), `python build/apply_swaps.py`.
 
