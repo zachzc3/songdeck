@@ -239,3 +239,13 @@ game (`sd_game`); best scores are kept on the phone in `sd_solo_best`.
 - Chips and steals are off in solo.
 
 The page before solo is commit `05a02e3`'s `index.html` if it ever needs to go back.
+
+### Solo Timeline (live Dec 11)
+
+The first solo tile is **Timeline**: the real Track Record game on the screen. You start
+with one song in your row; each new song you hear, you tap where it goes by release
+year, oldest at the top. Right spot keeps the song in your row and counts toward your
+score out of 10. Two songs from the same year count as right either way round (the
+card's printed year decides). It only shows in solo, not in the group game list.
+
+The page before solo Timeline is commit `3c101f4`'s `index.html` if it ever needs to go back.
