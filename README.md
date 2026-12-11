@@ -267,3 +267,22 @@ Bests are kept per game and round in `sd_solo_best`. The old 10-song keys (`stre
 The page before this change is commit `ae18d9b`'s `index.html` if it ever needs to go back.
 
 Custom round sizes were added after commit `033ad35`; that commit's `index.html` is the page without them.
+
+### Billboard mode (test page only, Dec 11)
+
+`test.html` has a **Billboard** mode, for party and solo. It plays like Streams, but
+your row is sorted by how high each song got on the Billboard Hot 100:
+
+1. Best peak at the top (#1 beats #2).
+2. Same peak: more weeks at that peak ranks higher.
+3. Still tied: more weeks on the chart ranks higher. A full tie fits either side.
+
+The numbers are in `charts.json`, built by `build/build_charts.py` from the Hot 100
+data in the `music-through-the-decades` folder of zachzc3.github.io (read only; that
+repo isn't changed). 819 of the 963 cards have a chart run. Songs that never made the
+Hot 100, and songs released before it began on 4 Aug 1958, are left out of Billboard
+mode (it won't deal them, and scanning one asks for a different card).
+
+The test page saves its own game, mode and solo bests (`sd_game_test`, `sd_mode_test`,
+`sd_solo_best_test`), so it never touches a game on the main page. Nothing on
+`index.html` changed.
