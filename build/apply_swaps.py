@@ -77,7 +77,7 @@ def main():
             continue
         if not args.no_check:
             status, detail = check_video(new)
-            if status != "ok":
+            if status not in ("ok", "unverified"):
                 print(f"  {sid}: new video {new} doesn't play on the page ({status} {detail}), skipped")
                 skipped += 1
                 continue

@@ -78,7 +78,7 @@ def find_replacement(ydl, title, artist, old_yt, country):
             if e.get("playable_in_embed") is False or (e.get("age_limit") or 0) >= 18:
                 continue
             status, _ = check_video(e["id"], country)
-            if status == "ok":
+            if status in ("ok", "unverified"):   # public and embeddable per oEmbed
                 return e
             time.sleep(0.5)
     return None
