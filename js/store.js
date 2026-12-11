@@ -32,6 +32,7 @@
  * The game itself is saved under sd_game:
  *   { mode, clip, target, turn, round, over, winner, started,
  *     players: [{ id, name, color, icon, clip, points, chips, turns }],
+ *     (a player's clip is null = use the game default, "15"|"30"|"60"|"full", or "c<secs>" for custom)
  *     log: [{ at, player, card, song, year, title, artist, stolenBy }] }   (last 300 turns)
  */
 (function(){

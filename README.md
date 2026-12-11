@@ -27,10 +27,10 @@ always passes. Run it yourself with `python build/check_deck.py`.
 | Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
 | Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
 
-**Game setup** is the first screen. Pick Classic or Buckhouse, a song length for
-everyone, and points to win (5, 8, 10, 15 or 20). Add up to 8 players, each with
-a name, a color, a music icon and their own song length if they want one
-(15s hard, 30s medium, 1 min easy, full song chill). Press Go.
+**Game setup** is the first screen. Pick Classic or Buckhouse, a default song
+length (starts at 1 min), and points to win (5, 8, 10, 15 or 20). Add up to 8
+players, each with a name, a color, a music icon and a song length: Default,
+15s, 30s, 1 min, Full song, or Custom (any number of seconds, 5 to 600). Press Go.
 
 **Turns:** the screen says "Kai's turn" in Kai's color. Scan a card (or Random,
 or type a number), Play plays Kai's length, Flip card shows the answer. Then tap

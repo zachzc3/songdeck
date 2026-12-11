@@ -94,7 +94,7 @@
   .newgame{padding:8px 12px;font-size:12px;border-radius:999px;color:var(--muted)}
   .bonus{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
   .note{color:var(--accent-text);font-size:.9rem}
-  .betatag{color:var(--accent-text);font-weight:700}
+  .betatag{text-transform:none;color:var(--accent-text);font-weight:700}
   #scanner{position:fixed;inset:0;z-index:50;background:#000;display:none}
   #scanner.on{display:block}
   #scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -192,10 +192,10 @@
   var Scanner = window.SongDeckScanner;
 
   var LENGTHS = [
-    { key:"15",   label:"15s",       secs:15,   level:"Hard" },
-    { key:"30",   label:"30s",       secs:30,   level:"Medium" },
-    { key:"60",   label:"1 min",     secs:60,   level:"Easy" },
-    { key:"full", label:"Full song", secs:null, level:"Chill" }
+    { key:"15",   label:"15s",       secs:15 },
+    { key:"30",   label:"30s",       secs:30 },
+    { key:"60",   label:"1 min",     secs:60 },
+    { key:"full", label:"Full song", secs:null }
   ];
   var COLORS = ["#e0623f","#3fa7e0","#6cc24a","#c86bd9","#f2c230","#e04f7a","#2fc4b2","#f0f1f4"];
   var ICONS  = ["🎸","🎤","🎹","🥁","🎷","🎺","🎻","🎧","🪕","📻","💿","🎼"];
@@ -237,7 +237,29 @@
   // ------------------------------------------------------------ helpers
   function lenByKey(k){
     for(var i=0;i<LENGTHS.length;i++) if(LENGTHS[i].key === k) return LENGTHS[i];
+    var m = /^c(\d+)$/.exec(k || "");           // a player's custom length, e.g. "c45"
+    if(m) return { key:k, label:secsLabel(+m[1]), secs:+m[1] };
     return LENGTHS[1];
+  }
+  function secsLabel(n){
+    if(n < 60) return n + "s";
+    return n % 60 ? Math.floor(n / 60) + "m " + (n % 60) + "s" : (n / 60) + " min";
+  }
+  var CUSTOM_MIN = 5, CUSTOM_MAX = 600;
+  // per-player length choices: Default, the four lengths, Custom (asks for seconds)
+  function playerLenSeg(name, clip){
+    var custom = /^c\d+$/.test(clip || "");
+    var items = [{ v:"", t:"Default" }].concat(LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }));
+    items.push({ v:"custom", t: custom ? "Custom · " + lenByKey(clip).label : "Custom" });
+    return seg(name, items, custom ? "custom" : (clip || ""));
+  }
+  function askCustomSecs(who, clip){
+    var cur = /^c(\d+)$/.exec(clip || "");
+    var v = prompt("Seconds of song for " + who + " (" + CUSTOM_MIN + " to " + CUSTOM_MAX + ")", cur ? cur[1] : "45");
+    if(v === null) return undefined;             // cancelled: keep what they had
+    var n = Math.round(+String(v).replace(/[^0-9.]/g, ""));
+    if(!n || n < CUSTOM_MIN || n > CUSTOM_MAX){ alert("Pick a number from " + CUSTOM_MIN + " to " + CUSTOM_MAX + " seconds."); return undefined; }
+    return "c" + n;
   }
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
   function currentLen(){
@@ -426,7 +448,7 @@
       draft = { mode: game.mode, clip: game.clip, target: game.target,
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: mode, clip: clipKey, target: 10, players: [] };
+      draft = { mode: mode, clip: "60", target: 10, players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -575,7 +597,7 @@
     var d = draft, h = [];
     h.push('<div class="fld"><label>Mode</label>' + seg("mode", [{v:"classic",t:"Classic"},{v:"buckhouse",t:"Buckhouse"}], d.mode) +
            '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." : "Each card plays its own song.") + '</div></div>');
-    h.push('<div class="fld"><label>Song length (everyone)</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
+    h.push('<div class="fld"><label>Default song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) + '</div>');
     h.push('<div class="fld"><label>Players</label>');
     d.players.forEach(function(p, i){
@@ -592,7 +614,7 @@
           return '<button data-icon="' + i + '" data-v="' + ic + '" class="' + (p.icon === ic ? "active" : "") + '">' + ic + '</button>';
         }).join("") + '</div>' +
         '<div class="fld"><span class="lbl">Song length for ' + esc(p.name || ("Player " + (i + 1))) + '</span>' +
-          seg("pclip" + i, [{ v:"", t:"Same as everyone" }].concat(LENGTHS.map(function(l){ return { v:l.key, t:l.label + " · " + l.level }; })), p.clip || "") +
+          playerLenSeg("pclip" + i, p.clip) +
         '</div></div>');
     });
     h.push('</div>');
@@ -729,7 +751,7 @@
         '<div class="stepper"><span class="lbl">Points</span><button data-sc="points" data-d="-1">−</button><span class="v">' + p.points + '</span><button data-sc="points" data-d="1">+</button></div>' +
         '<div class="stepper"><span class="lbl">Chips</span><button data-sc="chips" data-d="-1">−</button><span class="v">' + p.chips + '</span><button data-sc="chips" data-d="1">+</button></div>' +
         '<div class="fld"><span class="lbl">Song length</span>' +
-          seg("eclip", [{ v:"", t:"Same as everyone" }].concat(LENGTHS.map(function(l){ return { v:l.key, t:l.label }; })), p.clip || "") + '</div>' +
+          playerLenSeg("eclip", p.clip) + '</div>' +
         '<button class="primary" data-a="closesheet">Done</button></div></div>';
     }
     draw();
@@ -740,7 +762,12 @@
         changeScore(p, b.dataset.sc, +b.dataset.d, "edit");
         saveGame(); draw(); return;
       }
-      if(t.closest("[data-set=eclip]")){ p.clip = t.closest("[data-set]").dataset.v || null; saveGame(); draw(); return; }
+      if(t.closest("[data-set=eclip]")){
+        var ev = t.closest("[data-set]").dataset.v;
+        if(ev === "custom"){ var c = askCustomSecs(p.name, p.clip); if(c) p.clip = c; }
+        else p.clip = ev || null;
+        saveGame(); draw(); return;
+      }
       if(t.dataset.a === "closesheet" || t.closest("button[data-a=closesheet]")){
         closeSheet(); document.getElementById("sheet").onclick = null;
         var w = winnerIfAny();
@@ -797,7 +824,11 @@
       if(k === "mode") draft.mode = v;
       else if(k === "clip") draft.clip = v;
       else if(k === "target") draft.target = +v;
-      else if(k.indexOf("pclip") === 0) draft.players[+k.slice(5)].clip = v || null;
+      else if(k.indexOf("pclip") === 0){
+        var dp = draft.players[+k.slice(5)];
+        if(v === "custom"){ var cc = askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip); if(cc) dp.clip = cc; }
+        else dp.clip = v || null;
+      }
       render(); return;
     }
     var cb = t.closest("button[data-color]");
