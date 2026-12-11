@@ -172,3 +172,20 @@ the QR addresses didn't change.
 - `sw.js` (cache `songdeck-v8`) is network-first: phones get the newest page when
   they're online and use the saved copy offline. A phone that had the old page
   saved may show it once more; the next open shows Track Record.
+
+## Test page: Streams mode (Dec 11)
+
+`test.html` is a copy of the main page with a third mode, **Streams**, to try on a
+phone before it goes live. It keeps its own saved game (`sd_game_test`) and mode
+(`sd_mode_test`), registers no service worker, and never touches the main page's game.
+
+- Everyone starts with one face-up song in their row, sorted by all-time Spotify streams.
+- On your turn, play the song, tap the gap in your row where you think it goes,
+  then **Lock it in and flip**. Right spot: +1 point and the song joins your row.
+  Wrong: the row shows where it really goes, and another player can spend 3 chips
+  to take the point and the song.
+- Title and artist still earn a chip each; 7 chips trade for a point.
+- Stream numbers show 3 significant figures (1.02B, 845M) so close songs don't look equal.
+
+To make it live, copy the Streams changes from `test.html` into `index.html`
+(drop the test-only storage keys and the "test" tag), then delete `test.html`.
