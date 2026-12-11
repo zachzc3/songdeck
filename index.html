@@ -435,7 +435,15 @@
     });
   }
   function soloRight(){ return soloResults().filter(function(r){ return r.ok; }).length; }
-  var SOLO_COUNTS = [5, 10, 20], SOLO_CAP = 100;   // a race stops at 100 songs whatever happens
+  var SOLO_COUNTS = [5, 10, 20], SOLO_MAX = 100;   // Custom lets you type any round from 1 to 100
+  function soloCap(){ return Math.max(100, soloN() * 5); }   // a race stops here whatever happens
+  function askRoundN(kind, cur){
+    var v = prompt(kind === "race" ? "Race to how many right? (1 to " + SOLO_MAX + ")" : "How many songs? (1 to " + SOLO_MAX + ")", cur || 25);
+    if(v === null) return undefined;
+    var n = Math.round(+String(v).replace(/[^0-9.]/g, ""));
+    if(!n || n < 1 || n > SOLO_MAX){ alert("Pick a number from 1 to " + SOLO_MAX + "."); return undefined; }
+    return n;
+  }
   function soloN(){ return game && game.solo ? +(game.solo.of || SOLO_OF) : SOLO_OF; }
   function soloRace(){ return isSolo() && game.solo.kind === "race"; }
   // best-score keys: "streams", "closest:2" are the old 10-song bests; other rounds add "|songs:5" or "|race:10"
@@ -444,7 +452,7 @@
   function soloKey(){ return modeKey(game.mode, soloTol()) + roundKey(game.solo.kind, soloN()); }
   function soloDone(){
     var played = game.players[0].turns;
-    return soloRace() ? (soloRight() >= soloN() || played >= SOLO_CAP) : played >= soloN();
+    return soloRace() ? (soloRight() >= soloN() || played >= soloCap()) : played >= soloN();
   }
   function bestText(v, kind, n){ return v == null ? "" : kind === "race" ? "Best " + v + " songs" : "Best " + v + "/" + n; }
   function soloBanner(){
@@ -1121,7 +1129,9 @@
       }).join("") + '</div>' +
            '<div class="sub">' + esc(SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
     h.push('<div class="fld"><label>Round</label>' + seg("rkind", [{ v:"songs", t:"Set number of songs" }, { v:"race", t:"Race to a score" }], r.kind) +
-      seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: n + (r.kind === "race" ? " right" : " songs") }; }), r.n) +
+      seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: n + (r.kind === "race" ? " right" : " songs") }; })
+                  .concat([{ v:"custom", t: SOLO_COUNTS.indexOf(+r.n) === -1 ? "Custom: " + r.n : "Custom…" }]),
+          SOLO_COUNTS.indexOf(+r.n) === -1 ? "custom" : r.n) +
       '<div class="sub">' + (r.kind === "race" ? "Keep going until you get " + r.n + " right. Your score is how many songs it took, so fewer is better."
                                                : "Play " + r.n + " songs, then see your score out of " + r.n + ".") + '</div></div>');
     if(d.mode === "closest") h.push('<div class="fld"><label>Counts as right</label>' +
@@ -1629,7 +1639,11 @@
       else if(k === "snip") draft.snip = v;
       else if(k === "tol") draft.tol = +v;
       else if(k === "rkind") (draft.round = draft.round || { kind: "songs", n: SOLO_OF }).kind = v;
-      else if(k === "rn") (draft.round = draft.round || { kind: "songs", n: SOLO_OF }).n = +v;
+      else if(k === "rn"){
+        var rr = (draft.round = draft.round || { kind: "songs", n: SOLO_OF });
+        if(v === "custom"){ var cn = askRoundN(rr.kind, rr.n); if(cn) rr.n = cn; }
+        else rr.n = +v;
+      }
       else if(k === "ykind"){
         draft.years.kind = v;
         if(v === "dates"){ draft.years.from = draft.years.from || "1980-01-01"; draft.years.to = draft.years.to || "1984-12-31"; }

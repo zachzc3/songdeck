@@ -257,9 +257,13 @@ Streams, Closest year, Human Shazam) and the round:
 
 - **Set number of songs:** 5, 10 or 20. Score is right out of N.
 - **Race to a score:** 5, 10 or 20 right. Score is how many songs it took (fewer is
-  better). A race stops at 100 songs.
+  better).
+- **Custom…** next to either one lets you type any number from 1 to 100 (say, first
+  to 25). A race stops at 100 songs, or 5 times its goal if that's more.
 
 Bests are kept per game and round in `sd_solo_best`. The old 10-song keys (`streams`,
 `closest:2`, ...) are still the 10-song bests; other rounds add `|songs:5` or `|race:10`.
 
 The page before this change is commit `ae18d9b`'s `index.html` if it ever needs to go back.
+
+Custom round sizes were added after commit `033ad35`; that commit's `index.html` is the page without them.
