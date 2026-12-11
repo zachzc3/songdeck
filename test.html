@@ -224,6 +224,11 @@
   .sresult .tally{display:block;font-weight:700;font-size:.85rem;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
   .testtag{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#1b0f0b;background:var(--accent);border-radius:6px;padding:2px 5px}
   .turnbanner .tstats{margin-top:6px;font-weight:700;font-size:.9rem;opacity:.95}
+  .solotiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .solotiles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:16px}
+  .solotiles .micon{font-size:28px;line-height:1.1}
+  .solotiles .mname{font-weight:800;font-size:.9rem;line-height:1.15}
+  .solotiles .mbest{font-size:.75rem;color:var(--muted);font-weight:600}
   .minibar.soloitem{justify-content:flex-start;text-align:left;gap:6px;font-weight:600}
   .minibar.soloitem.ok{color:#2f8a43}
   .minibar.soloitem.bad{color:#b03a3a}
@@ -1011,19 +1016,18 @@
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
-    h.push('<div class="fld"><label>' + (live ? "Or start a new game" : "New game") + '</label>' +
+    h.push('<div class="fld"><label>Play solo · ' + SOLO_OF + ' songs</label>' +
+      '<div class="solotiles">' + SOLO_MODES.map(function(k){
+        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(k === "closest" ? "closest:2" : k);
+        return '<button data-solo="' + k + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
+               '<span class="mbest">' + (b == null ? "&nbsp;" : "Best " + b + "/" + SOLO_OF) + '</span></button>';
+      }).join("") + '</div><div class="sub">Just you and the phone: ten songs, then your score out of ' + SOLO_OF + '.</div></div>');
+    h.push('<div class="fld"><label>' + (live ? "Or start a group game" : "Group game") + '</label>' +
       MODES.map(function(m){
         return '<button class="modecard" data-newmode="' + m.key + '"><span class="micon">' + m.icon + '</span>' +
                '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
       }).join("") +
       (live ? '<div class="sub">The game in progress stays saved until you press Go on a new one.</div>' : "") + '</div>');
-    h.push('<div class="fld"><label>Play solo · ' + SOLO_OF + ' songs</label>' +
-      '<div class="sub">Just you and the phone. Ten songs, then your score out of ' + SOLO_OF + '.</div>' +
-      SOLO_MODES.map(function(k){
-        var m = MODES.filter(function(x){ return x.key === k; })[0], best = bestLine(k);
-        return '<button class="modecard" data-solo="' + k + '"><span class="micon">' + m.icon + '</span>' +
-               '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(SOLO_DESC[k]) + (best ? '<br><b>' + esc(best) + '</b>' : '') + '</span></span></button>';
-      }).join("") + '</div>');
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
