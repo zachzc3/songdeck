@@ -1,6 +1,6 @@
 # Card videos that won't play on the page
 
-Checked 2026-12-11 05:10 UTC from US: 963 videos (963 cards, 0 bonus songs).
+Checked 2026-12-11 05:12 UTC from US: 963 videos (963 cards, 0 bonus songs).
 
 - Plays on the page: **0**
 - Public and embedding allowed; age and region not confirmed: **961**
