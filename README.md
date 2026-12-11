@@ -223,3 +223,22 @@ and `beta.html` never see them. `songs.json` and the printed cards are unchanged
   everyone is already guessing.
 
 The page before these three additions is commit `5fb6222`'s `index.html` if it ever needs to go back.
+
+## Test page: Solo, 10 songs (Dec 11)
+
+`test.html` (https://zachzc3.github.io/songdeck/test.html) adds a "Play solo · 10 songs"
+section on the home screen. It keeps its own saved game, mode and best scores
+(`sd_game_test`, `sd_mode_test`, `sd_solo_best_test`) and no service worker.
+
+- Solo fits the modes the phone can judge by itself: **Streams** (your row, right or
+  wrong spot), **Closest year** (type a year; counts if exact, or within 1, 2 or 3
+  years, your pick, default 2) and **Human Shazam** (clip plays, you tap "I named it").
+  Classic and Buckhouse aren't offered solo, since they're judged on a table timeline.
+- Short setup: mode, song or clip length, years. No players or points to win.
+- Ten songs, no repeats, no skips. Then "7 out of 10", the list of songs with ✓/✗,
+  and your best score per mode (Closest year keeps one best per "counts as right").
+- Chips and steals are off in solo.
+
+To make it live: copy into `index.html` (keys back to `sd_game` / `sd_mode_streams`,
+best scores to `sd_solo_best`, manifest link and service worker on, bump the `sw.js`
+cache), then delete `test.html`.
