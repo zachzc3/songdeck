@@ -224,11 +224,10 @@ and `beta.html` never see them. `songs.json` and the printed cards are unchanged
 
 The page before these three additions is commit `5fb6222`'s `index.html` if it ever needs to go back.
 
-## Test page: Solo, 10 songs (Dec 11)
+## Solo, 10 songs (live Dec 11)
 
-`test.html` (https://zachzc3.github.io/songdeck/test.html) adds a "Play solo · 10 songs"
-section on the home screen. It keeps its own saved game, mode and best scores
-(`sd_game_test`, `sd_mode_test`, `sd_solo_best_test`) and no service worker.
+The home screen has a "Play solo · 10 songs" row at the top. Solo games save like any
+game (`sd_game`); best scores are kept on the phone in `sd_solo_best`.
 
 - Solo fits the modes the phone can judge by itself: **Streams** (your row, right or
   wrong spot), **Closest year** (type a year; counts if exact, or within 1, 2 or 3
@@ -239,6 +238,4 @@ section on the home screen. It keeps its own saved game, mode and best scores
   and your best score per mode (Closest year keeps one best per "counts as right").
 - Chips and steals are off in solo.
 
-To make it live: copy into `index.html` (keys back to `sd_game` / `sd_mode_streams`,
-best scores to `sd_solo_best`, manifest link and service worker on, bump the `sw.js`
-cache), then delete `test.html`.
+The page before solo is commit `05a02e3`'s `index.html` if it ever needs to go back.
