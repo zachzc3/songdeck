@@ -133,6 +133,28 @@ sends is listed at the top of `js/store.js`). Read and write with
 using your own `sd_` keys. Don't reuse `sd_cliplen`, `sd_video`, `sd_mode`,
 `sd_played`, `sd_game` or `sd_theme`. Game events: `game:start`, `turn`, `score`, `game:end`, `theme`.
 
+## Checking that every card's video plays on the page
+
+Some YouTube videos won't play inside another site: the owner turned that off,
+the video was removed or made private, it's age-restricted, or it's blocked in
+the US. The page then can only offer Open in YouTube.
+
+1. **Check:** Actions tab > **Check card videos** > Run workflow. It tests every
+   card (and bonus song) and shows the list of blocked ones on the run's summary
+   page. The full list is saved to `build/video-report.md`. It also runs weekly.
+2. **Suggestions:** with "suggest" ticked (the default) it looks for another
+   upload of the same song for each blocked card that does play, and writes them
+   to `build/video-swaps.csv`. Nothing is changed yet.
+3. **Approve:** open `build/video-swaps.csv` on GitHub, check the new videos, and
+   put `yes` in the apply column for the ones you want (pencil icon to edit).
+4. **Apply:** Actions tab > **Apply video swaps** > Run workflow ("rows marked yes",
+   or "every proposal" to take them all). Each new video is checked again, only the
+   video id changes, and the card guard runs before it commits. Card numbers,
+   titles, artists and years never change, so the printed cards keep working.
+
+Locally: `python build/check_videos.py`, `python build/suggest_swaps.py` (needs
+`pip install yt-dlp`), `python build/apply_swaps.py`.
+
 ## Moving the beta to the live page (later)
 
 When the beta has passed on your phone:
