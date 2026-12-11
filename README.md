@@ -189,6 +189,12 @@ so `classic.html` and `beta.html` (which read `sd_mode`) never see an unknown mo
 
 The page before Streams is commit `e6528e0`'s `index.html` if it ever needs to go back.
 
+**Right, wrong and streak (Dec 11):** each player's turn screen shows how many songs
+they've placed right and wrong and their current streak in a row (🔥 from 3). The flip
+shows the new tally, or "Streak ends at N". The scoreboard shows wrong and streak, and
+the final standings show wrong and best streak. It's read from the game log, so games
+already in progress get it too. The page before this is commit `ad08fad`'s `index.html`.
+
 ## Years picker, Closest year, Human Shazam (live Dec 11)
 
 Three additions on the main page (`index.html`). Closest year and Human Shazam are

@@ -222,6 +222,8 @@
   .sresult.ok{background:#2f6f3a;color:#fff}
   .sresult.bad{background:#8c2f2f;color:#fff}
   .sresult .why{display:block;font-weight:600;font-size:.9rem;opacity:.9;margin-top:2px}
+  .sresult .tally{display:block;font-weight:700;font-size:.85rem;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
+  .turnbanner .tstats{margin-top:6px;font-weight:700;font-size:.9rem;opacity:.95}
   .stream-big{font-size:clamp(2.4rem,13vw,3.6rem);font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
   .stream-full{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
   .stickybar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -393,6 +395,17 @@
   }
   // ---- Streams mode helpers
   function streamsOf(id){ var s = songById(id); return (s && +s.streams) || 0; }
+  // Streams: each player's right and wrong placements and current streak, read from the
+  // game log (so games already in progress get them too). `now` adds the turn being shown.
+  function streamStats(p, now){
+    var st = { right:0, wrong:0, streak:0, best:0 };
+    function add(ok){ if(ok){ st.right++; st.streak++; if(st.streak > st.best) st.best = st.streak; } else { st.wrong++; st.streak = 0; } }
+    ((game && game.log) || []).forEach(function(e){ if(e.player === p.id) add(!!e.year); });
+    if(now !== undefined) add(!!now);
+    return st;
+  }
+  function streakText(n){ return n >= 3 ? n + " in a row 🔥" : n + " in a row"; }
+  function statLine(p){ var st = streamStats(p); return st.right + " right · " + st.wrong + " wrong · " + streakText(st.streak); }
   // 3 significant figures, so two songs never look the same when they aren't: 1.02B, 845M, 26.1M
   function fmtStreams(n){
     function sig(x, u){ return (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)) + u; }
@@ -950,7 +963,8 @@
       h.push('<div class="fld"><label>Game in progress</label>' +
         '<div class="sub">' + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(game.years.label) : '') + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
         game.players.map(function(p){
-          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips</div>';
+          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips' +
+                 (game.mode === "streams" ? ' · ' + streamStats(p).wrong + ' wrong' : '') + '</div>';
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
@@ -1043,7 +1057,8 @@
   function boardHtml(){
     return '<div class="board">' + game.players.map(function(p, i){
       return '<button data-edit="' + i + '" class="' + (i === game.turn ? "now" : "") + '">' + avatar(p, 28) +
-             '<span><b>' + esc(p.name) + '</b><br><span class="sc">' + p.points + ' pt · ' + p.chips + ' chips</span></span></button>';
+             '<span><b>' + esc(p.name) + '</b><br><span class="sc">' + p.points + ' pt · ' + p.chips + ' chips' +
+             (game.mode === "streams" ? '<br>' + streamStats(p).wrong + ' wrong · streak ' + streamStats(p).streak : '') + '</span></span></button>';
     }).join("") + '</div>';
   }
   function renderGame(){
@@ -1207,7 +1222,8 @@
       stage.innerHTML =
         '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
         '<div class="tname">' + esc(p.name) + "'s turn</div>" +
-        '<div class="tsub">Listen, then place it by streams · ' + (len.secs ? len.label : "full song") + '</div></div>' +
+        '<div class="tsub">Listen, then place it by streams · ' + (len.secs ? len.label : "full song") + '</div>' +
+        '<div class="tstats">' + esc(statLine(p)) + '</div></div>' +
         rowHtml(p, {});
       btns.innerHTML =
         '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
@@ -1223,8 +1239,11 @@
       else parts.push('<div class="sub">Play the song, then tap where it goes in your row</div>');
     } else {
       var n = song.streams || 0;
+      var before = streamStats(p), after = streamStats(p, judge.right);
+      var streakNote = judge.right ? streakText(after.streak) : (before.streak >= 2 ? "Streak ends at " + before.streak : "");
       parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? "✓ Right spot! +1 point" : "✗ Not quite") +
-                 '<span class="why">' + esc(resultWhy()) + '</span></div>');
+                 '<span class="why">' + esc(resultWhy()) + '</span>' +
+                 '<span class="tally">' + (streakNote ? esc(streakNote) + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
       parts.push('<div class="stream-big">' + fmtStreams(n) + '</div><div class="stream-full">' + fullNum(n) + ' Spotify streams</div>');
       parts.push('<div class="answer">' + esc(song.title) + '</div><div class="sub">' + esc(song.artist) + ' · ' + (song.year || "") + ' · ' + esc(song.id) + '</div>');
     }
@@ -1308,7 +1327,9 @@
       '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon">🏆</div>' +
       '<div class="winner">' + esc(w.name) + ' wins!</div><div class="tsub">' + w.points + ' points in ' + game.round + ' rounds</div></div>' +
       sorted.map(function(p, i){
-        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips</div>';
+        var st = game.mode === "streams" ? streamStats(p) : null;
+        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips' +
+               (st ? ' · ' + st.wrong + ' wrong · best streak ' + st.best : '') + '</div>';
       }).join("");
     document.getElementById("btns").innerHTML =
       '<button class="primary" data-a="rematch">Rematch, same players</button>' +
