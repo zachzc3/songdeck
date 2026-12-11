@@ -42,6 +42,10 @@ the scoreboard to fix their points, chips or song length. Menu has Change
 players, Free play (the game stays saved) and End game. The game survives a
 reload (`sd_game`). No typing answers: players judge out loud.
 
+**Light or dark:** the page follows the phone's setting until someone picks Light
+or Dark (on the setup screen, or the Look button at the bottom). Each phone
+remembers its own pick (`sd_theme`). The video box stays hidden until a song is up.
+
 **Free play** is the old one-screen DJ page, with no players or scores. A link
 with `?s=` opens straight into free play on that card.
 
@@ -111,7 +115,7 @@ the game starts. Listen for game events with `SongDeckStore.on(name, fn)`:
 sends is listed at the top of `js/store.js`). Read and write with
 `SongDeckStore.getJSON(key, fallback)` / `SongDeckStore.setJSON(key, value)`,
 using your own `sd_` keys. Don't reuse `sd_cliplen`, `sd_video`, `sd_mode`,
-`sd_played` or `sd_game`. Game events: `game:start`, `turn`, `score`, `game:end`.
+`sd_played`, `sd_game` or `sd_theme`. Game events: `game:start`, `turn`, `score`, `game:end`, `theme`.
 
 ## Moving the beta to the live page (later)
 

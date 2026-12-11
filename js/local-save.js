@@ -24,7 +24,7 @@
  * For reading and writing, use SongDeckStore.getJSON(key, fallback) and
  * SongDeckStore.setJSON(key, value) (localStorage, errors swallowed).
  * Pick your own key names starting with "sd_" so they sit with the others,
- * and don't reuse sd_cliplen, sd_video, sd_mode, sd_played or sd_game.
+ * and don't reuse sd_cliplen, sd_video, sd_mode, sd_played, sd_game or sd_theme.
  *
  * On iPhone, the home screen app and Safari keep separate storage, so a save
  * made in one won't show in the other.

@@ -9,6 +9,7 @@
  *   sd_mode      "classic" | "buckhouse"                         new
  *   sd_played    { ids: [song ids played this game], last: ms }  new (Buckhouse no-repeat list)
  *   sd_game      the game in progress (players, scores, turn); see below      new
+ *   sd_theme     "light" | "dark"; missing = follow the phone                  new
  *
  * Events: the page calls SongDeckStore.emit(name, detail) at key moments, and
  * anything can listen with SongDeckStore.on(name, fn). Your local-save layer
@@ -20,6 +21,7 @@
  *   "reveal"   { songId, cardId, mode, song }          Flip card pressed
  *   "newgame"  { reason: "button" | "idle" }           played list cleared
  *   "deadvideo"{ songId, code }                        YouTube refused a video
+ *   "theme"    { theme: "auto"|"light"|"dark" }        look changed on this phone
  *   "game:start" { game }                              Go pressed, or a rematch
  *   "turn"     { player, round, game }                 a player's turn begins
  *   "score"    { player, field: "points"|"chips", delta, reason, game }

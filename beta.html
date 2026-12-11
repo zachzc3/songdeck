@@ -11,8 +11,29 @@
 <meta name="apple-mobile-web-app-title" content="Song Deck β">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Song Deck (beta)</title>
+<script>
+  /* light / dark: follows the phone unless a choice is saved (sd_theme) */
+  (function(){
+    var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
+    function apply(){
+      var pick = null; try{ pick = localStorage.getItem("sd_theme"); }catch(e){}
+      var t = (pick === "light" || pick === "dark") ? pick : (mq && mq.matches ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", t);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if(m) m.setAttribute("content", t === "light" ? "#f6f4f0" : "#0f1115");
+    }
+    window.SongDeckTheme = { apply: apply,
+      pick: function(){ try{ return localStorage.getItem("sd_theme") || "auto"; }catch(e){ return "auto"; } },
+      set: function(v){ try{ if(v === "auto") localStorage.removeItem("sd_theme"); else localStorage.setItem("sd_theme", v); }catch(e){} apply(); } };
+    if(mq){ if(mq.addEventListener) mq.addEventListener("change", apply); else if(mq.addListener) mq.addListener(apply); }
+    apply();
+  })();
+</script>
 <style>
-  :root{ --bg:#0f1115; --panel:#1a1d24; --line:#2b2f38; --ink:#f0f1f4; --muted:#9aa1ae; --accent:#e0623f; }
+  :root{ --bg:#0f1115; --panel:#1a1d24; --line:#2b2f38; --ink:#f0f1f4; --muted:#9aa1ae; --accent:#e0623f;
+         --accent-text:#e0623f; --field:#12141a; --card:#15171d; --chip:#2a2e38; --ring:transparent; color-scheme:dark; }
+  :root[data-theme=light]{ --bg:#f6f4f0; --panel:#ffffff; --line:#ddd8cf; --ink:#16181d; --muted:#5b6270;
+         --accent-text:#b4451f; --field:#f4f2ee; --card:#fbfaf8; --chip:#ece7df; --ring:rgba(0,0,0,.2); color-scheme:light; }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
   body{
@@ -49,7 +70,7 @@
   .stage .big{font-size:clamp(2.6rem,14vw,4.2rem);font-weight:800;letter-spacing:-.02em;line-height:1}
   .stage .answer{font-size:1.35rem;font-weight:700;line-height:1.15}
   .stage .sub{color:var(--muted);font-size:.95rem}
-  .cd{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800;font-size:2rem}
+  .cd{font-variant-numeric:tabular-nums;color:var(--accent-text);font-weight:800;font-size:2rem}
   .btns{display:grid;gap:10px}
   button, a.btn{font:inherit;font-weight:650;border:1px solid var(--line);background:var(--panel);
          color:var(--ink);border-radius:14px;padding:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;
@@ -60,7 +81,7 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   .idbox{display:flex;gap:8px}
-  .idbox input{flex:1;font:inherit;background:#12141a;border:1px solid var(--line);color:var(--ink);
+  .idbox input{flex:1;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);
                border-radius:12px;padding:12px;text-transform:lowercase}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
 
@@ -71,9 +92,9 @@
                   background:transparent;color:var(--muted)}
   .modetog button.active{background:var(--ink);color:var(--bg)}
   .newgame{padding:8px 12px;font-size:12px;border-radius:999px;color:var(--muted)}
-  .bonus{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-  .note{color:var(--accent);font-size:.9rem}
-  .betatag{color:var(--accent);font-weight:700}
+  .bonus{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
+  .note{color:var(--accent-text);font-size:.9rem}
+  .betatag{color:var(--accent-text);font-weight:700}
   #scanner{position:fixed;inset:0;z-index:50;background:#000;display:none}
   #scanner.on{display:block}
   #scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -91,16 +112,16 @@
   .seg{display:flex;flex-wrap:wrap;gap:6px}
   .seg button{padding:8px 12px;font-size:13px;border-radius:999px;color:var(--muted)}
   .seg button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
-  .pcard{border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#15171d}
+  .pcard{border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
   .pcard .top{display:flex;gap:8px;align-items:center}
-  .pcard input{flex:1;min-width:0;font:inherit;background:#12141a;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px}
+  .pcard input{flex:1;min-width:0;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px}
   .pcard .rm{padding:8px 12px;font-size:13px;color:var(--muted)}
   .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
   .swatches,.icons{display:flex;flex-wrap:wrap;gap:6px}
   .swatches button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid transparent}
-  .swatches button.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+  .swatches button.active{border-color:var(--ink)}
   .icons button{width:38px;height:38px;padding:0;font-size:20px;border-radius:10px}
-  .icons button.active{border-color:var(--ink);background:#2a2e38}
+  .icons button.active{border-color:var(--ink);background:var(--chip)}
   .turnbanner{border-radius:20px;padding:22px 16px;text-align:center;color:#111;display:flex;flex-direction:column;gap:4px;align-items:center}
   .turnbanner .ticon{font-size:56px;line-height:1}
   .turnbanner .tname{font-size:1.8rem;font-weight:800;line-height:1.1}
@@ -113,8 +134,13 @@
   .board .sc{color:var(--muted);font-weight:600}
   .judge{display:grid;gap:8px}
   .judge .lbl{text-align:center}
-  .judge button.on{background:#2f6f3a;border-color:#4fae5e}
-  .judge .steal button.on{background:#7a3b8c;border-color:#b06bd0}
+  .judge button.on{background:#2f6f3a;border-color:#4fae5e;color:#fff}
+  .judge .steal button.on{background:#7a3b8c;border-color:#b06bd0;color:#fff}
+  /* player colors: a faint ring so white and yellow still show on the light page */
+  .avatar,.minibar .dot,.turnbanner{box-shadow:inset 0 0 0 1px var(--ring)}
+  .swatches button{box-shadow:inset 0 0 0 1px var(--ring)}
+  .swatches button.active{box-shadow:0 0 0 2px var(--bg) inset}
+  .themebtn{display:inline;padding:4px 10px;margin-left:6px;font-size:12px;border-radius:999px;color:var(--muted)}
   .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
   .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
   .sheet .inner{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:520px;
@@ -135,7 +161,7 @@
   <div class="btns" id="btns"></div>
 </main>
 <div id="sheet"></div>
-<footer><span class="betatag">BETA</span> · <span id="status">loading&hellip;</span></footer>
+<footer><span class="betatag">BETA</span> · <span id="status">loading&hellip;</span> <button class="themebtn" id="themebtn" data-theme-set="cycle">Look: auto</button></footer>
 
 <script src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
@@ -495,7 +521,7 @@
     document.documentElement.classList.toggle("noytbox", !song);
   }
   function render(){
-    updateVideoBox();
+    updateVideoBox(); updateThemeBtn();
     var stage = document.getElementById("stage");
     stage.classList.toggle("form", view === "setup");
     if(view === "setup") return renderSetup();
@@ -529,6 +555,17 @@
   }
 
   // ------------------------------------------------------------ render: setup
+  var THEMES = [{v:"auto",t:"Match phone"},{v:"light",t:"Light"},{v:"dark",t:"Dark"}];
+  function themeSeg(){
+    var cur = window.SongDeckTheme.pick();
+    return '<div class="seg">' + THEMES.map(function(it){
+      return '<button data-theme-set="' + it.v + '" class="' + (it.v === cur ? "active" : "") + '">' + it.t + '</button>';
+    }).join("") + '</div>';
+  }
+  function updateThemeBtn(){
+    var b = document.getElementById("themebtn"), cur = window.SongDeckTheme.pick();
+    if(b) b.textContent = "Look: " + (cur === "auto" ? "auto" : cur);
+  }
   function seg(name, items, current){
     return '<div class="seg">' + items.map(function(it){
       return '<button data-set="' + name + '" data-v="' + it.v + '" class="' + (String(it.v) === String(current) ? "active" : "") + '">' + it.t + '</button>';
@@ -542,6 +579,7 @@
            '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." : "Each card plays its own song.") + '</div></div>');
     h.push('<div class="fld"><label>Song length (everyone)</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) + '</div>');
+    h.push('<div class="fld"><label>Look (this phone)</label>' + themeSeg() + '</div>');
     h.push('<div class="fld"><label>Players</label>');
     d.players.forEach(function(p, i){
       var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
@@ -741,6 +779,14 @@
   document.addEventListener("click", function(e){
     if(e.target.closest("#sheet")) return; // sheets handle their own taps
     var t = e.target;
+    var th = t.closest("button[data-theme-set]");
+    if(th){
+      var nv = th.dataset.themeSet, order = ["auto","light","dark"];
+      if(nv === "cycle") nv = order[(order.indexOf(window.SongDeckTheme.pick()) + 1) % 3];
+      window.SongDeckTheme.set(nv); Store.emit("theme", { theme: nv });
+      if(view === "setup") readDraftNames();
+      render(); return;
+    }
     var mb = t.closest("button[data-mode]");
     if(mb){ mode = Store.setMode(mb.dataset.mode); updateStatus(); render(); return; }
     if(t.closest("button[data-vid]")){
