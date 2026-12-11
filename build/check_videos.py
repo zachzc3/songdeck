@@ -32,7 +32,7 @@ from videocheck import check_video, REASONS  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORT_JSON = os.path.join(ROOT, "build", "video-report.json")
 REPORT_MD = os.path.join(ROOT, "build", "video-report.md")
-ORDER = ["removed", "embed_off", "age", "region", "unplayable", "unknown"]
+ORDER = ["unverified", "removed", "embed_off", "age", "region", "unplayable", "unknown"]
 
 
 def load_songs():
@@ -61,9 +61,14 @@ def write_md(report):
         if c.get(k):
             lines.append(f"- {REASONS[k][0].upper() + REASONS[k][1:]}: **{c[k]}**")
     lines.append("")
-    bad = [r for r in report["results"] if r["status"] not in ("ok",)]
+    unv = c.get("unverified", 0)
+    if unv:
+        lines += [f"The {unv} *unverified* videos are public and allow playing on other sites, "
+                  "but YouTube's player didn't answer from here, so age limits and region blocks "
+                  "weren't confirmed for them. They're left out of the tables and the swap list.", ""]
+    bad = [r for r in report["results"] if r["status"] not in ("ok", "unverified")]
     if not bad:
-        lines.append("Every video plays on the page.")
+        lines.append("No video was found blocked.")
     for k in ORDER:
         rows = [r for r in bad if r["status"] == k]
         if not rows:
@@ -111,7 +116,7 @@ def main():
     with cf.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
         for n, r in enumerate(ex.map(one, items), 1):
             results.append(r)
-            if r["status"] != "ok":
+            if r["status"] not in ("ok", "unverified"):
                 print(f"  {r['id']} {r['title']} - {r['artist']}: {r['status']} {r['detail']}")
             if n % 100 == 0:
                 print(f"... {n}/{len(items)} checked")

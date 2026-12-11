@@ -9,7 +9,13 @@ check_video(video_id) returns (status, detail):
     "age"        age-restricted (YouTube won't play these embedded)
     "region"     not available in the country we check from (US by default)
     "unplayable" won't play embedded, and YouTube didn't say why
+    "unverified" public and embedding allowed (oEmbed), but the player check gave
+                 no usable answer, so age limits and region blocks weren't confirmed
     "unknown"    YouTube didn't give a clear answer (busy, asked for a sign-in, network)
+
+oEmbed is the trusted signal. From GitHub's servers the player check can answer
+"This video is unavailable" for every video, so when oEmbed says the video is
+public, a bare "unavailable" from the player never counts as removed.
 
 Two looks, both read-only:
   1. oEmbed (https://www.youtube.com/oembed): 404 = removed/private, 401/403 = embedding off.
@@ -44,6 +50,7 @@ REASONS = {
     "age": "age-restricted",
     "region": "blocked in this country",
     "unplayable": "won't play on the page (YouTube gave no clearer reason)",
+    "unverified": "public and embedding allowed; age and region not confirmed",
     "unknown": "YouTube gave no clear answer (try again later)",
 }
 
@@ -110,7 +117,7 @@ def classify(oembed_status, player, country="US"):
         return "embed_off", f"oEmbed {oembed_status}"
     if not player:
         if oembed_status == 200:
-            return "unknown", "oEmbed ok, player check failed"
+            return "unverified", "player check failed"
         return "unknown", f"oEmbed {oembed_status}, player check failed"
     ps = player.get("playabilityStatus") or {}
     status = (ps.get("status") or "").upper()
@@ -118,6 +125,7 @@ def classify(oembed_status, player, country="US"):
     detail = (ps.get("reason") or words[:120] or status).strip()
     if "not a bot" in words or "confirm you’re not" in words or "confirm you're not" in words:
         return "unknown", "YouTube asked for a sign-in (bot check)"
+    public = oembed_status == 200
     if status == "OK":
         if ps.get("playableInEmbed") is False:
             return "embed_off", "playableInEmbed false"
@@ -132,6 +140,9 @@ def classify(oembed_status, player, country="US"):
         return "region", detail
     if "other websites" in words or "embed" in words or "watch on youtube" in words:
         return "embed_off", detail
+    if public and not any(w in words for w in ("private", "removed", "terminated", "no longer available")):
+        # oEmbed just said it's public; a generic error here is the checker being blocked
+        return "unverified", detail or status or "no status"
     if "private" in words or "removed" in words or "terminated" in words or "no longer available" in words \
             or "does not exist" in words or status == "ERROR":
         return "removed", detail
