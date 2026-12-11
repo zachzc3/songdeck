@@ -161,19 +161,14 @@ The replacement search stops after 35 minutes and the next run carries on.
 Locally: `python build/check_videos.py`, `python build/suggest_swaps.py` (needs
 `pip install yt-dlp`), `python build/apply_swaps.py`.
 
-## Moving the beta to the live page (later)
+## Main page and backup (Dec 11, 2026)
 
-When the beta has passed on your phone:
+Track Record is now the main page (`index.html`), so every printed card's QR code
+(`?s=` + card number) opens it with that card loaded. Card numbers, songs.json and
+the QR addresses didn't change.
 
-1. Copy `beta.html` over `index.html`, change its manifest link to
-   `./manifest.webmanifest` and its title back to "Song Deck", and add the
-   `icons` block from `manifest-beta.webmanifest` to `manifest.webmanifest`.
-2. In `sw.js`: bump `CACHE` to `songdeck-v8`; add `./js/store.js`, `./js/scanner.js`,
-   `./js/local-save.js`, `./vendor/jsQR.js` and the three icons to `SHELL`; and treat
-   `extras.json` like `songs.json` (network-first) by changing the check to
-   `url.pathname.endsWith("songs.json") || url.pathname.endsWith("extras.json")`.
-   Register the service worker from the page as index.html does today.
-3. Keep `?s=` reading as it is, so every printed card keeps working.
-
-The beta doesn't touch `sw.js` or register a service worker, so the live page
-stays exactly as it is until you do this.
+- `classic.html` is the old Song Deck page, kept as a backup (same cards, same `?s=`).
+- `beta.html` now just forwards to the main page, keeping `?s=`.
+- `sw.js` (cache `songdeck-v8`) is network-first: phones get the newest page when
+  they're online and use the saved copy offline. A phone that had the old page
+  saved may show it once more; the next open shows Track Record.

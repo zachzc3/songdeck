@@ -1,13 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Song Deck</title>
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Track Record">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Track Record</title>
+<script>
+  /* light / dark: follows the phone unless a choice is saved (sd_theme) */
+  (function(){
+    var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
+    function apply(){
+      var pick = null; try{ pick = localStorage.getItem("sd_theme"); }catch(e){}
+      var t = (pick === "light" || pick === "dark") ? pick : (mq && mq.matches ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", t);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if(m) m.setAttribute("content", t === "light" ? "#f6f4f0" : "#0f1115");
+    }
+    window.SongDeckTheme = { apply: apply,
+      pick: function(){ try{ return localStorage.getItem("sd_theme") || "auto"; }catch(e){ return "auto"; } },
+      set: function(v){ try{ if(v === "auto") localStorage.removeItem("sd_theme"); else localStorage.setItem("sd_theme", v); }catch(e){} apply(); } };
+    if(mq){ if(mq.addEventListener) mq.addEventListener("change", apply); else if(mq.addListener) mq.addListener(apply); }
+    apply();
+  })();
+</script>
 <style>
-  :root{ --bg:#0f1115; --panel:#1a1d24; --line:#2b2f38; --ink:#f0f1f4; --muted:#9aa1ae; --accent:#e0623f; }
+  :root{ --bg:#0f1115; --panel:#1a1d24; --line:#2b2f38; --ink:#f0f1f4; --muted:#9aa1ae; --accent:#e0623f;
+         --accent-text:#e0623f; --field:#12141a; --card:#15171d; --chip:#2a2e38; --ring:transparent; color-scheme:dark; }
+  :root[data-theme=light]{ --bg:#f6f4f0; --panel:#ffffff; --line:#ddd8cf; --ink:#16181d; --muted:#5b6270;
+         --accent-text:#b4451f; --field:#f4f2ee; --card:#fbfaf8; --chip:#ece7df; --ring:rgba(0,0,0,.2); color-scheme:light; }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
   body{
@@ -19,7 +45,7 @@
   /* the YouTube iframe has to be a real, on-screen box for mobile Safari to
      play it — so we render it and lay an opaque cover over the top */
   :root{ --vw:min(92vw,420px); }
-  #ytbox{position:fixed;left:50%;top:12px;transform:translateX(-50%);
+  #ytbox{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 52px);transform:translateX(-50%);
          width:var(--vw);aspect-ratio:16/9;border-radius:14px;overflow:hidden;z-index:1;background:#000}
   #ytbox iframe, #ytbox #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
   #ytcover, #ytshield{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;
@@ -27,8 +53,12 @@
   #ytcover{inset:0;background:var(--panel);border:1px solid var(--line);border-radius:14px}
   #ytshield{left:0;right:0;top:0;height:13%;min-height:30px;background:#000;color:#555}
   .off{display:none !important}
+  /* no song up yet: park the player off-screen (still rendered, so mobile
+     Safari keeps it ready) and let the page use the space */
+  .noytbox #ytbox{left:-200vw;transform:none}
+  .noytbox main{padding-top:68px}
   main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;
-       width:100%;max-width:520px;margin:0 auto;padding:calc(var(--vw) * 9 / 16 + 30px) 24px 24px}
+       width:100%;max-width:520px;margin:0 auto;padding:calc(var(--vw) * 9 / 16 + 74px) 24px 24px}
   .pill{align-self:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .lenrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .lenrow button{padding:9px 14px;font-size:13px;font-weight:650;border-radius:999px;
@@ -40,7 +70,7 @@
   .stage .big{font-size:clamp(2.6rem,14vw,4.2rem);font-weight:800;letter-spacing:-.02em;line-height:1}
   .stage .answer{font-size:1.35rem;font-weight:700;line-height:1.15}
   .stage .sub{color:var(--muted);font-size:.95rem}
-  .cd{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800;font-size:2rem}
+  .cd{font-variant-numeric:tabular-nums;color:var(--accent-text);font-weight:800;font-size:2rem}
   .btns{display:grid;gap:10px}
   button, a.btn{font:inherit;font-weight:650;border:1px solid var(--line);background:var(--panel);
          color:var(--ink);border-radius:14px;padding:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;
@@ -51,39 +81,192 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   .idbox{display:flex;gap:8px}
-  .idbox input{flex:1;font:inherit;background:#12141a;border:1px solid var(--line);color:var(--ink);
+  .idbox input{flex:1;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);
                border-radius:12px;padding:12px;text-transform:lowercase}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+
+  /* ---- beta additions */
+  .moderow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .modetog{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .modetog button{border:0;border-radius:0;padding:8px 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+                  background:transparent;color:var(--muted)}
+  .modetog button.active{background:var(--ink);color:var(--bg)}
+  .newgame{padding:8px 12px;font-size:12px;border-radius:999px;color:var(--muted)}
+  .bonus{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
+  .note{color:var(--accent-text);font-size:.9rem}
+  .betatag{text-transform:none;color:var(--accent-text);font-weight:700}
+  #scanner{position:fixed;inset:0;z-index:50;background:#000;display:none}
+  #scanner.on{display:block}
+  #scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #scanner .scanframe{position:absolute;left:50%;top:45%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);
+                      border:3px solid rgba(255,255,255,.85);border-radius:22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  #scanner .scanmsg{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 18px);text-align:center;
+                    color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+  #scanner .scancancel{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom) + 24px);
+                       background:rgba(26,29,36,.92);color:#fff;font-size:1.05rem}
+  html.scanning body{overflow:hidden}
+  /* ---- game mode */
+  .stage.form{text-align:left;padding:20px 16px;gap:14px;min-height:0}
+  .fld{display:flex;flex-direction:column;gap:6px}
+  .fld > label, .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{padding:8px 12px;font-size:13px;border-radius:999px;color:var(--muted)}
+  .seg button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  .pcard{border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+  .pcard .top{display:flex;gap:8px;align-items:center}
+  .pcard input{flex:1;min-width:0;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px}
+  .pcard .rm{padding:8px 12px;font-size:13px;color:var(--muted)}
+  .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+  .swatches,.icons{display:flex;flex-wrap:wrap;gap:6px}
+  .swatches button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid transparent}
+  .swatches button.active{border-color:var(--ink)}
+  .icons button{width:38px;height:38px;padding:0;font-size:20px;border-radius:10px}
+  .icons button.active{border-color:var(--ink);background:var(--chip)}
+  .turnbanner{border-radius:20px;padding:22px 16px;text-align:center;color:#111;display:flex;flex-direction:column;gap:4px;align-items:center}
+  .turnbanner .ticon{font-size:56px;line-height:1}
+  .turnbanner .tname{font-size:1.8rem;font-weight:800;line-height:1.1}
+  .turnbanner .tsub{font-size:.95rem;font-weight:600;opacity:.75}
+  .minibar{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700}
+  .minibar .dot{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+  .board{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+  .board button{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:999px;font-size:13px;text-align:left}
+  .board button.now{border-color:var(--ink)}
+  .board .sc{color:var(--muted);font-weight:600}
+  .judge{display:grid;gap:8px}
+  .judge .lbl{text-align:center}
+  .judge button.on{background:#2f6f3a;border-color:#4fae5e;color:#fff}
+  .judge .steal button.on{background:#7a3b8c;border-color:#b06bd0;color:#fff}
+  /* player colors: a faint ring so white and yellow still show on the light page */
+  .avatar,.minibar .dot,.turnbanner{box-shadow:inset 0 0 0 1px var(--ring)}
+  .swatches button{box-shadow:inset 0 0 0 1px var(--ring)}
+  .swatches button.active{box-shadow:0 0 0 2px var(--bg) inset}
+  /* top bar with the sun / moon switch, on every screen */
+  #topbar{position:fixed;left:0;right:0;top:0;z-index:5;background:var(--bg);
+          padding:env(safe-area-inset-top) 14px 0;height:calc(env(safe-area-inset-top) + 46px);
+          display:flex;align-items:center;justify-content:space-between}
+  #topbar .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  #topbar .tbleft{display:flex;align-items:center;gap:10px}
+  #homebtn{width:38px;height:36px;padding:0;border-radius:999px;font-size:18px;display:flex;align-items:center;justify-content:center}
+  /* video cover: the player's color, their icon and the timer */
+  #ytcover .cov{display:flex;flex-direction:column;align-items:center;gap:2px;text-transform:none;letter-spacing:0}
+  #ytcover .covicon{font-size:40px;line-height:1}
+  #ytcover .covcd{font-size:32px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  #ytcover .covsub{font-size:13px;font-weight:600;color:var(--muted)}
+  #ytcover.tinted{border:0}
+  #ytcover.tinted .covcd, #ytcover.tinted .covsub{color:#111}
+  #ytcover.tinted .covsub{opacity:.7}
+  /* ---- Track Record title: the O in RECORD is a spinning record, and a
+     timeline of years runs underneath. All CSS, no image files. */
+  .logo{display:flex;flex-direction:column;align-items:center;line-height:.92;user-select:none}
+  .logo .lw{font-weight:900;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .logo .lw.rec{color:var(--accent-text)}
+  .vinyl{display:inline-block;width:.74em;height:.74em;border-radius:50%;vertical-align:-.02em;margin:0 .03em;position:relative;
+         background:
+           radial-gradient(circle, var(--bg) 0 5%, var(--accent) 5.5% 30%, #0b0b0d 31% 34%, transparent 35%),
+           conic-gradient(from 30deg, rgba(255,255,255,.18), rgba(255,255,255,0) 18%, rgba(255,255,255,.14) 50%, rgba(255,255,255,0) 68%, rgba(255,255,255,.18)),
+           repeating-radial-gradient(circle, #141418 0 2.2%, #24242a 2.6% 3.4%);
+         box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  html.spinning .vinyl{animation:spin 1.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ html.spinning .vinyl{animation:none} }
+  .logo .tl{position:relative;width:100%;max-width:15em;height:14px;margin-top:.55em}
+  .logo .tl:before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;border-radius:2px;background:var(--line)}
+  .logo .tl i{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--panel);border:2px solid var(--muted)}
+  .logo .tl i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.25)}
+  .logo .tl span{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+  .logo .tag{margin-top:1.6em;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .logo.big{font-size:clamp(2.6rem,15vw,4rem);padding:4px 0 6px}
+  .logo.big .tl{font-size:16px}
+  .logo.mid{font-size:clamp(1.7rem,9vw,2.4rem)}
+  .logo.mid .tl{font-size:12px}
+  .logo.mini{display:inline-flex;font-size:15px}
+  .logo.mini .lw{letter-spacing:.06em}
+  #topbar .brand{display:inline-flex;align-items:center;gap:6px;letter-spacing:0;text-transform:none}
+  .titlewrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  /* home page */
+  .modecard{display:flex;gap:12px;align-items:center;text-align:left;padding:14px}
+  .modecard .micon{font-size:30px;flex:none}
+  .modecard .mname{display:block;font-weight:800;font-size:1.1rem}
+  .modecard .mdesc{display:block;color:var(--muted);font-size:.9rem;font-weight:500}
+  .homerow{justify-content:flex-start}
+  #themebtn{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+  #themebtn span{width:32px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
+  :root[data-theme=light] #themebtn span[data-t=light],
+  :root[data-theme=dark] #themebtn span[data-t=dark]{background:var(--chip);opacity:1}
+  .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
+  .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+  .sheet .inner{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:520px;
+                padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:12px}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .stepper .v{font-size:1.6rem;font-weight:800;min-width:2ch;text-align:center}
+  .stepper button{padding:10px 18px}
+  .winner{font-size:2.2rem;font-weight:800;line-height:1.1}
 </style>
 </head>
 <body>
+<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
-  <div class="pill" id="pill">Timeline</div>
+  <div class="moderow" id="moderow"></div>
   <div class="lenrow" id="lenrow"></div>
   <div class="stage" id="stage"></div>
   <div class="btns" id="btns"></div>
 </main>
+<div id="sheet"></div>
 <footer><span id="status">loading&hellip;</span></footer>
 
 <script src="https://www.youtube.com/iframe_api"></script>
+<script src="./js/store.js"></script>
+<script src="./js/scanner.js"></script>
+<!-- your local-save layer goes in this file; see the README -->
+<script src="./js/local-save.js"></script>
 <script>
+/* Track Record (Song Deck BETA)
+ *  - Game: setup (players, names, colors, icons, clip length per player,
+ *    Classic or Buckhouse, points to win), then turn by turn: whose turn,
+ *    scan, play, flip, score. Saved on the phone (sd_game) so a reload resumes.
+ *  - Free play: the old one-phone DJ screen, no players or scores.
+ *  - Classic plays exactly the song on the card. Buckhouse takes the card's
+ *    YEAR and plays a random song from that year (card or extras.json).
+ *  The printed QR codes (?s=<card id>) work in both modes. */
 (function(){
   "use strict";
+  var Store = window.SongDeckStore;
+  var Scanner = window.SongDeckScanner;
+
   var LENGTHS = [
     { key:"15",   label:"15s",       secs:15 },
     { key:"30",   label:"30s",       secs:30 },
     { key:"60",   label:"1 min",     secs:60 },
     { key:"full", label:"Full song", secs:null }
   ];
-  var clipKey = "30";
-  try{ clipKey = localStorage.getItem("sd_cliplen") || "30"; }catch(e){}
-  var showVideo = true; // video on by default; the Video button turns it back into audio-only
-  try{ showVideo = localStorage.getItem("sd_video") !== "0"; }catch(e){}
+  var COLORS = ["#e0623f","#3fa7e0","#6cc24a","#c86bd9","#f2c230","#e04f7a","#2fc4b2","#f0f1f4"];
+  var ICONS  = ["🎸","🎤","🎹","🥁","🎷","🎺","🎻","🎧","🪕","📻","💿","🎼"];
+  // Chip rules: a chip for the title, a chip for the artist, 7 chips trade for a point,
+  // 3 chips to steal a card. Points = cards placed right on the timeline.
+  // Game modes on the home page. Add a new mode here (and teach setSong how to pick for it).
+  var MODES = [
+    { key:"classic",   name:"Classic",   icon:"🎴", desc:"Each card plays its own song." },
+    { key:"buckhouse", name:"Buckhouse", icon:"🎲", desc:"The card only picks the year. The song is a surprise from that year." }
+  ];
+  var CHIPS_PER_POINT = 7, STEAL_COST = 3, MAX_PLAYERS = 8;
 
-  var DATA = null, player = null, apiReady = false, wantPlay = false;
+  var clipKey = Store.getRaw("sd_cliplen", "30");
+  var peek = false;          // "Peek at video" for the current song only (the cover is the default)
+  var mode = Store.mode();
+
+  var DATA = null, EXTRAS = {}, BY_YEAR = {};
+  var player = null, apiReady = false, wantPlay = false;
   var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
+  var note = "", deadIds = {}, watchdog = null;
+
+  var view = "home";         // "home" | "setup" | "game" | "free"
+  var game = Store.getJSON("sd_game", null);   // the game in progress, if any
+  var draft = null;          // setup screen state
+  var judge = null;          // { year, title, artist, steal } for the current turn
+
+  var DEAD_CODES = { 100:1, 101:1, 150:1 };
 
   window.onYouTubeIframeAPIReady = function(){
     player = new YT.Player("yt", {
@@ -91,15 +274,49 @@
       playerVars:{ controls:1, modestbranding:1, playsinline:1, rel:0, fs:1 },
       events:{
         onReady:function(){ apiReady = true; if(wantPlay){ wantPlay = false; playClip(); } },
-        onStateChange:function(e){ if(e.data === YT.PlayerState.ENDED){ stopTimers(); render(); } }
+        onStateChange:function(e){
+          if(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) clearWatchdog();
+          if(e.data === YT.PlayerState.ENDED){ stopTimers(); render(); }
+        },
+        onError:function(e){ onVideoError(e && e.data); }
       }
     });
   };
 
-  function currentLen(){
-    for(var i=0;i<LENGTHS.length;i++) if(LENGTHS[i].key === clipKey) return LENGTHS[i];
+  // ------------------------------------------------------------ helpers
+  function lenByKey(k){
+    for(var i=0;i<LENGTHS.length;i++) if(LENGTHS[i].key === k) return LENGTHS[i];
+    var m = /^c(\d+)$/.exec(k || "");           // a player's custom length, e.g. "c45"
+    if(m) return { key:k, label:secsLabel(+m[1]), secs:+m[1] };
     return LENGTHS[1];
   }
+  function secsLabel(n){
+    if(n < 60) return n + "s";
+    return n % 60 ? Math.floor(n / 60) + "m " + (n % 60) + "s" : (n / 60) + " min";
+  }
+  var CUSTOM_MIN = 5, CUSTOM_MAX = 600;
+  // per-player length choices: Default, the four lengths, Custom (asks for seconds)
+  function playerLenSeg(name, clip){
+    var custom = /^c\d+$/.test(clip || "");
+    var items = [{ v:"", t:"Default" }].concat(LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }));
+    items.push({ v:"custom", t: custom ? "Custom · " + lenByKey(clip).label : "Custom" });
+    return seg(name, items, custom ? "custom" : (clip || ""));
+  }
+  function askCustomSecs(who, clip){
+    var cur = /^c(\d+)$/.exec(clip || "");
+    var v = prompt("Seconds of song for " + who + " (" + CUSTOM_MIN + " to " + CUSTOM_MAX + ")", cur ? cur[1] : "45");
+    if(v === null) return undefined;             // cancelled: keep what they had
+    var n = Math.round(+String(v).replace(/[^0-9.]/g, ""));
+    if(!n || n < CUSTOM_MIN || n > CUSTOM_MAX){ alert("Pick a number from " + CUSTOM_MIN + " to " + CUSTOM_MAX + " seconds."); return undefined; }
+    return "c" + n;
+  }
+  function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
+  function currentLen(){
+    var p = currentPlayer();
+    if(p) return lenByKey(p.clip || game.clip);
+    return lenByKey(clipKey);
+  }
+  function inGame(){ return view === "game" && game && !game.over; }
   function mmss(s){ var m=Math.floor(s/60), r=s%60; return m+":"+(r<10?"0":"")+r; }
   function fmtNum(n){
     if(n >= 1e9) return (n / 1e9).toFixed(n >= 10e9 ? 0 : 1) + "B";
@@ -110,7 +327,14 @@
   function ytWatchUrl(s){
     return "https://www.youtube.com/watch?v=" + encodeURIComponent(s.yt) + (s.start ? "&t=" + s.start + "s" : "");
   }
+  function esc(s){ return ("" + (s == null ? "" : s)).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function avatar(p, size){
+    size = size || 44;
+    return '<span class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*.55) + 'px;background:' + p.color + '">' + p.icon + '</span>';
+  }
+  function saveGame(){ Store.setJSON("sd_game", game); }
 
+  // ------------------------------------------------------------ playback
   function playClip(){
     if(!song || !song.yt) return;
     stopTimers();
@@ -119,153 +343,697 @@
       player.loadVideoById({ videoId: song.yt, startSeconds: song.start || 0 });
       player.playVideo();
     }catch(e){}
+    Store.emit("play", { songId: song.id, cardId: song.cardId, mode: song.mode, player: currentPlayer() });
+    startClock();
+    render();
+  }
+  // The song's clock only runs while the song itself is playing. It counts how far
+  // the video has actually moved, so ads, loading, buffering and pauses don't use
+  // up anyone's time.
+  var clipPlayed = 0, lastT = null, songStarted = false;
+  function startClock(){
+    if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
+    if(clipTimer){ clearTimeout(clipTimer); clipTimer = null; }
     var len = currentLen();
+    clipPlayed = 0; lastT = null; songStarted = false;
     clipLeft = len.secs || 0;
     clipElapsed = 0;
-    cdTimer = setInterval(function(){
-      if(!len.secs){
-        clipElapsed++;
-        var el = document.getElementById("cd");
-        if(el) el.textContent = mmss(clipElapsed);
-        return;
+    cdTimer = setInterval(tick, 250);
+  }
+  function tick(){
+    var len = currentLen(), st = -1, t = null;
+    try{ st = player.getPlayerState(); t = player.getCurrentTime(); }catch(e){}
+    if(st === YT.PlayerState.PLAYING && typeof t === "number" && isFinite(t)){
+      if(lastT !== null){
+        var d = t - lastT;
+        if(d > 0 && d < 1.5){ clipPlayed += d; }   // a jump means a seek, not listening time
       }
-      clipLeft--;
-      var el2 = document.getElementById("cd");
-      if(el2) el2.textContent = clipLeft + "s";
-      if(clipLeft <= 0){ stopTimers(); render(); }
-    }, 1000);
-    if(len.secs){
-      clipTimer = setTimeout(function(){ stopTimers(); render(); }, len.secs * 1000);
+      lastT = t;
+      if(clipPlayed > 0.2) songStarted = true;
+    } else {
+      lastT = null;                                // paused, buffering or an ad: the clock waits
     }
-    render(); // cdTimer is already set above, so this correctly shows Stop + the live countdown
+    clipElapsed = Math.floor(clipPlayed);
+    clipLeft = len.secs ? Math.max(0, Math.ceil(len.secs - clipPlayed)) : 0;
+    var shown = len.secs ? clipLeft + "s" : mmss(clipElapsed);
+    var el = document.getElementById("cd"); if(el && el.textContent !== shown) el.textContent = shown;
+    var ce = document.getElementById("covercd"); if(ce && ce.textContent !== shown) ce.textContent = shown;
+    var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
+    var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "listen…" : "starting…";
+    if(len.secs && clipPlayed >= len.secs){ stopTimers(); render(); }
+  }
+  // Restart timer: back to the start of the song with a full clock
+  function restartClip(){
+    if(!song || !song.yt) return;
+    if(!playing() || !apiReady){ playClip(); return; }
+    try{ player.seekTo(song.start || 0, true); player.playVideo(); }catch(e){}
+    startClock();
+    render();
   }
   function stopTimers(){
+    document.documentElement.classList.remove("spinning");
+    clearWatchdog();
     if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
     if(clipTimer){ clearTimeout(clipTimer); clipTimer = null; }
     try{ if(player && player.pauseVideo) player.pauseVideo(); }catch(e){}
   }
   function playing(){ return !!cdTimer; }
+  function clearWatchdog(){ if(watchdog){ clearTimeout(watchdog); watchdog = null; } }
 
+  function onVideoError(code){
+    if(!song || !DEAD_CODES[code]) return;
+    deadIds[song.id] = 1;
+    Store.emit("deadvideo", { songId: song.id, code: code });
+    if(song.mode === "buckhouse"){
+      var replacement = pickFromYear(song.year, song.cardId, song.id);
+      if(replacement && !deadIds[replacement.id]){
+        stopTimers();
+        song = replacement; revealed = false;
+        note = "That video wouldn't play, so I picked another song from the same year.";
+        Store.emit("pick", pickDetail(song));
+        playClip();
+        watchdog = setTimeout(function(){
+          watchdog = null;
+          var st = -1; try{ st = player.getPlayerState(); }catch(e){}
+          if(st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING){
+            stopTimers(); note = "Picked another song from the same year. Tap Play."; render();
+          }
+        }, 2500);
+        return;
+      }
+    }
+    stopTimers();
+    note = "This video won't play here. Try Open in YouTube" + (inGame() ? ", or scan a different card." : ".");
+    render();
+  }
+
+  // ------------------------------------------------------------ data
+  function fetchJSON(url){
+    return fetch(url, { cache:"no-cache" }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
   function loadData(){
-    return fetch("./songs.json", { cache:"no-cache" })
-      .then(function(r){ return r.json(); })
-      .then(function(j){
-        DATA = j;
-        var c = (j.meta && j.meta.count) || Object.keys(j.songs||{}).length;
-        document.getElementById("status").textContent = "the deck · " + c + " songs";
-      })
-      .catch(function(){ document.getElementById("status").textContent = "offline — data not cached yet"; });
+    var deck = fetchJSON("./songs.json").then(function(j){ DATA = j; });
+    var extras = fetchJSON("./extras.json").then(function(j){ EXTRAS = (j && j.songs) || {}; }).catch(function(){ EXTRAS = {}; });
+    return Promise.all([deck, extras]).then(function(){
+      indexYears();
+      updateStatus();
+      Store.emit("ready", { cards: Object.keys(DATA.songs || {}).length, extras: Object.keys(EXTRAS).length });
+    }).catch(function(){ document.getElementById("status").textContent = "offline — data not cached yet"; });
   }
-  function lookup(id){
+  function indexYears(){
+    BY_YEAR = {};
+    function add(id, s){ if(!s || !s.yt || typeof s.year !== "number") return; (BY_YEAR[s.year] = BY_YEAR[s.year] || []).push(id); }
+    Object.keys(DATA.songs || {}).forEach(function(id){ add(id, DATA.songs[id]); });
+    Object.keys(EXTRAS).forEach(function(id){ if(!(DATA.songs || {})[id]) add(id, EXTRAS[id]); });
+  }
+  function updateStatus(){
+    if(!DATA) return;
+    var c = Object.keys(DATA.songs || {}).length, x = Object.keys(EXTRAS).length;
+    document.getElementById("status").textContent = (mode === "buckhouse" ? "Buckhouse" : "Classic") + " · " + c + " cards" + (x ? " + " + x + " bonus songs" : "");
+  }
+  function songById(id){
+    if(DATA && DATA.songs && DATA.songs[id]) return DATA.songs[id];
+    return EXTRAS[id] || null;
+  }
+  function cardById(id){
     if(!DATA || !DATA.songs) return null;
-    id = ("" + id).toLowerCase().trim();
-    return DATA.songs[id] ? Object.assign({ id:id }, DATA.songs[id]) : null;
+    id = Scanner.normalizeId(id) || ("" + id).toLowerCase().trim();
+    return DATA.songs[id] ? id : null;
   }
+  function makeSong(songId, cardId, m){
+    return Object.assign({ id: songId, cardId: cardId, mode: m, bonus: songId !== cardId }, songById(songId));
+  }
+  function pickDetail(s){
+    return { mode: s.mode, cardId: s.cardId, songId: s.id, year: s.year, bonus: s.bonus, song: s, player: currentPlayer() };
+  }
+
+  function pickFromYear(year, cardId, avoidId){
+    var pool = (BY_YEAR[year] || []).filter(function(id){ return !deadIds[id]; });
+    if(!pool.length) pool = [cardId];
+    var played = Store.played().ids;
+    var candidates = pool.filter(function(id){ return played.indexOf(id) === -1 && id !== avoidId; });
+    if(!candidates.length){
+      var last = Store.lastPlayed();
+      candidates = pool.filter(function(id){ return id !== last && id !== avoidId; });
+      if(!candidates.length) candidates = pool;
+    }
+    var pick = candidates[Math.floor(Math.random() * candidates.length)];
+    Store.markPlayed(pick);
+    return makeSong(pick, cardId, "buckhouse");
+  }
+
   function randomSong(){
     if(!DATA || !DATA.songs) return;
     var ids = Object.keys(DATA.songs);
-    if(!ids.length) return;
-    // avoid repeating the card you're already on when there's more than one to pick from
     var pick = ids[Math.floor(Math.random() * ids.length)];
-    if(ids.length > 1 && song && pick === song.id){
-      pick = ids[(ids.indexOf(pick) + 1) % ids.length];
-    }
+    if(ids.length > 1 && song && pick === song.cardId) pick = ids[(ids.indexOf(pick) + 1) % ids.length];
     setSong(pick);
   }
 
-  function renderLen(){
-    var row = document.getElementById("lenrow");
-    row.innerHTML = LENGTHS.map(function(l){
-      return '<button data-len="' + l.key + '" class="' + (l.key === clipKey ? "active" : "") + '">' + l.label + "</button>";
-    }).join("") + '<button data-vid="1" class="' + (showVideo ? "active" : "") + '">&#9654; Video ' + (showVideo ? "on" : "off") + "</button>";
+  // every card id comes through here: URL, typed, Random, scanner
+  function setSong(raw){
+    var cardId = cardById(raw);
+    if(!cardId){ alert("No card " + raw + " in this deck"); return; }
+    stopTimers();
+    note = "";
+    if(mode === "buckhouse") song = pickFromYear(DATA.songs[cardId].year, cardId, song && song.id);
+    else                     song = makeSong(cardId, cardId, "classic");
+    revealed = false; peek = false;
+    judge = { year:false, title:false, artist:false, steal:null };
+    history.replaceState(null, "", location.pathname);
+    Store.emit("pick", pickDetail(song));
+    render();
   }
 
+  function openScanner(){
+    stopTimers(); render();
+    Scanner.open({
+      accept: function(id){ return !!cardById(id); },
+      onCard: function(id){ setSong(id); }
+    });
+  }
+
+  // ------------------------------------------------------------ game
+  function newPlayer(i, taken){
+    var color = COLORS.filter(function(c){ return taken.indexOf(c) === -1; })[0] || COLORS[i % COLORS.length];
+    return { id: "p" + Date.now().toString(36) + i, name: "", color: color, icon: ICONS[i % ICONS.length], clip: null };
+  }
+  function startSetup(fromGame){
+    stopTimers(); song = null;
+    if(fromGame && game){
+      draft = { mode: game.mode, clip: game.clip, target: game.target,
+                players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
+    }else{
+      draft = { mode: mode, clip: "60", target: 10, players: [] };   // everyone starts at 1 min
+      draft.players.push(newPlayer(0, []));
+      draft.players.push(newPlayer(1, [draft.players[0].color]));
+    }
+    view = "setup";
+    render();
+  }
+  function startGame(){
+    readDraftNames();
+    var players = draft.players.map(function(p, i){
+      return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
+               clip: p.clip, points: 0, chips: 0, turns: 0 };
+    });
+    game = { started: Date.now(), mode: draft.mode, clip: draft.clip, target: draft.target,
+             players: players, turn: 0, round: 1, over: false, winner: null, log: [] };
+    mode = Store.setMode(game.mode);
+    clipKey = game.clip; Store.setRaw("sd_cliplen", clipKey);
+    Store.newGame("game");
+    deadIds = {};
+    saveGame();
+    view = "game"; song = null; draft = null;
+    updateStatus();
+    Store.emit("game:start", { game: game });
+    Store.emit("turn", { player: currentPlayer(), round: game.round, game: game });
+    render();
+  }
+  function readDraftNames(){
+    if(!draft) return;
+    var inputs = document.querySelectorAll("input[data-pname]");
+    for(var i=0;i<inputs.length;i++){
+      var p = draft.players[+inputs[i].dataset.pname];
+      if(p) p.name = inputs[i].value;
+    }
+  }
+  function applyChipTrade(p){
+    while(p.chips >= CHIPS_PER_POINT){ p.chips -= CHIPS_PER_POINT; p.points += 1; }
+  }
+  function changeScore(p, field, delta, reason){
+    p[field] = Math.max(0, (p[field] || 0) + delta);
+    Store.emit("score", { player: p, field: field, delta: delta, reason: reason || "edit", game: game });
+  }
+  function endTurn(){
+    var p = currentPlayer();
+    if(song && judge){
+      if(judge.steal){
+        var thief = game.players.filter(function(x){ return x.id === judge.steal; })[0];
+        if(thief){ changeScore(thief, "chips", -STEAL_COST, "steal"); changeScore(thief, "points", 1, "steal"); }
+      }else if(judge.year){
+        changeScore(p, "points", 1, "year");
+      }
+      if(judge.title)  changeScore(p, "chips", 1, "title");
+      if(judge.artist) changeScore(p, "chips", 1, "artist");
+      game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id,
+                      year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
+      if(game.log.length > 300) game.log = game.log.slice(-300);
+    }
+    game.players.forEach(applyChipTrade);
+    p.turns += 1;
+    stopTimers();
+    song = null; judge = null; note = "";
+    var leader = winnerIfAny();
+    if(leader){
+      game.over = true; game.winner = leader.id; saveGame();
+      Store.emit("game:end", { winner: leader, game: game });
+      render();
+      return;
+    }
+    game.turn = (game.turn + 1) % game.players.length;
+    if(game.turn === 0) game.round += 1;
+    saveGame();
+    Store.emit("turn", { player: currentPlayer(), round: game.round, game: game });
+    render();
+  }
+  function winnerIfAny(){
+    var best = null;
+    game.players.forEach(function(p){ if(p.points >= game.target && (!best || p.points > best.points)) best = p; });
+    return best;
+  }
+  function rematch(){
+    game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; });
+    game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.started = Date.now();
+    Store.newGame("game"); saveGame();
+    view = "game";
+    Store.emit("game:start", { game: game });
+    Store.emit("turn", { player: currentPlayer(), round: game.round, game: game });
+    render();
+  }
+  function endGame(){
+    if(!confirm("End this game? Scores will be cleared.")) return;
+    stopTimers();
+    Store.emit("game:end", { winner: null, game: game, ended: true });
+    game = null; Store.setJSON("sd_game", null); song = null;
+    goHome();
+  }
+
+  // ------------------------------------------------------------ render: shared
+  // The video stays under a solid cover while you guess (the sound still plays).
+  // Flip card lifts it; "Peek at video" lifts it early for this song only.
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
-    cover.classList.toggle("off", showVideo && !!song);
-    cover.innerHTML = showVideo ? "&#9654; video" : "&#9834; audio only";
-    shield.classList.toggle("off", !(showVideo && song && !revealed)); // hide the title bar until the card is flipped
+    var covered = !!song && !revealed && !peek;
+    cover.classList.toggle("off", !covered);
+    if(covered){
+      var p = currentPlayer(), len = currentLen();
+      var t = playing() ? (len.secs ? clipLeft + "s" : mmss(clipElapsed)) : (len.secs ? len.label : "Full song");
+      cover.style.background = p ? p.color : "";
+      cover.classList.toggle("tinted", !!p);
+      cover.innerHTML = '<div class="cov"><div class="covicon">' + (p ? p.icon : "&#9834;") + '</div>' +
+        '<div class="covcd" id="covercd">' + t + '</div>' +
+        '<div class="covsub" id="coversub">' + (playing() ? (songStarted ? "listen…" : "starting…") : "tap Play") + '</div></div>';
+    }
+    shield.classList.toggle("off", !(song && !revealed && peek));
+    document.documentElement.classList.toggle("noytbox", !song);
+    document.documentElement.classList.toggle("spinning", playing());
   }
   function render(){
     updateVideoBox();
-    renderLen();
     var stage = document.getElementById("stage");
-    var btns  = document.getElementById("btns");
-    if(!song){
-      stage.innerHTML =
-        '<div class="sub">Scan a card, or type its number</div>' +
-        '<div class="idbox"><input id="idInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. s042">' +
-        '<button id="idGo">Go</button></div>';
-      document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
-      document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
-      btns.innerHTML = '<button class="primary" data-a="random">&#127922; Random Card (no cards needed)</button>';
-      return;
-    }
-    var len = currentLen();
-    var isPlaying = playing();
-    var p = [];
-    if(isPlaying)         p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub">playing…</div>');
-    else if(!revealed)    p.push('<div class="sub">tap Play, then guess where it goes on the timeline</div>');
+    stage.classList.toggle("form", view === "setup" || view === "home");
+    if(view === "home") return renderHome();
+    if(view === "setup") return renderSetup();
+    if(view === "game" && game) return game.over ? renderWinner() : renderGame();
+    return renderFree();
+  }
+  function videoButton(){
+    if(revealed) return "";
+    return '<button data-vid="1" class="' + (peek ? "active" : "") + '">' + (peek ? "Cover video" : "&#128065; Peek at video") + "</button>";
+  }
+  function songStageParts(){
+    var len = currentLen(), p = [];
+    if(note) p.push('<div class="note">' + esc(note) + '</div>');
+    if(playing()) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
+    else if(!revealed) p.push('<div class="sub">tap Play, then guess where it goes on the timeline</div>');
     if(revealed){
       p.push('<div class="big">' + (song.year || "—") + '</div>');
       p.push('<div class="answer">' + esc(song.title) + '</div>');
       p.push('<div class="sub">' + esc(song.artist) + '</div>');
-      p.push('<div class="sub">' + (song.length || "") + (song.genre ? " · " + esc(song.genre) : "") + " · " + song.id + '</div>');
+      p.push('<div class="sub">' + esc(song.length || "") + (song.genre ? " · " + esc(song.genre) : "") + (song.mode === "classic" ? " · " + song.id : "") + '</div>');
       if(song.streams) p.push('<div class="sub">&#127925; ' + fmtNum(song.streams) + ' Spotify streams</div>');
+      if(song.mode === "buckhouse") p.push('<div class="bonus">Card ' + esc(song.cardId) + ' · ' + (song.bonus ? "bonus song" : "the card's own song") + '</div>');
     }
-    stage.innerHTML = p.join("");
-
-    var html = [];
-    if(isPlaying) html.push('<button class="primary" data-a="stop">&#9632; Stop</button>');
-    else          html.push('<button class="primary" data-a="play">&#9654; Play ' + len.label + '</button>');
-    html.push('<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">Open in YouTube &#8599;<span class="hint">ad-free if the phone is signed into Premium</span></a>');
-    if(!revealed) html.push('<button data-a="reveal">Flip card</button>');
-    html.push('<div class="row3"><button data-a="replay">Replay</button><button data-a="random">&#127922; Random</button><button data-a="next">Next card</button></div>');
-    btns.innerHTML = html.join("");
+    return p.join("");
+  }
+  function playButtons(){
+    var len = currentLen(), h = [];
+    h.push(playing() ? '<div class="row2"><button class="primary" data-a="stop">&#9632; Stop</button>' +
+                       '<button data-a="restart">&#8634; Restart timer</button></div>'
+                     : '<button class="primary" data-a="play">&#9654; Play ' + len.label + '</button>');
+    h.push('<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">Open in YouTube &#8599;<span class="hint">ad-free if the phone is signed into Premium</span></a>');
+    return h;
   }
 
-  function setSong(id){
-    var s = lookup(id);
-    if(!s){ alert("No card " + id + " in this deck"); return; }
-    song = s; revealed = false; stopTimers();
-    history.replaceState(null, "", "./"); // keep the id out of the address bar until Flip card
-    render();
+  // ------------------------------------------------------------ the title
+  function logoHtml(size, tagline){
+    var years = [1950, 1970, 1990, 2010, 2026], on = 2;
+    var tl = size === "mini" ? "" : '<div class="tl">' + years.map(function(y, i){
+      var left = 4 + i * 23;
+      return '<i class="' + (i === on ? "on" : "") + '" style="left:' + left + '%"></i>' + (size === "big" ? '<span style="left:' + left + '%">' + y + '</span>' : "");
+    }).join("") + '</div>';
+    return '<div class="logo ' + size + '" role="img" aria-label="Track Record">' +
+      '<div class="lw">TRACK</div><div class="lw rec">REC<span class="vinyl"></span>RD</div>' + tl +
+      (tagline ? '<div class="tag">' + esc(tagline) + '</div>' : "") + '</div>';
   }
 
+  // ------------------------------------------------------------ render: home
+  function goHome(){
+    stopTimers(); song = null; note = ""; draft = null; peek = false;
+    view = "home"; closeSheet(); render();
+  }
+  function renderHome(){
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '</div>';
+    document.getElementById("lenrow").innerHTML = "";
+    var h = [], live = game && !game.over;
+    if(live){
+      h.push('<div class="fld"><label>Game in progress</label>' +
+        '<div class="sub">' + (game.mode === "buckhouse" ? "Buckhouse" : "Classic") + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
+        game.players.map(function(p){
+          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips</div>';
+        }).join("") +
+        '<button class="primary" data-a="resume">Resume game</button></div>');
+    }
+    h.push('<div class="fld"><label>' + (live ? "Or start a new game" : "New game") + '</label>' +
+      MODES.map(function(m){
+        return '<button class="modecard" data-newmode="' + m.key + '"><span class="micon">' + m.icon + '</span>' +
+               '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
+      }).join("") +
+      (live ? '<div class="sub">The game in progress stays saved until you press Go on a new one.</div>' : "") + '</div>');
+    document.getElementById("stage").innerHTML = h.join("");
+    document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
+  }
+
+  // ------------------------------------------------------------ render: setup
+  function seg(name, items, current){
+    return '<div class="seg">' + items.map(function(it){
+      return '<button data-set="' + name + '" data-v="' + it.v + '" class="' + (String(it.v) === String(current) ? "active" : "") + '">' + it.t + '</button>';
+    }).join("") + '</div>';
+  }
+  function renderSetup(){
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">New game</div></div>';
+    document.getElementById("lenrow").innerHTML = "";
+    var d = draft, h = [];
+    h.push('<div class="fld"><label>Mode</label>' + seg("mode", [{v:"classic",t:"Classic"},{v:"buckhouse",t:"Buckhouse"}], d.mode) +
+           '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." : "Each card plays its own song.") + '</div></div>');
+    h.push('<div class="fld"><label>Default song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
+    h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) + '</div>');
+    h.push('<div class="fld"><label>Players</label>');
+    d.players.forEach(function(p, i){
+      var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
+      h.push('<div class="pcard">' +
+        '<div class="top">' + avatar(p) +
+          '<input data-pname="' + i + '" maxlength="16" autocomplete="off" placeholder="Player ' + (i + 1) + '" value="' + esc(p.name) + '">' +
+          (d.players.length > 1 ? '<button class="rm" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
+        '<div class="swatches">' + COLORS.map(function(c){
+          var used = taken.indexOf(c) !== -1;
+          return '<button aria-label="color" data-color="' + i + '" data-v="' + c + '" class="' + (p.color === c ? "active" : "") + '" style="background:' + c + (used ? ';opacity:.25' : '') + '"></button>';
+        }).join("") + '</div>' +
+        '<div class="icons">' + ICONS.map(function(ic){
+          return '<button data-icon="' + i + '" data-v="' + ic + '" class="' + (p.icon === ic ? "active" : "") + '">' + ic + '</button>';
+        }).join("") + '</div>' +
+        '<div class="fld"><span class="lbl">Song length for ' + esc(p.name || ("Player " + (i + 1))) + '</span>' +
+          playerLenSeg("pclip" + i, p.clip) +
+        '</div></div>');
+    });
+    h.push('</div>');
+    document.getElementById("stage").innerHTML = h.join("");
+    var b = [];
+    if(d.players.length < MAX_PLAYERS) b.push('<button data-a="addplayer">+ Add player</button>');
+    b.push('<button class="primary" data-a="go">Go</button>');
+    b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
+    if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
+    document.getElementById("btns").innerHTML = b.join("");
+  }
+
+  // ------------------------------------------------------------ render: game
+  function boardHtml(){
+    return '<div class="board">' + game.players.map(function(p, i){
+      return '<button data-edit="' + i + '" class="' + (i === game.turn ? "now" : "") + '">' + avatar(p, 28) +
+             '<span><b>' + esc(p.name) + '</b><br><span class="sc">' + p.points + ' pt · ' + p.chips + ' chips</span></span></button>';
+    }).join("") + '</div>';
+  }
+  function renderGame(){
+    var p = currentPlayer(), len = currentLen();
+    document.getElementById("moderow").innerHTML =
+      '<div class="pill">' + (game.mode === "buckhouse" ? "Buckhouse" : "Classic") + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
+      '<button class="newgame" data-a="menu">Menu</button>';
+    document.getElementById("lenrow").innerHTML = song ? videoButton() : "";
+    var stage = document.getElementById("stage"), btns = document.getElementById("btns");
+
+    if(!song){ // turn screen
+      stage.innerHTML =
+        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
+        '<div class="tname">' + esc(p.name) + "'s turn</div>" +
+        '<div class="tsub">Ready? You get ' + (len.secs ? len.label : "the full song") + '</div></div>';
+      btns.innerHTML =
+        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
+        '<div class="row2"><button data-a="random">&#127922; Random card</button><button data-a="typecard">Type a number</button></div>' +
+        boardHtml() +
+        '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>";
+      return;
+    }
+
+    stage.innerHTML = '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + len.label + '</div>' + songStageParts();
+    var h = playButtons();
+    if(!revealed){
+      h.push('<button data-a="reveal">Flip card</button>');
+      h.push('<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">&#128247; Different card</button></div>');
+    }else{
+      h.push(judgeHtml(p));
+      h.push('<button class="primary" data-a="endturn">' + nextLabel() + '</button>');
+      h.push('<button data-a="replay">Replay</button>');
+    }
+    h.push(boardHtml());
+    btns.innerHTML = h.join("");
+  }
+  function nextLabel(){
+    if(game.players.length === 1) return "Score it and next card →";
+    var n = game.players[(game.turn + 1) % game.players.length];
+    return "Score it · " + esc(n.name) + "'s turn next →";
+  }
+  function judgeHtml(p){
+    var j = judge, h = ['<div class="judge"><div class="lbl">What did ' + esc(p.name) + ' get?</div>'];
+    h.push('<button data-j="year" class="' + (j.year ? "on" : "") + '"' + (j.steal ? " disabled" : "") + '>' + (j.year ? "✓ " : "") + 'Placed it right on the timeline · +1 point</button>');
+    h.push('<div class="row2"><button data-j="title" class="' + (j.title ? "on" : "") + '">' + (j.title ? "✓ " : "") + 'Title · +1 chip</button>' +
+           '<button data-j="artist" class="' + (j.artist ? "on" : "") + '">' + (j.artist ? "✓ " : "") + 'Artist · +1 chip</button></div>');
+    var others = game.players.filter(function(o){ return o.id !== p.id && o.chips >= STEAL_COST; });
+    if(others.length){
+      h.push('<div class="lbl">Stolen? (' + STEAL_COST + ' chips, they take the point)</div><div class="steal seg">' +
+        others.map(function(o){
+          return '<button data-steal="' + o.id + '" class="' + (j.steal === o.id ? "on" : "") + '">' + o.icon + ' ' + esc(o.name) + '</button>';
+        }).join("") + '</div>');
+    }
+    h.push('</div>');
+    return h.join("");
+  }
+  function renderWinner(){
+    var w = game.players.filter(function(p){ return p.id === game.winner; })[0] || game.players[0];
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Game over</div></div>';
+    document.getElementById("lenrow").innerHTML = "";
+    var sorted = game.players.slice().sort(function(a, b){ return b.points - a.points || b.chips - a.chips; });
+    document.getElementById("stage").innerHTML =
+      '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon">🏆</div>' +
+      '<div class="winner">' + esc(w.name) + ' wins!</div><div class="tsub">' + w.points + ' points in ' + game.round + ' rounds</div></div>' +
+      sorted.map(function(p, i){
+        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips</div>';
+      }).join("");
+    document.getElementById("btns").innerHTML =
+      '<button class="primary" data-a="rematch">Rematch, same players</button>' +
+      '<button data-a="setup">New game setup</button>';
+  }
+
+  // ------------------------------------------------------------ render: free play (the old screen)
+  function renderFree(){
+    var row = document.getElementById("moderow");
+    var html = '<div class="modetog">' +
+      '<button data-mode="classic" class="' + (mode === "classic" ? "active" : "") + '">Classic</button>' +
+      '<button data-mode="buckhouse" class="' + (mode === "buckhouse" ? "active" : "") + '">Buckhouse</button></div>';
+    if(mode === "buckhouse"){
+      var n = Store.played().ids.length;
+      html += '<button class="newgame" data-a="newgame">New game' + (n ? " · " + n + " played" : "") + '</button>';
+    }
+    row.innerHTML = html;
+    document.getElementById("lenrow").innerHTML = LENGTHS.map(function(l){
+      return '<button data-len="' + l.key + '" class="' + (l.key === clipKey ? "active" : "") + '">' + l.label + "</button>";
+    }).join("") + videoButton();
+    var stage = document.getElementById("stage"), btns = document.getElementById("btns");
+    if(!song){
+      stage.innerHTML =
+        '<div class="sub">Free play: ' + (mode === "buckhouse" ? "the card picks the year, the song is a surprise" : "scan a card, or type its number") + '</div>' +
+        '<div class="idbox"><input id="idInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. s042 or 42">' +
+        '<button id="idGo">Go</button></div>';
+      document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
+      document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
+      btns.innerHTML =
+        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
+        '<button data-a="random">&#127922; Random Card (no cards needed)</button>' +
+        '<button class="linkbtn" data-a="setup">' + (game && !game.over ? "Back to the game" : "Set up a game with players and scores") + '</button>';
+      return;
+    }
+    stage.innerHTML = songStageParts();
+    var h = playButtons();
+    if(!revealed) h.push('<button data-a="reveal">Flip card</button>');
+    h.push('<div class="row3"><button data-a="replay">Replay</button><button data-a="random">&#127922; Random</button><button data-a="next">Next card</button></div>');
+    h.push('<button data-a="scan">&#128247; Scan next card</button>');
+    btns.innerHTML = h.join("");
+  }
+
+  // ------------------------------------------------------------ sheets (score edit, menu, type a number)
+  function closeSheet(){ document.getElementById("sheet").innerHTML = ""; }
+  function openEdit(i){
+    var p = game.players[i];
+    function draw(){
+      document.getElementById("sheet").innerHTML =
+        '<div class="sheet" data-a="closesheet"><div class="inner">' +
+        '<div class="minibar">' + avatar(p, 36) + ' ' + esc(p.name) + '</div>' +
+        '<div class="stepper"><span class="lbl">Points</span><button data-sc="points" data-d="-1">−</button><span class="v">' + p.points + '</span><button data-sc="points" data-d="1">+</button></div>' +
+        '<div class="stepper"><span class="lbl">Chips</span><button data-sc="chips" data-d="-1">−</button><span class="v">' + p.chips + '</span><button data-sc="chips" data-d="1">+</button></div>' +
+        '<div class="fld"><span class="lbl">Song length</span>' +
+          playerLenSeg("eclip", p.clip) + '</div>' +
+        '<button class="primary" data-a="closesheet">Done</button></div></div>';
+    }
+    draw();
+    document.getElementById("sheet").onclick = function(e){
+      var t = e.target;
+      if(t.closest("[data-sc]")){
+        var b = t.closest("[data-sc]");
+        changeScore(p, b.dataset.sc, +b.dataset.d, "edit");
+        saveGame(); draw(); return;
+      }
+      if(t.closest("[data-set=eclip]")){
+        var ev = t.closest("[data-set]").dataset.v;
+        if(ev === "custom"){ var c = askCustomSecs(p.name, p.clip); if(c) p.clip = c; }
+        else p.clip = ev || null;
+        saveGame(); draw(); return;
+      }
+      if(t.dataset.a === "closesheet" || t.closest("button[data-a=closesheet]")){
+        closeSheet(); document.getElementById("sheet").onclick = null;
+        var w = winnerIfAny();
+        if(w && !song){ game.over = true; game.winner = w.id; saveGame(); Store.emit("game:end", { winner: w, game: game }); }
+        render();
+      }
+    };
+  }
+  function openMenu(){
+    document.getElementById("sheet").innerHTML =
+      '<div class="sheet" data-a="closesheet"><div class="inner">' +
+      '<button data-m="edit">Change players or settings</button>' +
+      '<button data-m="restart">Restart with the same players</button>' +
+      '<button data-m="free">Free play (game stays saved)</button>' +
+      '<button data-m="end">End game</button>' +
+      '<button class="primary" data-m="close">Back to the game</button></div></div>';
+    document.getElementById("sheet").onclick = function(e){
+      var b = e.target.closest("[data-m]");
+      if(!b && e.target.dataset.a !== "closesheet") return;
+      var m = b ? b.dataset.m : "close";
+      closeSheet(); document.getElementById("sheet").onclick = null;
+      if(m === "edit") startSetup(true);
+      else if(m === "free"){ stopTimers(); song = null; view = "free"; render(); }
+      else if(m === "end") endGame();
+      else if(m === "restart"){
+        if(confirm("Restart with the same players? Points and chips go back to zero.")){ stopTimers(); song = null; rematch(); }
+        else render();
+      }
+      else render();
+    };
+  }
+  function askCardNumber(){
+    var v = prompt("Card number (for example 42 or s042)");
+    if(v) setSong(v);
+  }
+
+  // ------------------------------------------------------------ clicks
   document.addEventListener("click", function(e){
-    var vb = e.target.closest("button[data-vid]");
-    if(vb){
-      showVideo = !showVideo;
-      try{ localStorage.setItem("sd_video", showVideo ? "1" : "0"); }catch(err){}
-      render();
-      return;
+    if(e.target.closest("#sheet")) return; // sheets handle their own taps
+    var t = e.target;
+    if(t.closest("#themebtn")){
+      // sun / moon: flip to the other look and remember it on this phone
+      var nv = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      window.SongDeckTheme.set(nv); Store.emit("theme", { theme: nv }); return;
     }
-    var lb = e.target.closest("button[data-len]");
-    if(lb){
-      clipKey = lb.dataset.len;
-      try{ localStorage.setItem("sd_cliplen", clipKey); }catch(err){}
-      render();
-      return;
+    var mb = t.closest("button[data-mode]");
+    if(mb){ mode = Store.setMode(mb.dataset.mode); updateStatus(); render(); return; }
+    if(t.closest("#homebtn")){ goHome(); return; }
+    var nm = t.closest("button[data-newmode]");
+    if(nm){ startSetup(false); draft.mode = nm.dataset.newmode; render(); return; }
+    if(t.closest("button[data-vid]")){ peek = !peek; render(); return; }
+    var lb = t.closest("button[data-len]");
+    if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
+
+    // setup screen
+    var sb = t.closest("button[data-set]");
+    if(sb && view === "setup"){
+      readDraftNames();
+      var k = sb.dataset.set, v = sb.dataset.v;
+      if(k === "mode") draft.mode = v;
+      else if(k === "clip") draft.clip = v;
+      else if(k === "target") draft.target = +v;
+      else if(k.indexOf("pclip") === 0){
+        var dp = draft.players[+k.slice(5)];
+        if(v === "custom"){ var cc = askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip); if(cc) dp.clip = cc; }
+        else dp.clip = v || null;
+      }
+      render(); return;
     }
-    var b = e.target.closest("button[data-a]");
+    var cb = t.closest("button[data-color]");
+    if(cb){
+      readDraftNames();
+      var pi = +cb.dataset.color, col = cb.dataset.v;
+      var other = draft.players.filter(function(o, j){ return j !== pi && o.color === col; })[0];
+      if(other) other.color = draft.players[pi].color; // swap so colors stay unique
+      draft.players[pi].color = col; render(); return;
+    }
+    var ib = t.closest("button[data-icon]");
+    if(ib){ readDraftNames(); draft.players[+ib.dataset.icon].icon = ib.dataset.v; render(); return; }
+    var rb = t.closest("button[data-rm]");
+    if(rb){ readDraftNames(); draft.players.splice(+rb.dataset.rm, 1); render(); return; }
+
+    // game screen
+    var jb = t.closest("button[data-j]");
+    if(jb && judge){ var key = jb.dataset.j; judge[key] = !judge[key]; if(key === "year" && judge.year) judge.steal = null; render(); return; }
+    var stb = t.closest("button[data-steal]");
+    if(stb && judge){ judge.steal = judge.steal === stb.dataset.steal ? null : stb.dataset.steal; if(judge.steal) judge.year = false; render(); return; }
+    var eb = t.closest("button[data-edit]");
+    if(eb && game){ openEdit(+eb.dataset.edit); return; }
+
+    var b = t.closest("button[data-a]");
     if(!b) return;
     switch(b.dataset.a){
-      case "play": case "replay": playClip(); break;
+      case "play": case "replay": note = ""; playClip(); break;
       case "stop": stopTimers(); render(); break;
-      case "reveal": revealed = true; stopTimers(); render(); break;
+      case "restart": note = ""; restartClip(); break;
+      case "reveal":
+        revealed = true; stopTimers();
+        Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
+        render(); break;
       case "random": randomSong(); break;
-      case "next": song = null; stopTimers(); history.replaceState(null, "", "./"); render(); break;
+      case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
+      case "scan": openScanner(); break;
+      case "typecard": askCardNumber(); break;
+      case "newgame":
+        if(confirm("Start over? Songs already played can come up again.")){ Store.newGame("button"); render(); }
+        break;
+      case "addplayer":
+        readDraftNames();
+        draft.players.push(newPlayer(draft.players.length, draft.players.map(function(p){ return p.color; })));
+        render(); break;
+      case "go": startGame(); break;
+      case "freeplay": readDraftNames(); view = "free"; song = null; render(); break;
+      case "backtogame": view = "game"; draft = null; render(); break;
+      case "resume": view = "game"; draft = null; mode = Store.setMode(game.mode); updateStatus(); render(); break;
+      case "setup":
+        if(game && !game.over && view === "free"){ stopTimers(); song = null; view = "game"; render(); }
+        else startSetup(!!game);
+        break;
+      case "endturn": endTurn(); break;
+      case "skipturn": judge = null; song = null; endTurn(); break;
+      case "menu": openMenu(); break;
+      case "rematch": rematch(); break;
     }
   });
 
-  function esc(s){ return ("" + s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-
-  if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }
+  // Start: a card in the address (?s=) goes straight to free play with that card;
+  // otherwise resume a saved game, or open the home page.
   loadData().then(function(){
     var q = new URLSearchParams(location.search).get("s");
-    if(q) setSong(q); else render();
+    if(q && DATA){ view = "free"; setSong(q); return; }
+    if(game && !game.over){ view = "game"; mode = Store.setMode(game.mode); updateStatus(); render(); }
+    else goHome();
   });
 })();
+  if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }
 </script>
 </body>
 </html>

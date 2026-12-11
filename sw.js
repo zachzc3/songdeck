@@ -1,13 +1,23 @@
-/* Song Deck service worker — makes the page + data work with no signal.
- * Bump CACHE when you change index.html / manifest so clients refresh.
+/* Track Record (Song Deck) service worker — makes the page + data work with no signal.
+ * Bump CACHE when you change the page so old copies are cleared.
+ * Same-origin requests are network-first: phones get the newest page whenever
+ * they're online, and the cached copy is the fallback when there's no signal.
  * Note: audio still streams from YouTube and needs a connection to play.
  */
-const CACHE = "songdeck-v7";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE = "songdeck-v8";
+const SHELL = [
+  "./", "./index.html", "./manifest.webmanifest",
+  "./js/store.js", "./js/scanner.js", "./js/local-save.js", "./vendor/jsQR.js",
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
+  "./songs.json", "./extras.json",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      // one missing file shouldn't stop the install
+      .then((c) => Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: "reload" })).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -20,23 +30,23 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return; // let YouTube etc. hit the network
 
-  if (url.pathname.endsWith("songs.json")) {
-    // network-first so edits to the deck land, cache as offline fallback
-    e.respondWith(
-      fetch(e.request)
-        .then((res) => {
+  // network-first, cache as the offline fallback
+  e.respondWith(
+    fetch(e.request)
+      .then((res) => {
+        if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
-          return res;
-        })
-        .catch(() => caches.match(e.request))
-    );
-    return;
-  }
-
-  // cache-first for the app shell
-  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(e.request, { ignoreSearch: e.request.mode === "navigate" })
+          .then((hit) => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : Response.error()))
+      )
+  );
 });
