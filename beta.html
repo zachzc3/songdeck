@@ -344,28 +344,50 @@
       player.playVideo();
     }catch(e){}
     Store.emit("play", { songId: song.id, cardId: song.cardId, mode: song.mode, player: currentPlayer() });
+    startClock();
+    render();
+  }
+  // The song's clock only runs while the song itself is playing. It counts how far
+  // the video has actually moved, so ads, loading, buffering and pauses don't use
+  // up anyone's time.
+  var clipPlayed = 0, lastT = null, songStarted = false;
+  function startClock(){
+    if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
+    if(clipTimer){ clearTimeout(clipTimer); clipTimer = null; }
     var len = currentLen();
+    clipPlayed = 0; lastT = null; songStarted = false;
     clipLeft = len.secs || 0;
     clipElapsed = 0;
-    cdTimer = setInterval(function(){
-      if(!len.secs){
-        clipElapsed++;
-        var el = document.getElementById("cd");
-        if(el) el.textContent = mmss(clipElapsed);
-        var ce = document.getElementById("covercd");
-        if(ce) ce.textContent = mmss(clipElapsed);
-        return;
+    cdTimer = setInterval(tick, 250);
+  }
+  function tick(){
+    var len = currentLen(), st = -1, t = null;
+    try{ st = player.getPlayerState(); t = player.getCurrentTime(); }catch(e){}
+    if(st === YT.PlayerState.PLAYING && typeof t === "number" && isFinite(t)){
+      if(lastT !== null){
+        var d = t - lastT;
+        if(d > 0 && d < 1.5){ clipPlayed += d; }   // a jump means a seek, not listening time
       }
-      clipLeft--;
-      var el2 = document.getElementById("cd");
-      if(el2) el2.textContent = clipLeft + "s";
-      var ce2 = document.getElementById("covercd");
-      if(ce2) ce2.textContent = clipLeft + "s";
-      if(clipLeft <= 0){ stopTimers(); render(); }
-    }, 1000);
-    if(len.secs){
-      clipTimer = setTimeout(function(){ stopTimers(); render(); }, len.secs * 1000);
+      lastT = t;
+      if(clipPlayed > 0.2) songStarted = true;
+    } else {
+      lastT = null;                                // paused, buffering or an ad: the clock waits
     }
+    clipElapsed = Math.floor(clipPlayed);
+    clipLeft = len.secs ? Math.max(0, Math.ceil(len.secs - clipPlayed)) : 0;
+    var shown = len.secs ? clipLeft + "s" : mmss(clipElapsed);
+    var el = document.getElementById("cd"); if(el && el.textContent !== shown) el.textContent = shown;
+    var ce = document.getElementById("covercd"); if(ce && ce.textContent !== shown) ce.textContent = shown;
+    var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
+    var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "listen…" : "starting…";
+    if(len.secs && clipPlayed >= len.secs){ stopTimers(); render(); }
+  }
+  // Restart timer: back to the start of the song with a full clock
+  function restartClip(){
+    if(!song || !song.yt) return;
+    if(!playing() || !apiReady){ playClip(); return; }
+    try{ player.seekTo(song.start || 0, true); player.playVideo(); }catch(e){}
+    startClock();
     render();
   }
   function stopTimers(){
@@ -611,7 +633,7 @@
       cover.classList.toggle("tinted", !!p);
       cover.innerHTML = '<div class="cov"><div class="covicon">' + (p ? p.icon : "&#9834;") + '</div>' +
         '<div class="covcd" id="covercd">' + t + '</div>' +
-        '<div class="covsub">' + (playing() ? "listen…" : "tap Play") + '</div></div>';
+        '<div class="covsub" id="coversub">' + (playing() ? (songStarted ? "listen…" : "starting…") : "tap Play") + '</div></div>';
     }
     shield.classList.toggle("off", !(song && !revealed && peek));
     document.documentElement.classList.toggle("noytbox", !song);
@@ -633,7 +655,7 @@
   function songStageParts(){
     var len = currentLen(), p = [];
     if(note) p.push('<div class="note">' + esc(note) + '</div>');
-    if(playing()) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub">playing…</div>');
+    if(playing()) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
     else if(!revealed) p.push('<div class="sub">tap Play, then guess where it goes on the timeline</div>');
     if(revealed){
       p.push('<div class="big">' + (song.year || "—") + '</div>');
@@ -647,7 +669,8 @@
   }
   function playButtons(){
     var len = currentLen(), h = [];
-    h.push(playing() ? '<button class="primary" data-a="stop">&#9632; Stop</button>'
+    h.push(playing() ? '<div class="row2"><button class="primary" data-a="stop">&#9632; Stop</button>' +
+                       '<button data-a="restart">&#8634; Restart timer</button></div>'
                      : '<button class="primary" data-a="play">&#9654; Play ' + len.label + '</button>');
     h.push('<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">Open in YouTube &#8599;<span class="hint">ad-free if the phone is signed into Premium</span></a>');
     return h;
@@ -970,6 +993,7 @@
     switch(b.dataset.a){
       case "play": case "replay": note = ""; playClip(); break;
       case "stop": stopTimers(); render(); break;
+      case "restart": note = ""; restartClip(); break;
       case "reveal":
         revealed = true; stopTimers();
         Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
