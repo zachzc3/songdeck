@@ -188,3 +188,33 @@ so `classic.html` and `beta.html` (which read `sd_mode`) never see an unknown mo
 - Stream numbers show 3 significant figures (1.02B, 845M) so close songs don't look equal.
 
 The page before Streams is commit `e6528e0`'s `index.html` if it ever needs to go back.
+
+## Test page: years picker, Closest year, Human Shazam (Dec 11)
+
+`test.html` (https://zachzc3.github.io/songdeck/test.html) has three additions.
+It keeps its own saved game and mode (`sd_game_test`, `sd_mode_test`) and no service
+worker, so the main page, `classic.html`, `songs.json` and the printed cards are untouched.
+
+- **Years** (on every game's setup): All years, Pick decades (tap any mix, each shows
+  its song count), or Exact dates (from / to, to split a decade any way you like).
+  Random only picks songs inside the range and won't repeat a song in a game. A
+  scanned card outside the range asks "Play it anyway?". Buckhouse keeps its surprise
+  song inside the range; Streams deals starters from it.
+- **How dates work:** a range goes by the card's printed year. Inside that year the
+  first release date in `dates.json` places the song. A song with only a month counts
+  as the 15th; only a year, or a found date in a different year from its card (the
+  cards still being checked), counts as July 1 of the card's year. When a card's year
+  is fixed to match its found date, the exact day kicks in by itself.
+  Rebuild with `python build/make_dates.py release-dates-all-963.csv`.
+- **Closest year:** one player picks the song (turns rotate), everyone hears it and says
+  a year at once, then the years go in (type or +/-). Closest to the card's year gets
+  the point; ties all score. Title and artist each earn a chip for whoever named them.
+- **Human Shazam:** a 3, 5 or 10 second clip from the top of the song, video covered.
+  First to name the song wins the card (1 point); artist earns a chip. Nobody?
+  "Play N more seconds" carries on from where it stopped.
+- 7 chips still trade for a point. Steals aren't used in these two modes, since
+  everyone is already guessing.
+
+To make it live: copy the changes into `index.html` (keys back to `sd_game` /
+`sd_mode_streams`-style own key, service worker on), add `dates.json` to `sw.js`
+SHELL and bump the cache, then delete `test.html`.
