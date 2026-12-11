@@ -1288,7 +1288,7 @@
     opts = opts || {};
     var row = rowOf(p), h = ['<div class="srow">'];
     var tl = isTimeline();
-    h.push('<div class="shead"><span>' + esc(p.name) + "'s row · " + row.length + ' song' + (row.length === 1 ? "" : "s") + '</span><span>' + (tl ? "year" : "streams") + '</span></div>');
+    h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + " row · " + row.length + ' song' + (row.length === 1 ? "" : "s") + '</span><span>' + (tl ? "year" : "streams") + '</span></div>');
     h.push('<div class="end">' + (tl ? "▲ oldest" : "▲ most streams") + '</div>');
     var showAt = -1, showCls = "";
     if(opts.result){ showAt = rightGap(row, songVal(song)); showCls = opts.result === "ok" ? "new" : "ghost"; }
