@@ -435,6 +435,11 @@
     var r = yearsRanges(spec)[0];
     return fmtDate(r.from) + " – " + fmtDate(r.to);
   }
+  function yearsShort(y){
+    if(!y || y.kind !== "dates" || !y.ranges || !y.ranges[0]) return y ? y.label : "";
+    function sh(d){ return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + " '" + d.slice(2, 4); }
+    return sh(y.ranges[0].from) + " – " + sh(y.ranges[0].to);
+  }
   function inRanges(id, ranges){
     if(!ranges || !ranges.length) return true;
     var d = songDate(id); if(!d) return false;
@@ -880,7 +885,7 @@
     shield.classList.toggle("off", !(song && !revealed && peek));
     document.documentElement.classList.toggle("noytbox", !song);
     document.documentElement.classList.toggle("spinning", playing());
-    document.documentElement.classList.toggle("scrollvid", !!song && inGame() && game.mode === "streams");
+    document.documentElement.classList.toggle("scrollvid", !!song && inGame() && (game.mode === "streams" || game.mode === "closest"));
   }
   function render(){
     updateVideoBox();
@@ -1045,7 +1050,7 @@
   function renderGame(){
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
-      '<div class="pill">' + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(game.years.label) : '') + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
+      '<div class="pill">' + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + ' · Round ' + game.round + ' · first to ' + game.target + '</div>' +
       '<button class="newgame" data-a="menu">Menu</button>';
     document.getElementById("lenrow").innerHTML = song ? videoButton() : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
@@ -1102,9 +1107,11 @@
     var h = [];
     if(!revealed){
       if(closest){
-        h = h.concat(playButtons());
+        var pb = playButtons();
+        h.push(pb[0]);
         h.push(guessPanel());
         h.push('<button class="primary stickybar" data-a="reveal">Flip card</button>');
+        h.push(pb[1]);
       } else {
         h.push(playing() ? '<div class="row2"><button class="primary" data-a="stop">&#9632; Stop</button><button data-a="replay">&#8634; From the top</button></div>'
                          : '<button class="' + (judge.played ? "" : "primary") + '" data-a="play">&#9654; ' + (judge.played ? "Replay " : "Play ") + shazamAllowed() + 's</button>');
