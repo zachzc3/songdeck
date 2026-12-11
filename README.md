@@ -27,6 +27,12 @@ always passes. Run it yourself with `python build/check_deck.py`.
 | Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
 | Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
 
+**Track Record** is the game's name on the beta: the title (all CSS, the O in
+RECORD is a record that spins while a song plays, with a timeline of years under
+it) is big on the home page, on setup and the winner screen, and small in the top
+bar. The beta's page title and phone app name are Track Record; the live Song
+Deck page and the repo keep their names.
+
 **Home page** is the first screen (unless a game is in progress, which reopens
 where it was). It lists the game modes (Classic, Buckhouse; add more in `MODES`
 in beta.html), Resume game when one is going, and Free play. The house button in

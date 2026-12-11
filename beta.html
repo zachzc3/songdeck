@@ -8,9 +8,9 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Song Deck β">
+<meta name="apple-mobile-web-app-title" content="Track Record">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Song Deck (beta)</title>
+<title>Track Record (beta)</title>
 <script>
   /* light / dark: follows the phone unless a choice is saved (sd_theme) */
   (function(){
@@ -155,6 +155,34 @@
   #ytcover.tinted{border:0}
   #ytcover.tinted .covcd, #ytcover.tinted .covsub{color:#111}
   #ytcover.tinted .covsub{opacity:.7}
+  /* ---- Track Record title: the O in RECORD is a spinning record, and a
+     timeline of years runs underneath. All CSS, no image files. */
+  .logo{display:flex;flex-direction:column;align-items:center;line-height:.92;user-select:none}
+  .logo .lw{font-weight:900;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .logo .lw.rec{color:var(--accent-text)}
+  .vinyl{display:inline-block;width:.74em;height:.74em;border-radius:50%;vertical-align:-.02em;margin:0 .03em;position:relative;
+         background:
+           radial-gradient(circle, var(--bg) 0 5%, var(--accent) 5.5% 30%, #0b0b0d 31% 34%, transparent 35%),
+           conic-gradient(from 30deg, rgba(255,255,255,.18), rgba(255,255,255,0) 18%, rgba(255,255,255,.14) 50%, rgba(255,255,255,0) 68%, rgba(255,255,255,.18)),
+           repeating-radial-gradient(circle, #141418 0 2.2%, #24242a 2.6% 3.4%);
+         box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  html.spinning .vinyl{animation:spin 1.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ html.spinning .vinyl{animation:none} }
+  .logo .tl{position:relative;width:100%;max-width:15em;height:14px;margin-top:.55em}
+  .logo .tl:before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;border-radius:2px;background:var(--line)}
+  .logo .tl i{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--panel);border:2px solid var(--muted)}
+  .logo .tl i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.25)}
+  .logo .tl span{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+  .logo .tag{margin-top:1.6em;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .logo.big{font-size:clamp(2.6rem,15vw,4rem);padding:4px 0 6px}
+  .logo.big .tl{font-size:16px}
+  .logo.mid{font-size:clamp(1.7rem,9vw,2.4rem)}
+  .logo.mid .tl{font-size:12px}
+  .logo.mini{display:inline-flex;font-size:15px}
+  .logo.mini .lw{letter-spacing:.06em}
+  #topbar .brand{display:inline-flex;align-items:center;gap:6px;letter-spacing:0;text-transform:none}
+  .titlewrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
   /* home page */
   .modecard{display:flex;gap:12px;align-items:center;text-align:left;padding:14px}
   .modecard .micon{font-size:30px;flex:none}
@@ -176,7 +204,7 @@
 </style>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand">Song Deck <span class="betatag">β</span></span></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
+<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand" aria-label="Track Record beta"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span><span class="betatag">β</span></span></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -194,7 +222,7 @@
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
-/* Song Deck BETA
+/* Track Record (Song Deck BETA)
  *  - Game: setup (players, names, colors, icons, clip length per player,
  *    Classic or Buckhouse, points to win), then turn by turn: whose turn,
  *    scan, play, flip, score. Saved on the phone (sd_game) so a reload resumes.
@@ -341,6 +369,7 @@
     render();
   }
   function stopTimers(){
+    document.documentElement.classList.remove("spinning");
     clearWatchdog();
     if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
     if(clipTimer){ clearTimeout(clipTimer); clipTimer = null; }
@@ -586,6 +615,7 @@
     }
     shield.classList.toggle("off", !(song && !revealed && peek));
     document.documentElement.classList.toggle("noytbox", !song);
+    document.documentElement.classList.toggle("spinning", playing());
   }
   function render(){
     updateVideoBox();
@@ -623,13 +653,25 @@
     return h;
   }
 
+  // ------------------------------------------------------------ the title
+  function logoHtml(size, tagline){
+    var years = [1950, 1970, 1990, 2010, 2026], on = 2;
+    var tl = size === "mini" ? "" : '<div class="tl">' + years.map(function(y, i){
+      var left = 4 + i * 23;
+      return '<i class="' + (i === on ? "on" : "") + '" style="left:' + left + '%"></i>' + (size === "big" ? '<span style="left:' + left + '%">' + y + '</span>' : "");
+    }).join("") + '</div>';
+    return '<div class="logo ' + size + '" role="img" aria-label="Track Record">' +
+      '<div class="lw">TRACK</div><div class="lw rec">REC<span class="vinyl"></span>RD</div>' + tl +
+      (tagline ? '<div class="tag">' + esc(tagline) + '</div>' : "") + '</div>';
+  }
+
   // ------------------------------------------------------------ render: home
   function goHome(){
     stopTimers(); song = null; note = ""; draft = null; peek = false;
     view = "home"; closeSheet(); render();
   }
   function renderHome(){
-    document.getElementById("moderow").innerHTML = '<div class="pill">Home</div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '</div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -657,7 +699,7 @@
     }).join("") + '</div>';
   }
   function renderSetup(){
-    document.getElementById("moderow").innerHTML = '<div class="pill">New game</div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">New game</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var d = draft, h = [];
     h.push('<div class="fld"><label>Mode</label>' + seg("mode", [{v:"classic",t:"Classic"},{v:"buckhouse",t:"Buckhouse"}], d.mode) +
@@ -755,7 +797,7 @@
   }
   function renderWinner(){
     var w = game.players.filter(function(p){ return p.id === game.winner; })[0] || game.players[0];
-    document.getElementById("moderow").innerHTML = '<div class="pill">Game over</div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Game over</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var sorted = game.players.slice().sort(function(a, b){ return b.points - a.points || b.chips - a.chips; });
     document.getElementById("stage").innerHTML =
