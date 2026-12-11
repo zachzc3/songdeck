@@ -963,8 +963,8 @@
     var len = currentLen(), p = [];
     if(note) p.push('<div class="note">' + esc(note) + '</div>');
     if(playing()) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
-    else if(!revealed) p.push('<div class="sub">' + (song.mode === "closest" ? "tap Play, then everyone say a year at once" :
-                                                    song.mode === "shazam" ? "tap Play. First to shout the song wins the card" :
+    else if(!revealed) p.push('<div class="sub">' + (song.mode === "closest" ? (isSolo() ? "tap Play, then put in your year" : "tap Play, then everyone say a year at once") :
+                                                    song.mode === "shazam" ? (isSolo() ? "tap Play, then name it in your head or out loud" : "tap Play. First to shout the song wins the card") :
                                                     "tap Play, then guess where it goes on the timeline") + '</div>');
     if(revealed){
       p.push('<div class="big">' + (song.year || "—") + '</div>');
@@ -1138,7 +1138,7 @@
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
       '<div class="pill">' + (isSolo() ? 'Solo · ' : '') + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') +
-        (isSolo() ? ' · ' + soloRight() + ' of ' + game.players[0].turns + ' right' : ' · Round ' + game.round + ' · first to ' + game.target) + '</div>' +
+        (isSolo() ? ' · ' + soloRight() + ' right so far' : ' · Round ' + game.round + ' · first to ' + game.target) + '</div>' +
       '<button class="newgame" data-a="menu">Menu</button>';
     document.getElementById("lenrow").innerHTML = song ? videoButton() : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
