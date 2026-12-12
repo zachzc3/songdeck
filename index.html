@@ -218,6 +218,9 @@
        background:transparent;color:var(--muted);font-size:13px;font-weight:650}
   .gap.pick{border:2px solid var(--accent);background:var(--accent);color:#1b0f0b;min-height:48px;font-size:15px}
   .slot{height:8px}
+  .yours{border:2px dashed var(--muted);border-radius:12px;padding:8px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin:4px 0}
+  .sitem .tag{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d9534f;margin-bottom:2px}
+  .gaplock{margin:6px 0 10px}
   .sresult{border-radius:16px;padding:14px;text-align:center;font-weight:800;font-size:1.15rem;line-height:1.25}
   .sresult.ok{background:#2f6f3a;color:#fff}
   .sresult.bad{background:#8c2f2f;color:#fff}
@@ -1342,18 +1345,22 @@
     h.push('<div class="end">' + (tl ? "▲ oldest" : isChart() ? "▲ highest peak" : "▲ most streams") + '</div>');
     var showAt = -1, showCls = "";
     if(opts.result){ showAt = rightGap(row, songVal(song)); showCls = opts.result === "ok" ? "new" : "ghost"; }
-    function item(id, cls){
+    function item(id, cls, tag){
       var sg = songById(id) || {};
-      return '<div class="sitem ' + (cls || "") + '"><span class="st"><span class="tt">' + esc(sg.title) + '</span><span class="ta">' + esc(sg.artist) + (sg.year && !tl ? " · " + sg.year : "") + '</span></span>' +
+      return '<div class="sitem ' + (cls || "") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(sg.title) + '</span><span class="ta">' + esc(sg.artist) + (sg.year && !tl ? " · " + sg.year : "") + '</span></span>' +
              '<span class="sn">' + rowNum(id) + '</span></div>';
     }
     for(var i=0;i<=row.length;i++){
       if(opts.gaps){
         var picked = judge && judge.gap === i;
         h.push(picked ? '<div class="sitem mystery">♪ this song goes here</div>' : "");
-        h.push('<button class="gap' + (picked ? " pick" : "") + '" data-gap="' + i + '">' + (picked ? "✓ Placed here · tap Lock it in" : gapLabel(row, i)) + '</button>');
+        h.push('<button class="gap' + (picked ? " pick" : "") + '" data-gap="' + i + '">' + (picked ? "✓ Placed here · tap again to undo" : gapLabel(row, i)) + '</button>');
+        // lock right where you placed it, so the button at the bottom never has to cover the row
+        if(picked) h.push('<button class="primary gaplock" data-a="lock">Lock it in and flip</button>');
       } else if(i === showAt){
-        h.push('<div class="slot"></div>' + item(song.id, showCls) + '<div class="slot"></div>');
+        h.push('<div class="slot"></div>' + item(song.id, showCls, showCls === "ghost" ? "Right spot" : "") + '<div class="slot"></div>');
+      } else if(opts.result === "bad" && judge && judge.gap === i){
+        h.push('<div class="yours">✗ You put it here</div>');
       } else if(i > 0 && i < row.length){
         h.push('<div class="slot"></div>');
       }
@@ -1420,7 +1427,7 @@
                        : '<button data-a="play">&#9654; Play ' + len.label + '</button>');
       h.push(rowHtml(p, { gaps:true }));
       var ready = judge && judge.gap !== null;
-      h.push('<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
+      h.push('<button class="primary" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
       h.push('<div class="row2"><button data-a="scan">&#128247; Different card</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube &#8599;</a></div>');
     } else {
       h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');

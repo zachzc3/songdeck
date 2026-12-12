@@ -293,3 +293,11 @@ the songs on your timeline. Right spot = 1 point and the song stays on your time
 the same year counts on either side. Chips, steals and points to win work as in Streams.
 
 The page before this change is commit `f76348b`'s `index.html` if it ever needs to go back.
+
+### Lock button fix (Dec 12)
+
+In the row games (Track Record, Streams, Billboard) the "Lock it in and flip" bar used to
+stick to the bottom of the screen and cover the lowest spots in a long row, so a tap
+meant for a spot could lock in an earlier pick instead. Now the lock button shows right
+under the spot you picked, the bottom one no longer floats over the row, and a wrong
+answer shows "You put it here" next to the "Right spot" card. Prior page: `24159f8`.
