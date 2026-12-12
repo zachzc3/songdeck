@@ -284,3 +284,12 @@ Hot 100, and songs released before it began on 4 Aug 1958, are left out of Billb
 mode (it won't deal them, and scanning one asks for a different card).
 
 The page before Billboard mode is commit `df1a46e`'s `index.html` if it ever needs to go back.
+
+### Track Record for party games (live Dec 12)
+
+Track Record is now a group game too. Each player or team keeps its own timeline:
+everyone starts with one song, and on your turn you place the new song by year among
+the songs on your timeline. Right spot = 1 point and the song stays on your timeline;
+the same year counts on either side. Chips, steals and points to win work as in Streams.
+
+The page before this change is commit `f76348b`'s `index.html` if it ever needs to go back.
