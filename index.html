@@ -1398,7 +1398,7 @@
     if(note) parts.push('<div class="note">' + esc(note) + '</div>');
     if(!revealed){
       if(playing()) parts.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
-      else parts.push('<div class="sub">Play the song, then tap where it goes in your row</div>');
+      else parts.push('<div class="sub">Play the song, then tap where it goes in your ' + (isTimeline() ? 'timeline' : 'row') + '</div>');
     } else {
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
@@ -1420,7 +1420,7 @@
                        : '<button data-a="play">&#9654; Play ' + len.label + '</button>');
       h.push(rowHtml(p, { gaps:true }));
       var ready = judge && judge.gap !== null;
-      h.push('<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : "Tap a spot in your row") + '</button>');
+      h.push('<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
       h.push('<div class="row2"><button data-a="scan">&#128247; Different card</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube &#8599;</a></div>');
     } else {
       h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
