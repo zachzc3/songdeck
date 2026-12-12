@@ -1341,7 +1341,9 @@
     opts = opts || {};
     var row = rowOf(p), h = ['<div class="srow">'];
     var tl = isTimeline();
-    h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + (tl ? " timeline · " : " row · ") + row.length + ' song' + (row.length === 1 ? "" : "s") + '</span><span>' + (tl ? "year" : isChart() ? "peak · wks at peak" : "streams") + '</span></div>');
+    // after a right answer the new song is shown in place and is joining the row, so count it
+    var shown = row.length + (opts.result === "ok" ? 1 : 0);
+    h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + (tl ? " timeline · " : " row · ") + shown + ' song' + (shown === 1 ? "" : "s") + '</span><span>' + (tl ? "year" : isChart() ? "peak · wks at peak" : "streams") + '</span></div>');
     h.push('<div class="end">' + (tl ? "▲ oldest" : isChart() ? "▲ highest peak" : "▲ most streams") + '</div>');
     var showAt = -1, showCls = "";
     if(opts.result){ showAt = rightGap(row, songVal(song)); showCls = opts.result === "ok" ? "new" : "ghost"; }
@@ -1358,7 +1360,7 @@
         // lock right where you placed it, so the button at the bottom never has to cover the row
         if(picked) h.push('<button class="primary gaplock" data-a="lock">Lock it in and flip</button>');
       } else if(i === showAt){
-        h.push('<div class="slot"></div>' + item(song.id, showCls, showCls === "ghost" ? "Right spot" : "") + '<div class="slot"></div>');
+        h.push('<div class="slot"></div>' + item(song.id, showCls, showCls === "ghost" ? "Right spot · not added" : "") + '<div class="slot"></div>');
       } else if(opts.result === "bad" && judge && judge.gap === i){
         h.push('<div class="yours">✗ You put it here</div>');
       } else if(i > 0 && i < row.length){

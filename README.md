@@ -301,3 +301,6 @@ stick to the bottom of the screen and cover the lowest spots in a long row, so a
 meant for a spot could lock in an earlier pick instead. Now the lock button shows right
 under the spot you picked, the bottom one no longer floats over the row, and a wrong
 answer shows "You put it here" next to the "Right spot" card. Prior page: `24159f8`.
+
+### Song count after the flip (Dec 12)
+After a right answer the header counts the new song too, so it matches what's shown. On a wrong answer the right spot reads "Right spot · not added". Prior page: commit 021f84e (`git checkout 021f84e -- index.html sw.js`).
