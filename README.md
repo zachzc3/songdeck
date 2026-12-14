@@ -304,3 +304,17 @@ answer shows "You put it here" next to the "Right spot" card. Prior page: `24159
 
 ### Song count after the flip (Dec 12)
 After a right answer the header counts the new song too, so it matches what's shown. On a wrong answer the right spot reads "Right spot · not added". Prior page: commit 021f84e (`git checkout 021f84e -- index.html sw.js`).
+
+### Final release dates and year corrections (Dec 14, 2026)
+- Zach's final workbook (Name-That-Song-Final) is now the source for years and dates.
+- songs.json: 85 card years corrected. The printed card still shows its old year; the site
+  (flip, timelines, Closest year, years picker) uses the corrected year.
+  build/approved-years.json lists each one (printed year and new year), and
+  build/check_deck.py allows exactly those changes and still fails on any other.
+- dates.json: all 963 release dates at their real precision (849 exact day, 97 month,
+  17 year only). The page makes its own sort date from these; nothing invented is stored.
+- s001 We'll Meet Again now plays the 1939 Novachord recording (YouTube h1xrofiEa4w,
+  start 0) instead of the 1953 orchestral remake (HsM_VmN6ytk).
+- Card ids, ?s= links and every other video and start time are unchanged.
+- Backup: backups/2026-12-14-before-final-dates/ (songs.json and dates.json as they were).
+  To roll back, copy both files back over the top and delete build/approved-years.json.

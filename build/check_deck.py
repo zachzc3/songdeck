@@ -12,7 +12,8 @@ It also runs on every push (.github/workflows/check-deck.yml).
 
 What fails:
   - a card id added, removed or renamed
-  - a card's year, title or artist changed
+  - a card's year, title or artist changed (a year may differ from the printed
+    card only where build/approved-years.json lists that card and its new year)
   - songs.json meta.count isn't 963
   - an extras id that isn't "x" plus digits, or that clashes with a card id
   - an extras year that isn't a whole number, or a yt id that isn't 11 characters
@@ -57,6 +58,15 @@ def main():
 
     deck = load("songs.json")
     lock = load("build/card-lock.json")["cards"]
+    try:
+        approved = load("build/approved-years.json")["cards"]
+    except FileNotFoundError:
+        approved = {}
+    for cid, a in approved.items():
+        if cid not in lock:
+            errors.append(f"approved-years.json lists {cid}, which isn't a printed card")
+        elif a.get("printed") != lock[cid]["year"]:
+            errors.append(f"approved-years.json says {cid} was printed as {a.get('printed')}, card-lock says {lock[cid]['year']}")
     songs = deck.get("songs", {})
 
     count = (deck.get("meta") or {}).get("count")
@@ -75,8 +85,9 @@ def main():
         if not have:
             continue
         for field in ("year", "title", "artist"):
-            if have.get(field) != want[field]:
-                errors.append(f"card {cid} {field} changed: {want[field]!r} -> {have.get(field)!r}")
+            expect = approved[cid]["year"] if field == "year" and cid in approved else want[field]
+            if have.get(field) != expect:
+                errors.append(f"card {cid} {field} changed: {expect!r} -> {have.get(field)!r}")
         if not YT_RE.match(str(have.get("yt", ""))):
             warnings.append(f"card {cid} yt id looks wrong: {have.get('yt')!r}")
 
@@ -132,7 +143,7 @@ def main():
     if errors:
         print(f"\nDeck check FAILED with {len(errors)} problem(s). The printed cards depend on songs.json; see build/card-lock.json.")
         sys.exit(1)
-    print(f"Deck check passed: {len(songs)} cards locked, {len(ex)} Buckhouse extras OK.")
+    print(f"Deck check passed: {len(songs)} cards locked ({len(approved)} with an approved year correction), {len(ex)} Buckhouse extras OK.")
 
 
 if __name__ == "__main__":

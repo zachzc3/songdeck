@@ -1,0 +1,431 @@
+{
+ "note": "Year corrections Zach approved on 2026-12-14 (Name-That-Song-Final workbook). The printed card still shows 'printed'; the site uses 'year'. build/check_deck.py allows exactly these changes.",
+ "count": 85,
+ "cards": {
+  "s004": {
+   "printed": 1940,
+   "year": 1939,
+   "title": "In the Mood"
+  },
+  "s068": {
+   "printed": 1966,
+   "year": 1965,
+   "title": "California Dreamin'"
+  },
+  "s095": {
+   "printed": 1964,
+   "year": 1965,
+   "title": "The Sound of Silence"
+  },
+  "s109": {
+   "printed": 1969,
+   "year": 1968,
+   "title": "Proud Mary"
+  },
+  "s110": {
+   "printed": 1967,
+   "year": 1968,
+   "title": "I Heard It Through The Grapevine"
+  },
+  "s114": {
+   "printed": 1968,
+   "year": 1967,
+   "title": "I'd Rather Go Blind"
+  },
+  "s120": {
+   "printed": 1974,
+   "year": 1975,
+   "title": "Kashmir"
+  },
+  "s136": {
+   "printed": 1965,
+   "year": 1966,
+   "title": "Hey Joe"
+  },
+  "s176": {
+   "printed": 1965,
+   "year": 1966,
+   "title": "Hey Lover"
+  },
+  "s192": {
+   "printed": 1979,
+   "year": 1978,
+   "title": "Don't Stop Me Now"
+  },
+  "s196": {
+   "printed": 1977,
+   "year": 1976,
+   "title": "Hotel California"
+  },
+  "s230": {
+   "printed": 1977,
+   "year": 1976,
+   "title": "Rich Girl"
+  },
+  "s293": {
+   "printed": 1978,
+   "year": 1977,
+   "title": "Take A Chance On Me"
+  },
+  "s338": {
+   "printed": 1974,
+   "year": 1973,
+   "title": "The Way We Were"
+  },
+  "s340": {
+   "printed": 1983,
+   "year": 1982,
+   "title": "Billie Jean"
+  },
+  "s375": {
+   "printed": 1984,
+   "year": 1983,
+   "title": "Time After Time"
+  },
+  "s385": {
+   "printed": 1984,
+   "year": 1983,
+   "title": "Jump"
+  },
+  "s389": {
+   "printed": 1984,
+   "year": 1983,
+   "title": "Heaven"
+  },
+  "s413": {
+   "printed": 1984,
+   "year": 1983,
+   "title": "Eyes Without A Face"
+  },
+  "s421": {
+   "printed": 1987,
+   "year": 1986,
+   "title": "La Isla Bonita"
+  },
+  "s435": {
+   "printed": 1985,
+   "year": 1984,
+   "title": "Material Girl"
+  },
+  "s441": {
+   "printed": 1988,
+   "year": 1987,
+   "title": "Man in the Mirror"
+  },
+  "s499": {
+   "printed": 1993,
+   "year": 1992,
+   "title": "What's Up?"
+  },
+  "s500": {
+   "printed": 1996,
+   "year": 1995,
+   "title": "Don't Look Back In Anger"
+  },
+  "s505": {
+   "printed": 1998,
+   "year": 1997,
+   "title": "Kiss Me"
+  },
+  "s509": {
+   "printed": 2000,
+   "year": 1999,
+   "title": "The Next Episode"
+  },
+  "s512": {
+   "printed": 1994,
+   "year": 1993,
+   "title": "Fade Into You"
+  },
+  "s514": {
+   "printed": 2000,
+   "year": 1999,
+   "title": "Break Stuff"
+  },
+  "s515": {
+   "printed": 2000,
+   "year": 1999,
+   "title": "Say My Name"
+  },
+  "s521": {
+   "printed": 1996,
+   "year": 1995,
+   "title": "Don't Speak"
+  },
+  "s522": {
+   "printed": 1992,
+   "year": 1990,
+   "title": "Knockin' On Heaven's Door"
+  },
+  "s523": {
+   "printed": 2000,
+   "year": 1999,
+   "title": "Forgot About Dre"
+  },
+  "s535": {
+   "printed": 1996,
+   "year": 1995,
+   "title": "1979"
+  },
+  "s538": {
+   "printed": 1991,
+   "year": 1990,
+   "title": "More Than Words"
+  },
+  "s541": {
+   "printed": 1994,
+   "year": 1993,
+   "title": "You Know How We Do It"
+  },
+  "s547": {
+   "printed": 1998,
+   "year": 1997,
+   "title": "You're Still The One"
+  },
+  "s552": {
+   "printed": 1999,
+   "year": 1997,
+   "title": "Man! I Feel Like A Woman!"
+  },
+  "s558": {
+   "printed": 1993,
+   "year": 1992,
+   "title": "All That She Wants"
+  },
+  "s559": {
+   "printed": 1999,
+   "year": 1998,
+   "title": "Blue (Da Ba Dee)"
+  },
+  "s561": {
+   "printed": 1999,
+   "year": 1998,
+   "title": "Better Off Alone"
+  },
+  "s568": {
+   "printed": 1998,
+   "year": 1997,
+   "title": "Save Tonight"
+  },
+  "s579": {
+   "printed": 2004,
+   "year": 2003,
+   "title": "Mr. Brightside"
+  },
+  "s580": {
+   "printed": 2001,
+   "year": 2000,
+   "title": "In the End"
+  },
+  "s592": {
+   "printed": 2004,
+   "year": 2002,
+   "title": "She Will Be Loved"
+  },
+  "s602": {
+   "printed": 2004,
+   "year": 2002,
+   "title": "This Love"
+  },
+  "s604": {
+   "printed": 2004,
+   "year": 2003,
+   "title": "If I Ain't Got You"
+  },
+  "s606": {
+   "printed": 2004,
+   "year": 2003,
+   "title": "The Reason"
+  },
+  "s641": {
+   "printed": 2003,
+   "year": 2002,
+   "title": "Rock Your Body"
+  },
+  "s642": {
+   "printed": 2005,
+   "year": 2004,
+   "title": "Wake Me up When September Ends"
+  },
+  "s648": {
+   "printed": 2004,
+   "year": 2002,
+   "title": "Sunday Morning"
+  },
+  "s650": {
+   "printed": 2005,
+   "year": 2004,
+   "title": "Because of You"
+  },
+  "s654": {
+   "printed": 2005,
+   "year": 2004,
+   "title": "Before I Forget"
+  },
+  "s663": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Pumped Up Kicks"
+  },
+  "s664": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Rolling in the Deep"
+  },
+  "s668": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Last Friday Night (T.G.I.F.)"
+  },
+  "s672": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "S&M"
+  },
+  "s677": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "The Lazy Song"
+  },
+  "s687": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Super Bass"
+  },
+  "s697": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Sail"
+  },
+  "s698": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Just Can’t Get Enough"
+  },
+  "s701": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Mr. Saxobeat"
+  },
+  "s702": {
+   "printed": 2011,
+   "year": 2010,
+   "title": "Black and Yellow"
+  },
+  "s705": {
+   "printed": 2010,
+   "year": 2009,
+   "title": "In My Head"
+  },
+  "s723": {
+   "printed": 2013,
+   "year": 2012,
+   "title": "Sweater Weather"
+  },
+  "s728": {
+   "printed": 2019,
+   "year": 2018,
+   "title": "Someone You Loved"
+  },
+  "s744": {
+   "printed": 2024,
+   "year": 2025,
+   "title": "Choosin' Texas"
+  },
+  "s781": {
+   "printed": 2006,
+   "year": 2005,
+   "title": "Hey There Delilah"
+  },
+  "s792": {
+   "printed": 2012,
+   "year": 2011,
+   "title": "Call Me Maybe"
+  },
+  "s799": {
+   "printed": 2006,
+   "year": 2005,
+   "title": "Before He Cheats"
+  },
+  "s814": {
+   "printed": 2005,
+   "year": 2004,
+   "title": "Hollaback Girl"
+  },
+  "s821": {
+   "printed": 2015,
+   "year": 2014,
+   "title": "Sugar"
+  },
+  "s826": {
+   "printed": 1996,
+   "year": 1995,
+   "title": "Macarena"
+  },
+  "s849": {
+   "printed": 1993,
+   "year": 1992,
+   "title": "Chattahoochee"
+  },
+  "s860": {
+   "printed": 2013,
+   "year": 2011,
+   "title": "Safe and Sound"
+  },
+  "s914": {
+   "printed": 1988,
+   "year": 1987,
+   "title": "Push It"
+  },
+  "s916": {
+   "printed": 1989,
+   "year": 1988,
+   "title": "She Drives Me Crazy"
+  },
+  "s924": {
+   "printed": 1992,
+   "year": 1991,
+   "title": "Jeremy"
+  },
+  "s926": {
+   "printed": 1993,
+   "year": 1992,
+   "title": "No Rain"
+  },
+  "s927": {
+   "printed": 1993,
+   "year": 1991,
+   "title": "Two Princes"
+  },
+  "s928": {
+   "printed": 1995,
+   "year": 1994,
+   "title": "Kiss from a Rose"
+  },
+  "s929": {
+   "printed": 2008,
+   "year": 2007,
+   "title": "No Air"
+  },
+  "s931": {
+   "printed": 1995,
+   "year": 1994,
+   "title": "Waterfalls"
+  },
+  "s946": {
+   "printed": 2023,
+   "year": 2022,
+   "title": "Snooze"
+  },
+  "s949": {
+   "printed": 2025,
+   "year": 2024,
+   "title": "Back to Friends"
+  },
+  "s953": {
+   "printed": 1993,
+   "year": 1992,
+   "title": "Informer"
+  }
+ }
+}
