@@ -333,3 +333,10 @@ After a right answer the header counts the new song too, so it matches what's sh
   from the workbook. The game uses it for Month + year and for Exact dates ranges; `dates` is untouched.
   build/make_dates.py keeps both lists when it rebuilds.
 - Solo best scores for Month + year are kept apart from the Year ones. Cache: `songdeck-v22`.
+
+### Decades game (Dec 15, 2026)
+- New game (solo and group), mode key `decade`: pick one decade, 1950s to 2020s, and place its songs by
+  month + year. It runs on the timeline code, with the same songs left out as Month + year.
+- Solo best scores are kept per decade. The 1930s and 1940s aren't offered (too few songs).
+- Row games: if every song in the chosen years has come up, songs nobody kept come back around.
+  Before, Random would pick from outside the chosen years. Cache: `songdeck-v23`.
