@@ -318,3 +318,18 @@ After a right answer the header counts the new song too, so it matches what's sh
 - Card ids, ?s= links and every other video and start time are unchanged.
 - Backup: backups/2026-12-14-before-final-dates/ (songs.json and dates.json as they were).
   To roll back, copy both files back over the top and delete build/approved-years.json.
+
+### Release dates, version 2 (Dec 15, 2026)
+- dates.json now matches SongDeck-Release-Dates-v2.xlsx: 24 dates changed, no years changed.
+  Precision is now 872 exact day, 78 month only, 13 year only.
+
+### Timeline by month + year (Dec 15, 2026)
+- Track Record (solo and group) has a "Place songs by" choice: Year (default, as before) or
+  Month + year. The same month counts on either side. Exact days are never shown or judged.
+- Songs whose month is in doubt are listed under `noMonth` in dates.json, with the reason. They sit
+  out of Month + year only, as do songs with just a year. Delete a line there to bring a song back.
+  946 songs can be played by month.
+- `playMonth` in dates.json holds the most likely month (an estimate) for 10 songs where it differs
+  from the workbook. The game uses it for Month + year and for Exact dates ranges; `dates` is untouched.
+  build/make_dates.py keeps both lists when it rebuilds.
+- Solo best scores for Month + year are kept apart from the Year ones. Cache: `songdeck-v22`.

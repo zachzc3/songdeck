@@ -338,7 +338,7 @@
   var peek = false;          // "Peek at video" for the current song only (the cover is the default)
   var mode = OWN_KEY_MODES[Store.getRaw(MODE_KEY, "")] ? Store.getRaw(MODE_KEY, "") : Store.mode();
 
-  var DATA = null, EXTRAS = {}, BY_YEAR = {}, DATES = {}, CHARTS = {};
+  var DATA = null, EXTRAS = {}, BY_YEAR = {}, DATES = {}, NO_MONTH = {}, PLAY_MONTH = {}, CHARTS = {};
   var player = null, apiReady = false, wantPlay = false;
   var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
   var note = "", deadIds = {}, watchdog = null;
@@ -425,7 +425,7 @@
   // ---- Solo: one player. A round is a set number of songs (score out of N) or a race to N right (score = songs it took). Fits the modes the phone can judge:
   // Streams (row placement), Closest year (within N years counts) and Human Shazam (you say if you named it).
   var SOLO_OF = 10, SOLO_MODES = ["timeline", "streams", "billboard", "closest", "shazam"], BEST_KEY = "sd_solo_best";
-  var SOLO_DESC = { timeline: "You start with one song. Place each new song in your row by its release year, oldest at the top.",
+  var SOLO_DESC = { timeline: "You start with one song. Place each new song in your row by when it came out, oldest at the top.",
                     streams: "Place each song in your row by its Spotify streams.",
                     billboard: "Place each song in your row by its Billboard Hot 100 peak. Same peak? More weeks at that spot ranks higher.",
                     closest: "Hear each song and guess its year.",
@@ -453,8 +453,8 @@
   function soloRace(){ return isSolo() && game.solo.kind === "race"; }
   // best-score keys: "streams", "closest:2" are the old 10-song bests; other rounds add "|songs:5" or "|race:10"
   function roundKey(kind, n){ return kind === "race" ? "|race:" + n : (+n === SOLO_OF ? "" : "|songs:" + n); }
-  function modeKey(m, tol){ return m + (m === "closest" ? ":" + (tol == null ? 2 : tol) : ""); }
-  function soloKey(){ return modeKey(game.mode, soloTol()) + roundKey(game.solo.kind, soloN()); }
+  function modeKey(m, tol, by){ return m + (m === "closest" ? ":" + (tol == null ? 2 : tol) : m === "timeline" && by === "month" ? ":month" : ""); }
+  function soloKey(){ return modeKey(game.mode, soloTol(), game.by) + roundKey(game.solo.kind, soloN()); }
   function soloDone(){
     var played = game.players[0].turns;
     return soloRace() ? (soloRight() >= soloN() || played >= soloCap()) : played >= soloN();
@@ -491,9 +491,11 @@
   // A song with no exact day, or whose found date is in another year than its card
   // (cards still being checked), sits in the middle of its card's year (month only: the 15th).
   var FIRST_DECADE = 1930, LAST_DECADE = 2020, DATE_MIN = "1939-01-01", DATE_MAX = "2026-12-31";
+  // playMonth in dates.json is our most likely month where the workbook date is doubtful
+  function dateOf(id){ return PLAY_MONTH[id] || DATES[id] || ""; }
   function songDate(id){
     var s = songById(id); if(!s || typeof s.year !== "number") return null;
-    var y = String(s.year), d = DATES[id] || "";
+    var y = String(s.year), d = dateOf(id);
     if(d.slice(0, 4) !== y) return y + "-07-01";
     if(d.length === 10) return d;
     if(d.length === 7) return d + "-15";
@@ -509,6 +511,7 @@
     return [{ from: f, to: t }];
   }
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   function fmtDate(d){ return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + ", " + d.slice(0, 4); }
   function yearsLabel(spec){
     if(!spec || spec.kind === "all") return "All years";
@@ -533,8 +536,10 @@
   function gameRanges(){ return inGame() && game.years ? game.years.ranges : null; }
   function cardsIn(ranges){
     if(!DATA || !DATA.songs) return [];
-    return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges); });
+    return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges) && (!draftByMonth() || monthVal(id)); });
   }
+  // setting up a month + year timeline: the song counts leave out songs with no sure month
+  function draftByMonth(){ return view === "setup" && !!draft && draft.mode === "timeline" && draft.by === "month"; }
   function decadeCount(dc){ return cardsIn([{ from: dc + "-01-01", to: (dc + 9) + "-12-31" }]).length; }
   function freezeYears(spec){
     spec = spec || { kind:"all" };
@@ -564,12 +569,22 @@
   function chartVal(id){ var c = chartOf(id); return c ? (101 - c.peak) * 1e6 + c.atPeak * 1e3 + c.weeks : 0; }
   function wks(n){ return n + " wk" + (n === 1 ? "" : "s"); }
   function chartShort(id){ var c = chartOf(id); return c ? "#" + c.peak + " · " + wks(c.atPeak) : "—"; }
-  function rowWord(){ return isTimeline() ? "year" : isChart() ? "chart peak" : "streams"; }
+  function rowWord(){ return isTimeline() ? (byMonth() ? "month and year" : "year") : isChart() ? "chart peak" : "streams"; }
   function yearOf(id){ var s = songById(id); return (s && +s.year) || 0; }
+  // Timeline by month + year: a song needs a month in dates.json, in its card's own year, and must
+  // not be on the noMonth list there (month in doubt). Two songs from the same month count either way round.
+  function byMonth(){ return isTimeline() && game.by === "month"; }
+  function monthVal(id){
+    var d = dateOf(id), y = yearOf(id);
+    return y && !NO_MONTH[id] && d.length >= 7 && +d.slice(0, 4) === y ? y * 12 + (+d.slice(5, 7) - 1) : 0;
+  }
+  function monthText(id, full){ var v = monthVal(id); return v ? (full ? MONTHS : MON)[v % 12] + " " + Math.floor(v / 12) : ""; }
+  function timeVal(id){ return byMonth() ? monthVal(id) : yearOf(id); }
+  function timeText(id){ return (byMonth() && monthText(id)) || "" + yearOf(id); }
   // the number a row is sorted by, biggest first (Timeline uses minus the year so oldest is first)
-  function rowVal(id){ return isTimeline() ? -yearOf(id) : isChart() ? chartVal(id) : streamsOf(id); }
-  function songVal(sg){ return isTimeline() ? -(+sg.year || 0) : isChart() ? chartVal(sg.id) : (+sg.streams || 0); }
-  function rowNum(id){ return isTimeline() ? "" + yearOf(id) : isChart() ? chartShort(id) : fmtStreams(streamsOf(id)); }
+  function rowVal(id){ return isTimeline() ? -timeVal(id) : isChart() ? chartVal(id) : streamsOf(id); }
+  function songVal(sg){ return isTimeline() ? -(byMonth() ? monthVal(sg.id) : (+sg.year || 0)) : isChart() ? chartVal(sg.id) : (+sg.streams || 0); }
+  function rowNum(id){ return isTimeline() ? timeText(id) : isChart() ? chartShort(id) : fmtStreams(streamsOf(id)); }
   function rowOf(p){
     var r = ((game && game.rows && game.rows[p.id]) || []).slice();
     r.sort(function(a, b){ return rowVal(b) - rowVal(a); });
@@ -713,7 +728,7 @@
   function loadData(){
     var deck = fetchJSON("./songs.json").then(function(j){ DATA = j; });
     var extras = fetchJSON("./extras.json").then(function(j){ EXTRAS = (j && j.songs) || {}; }).catch(function(){ EXTRAS = {}; });
-    var dates = fetchJSON("./dates.json").then(function(j){ DATES = (j && j.dates) || {}; }).catch(function(){ DATES = {}; });
+    var dates = fetchJSON("./dates.json").then(function(j){ DATES = (j && j.dates) || {}; NO_MONTH = (j && j.noMonth) || {}; PLAY_MONTH = (j && j.playMonth) || {}; }).catch(function(){ DATES = {}; });
     var charts = fetchJSON("./charts.json").then(function(j){ CHARTS = (j && j.charts) || {}; }).catch(function(){ CHARTS = {}; });
     return Promise.all([deck, extras, dates, charts]).then(function(){
       indexYears();
@@ -793,6 +808,7 @@
       if(inRow){ alert("That song is already in " + inRow.name + "'s row. Scan a different card."); return; }
       if(game.mode === "billboard" && !chartOf(cardId)){ alert("That song never made the Billboard Hot 100 (or came out before it began in 1958), so it can't go in a row. Scan a different card."); return; }
     }
+    if(byMonth() && !monthVal(cardId)){ alert("We don't have a sure month for that song, so it sits out of the month + year timeline. Scan a different card."); return; }
     var rg = gameRanges();
     if(rg){
       var ok = (game.mode === "buckhouse") ? (BY_YEAR[DATA.songs[cardId].year] || []).some(function(id){ return inRanges(id, rg); })
@@ -828,12 +844,12 @@
   function startSetup(fromGame){
     stopTimers(); song = null;
     if(fromGame && game){
-      draft = { mode: game.mode, clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
+      draft = { mode: game.mode, by: game.by || "year", clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
                 round: game.solo ? { kind: game.solo.kind || "songs", n: +(game.solo.of || SOLO_OF) } : null,
                 years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] },
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: mode, clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
+      draft = { mode: mode, by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -855,7 +871,7 @@
       return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
                clip: p.clip, points: 0, chips: 0, turns: 0 };
     });
-    game = { started: Date.now(), mode: draft.mode, clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
+    game = { started: Date.now(), mode: draft.mode, by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(draft.solo) game.solo = { of: rnd.n, kind: rnd.kind, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
     if(rowGame()) dealStarters();
@@ -1098,12 +1114,13 @@
     if(!groupModes().some(function(m){ return m.key === d.mode; })) d.mode = "classic";
     h.push('<div class="fld"><label>Mode</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), d.mode) +
            '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." :
-                                  d.mode === "timeline" ? "Each player or team starts with one song on its own timeline. On your turn, place the new song by year among yours. Right spot = 1 point and the song stays on your timeline. Same year counts either side." :
+                                  d.mode === "timeline" ? "Each player or team starts with one song on its own timeline. On your turn, place the new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
                                   d.mode === "streams" ? "Everyone starts with one song. Place each new song in your row by its all-time Spotify streams. Right spot = 1 point." :
                                   d.mode === "billboard" ? "Everyone starts with one song. Place each new song in your row by how high it got on the Billboard Hot 100. Same peak? More weeks at that spot ranks higher. Right spot = 1 point. Songs that never made the Hot 100 are left out." :
                                   d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
                                   d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
                                   "Each card plays its own song.") + '</div></div>');
+    h.push(byField(d));
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
@@ -1137,16 +1154,23 @@
     document.getElementById("btns").innerHTML = b.join("");
   }
 
+  function byField(d){
+    if(d.mode !== "timeline") return "";
+    return '<div class="fld"><label>Place songs by</label>' + seg("by", [{ v:"year", t:"Year" }, { v:"month", t:"Month + year" }], d.by || "year") +
+      '<div class="sub">' + (d.by === "month" ? "Finer splits, good for playing a single decade. Same month counts either side. Songs without a sure month sit out."
+                                              : "Same year counts either side.") + '</div></div>';
+  }
   function renderSoloSetup(d, h){
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Play solo</div></div>';
     if(SOLO_MODES.indexOf(d.mode) === -1) d.mode = "timeline";
     var r = d.round || (d.round = { kind: "songs", n: SOLO_OF });
     h.push('<div class="fld"><label>Game</label><div class="solotiles">' + SOLO_MODES.map(function(k){
-        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(modeKey(k, d.tol) + roundKey(r.kind, r.n));
+        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(modeKey(k, d.tol, d.by) + roundKey(r.kind, r.n));
         return '<button data-set="mode" data-v="' + k + '" class="' + (k === d.mode ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
                '<span class="mbest">' + (b == null ? "&nbsp;" : esc(bestText(b, r.kind, r.n))) + '</span></button>';
       }).join("") + '</div>' +
            '<div class="sub">' + esc(SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
+    h.push(byField(d));
     h.push('<div class="fld"><label>Round</label>' + seg("rkind", [{ v:"songs", t:"Set number of songs" }, { v:"race", t:"Race to a score" }], r.kind) +
       seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: n + (r.kind === "race" ? " right" : " songs") }; })
                   .concat([{ v:"custom", t: SOLO_COUNTS.indexOf(+r.n) === -1 ? "Custom: " + r.n : "Custom…" }]),
@@ -1343,7 +1367,7 @@
     var tl = isTimeline();
     // after a right answer the new song is shown in place and is joining the row, so count it
     var shown = row.length + (opts.result === "ok" ? 1 : 0);
-    h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + (tl ? " timeline · " : " row · ") + shown + ' song' + (shown === 1 ? "" : "s") + '</span><span>' + (tl ? "year" : isChart() ? "peak · wks at peak" : "streams") + '</span></div>');
+    h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + (tl ? " timeline · " : " row · ") + shown + ' song' + (shown === 1 ? "" : "s") + '</span><span>' + (tl ? (byMonth() ? "month" : "year") : isChart() ? "peak · wks at peak" : "streams") + '</span></div>');
     h.push('<div class="end">' + (tl ? "▲ oldest" : isChart() ? "▲ highest peak" : "▲ most streams") + '</div>');
     var showAt = -1, showCls = "";
     if(opts.result){ showAt = rightGap(row, songVal(song)); showCls = opts.result === "ok" ? "new" : "ghost"; }
@@ -1374,9 +1398,9 @@
   function gapLabel(row, i){
     if(!row.length) return "Place it here";
     if(isTimeline()){
-      if(i === 0) return yearOf(row[0]) + " or earlier";
-      if(i === row.length) return yearOf(row[row.length - 1]) + " or later";
-      var a = yearOf(row[i - 1]), b = yearOf(row[i]);
+      if(i === 0) return timeText(row[0]) + " or earlier";
+      if(i === row.length) return timeText(row[row.length - 1]) + " or later";
+      var a = timeText(row[i - 1]), b = timeText(row[i]);
       return a === b ? "Also " + a : "Between " + a + " and " + b;
     }
     if(isChart()){
@@ -1415,7 +1439,7 @@
       parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? "✓ Right spot! +1 point" : "✗ Not quite") +
                  '<span class="why">' + esc(resultWhy()) + '</span>' +
                  '<span class="tally">' + (streakNote ? esc(streakNote) + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
-      if(isTimeline()) parts.push('<div class="stream-big">' + (song.year || "—") + '</div>');
+      if(isTimeline()) parts.push('<div class="stream-big">' + ((byMonth() && monthText(song.id, true)) || song.year || "—") + '</div>');
       else if(isChart()){ var ch = chartOf(song.id) || { peak:"—", atPeak:0, weeks:0 };
         parts.push('<div class="stream-big">#' + ch.peak + '</div><div class="stream-full">' + wks(ch.atPeak) + ' at #' + ch.peak + ' · ' + wks(ch.weeks) + ' on the Hot 100</div>'); }
       else parts.push('<div class="stream-big">' + fmtStreams(n) + '</div><div class="stream-full">' + fullNum(n) + ' Spotify streams</div>');
@@ -1449,8 +1473,8 @@
       if(below) return "Ranks above " + below.title + " (" + chartShort(row[i]) + ").";
       return "";
     }
-    if(above) return (isTimeline() ? "Newer than " : "Fewer streams than ") + above.title + (isTimeline() ? " (" + above.year + ")." : ".");
-    if(below) return (isTimeline() ? "Older than " : "More streams than ") + below.title + (isTimeline() ? " (" + below.year + ")." : ".");
+    if(above) return (isTimeline() ? "Newer than " : "Fewer streams than ") + above.title + (isTimeline() ? " (" + timeText(row[i - 1]) + ")." : ".");
+    if(below) return (isTimeline() ? "Older than " : "More streams than ") + below.title + (isTimeline() ? " (" + timeText(row[i]) + ")." : ".");
     return "";
   }
   function streamsJudgeHtml(p){
@@ -1507,7 +1531,7 @@
     var bestTxt = s.newBest ? (s.prevBest == null ? "First score saved as your best" : "New best! Old best was " + unit(s.prevBest))
                             : (s.prevBest != null ? "Your best is " + unit(s.prevBest) : "");
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Solo · ' + esc(modeName(game.mode)) +
-      (game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : '') + ' · ' + (race ? 'race to ' + goal + ' right' : goal + ' songs') +
+      (game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : byMonth() ? ' by month' : '') + ' · ' + (race ? 'race to ' + goal + ' right' : goal + ' songs') +
       (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML =
@@ -1519,7 +1543,7 @@
         if(game.mode === "closest"){ var g = e.guesses && e.guesses[game.players[0].id]; extra = typeof g === "number" ? " · you said " + g : " · no guess"; }
         if(game.mode === "shazam") extra = " · heard " + (e.heard || "") + "s";
         return '<div class="minibar soloitem ' + (r.ok ? "ok" : "bad") + '">' + (r.ok ? "✓ " : "✗ ") + '<span><b>' + esc(sg.title || "") + '</b> · ' + esc(sg.artist || "") +
-               (sg.year ? ' · ' + sg.year : '') + esc(extra) + '</span></div>';
+               (sg.year ? ' · ' + (byMonth() ? timeText(e.song) : sg.year) : '') + esc(extra) + '</span></div>';
       }).join("");
     document.getElementById("btns").innerHTML =
       '<button class="primary" data-a="rematch">Play again</button>' +
@@ -1671,6 +1695,7 @@
       readDraftNames();
       var k = sb.dataset.set, v = sb.dataset.v;
       if(k === "mode") draft.mode = v;
+      else if(k === "by") draft.by = v;
       else if(k === "clip") draft.clip = v;
       else if(k === "target") draft.target = +v;
       else if(k === "snip") draft.snip = v;
