@@ -248,8 +248,9 @@
   .decades button small{display:block;font-size:10px;font-weight:600;opacity:.8}
   .decades button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
   .daterow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .daterow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
-  .daterow input{font:inherit;font-size:15px;width:100%;min-width:0;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 8px;-webkit-appearance:none;appearance:none;min-height:44px}
+  .daterow > div{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+  .daterow .mypick{display:grid;grid-template-columns:1fr 1.15fr;gap:6px}
+  .daterow select{font:inherit;font-size:16px;width:100%;min-width:0;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 6px;min-height:44px}
   .ycount{font-size:.9rem;color:var(--muted)}
   .ycount b{color:var(--ink)}
   .ycount.warn b{color:#d9534f}
@@ -510,11 +511,12 @@
     }
     var f = spec.from || DATE_MIN, t = spec.to || DATE_MAX;
     if(f > t){ var x = f; f = t; t = x; }
-    return [{ from: f, to: t }];
+    // whole months: the 1st to the 31st (dates are compared as text, so 31 is safe for short months)
+    return [{ from: f.slice(0, 7) + "-01", to: t.slice(0, 7) + "-31" }];
   }
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  function fmtDate(d){ return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + ", " + d.slice(0, 4); }
+  function fmtDate(d){ return MON[+d.slice(5, 7) - 1] + " " + d.slice(0, 4); }
   function yearsLabel(spec){
     if(!spec || spec.kind === "all") return "All years";
     if(spec.kind === "decades"){
@@ -522,12 +524,12 @@
       return ds.length > 3 ? ds.length + " decades" : ds.map(function(d){ return d + "s"; }).join(" + ");
     }
     var r = yearsRanges(spec)[0];
-    return fmtDate(r.from) + " – " + fmtDate(r.to);
+    return r.from.slice(0, 7) === r.to.slice(0, 7) ? fmtDate(r.from) : fmtDate(r.from) + " – " + fmtDate(r.to);
   }
   function yearsShort(y){
     if(!y || y.kind !== "dates" || !y.ranges || !y.ranges[0]) return y ? y.label : "";
-    function sh(d){ return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + " '" + d.slice(2, 4); }
-    return sh(y.ranges[0].from) + " – " + sh(y.ranges[0].to);
+    function sh(d){ return MON[+d.slice(5, 7) - 1] + " '" + d.slice(2, 4); }
+    return y.ranges[0].from.slice(0, 7) === y.ranges[0].to.slice(0, 7) ? sh(y.ranges[0].from) : sh(y.ranges[0].from) + " – " + sh(y.ranges[0].to);
   }
   function inRanges(id, ranges){
     if(!ranges || !ranges.length) return true;
@@ -1214,7 +1216,7 @@
     }
     var y = d.years || (d.years = { kind:"all", decades:[] });
     var h = ['<div class="fld"><label>Years</label>' +
-      seg("ykind", [{ v:"all", t:"All years" }, { v:"decades", t:"Pick decades" }, { v:"dates", t:"Exact dates" }], y.kind)];
+      seg("ykind", [{ v:"all", t:"All years" }, { v:"decades", t:"Pick decades" }, { v:"dates", t:"Date range" }], y.kind)];
     if(y.kind === "decades"){
       var ds = [];
       for(var dc = FIRST_DECADE; dc <= LAST_DECADE; dc += 10) ds.push(dc);
@@ -1222,18 +1224,24 @@
         return '<button data-dec="' + dc + '" class="' + ((y.decades || []).indexOf(dc) !== -1 ? "active" : "") + '">' + dc + 's<small>' + decadeCount(dc) + '</small></button>';
       }).join("") + '</div>');
     } else if(y.kind === "dates"){
-      h.push('<div class="daterow"><label>From<input type="date" data-yd="from" min="' + DATE_MIN + '" max="' + DATE_MAX + '" value="' + esc(y.from || "1980-01-01") + '"></label>' +
-             '<label>To<input type="date" data-yd="to" min="' + DATE_MIN + '" max="' + DATE_MAX + '" value="' + esc(y.to || "1984-12-31") + '"></label></div>');
+      h.push('<div class="daterow">' + monthYearPick("from", "From", y.from || "1980-01-01") + monthYearPick("to", "To", y.to || "1984-12-31") + '</div>');
     }
     h.push(yearsCountHtml(y) + '</div>');
     return h.join("");
+  }
+  function monthYearPick(end, label, d){
+    var yr = +d.slice(0, 4), mo = +d.slice(5, 7), ys = [];
+    for(var i = +DATE_MIN.slice(0, 4); i <= +DATE_MAX.slice(0, 4); i++) ys.push('<option' + (i === yr ? " selected" : "") + '>' + i + '</option>');
+    return '<div>' + label + '<span class="mypick"><select data-yd="' + end + '" data-part="m" aria-label="' + label + ' month">' +
+      MON.map(function(m, k){ return '<option value="' + (k + 1) + '"' + (k + 1 === mo ? " selected" : "") + '>' + m + '</option>'; }).join("") +
+      '</select><select data-yd="' + end + '" data-part="y" aria-label="' + label + ' year">' + ys.join("") + '</select></span></div>';
   }
   function yearsCountHtml(y){
     if(y.kind === "all") return '<div class="ycount" id="ycount"><b>' + cardsIn(null).length + '</b> songs, 1939 to 2026</div>';
     var f = freezeYears(y), n = f.ranges && f.ranges.length ? cardsIn(f.ranges).length : 0;
     if(y.kind === "decades" && !f.ranges.length) return '<div class="ycount" id="ycount">Tap one or more decades</div>';
     return '<div class="ycount' + (n < 15 ? " warn" : "") + '" id="ycount"><b>' + n + '</b> songs · ' + esc(f.label) +
-           (y.kind === "dates" ? '<br>Uses each song\'s release date. Songs without an exact day count as mid-month or mid-year.' : '') + '</div>';
+           (y.kind === "dates" ? '<br>Both months are included. Songs with only a year count as July.' : '') + '</div>';
   }
 
   // ------------------------------------------------------------ render: game
@@ -1820,7 +1828,7 @@
     }
   });
 
-  // typing: Closest year guesses and the exact-dates boxes
+  // typing: Closest year guesses and the date range dropdowns
   document.addEventListener("input", function(e){
     var t = e.target;
     if(t.dataset && t.dataset.guess && judge && judge.guesses){
@@ -1833,7 +1841,8 @@
   document.addEventListener("change", function(e){
     var t = e.target;
     if(t.dataset && t.dataset.yd && draft && view === "setup"){
-      if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)) draft.years[t.dataset.yd] = t.value;
+      var yd = t.dataset.yd, part = function(x){ return document.querySelector('select[data-yd="' + yd + '"][data-part="' + x + '"]').value; };
+      draft.years[yd] = part("y") + "-" + ("0" + part("m")).slice(-2) + (yd === "from" ? "-01" : "-31");
       var c = document.getElementById("ycount");
       if(c) c.outerHTML = yearsCountHtml(draft.years);
     }

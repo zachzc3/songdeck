@@ -340,3 +340,7 @@ After a right answer the header counts the new song too, so it matches what's sh
 - Solo best scores are kept per decade. The 1930s and 1940s aren't offered (too few songs).
 - Row games: if every song in the chosen years has come up, songs nobody kept come back around.
   Before, Random would pick from outside the chosen years. Cache: `songdeck-v23`.
+
+### Date range dropdowns (Dec 15, 2026)
+- The years picker's Exact dates is now Date range: month and year dropdowns for From and To.
+  Both months are included in full, and the ends swap if they're back to front. Cache: `songdeck-v24`.
