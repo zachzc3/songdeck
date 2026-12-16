@@ -349,3 +349,11 @@ After a right answer the header counts the new song too, so it matches what's sh
 - Streams and Billboard are now one game, Higher or Lower, with a "Rank songs by" choice in setup.
   The rules haven't changed. Inside, the modes are still `streams` and `billboard`, so saved games and
   solo best scores carry over. Cache: `songdeck-v26`.
+
+### Half points, and drawing your first card (Dec 15, 2026)
+- Group setup has a bonus choice for naming the title or artist: Chips (default, as before) or Half
+  points: ½ each, so a song is worth up to 2 points. Half points has no chips and no steals.
+- Group games no longer deal a starter song. Each player's first card is a draw: they can name it for
+  the bonus, then it starts their timeline or row. No placement point, and it isn't counted as right or
+  wrong. This covers Classic, Buckhouse, Higher or Lower and Track Record. Solo still deals a starter.
+  Cache: `songdeck-v27`.

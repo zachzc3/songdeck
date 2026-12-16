@@ -337,6 +337,20 @@
     if(OWN_KEY_MODES[m]){ Store.setRaw(MODE_KEY, m); return m; }
     Store.setRaw(MODE_KEY, ""); return Store.setMode(m);
   }
+  // Bonus for naming the title or artist: "chips" (the rules above) or "half" (half a point each, no chips or steals).
+  function halfPts(){ return !!game && game.bonus === "half"; }
+  function bonusTag(){ return halfPts() ? "+½ point" : "+1 chip"; }
+  function ptsText(n){ n = +n || 0; return n % 1 ? (Math.floor(n) || "") + "½" : "" + n; }
+  function scoreText(p){ return ptsText(p.points) + " pt" + (halfPts() ? "" : " · " + p.chips + " chips"); }
+  function giveBonus(p, reason){ if(halfPts()) changeScore(p, "points", 0.5, reason); else changeScore(p, "chips", 1, reason); }
+  // Group games: a player's first card is a draw. They can name it for the bonus, then it starts their
+  // timeline or row. There's nothing to place it against, so there's no placement point.
+  function isDraw(){
+    if(!game || isSolo() || groupMode(game.mode)) return false;
+    var p = game.players[game.turn];
+    if(rowGame()) return !rowOf(p).length;
+    return !(game.log || []).some(function(e){ return e.player === p.id; });
+  }
   var CHIPS_PER_POINT = 7, STEAL_COST = 3, MAX_PLAYERS = 8;
 
   var clipKey = Store.getRaw("sd_cliplen", "30");
@@ -421,7 +435,7 @@
   function streamStats(p, now){
     var st = { right:0, wrong:0, streak:0, best:0 };
     function add(ok){ if(ok){ st.right++; st.streak++; if(st.streak > st.best) st.best = st.streak; } else { st.wrong++; st.streak = 0; } }
-    ((game && game.log) || []).forEach(function(e){ if(e.player === p.id) add(!!e.year); });
+    ((game && game.log) || []).forEach(function(e){ if(e.player === p.id && !e.draw) add(!!e.year); });
     if(now !== undefined) add(!!now);
     return st;
   }
@@ -610,6 +624,12 @@
   function streamsPool(){
     var used = (game && game.used) || [];
     return Object.keys((DATA && DATA.songs) || {}).filter(function(id){ return rowVal(id) && used.indexOf(id) === -1 && !deadIds[id] && inRanges(id, game && game.years ? game.years.ranges : null); });
+  }
+  // solo is dealt a starter; in group games everyone draws their own first card (see isDraw)
+  function startRows(){
+    if(isSolo()) return dealStarters();
+    game.rows = {}; game.used = [];
+    game.players.forEach(function(p){ game.rows[p.id] = []; });
   }
   function dealStarters(){
     game.rows = {}; game.used = [];
@@ -865,12 +885,12 @@
   function startSetup(fromGame){
     stopTimers(); song = null;
     if(fromGame && game){
-      draft = { mode: game.mode, by: game.by || "year", clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
+      draft = { mode: game.mode, bonus: game.bonus || "chips", by: game.by || "year", clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
                 round: game.solo ? { kind: game.solo.kind || "songs", n: +(game.solo.of || SOLO_OF) } : null,
                 years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] },
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: mode, by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
+      draft = { mode: mode, bonus: "chips", by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -892,10 +912,10 @@
       return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
                clip: p.clip, points: 0, chips: 0, turns: 0 };
     });
-    game = { started: Date.now(), mode: draft.mode, by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
+    game = { started: Date.now(), mode: draft.mode, bonus: draft.solo ? "chips" : draft.bonus || "chips", by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(draft.solo) game.solo = { of: rnd.n, kind: rnd.kind, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
-    if(rowGame()) dealStarters();
+    if(rowGame()) startRows();
     mode = setMode(game.mode);
     clipKey = game.clip; Store.setRaw("sd_cliplen", clipKey);
     Store.newGame("game");
@@ -923,9 +943,9 @@
     Store.emit("score", { player: p, field: field, delta: delta, reason: reason || "edit", game: game });
   }
   function endTurn(){
-    var p = currentPlayer();
+    var p = currentPlayer(), draw = isDraw();
     if(song && judge && rowGame() && game.rows){
-      var taker = judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year ? p : null);
+      var taker = judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year || draw ? p : null);
       if(taker){ (game.rows[taker.id] = game.rows[taker.id] || []).push(song.id); }
       if((game.used || []).indexOf(song.id) === -1) (game.used = game.used || []).push(song.id);
     }
@@ -938,9 +958,9 @@
       }else if(judge.year){
         changeScore(p, "points", 1, "year");
       }
-      if(judge.title)  changeScore(p, "chips", 1, "title");
-      if(judge.artist) changeScore(p, "chips", 1, "artist");
-      game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap,
+      if(judge.title)  giveBonus(p, "title");
+      if(judge.artist) giveBonus(p, "artist");
+      game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, draw: draw || undefined,
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
       if(game.log.length > 300) game.log = game.log.slice(-300);
     }
@@ -984,8 +1004,8 @@
       var f = playerById(judge.first); if(f){ winners = [f]; changeScore(f, "points", 1, "named"); }
     }
     var t = judge.title && playerById(judge.title), a = judge.artist && playerById(judge.artist);
-    if(t) changeScore(t, "chips", 1, "title");
-    if(a) changeScore(a, "chips", 1, "artist");
+    if(t) giveBonus(t, "title");
+    if(a) giveBonus(a, "artist");
     game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, mode: game.mode,
                     guesses: game.mode === "closest" ? judge.guesses : undefined,
                     heard: game.mode === "shazam" ? shazamAllowed() : undefined,
@@ -1002,7 +1022,7 @@
     if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; }
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; });
     game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.used = []; game.started = Date.now();
-    if(rowGame()) dealStarters();
+    if(rowGame()) startRows();
     Store.newGame("game"); saveGame();
     view = "game";
     Store.emit("game:start", { game: game });
@@ -1058,6 +1078,7 @@
     if(playing()) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
     else if(!revealed) p.push('<div class="sub">' + (song.mode === "closest" ? (isSolo() ? "tap Play, then put in your year" : "tap Play, then everyone say a year at once") :
                                                     song.mode === "shazam" ? (isSolo() ? "tap Play, then name it in your head or out loud" : "tap Play. First to shout the song wins the card") :
+                                                    inGame() && isDraw() ? "First card: tap Play, then try to name the title and artist" :
                                                     "tap Play, then guess where it goes on the timeline") + '</div>');
     if(revealed){
       p.push('<div class="big">' + (song.year || "—") + '</div>');
@@ -1104,7 +1125,7 @@
         '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + modeName(game.mode) + (game.years && game.years.kind !== "all" ? ' · ' + esc(game.years.label) : '') +
           (isSolo() ? ' · ' + (soloRace() ? 'song ' + soloSongNo() + ' · ' + soloRight() + ' of ' + soloN() + ' right' : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + soloRight() + ' right') : ' · Round ' + game.round + ' · first to ' + game.target) + '</div>' +
         (isSolo() ? [] : game.players).map(function(p){
-          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips' +
+          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                  ((game.mode === "streams" || game.mode === "billboard") ? ' · ' + streamStats(p).wrong + ' wrong' : '') + '</div>';
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
@@ -1135,9 +1156,9 @@
     if(!groupModes().some(function(m){ return m.key === tileOf(d.mode); })) d.mode = "classic";
     h.push('<div class="fld"><label>Mode</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), tileOf(d.mode)) +
            '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." :
-                                  d.mode === "timeline" ? "Each player or team starts with one song on its own timeline. On your turn, place the new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
-                                  d.mode === "streams" ? "Everyone starts with one song. Place each new song in your row by its all-time Spotify streams. Right spot = 1 point." :
-                                  d.mode === "billboard" ? "Everyone starts with one song. Place each new song in your row by how high it got on the Billboard Hot 100. Same peak? More weeks at that spot ranks higher. Right spot = 1 point. Songs that never made the Hot 100 are left out." :
+                                  d.mode === "timeline" ? "Your first card starts your timeline. After that, place each new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
+                                  d.mode === "streams" ? "Your first card starts your row. After that, place each new song by its all-time Spotify streams. Right spot = 1 point." :
+                                  d.mode === "billboard" ? "Your first card starts your row. After that, place each new song by how high it got on the Billboard Hot 100. Same peak? More weeks at that spot ranks higher. Right spot = 1 point. Songs that never made the Hot 100 are left out." :
                                   d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
                                   d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
                                   "Each card plays its own song.") + '</div></div>');
@@ -1146,6 +1167,7 @@
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     h.push(yearsField(d));
+    h.push(bonusField(d));
     h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) + '</div>');
     h.push('<div class="fld"><label>' + (d.mode === "timeline" ? "Players or teams" : "Players") + '</label>');
     d.players.forEach(function(p, i){
@@ -1175,6 +1197,13 @@
     document.getElementById("btns").innerHTML = b.join("");
   }
 
+  function bonusField(d){
+    var sz = d.mode === "shazam", half = d.bonus === "half";
+    return '<div class="fld"><label>' + (sz ? "Bonus for naming the artist" : "Bonus for naming the title or artist") + '</label>' +
+      seg("bonus", [{ v:"chips", t:"Chips" }, { v:"half", t:"Half points" }], d.bonus || "chips") +
+      '<div class="sub">' + (half ? (sz ? "½ point for the artist, on top of 1 for the song. No chips." : "½ point for the title and ½ for the artist, so a song is worth up to 2 points. No chips or steals.")
+                                  : (sz || d.mode === "closest" ? "1 chip each. 7 chips trade for a point." : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.")) + '</div></div>';
+  }
   function byField(d){
     if(HILO[d.mode]) return '<div class="fld"><label>Rank songs by</label>' + seg("hilo", [{ v:"streams", t:"Spotify streams" }, { v:"billboard", t:"Billboard peak" }], d.mode) + '</div>';
     if(d.mode !== "timeline") return "";
@@ -1248,7 +1277,7 @@
     if(isSolo()) return "";
     return '<div class="board">' + game.players.map(function(p, i){
       return '<button data-edit="' + i + '" class="' + (i === game.turn ? "now" : "") + '">' + avatar(p, 28) +
-             '<span><b>' + esc(p.name) + '</b><br><span class="sc">' + p.points + ' pt · ' + p.chips + ' chips' +
+             '<span><b>' + esc(p.name) + '</b><br><span class="sc">' + scoreText(p) +
              ((game.mode === "streams" || game.mode === "billboard") ? '<br>' + streamStats(p).wrong + ' wrong · streak ' + streamStats(p).streak : '') + '</span></span></button>';
     }).join("") + '</div>';
   }
@@ -1267,7 +1296,7 @@
       stage.innerHTML =
         '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
         '<div class="tname">' + esc(p.name) + "'s turn</div>" +
-        '<div class="tsub">Ready? You get ' + (len.secs ? len.label : "the full song") + '</div></div>';
+        '<div class="tsub">' + (isDraw() ? "Draw your first card. Can you name it? · " : "Ready? ") + 'You get ' + (len.secs ? len.label : "the full song") + '</div></div>';
       btns.innerHTML =
         '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
         '<div class="row2"><button data-a="random">&#127922; Random card</button><button data-a="typecard">Type a number</button></div>' +
@@ -1379,8 +1408,8 @@
     }
     var h = ['<div class="judge">'];
     if(game.mode === "shazam") h.push(pickRow("first", "Who named the song first? · +1 point, wins the card"));
-    else h.push(pickRow("title", "Who named the title? · +1 chip"));
-    h.push(pickRow("artist", "Who named the artist? · +1 chip"));
+    else h.push(pickRow("title", "Who named the title? · " + bonusTag()));
+    h.push(pickRow("artist", "Who named the artist? · " + bonusTag()));
     h.push('</div>');
     return h.join("");
   }
@@ -1445,9 +1474,10 @@
       stage.innerHTML =
         '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
         '<div class="tname">' + (isSolo() ? soloBanner() : esc(p.name) + "'s turn") + '</div>' +
-        '<div class="tsub">Listen, then place it by ' + rowWord() + (tl2() ? ' on ' + (isSolo() ? 'your' : esc(p.name) + "'s") + ' timeline' : '') + ' · ' + (len.secs ? len.label : "full song") + '</div>' +
+        '<div class="tsub">' + (isDraw() ? "Draw your first card. Name the title and artist for a bonus, then it starts your " + (isTimeline() ? "timeline" : "row") + " · " + (len.secs ? len.label : "full song") + '</div></div>' :
+        'Listen, then place it by ' + rowWord() + (tl2() ? ' on ' + (isSolo() ? 'your' : esc(p.name) + "'s") + ' timeline' : '') + ' · ' + (len.secs ? len.label : "full song") + '</div>' +
         '<div class="tstats">' + esc(statLine(p)) + '</div></div>' +
-        rowHtml(p, {});
+        rowHtml(p, {}));
       btns.innerHTML =
         '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
         '<div class="row2"><button data-a="random">&#127922; Random song</button><button data-a="typecard">Type a number</button></div>' +
@@ -1459,12 +1489,14 @@
     if(note) parts.push('<div class="note">' + esc(note) + '</div>');
     if(!revealed){
       if(playing()) parts.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
+      else if(isDraw()) parts.push('<div class="sub">First card: play it, try to name the title and artist, then flip</div>');
       else parts.push('<div class="sub">Play the song, then tap where it goes in your ' + (isTimeline() ? 'timeline' : 'row') + '</div>');
     } else {
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
       var streakNote = judge.right ? streakText(after.streak) : (before.streak >= 2 ? "Streak ends at " + before.streak : "");
-      parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? "✓ Right spot! +1 point" : "✗ Not quite") +
+      if(isDraw()) parts.push('<div class="pill">First card · starts ' + esc(p.name) + "'s " + (isTimeline() ? "timeline" : "row") + '</div>');
+      else parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? "✓ Right spot! +1 point" : "✗ Not quite") +
                  '<span class="why">' + esc(resultWhy()) + '</span>' +
                  '<span class="tally">' + (streakNote ? esc(streakNote) + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
       if(isTimeline()) parts.push('<div class="stream-big">' + ((byMonth() && monthText(song.id, true)) || song.year || "—") + '</div>');
@@ -1479,14 +1511,14 @@
     if(!revealed){
       h.push(playing() ? '<div class="row2"><button data-a="stop">&#9632; Stop</button><button data-a="restart">&#8634; Restart timer</button></div>'
                        : '<button data-a="play">&#9654; Play ' + len.label + '</button>');
-      h.push(rowHtml(p, { gaps:true }));
       var ready = judge && judge.gap !== null;
-      h.push('<button class="primary" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
+      if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
+      else h.push(rowHtml(p, { gaps:true }) + '<button class="primary" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
       h.push('<div class="row2"><button data-a="scan">&#128247; Different card</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube &#8599;</a></div>');
     } else {
       h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
       h.push(streamsJudgeHtml(p));
-      h.push(rowHtml(p, { result: judge.right ? "ok" : "bad" }));
+      if(!isDraw()) h.push(rowHtml(p, { result: judge.right ? "ok" : "bad" }));
       h.push('<button data-a="replay">Replay</button>');
     }
     h.push(boardHtml());
@@ -1507,11 +1539,11 @@
   }
   function streamsJudgeHtml(p){
     if(isSolo()) return "";
-    var j = judge, h = ['<div class="judge"><div class="lbl">Bonus chips for ' + esc(p.name) + '</div>'];
-    h.push('<div class="row2"><button data-j="title" class="' + (j.title ? "on" : "") + '">' + (j.title ? "✓ " : "") + 'Named the title · +1</button>' +
-           '<button data-j="artist" class="' + (j.artist ? "on" : "") + '">' + (j.artist ? "✓ " : "") + 'Named the artist · +1</button></div>');
+    var j = judge, h = ['<div class="judge"><div class="lbl">Bonus for ' + esc(p.name) + '</div>'];
+    h.push('<div class="row2"><button data-j="title" class="' + (j.title ? "on" : "") + '">' + (j.title ? "✓ " : "") + 'Title · ' + bonusTag() + '</button>' +
+           '<button data-j="artist" class="' + (j.artist ? "on" : "") + '">' + (j.artist ? "✓ " : "") + 'Artist · ' + bonusTag() + '</button></div>');
     var others = game.players.filter(function(o){ return o.id !== p.id && o.chips >= STEAL_COST; });
-    if(!j.right && others.length){
+    if(!j.right && !halfPts() && !isDraw() && others.length){
       h.push('<div class="lbl">Did someone call the right spot? (' + STEAL_COST + ' chips, they get the point and the song)</div><div class="steal seg">' +
         others.map(function(o){
           return '<button data-steal="' + o.id + '" class="' + (j.steal === o.id ? "on" : "") + '">' + o.icon + ' ' + esc(o.name) + '</button>';
@@ -1538,11 +1570,12 @@
   }
   function judgeHtml(p){
     var j = judge, h = ['<div class="judge"><div class="lbl">What did ' + esc(p.name) + ' get?</div>'];
-    h.push('<button data-j="year" class="' + (j.year ? "on" : "") + '"' + (j.steal ? " disabled" : "") + '>' + (j.year ? "✓ " : "") + 'Placed it right on the timeline · +1 point</button>');
-    h.push('<div class="row2"><button data-j="title" class="' + (j.title ? "on" : "") + '">' + (j.title ? "✓ " : "") + 'Title · +1 chip</button>' +
-           '<button data-j="artist" class="' + (j.artist ? "on" : "") + '">' + (j.artist ? "✓ " : "") + 'Artist · +1 chip</button></div>');
+    if(isDraw()) h.push('<div class="sub">First card: it starts the timeline, so there\'s no placement point.</div>');
+    else h.push('<button data-j="year" class="' + (j.year ? "on" : "") + '"' + (j.steal ? " disabled" : "") + '>' + (j.year ? "✓ " : "") + 'Placed it right on the timeline · +1 point</button>');
+    h.push('<div class="row2"><button data-j="title" class="' + (j.title ? "on" : "") + '">' + (j.title ? "✓ " : "") + 'Title · ' + bonusTag() + '</button>' +
+           '<button data-j="artist" class="' + (j.artist ? "on" : "") + '">' + (j.artist ? "✓ " : "") + 'Artist · ' + bonusTag() + '</button></div>');
     var others = game.players.filter(function(o){ return o.id !== p.id && o.chips >= STEAL_COST; });
-    if(others.length){
+    if(others.length && !halfPts() && !isDraw()){
       h.push('<div class="lbl">Stolen? (' + STEAL_COST + ' chips, they take the point)</div><div class="steal seg">' +
         others.map(function(o){
           return '<button data-steal="' + o.id + '" class="' + (j.steal === o.id ? "on" : "") + '">' + o.icon + ' ' + esc(o.name) + '</button>';
@@ -1586,10 +1619,10 @@
     var sorted = game.players.slice().sort(function(a, b){ return b.points - a.points || b.chips - a.chips; });
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon">🏆</div>' +
-      '<div class="winner">' + esc(w.name) + ' wins!</div><div class="tsub">' + w.points + ' points in ' + game.round + ' rounds</div></div>' +
+      '<div class="winner">' + esc(w.name) + ' wins!</div><div class="tsub">' + ptsText(w.points) + ' points in ' + game.round + ' rounds</div></div>' +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
-        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + p.points + ' pt · ' + p.chips + ' chips' +
+        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                (st ? ' · ' + st.wrong + ' wrong · best streak ' + st.best : '') + '</div>';
       }).join("");
     document.getElementById("btns").innerHTML =
@@ -1641,8 +1674,8 @@
       document.getElementById("sheet").innerHTML =
         '<div class="sheet" data-a="closesheet"><div class="inner">' +
         '<div class="minibar">' + avatar(p, 36) + ' ' + esc(p.name) + '</div>' +
-        '<div class="stepper"><span class="lbl">Points</span><button data-sc="points" data-d="-1">−</button><span class="v">' + p.points + '</span><button data-sc="points" data-d="1">+</button></div>' +
-        '<div class="stepper"><span class="lbl">Chips</span><button data-sc="chips" data-d="-1">−</button><span class="v">' + p.chips + '</span><button data-sc="chips" data-d="1">+</button></div>' +
+        '<div class="stepper"><span class="lbl">Points</span><button data-sc="points" data-d="-1">−</button><span class="v">' + ptsText(p.points) + '</span><button data-sc="points" data-d="1">+</button></div>' +
+        (halfPts() ? '' : '<div class="stepper"><span class="lbl">Chips</span><button data-sc="chips" data-d="-1">−</button><span class="v">' + p.chips + '</span><button data-sc="chips" data-d="1">+</button></div>') +
         '<div class="fld"><span class="lbl">Song length</span>' +
           playerLenSeg("eclip", p.clip) + '</div>' +
         '<button class="primary" data-a="closesheet">Done</button></div></div>';
@@ -1652,7 +1685,7 @@
       var t = e.target;
       if(t.closest("[data-sc]")){
         var b = t.closest("[data-sc]");
-        changeScore(p, b.dataset.sc, +b.dataset.d, "edit");
+        changeScore(p, b.dataset.sc, +b.dataset.d * (halfPts() ? 0.5 : 1), "edit");
         saveGame(); draw(); return;
       }
       if(t.closest("[data-set=eclip]")){
@@ -1686,7 +1719,7 @@
       else if(m === "free"){ stopTimers(); song = null; view = "free"; render(); }
       else if(m === "end") endGame();
       else if(m === "restart"){
-        if(confirm("Restart with the same players? Points and chips go back to zero.")){ stopTimers(); song = null; rematch(); }
+        if(confirm("Restart with the same players? Scores go back to zero.")){ stopTimers(); song = null; rematch(); }
         else render();
       }
       else render();
@@ -1724,6 +1757,7 @@
       var k = sb.dataset.set, v = sb.dataset.v;
       if(k === "mode") pickMode(draft, v);
       else if(k === "hilo") draft.mode = v;
+      else if(k === "bonus") draft.bonus = v;
       else if(k === "by") draft.by = v;
       else if(k === "clip") draft.clip = v;
       else if(k === "target") draft.target = +v;
