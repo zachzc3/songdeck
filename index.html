@@ -907,7 +907,7 @@
       if(inRow){ alert("That song is already in " + (isSolo() ? "your" : inRow.name + "'s") + " row. Scan a different card."); return; }
       if(game.mode === "billboard" && !chartOf(cardId)){ alert("That song never made the Billboard Hot 100 (or came out before it began in 1958), so it can't go in a row. Scan a different card."); return; }
     }
-    if(byMonth() && !monthVal(cardId)){ alert("We don't have a sure month for that song, so it sits out when you place by month. Scan a different card."); return; }
+    if(streamsGame && byMonth() && !monthVal(cardId)){ alert("We don't have a sure month for that song, so it sits out when you place by month. Scan a different card."); return; }
     var rg = gameRanges();
     if(rg){
       var ok = inRanges(cardId, rg);
