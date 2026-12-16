@@ -1,10 +1,50 @@
-# Song Deck
+# Track Record (repo name: songdeck)
 
-The phone companion for the Name That Song card game. Each printed card's QR
-code opens this site with `?s=<card id>` (s001 to s963) and plays that song.
+Track Record is a music guessing game: hear a song, then work out when it came out.
+It has two halves that belong together:
 
-- `index.html` is the live page (Classic only). **Untouched by the beta.**
-- `beta.html` is the beta: Classic and Buckhouse modes plus a built-in card scanner.
+- **A printed deck of 963 cards.** Each card has its own QR code.
+- **This website**, https://zachzc3.github.io/songdeck/. Scanning a card opens it with
+  that card's number (`?s=s001` to `?s=s963`) and gets that card's song ready to play
+  from YouTube. The video stays covered until you flip the card and see the answer.
+
+You can also play without the cards, since the site can pick songs at random.
+
+| Game | How it works |
+| --- | --- |
+| Track Record | Build a timeline, on the phone or with the real cards. Place each song by when it came out. |
+| Higher or Lower | Place each song by Spotify streams or Billboard peak. |
+| Closest year | Everyone guesses the year at once. |
+| Human Shazam | Hear a few seconds. First to name the song wins the card. |
+| Play solo | The same games on your own, for a set number of songs or a race to a score. |
+| Free play | Just play songs, no scores. |
+
+## THE RULE: every QR code must always open its own card
+
+**The physical cards are already printed and can't be reprinted.** The website can change;
+the cards can't. Scanning any card, today or years from now, must bring up the same song
+that is printed on it. No feature, cleanup or redesign is worth breaking that.
+
+Never:
+
+- change, reuse, swap, renumber or remove a card number (`s001` to `s963`)
+- point a card number at a different song, or change its title or artist
+- change the web address: the GitHub username, the repo name `songdeck`, or the `?s=` link format
+- make the repo private, turn off GitHub Pages, or otherwise take the site down
+
+Fine to change:
+
+- **A card's video**, if the old one is gone, as long as it's the same song by the same artist.
+- **A wrong year**, only with Zach's approval and an entry in `build/approved-years.json`.
+  85 cards have one. They still show the old year in print, and the site uses the corrected year.
+- **Design, games, scoring and settings**, as long as a scanned card still opens its own song.
+- **New songs**, only in `extras.json` with `x` numbers. They never get a card number.
+
+Before every publish, run `python build/check_deck.py` and don't push unless it passes.
+The same check runs on GitHub after a push, but it only reports a problem. It does **not**
+stop a bad version from going live. It also can't tell whether a new video is the right
+song, or whether the `?s=` links still work, so listen to new videos and open a few card
+links (say `?s=s001`, `?s=s500` and `?s=s963`) after changing the page.
 
 ## The printed cards are locked
 
@@ -15,7 +55,12 @@ card's year, title or artist changed. A changed YouTube id only warns, so you
 can swap a dead video. The Monday streams job only touches stream numbers, so it
 always passes. Run it yourself with `python build/check_deck.py`.
 
-## Beta: what's in it
+## How it was built (older notes)
+
+From here down is the build history, oldest first. Where it disagrees with a later section or
+with the top of this page, the newer one is right. The beta became the main page on Dec 11, 2026.
+
+### Beta: what's in it
 
 | Piece | File |
 | --- | --- |
@@ -393,7 +438,7 @@ After a right answer the header counts the new song too, so it matches what's sh
 - New videos for s181 Voodoo Child and s295 The Logical Song (the old ones were removed from YouTube).
   Cache: `songdeck-v31`. Prior page: commit `edb7e73`.
 
-### Phone play and saved games (cache `songdeck-v32`)
+### Phone play and saved games (cache `songdeck-v33`)
 
 Printed links open in Free play even with a month timeline saved. A failed deck download can be
 retried from the same link. Flipping cancels pending playback. Solo races keep scores beyond

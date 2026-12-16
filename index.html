@@ -1863,7 +1863,7 @@
     if(!song){
       stage.innerHTML =
         '<div class="sub">Free play: ' + (mode === "buckhouse" ? "Random plays the card songs plus more that have no card" : "scan a card, or type its number") + '</div>' +
-        '<div class="idbox"><input id="idInput" aria-label="Card number" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. s042 or 42">' +
+        '<div class="idbox"><input id="idInput" aria-label="Card number" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 42">' +
         '<button id="idGo">Go</button></div>';
       document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
       document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
