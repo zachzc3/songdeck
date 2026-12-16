@@ -1279,11 +1279,12 @@
     h.push('<div class="fld"><button class="modecard" data-a="solo"><span class="micon">🎧</span>' +
       '<span><span class="mname">Play solo</span><span class="mdesc">Just you and the phone. Pick a game, then a set number of songs or a race to a score.</span></span></button></div>');
     h.push('<div class="fld"><label>' + (live ? "Or start a group game" : "Group game") + '</label>' +
+      '<div class="sub">Share one phone. Scan printed cards or tap Random card to play without them.</div>' +
       groupModes().map(function(m){
         return '<button class="modecard" data-newmode="' + m.key + '"><span class="micon">' + m.icon + '</span>' +
                '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
       }).join("") +
-      (live ? '<div class="sub">The game in progress stays saved until you press Go on a new one.</div>' : "") + '</div>');
+      (live ? '<div class="sub">Your game stays saved until you confirm a replacement.</div>' : "") + '</div>');
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
@@ -1343,7 +1344,7 @@
     document.getElementById("stage").innerHTML = h.join("");
     var b = [];
     if(d.players.length < MAX_PLAYERS) b.push('<button data-a="addplayer">+ Add player</button>');
-    b.push('<button class="primary" data-a="go">Go</button>');
+    b.push('<button class="primary" data-a="go">Start game</button>');
     b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
     document.getElementById("btns").innerHTML = b.join("");
