@@ -356,6 +356,9 @@
   [data-theme=party] #themebtn [data-t=dark]{opacity:1;background:var(--chip)}
   .progressTrack{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
   .progressTrack i{display:block;height:100%;background:var(--team)}
+  .library{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:14px;color:var(--muted)}
+  .library strong{border:1px solid var(--accent);color:var(--ink);border-radius:30px;padding:6px 12px}
+  .sleeve span{letter-spacing:.1em}
 </style>
 </head>
 <body>
@@ -428,7 +431,7 @@
   function canMore(m, by){ return BUCKHOUSE && !HILO[m] && m !== "classic" && !(m === "timeline" && by === "month"); }
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
-  function gameName(){ return modeName(game.mode) + (moreOn(game) ? " · Buckhouse" : ""); }
+  function gameName(){ return modeName(game.mode) + (moreOn(game) ? " · Classical+" : ""); }
   // Streams, Closest year, Human Shazam and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
@@ -1621,6 +1624,7 @@
                                   d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
                                   "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds.") + '</div></div>');
     var flagship = physical || d.mode === "timeline";
+    if(!physical) h.push(pickField(d));
     if(flagship){
       var preset = d.target === 5 && d.clip === "30" && d.by === "year" ? "quick" :
         d.target === 10 && d.clip === "60" && d.by === "year" ? "standard" :
@@ -1637,7 +1641,6 @@
     if(d.mode === "closest") h.push('<div class="fld"><label>How to win</label>' + seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points") +
       (yo ? '</div><div class="fld"><label>You\'re out past</label>' + limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you\'re out. Last one in wins.</div>' : '') + '</div>');
     h.push(byField(d));
-    h.push(pickField(d));
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
@@ -1684,11 +1687,12 @@
                                   : (sz || d.mode === "closest" ? "1 chip each. 7 chips trade for a point." : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.")) + '</div></div>';
   }
   function pickField(d){
-    if(!canMore(d.mode, d.by)) return "";
-    var n = Object.keys(EXTRAS).length; if(!n) return "";
-    return '<div class="fld"><label>Songs</label>' + seg("pick", [{ v:"card", t:"Classic" }, { v:"more", t:"Buckhouse" }], d.pick === "more" ? "more" : "card") +
-      '<div class="sub">' + (d.pick === "more" ? "The card songs plus " + n + " more that don't have a card. The extra ones come up when you tap Random. A scanned card always plays its own song."
-                                               : "Only the songs that have a card.") + '</div></div>';
+    var available = canMore(d.mode,d.by) && Object.keys(EXTRAS).length;
+    var heading = '<div class="fld"><label>Song library · random picks</label>';
+    if(!available){
+      return heading + '<div class="library"><strong>✓ Classical</strong><span>Classical+ · Coming soon</span></div></div>';
+    }
+    return heading + seg("pick",[{v:"card",t:"Classical"},{v:"more",t:"Classical+"}],d.pick === "more" ? "more" : "card") + '</div>';
   }
   function byField(d){
     if(HILO[d.mode]) return '<div class="fld"><label>Rank songs by</label>' + seg("hilo", [{ v:"streams", t:"Spotify streams" }, { v:"billboard", t:"Billboard peak" }], d.mode) + '</div>';
