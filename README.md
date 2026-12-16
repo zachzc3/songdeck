@@ -357,3 +357,10 @@ After a right answer the header counts the new song too, so it matches what's sh
   the bonus, then it starts their timeline or row. No placement point, and it isn't counted as right or
   wrong. This covers Classic, Buckhouse, Higher or Lower and Track Record. Solo still deals a starter.
   Cache: `songdeck-v27`.
+
+### Half points in solo (Dec 15, 2026)
+- Solo setup has the same bonus choice: Off (default, as before) or Half points. ½ each for title and
+  artist, tapped after the flip, so 10 songs are out of 20 (Human Shazam: artist only, out of 15).
+- Track Record and Higher or Lower then start with a warm-up card you draw and name. It isn't one of
+  the round's songs; its bonus (up to 1) counts on top. With the bonus off, a starter is still dealt.
+- A race counts points instead of songs right. Best scores are kept apart (`|half`). Cache: `songdeck-v28`.
