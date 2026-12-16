@@ -402,21 +402,24 @@
   // 3 chips to steal a card. Points = cards placed right on the timeline.
   // Game modes on the home page. Add a new mode here (and teach setSong how to pick for it).
   var MODES = [
-    { key:"timeline",  name:"Track Record", icon:"📅", desc:"Each team builds its own timeline, on the phone or with the real cards. Place each song by when it came out." },
+    { key:"timeline",  name:"Track Record", icon:"📅", desc:"Build a timeline on your phone. Place each song by when it came out." },
     { key:"hilo",      name:"Higher or Lower", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
     { key:"closest",   name:"Closest year", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
     { key:"shazam",    name:"Human Shazam", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
   ];
   // Higher or Lower is one tile with two versions. The game itself still runs (and saves) as "streams" or "billboard".
   var HILO = { streams:"Streams", billboard:"Billboard" };
-  // Track Record has two versions too: "timeline" (kept on the phone) and "classic" (the real cards on the table, judged by hand).
-  function tileOf(m){ return HILO[m] ? "hilo" : m === "classic" ? "timeline" : m; }
+  // Keep the original "classic" save key for the printed-card game.
+  function tileOf(m){ return HILO[m] ? "hilo" : m; }
   function hiloOf(d){ return HILO[d.mode] ? d.mode : d.hilo || "streams"; }
-  function pickMode(d, tile){ if(HILO[d.mode]) d.hilo = d.mode; if(tileOf(d.mode) === "timeline") d.table = d.mode; d.mode = tile === "hilo" ? hiloOf(d) : tile === "timeline" ? d.table || "timeline" : tile; }
+  function pickMode(d, tile){
+    if(HILO[d.mode]) d.hilo = d.mode;
+    d.mode = tile === "hilo" ? hiloOf(d) : tile;
+  }
   function groupModes(){ return MODES.filter(function(m){ return !m.soloOnly; }); }
   // modes where the whole table plays every song (no one player's turn to guess)
   function groupMode(m){ return m === "closest" || m === "shazam"; }
-  function modeName(m){ if(HILO[m]) return "Higher or Lower · " + HILO[m]; if(m === "classic") return "Track Record · Real cards"; for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Track Record"; }
+  function modeName(m){ if(HILO[m]) return "Higher or Lower · " + HILO[m]; if(m === "classic") return "Classical"; for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Track Record"; }
   // Which songs are in play: "card" (Classic, the songs with a card) or "more" (Buckhouse, those plus the
   // songs in extras.json, which have no card and only come up with Random). A card always plays its own song.
   // Extras only have a year, so they sit out where a song needs streams, a chart peak, a month or a real card.
@@ -940,7 +943,7 @@
     render();
   }
   // the song that's up won't play and nobody has seen the answer: swap it for a random one, same player's turn
-  function canSwap(){ return inGame() && !!song && !revealed; }
+  function canSwap(){ return inGame() && game.mode !== "classic" && !!song && !revealed; }
   function swapButton(){ return vidFail && canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : ""; }
 
   // ------------------------------------------------------------ data
@@ -1022,6 +1025,7 @@
       seg("shuffle",[{v:"random",t:"Random"},{v:"decade",t:"Balanced decades"},{v:"fresh",t:"Fresh songs"},{v:"artist",t:"Artist variety"}],Store.getRaw("tr_shuffle","random")) + '</div>';
   }
   function randomSong(){
+    if(inGame() && game.mode === "classic") return;
     if(!DATA || !DATA.songs) return;
     var ids;
     if(inGame() && rowGame()){
@@ -1102,7 +1106,7 @@
     stopTimers(); render();
     Scanner.open({
       accept: function(id){ return !!cardById(id); },
-      onCard: function(id){ Store.setRaw("tr_source","scan"); setSong(id); }
+      onCard: function(id){ if(inGame() && game.mode === "classic") setSong(id); }
     });
   }
 
@@ -1538,6 +1542,7 @@
   function goalText(){ return offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
   function modeIcon(key){
     var paths = {
+      timeline:"M3 12h18M5 8v8M12 5v14M19 8v8",
       solo:"M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z",
       hilo:"M4 20V9m5 11V4m6 16V12m5 8V7",
       closest:"M12 2a10 10 0 1 0 10 10M12 7a5 5 0 1 0 5 5M12 12l9-9m-4 0h4v4",
@@ -1559,16 +1564,16 @@
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
-    h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
-      '<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>' +
-      '<details><summary>How to play Track Record</summary><p>Share one phone. Each team starts a timeline with its first song. Listen to the next song and tap where it fits, oldest to newest. Ties fit on either side.</p>' +
-      '<p>Lock in to reveal. A correct placement earns a point and keeps the song. Finish the round when someone hits the target.</p>' +
-      '<p>Playing with printed cards? Choose Classic, scan each card and arrange the cards on your table. Report the result after flipping.</p></details>');
-    h.push('<div class="fld"><label>More ways to play</label>' +
-      groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
+    h.push('<button class="sleeve" data-newmode="classic"><span>PRINTED CARDS REQUIRED</span><strong>Classical</strong>Scan. Listen. Place. Flip.<b>Start a game →</b></button>' +
+      '<details><summary>How to play Classical</summary><p>Share one phone. Use Scan card to play a song from your printed deck. Your first card starts your timeline on the table.</p>' +
+      '<p>Place each new card in release order before flipping it. A correct placement earns a point. Record the result on the phone and pass it along.</p></details>');
+    h.push('<div class="fld"><label>Online games · no cards needed</label>' +
+      '<div class="sub">Play with random songs from the music library.</div>' +
+      groupModes().map(function(m){
         return '<button class="modecard" data-newmode="' + m.key + '">' + modeIcon(m.key) +
           '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
       }).join("") + '</div>');
+    h.push('<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>');
     h.push('<details><summary>Preferences · ' + Object.keys(collection).length + ' of ' + Object.keys(DATA.songs).length + ' cards discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Balanced favours decades heard less in the last 20 picks. Fresh avoids the last 100 picks. Artist variety avoids consecutive repeats when possible.</p>' +
@@ -1604,22 +1609,23 @@
     document.getElementById("lenrow").innerHTML = "";
     var d = draft, h = [];
     if(d.solo) return renderSoloSetup(d, h);
-    if(!groupModes().some(function(m){ return m.key === tileOf(d.mode); })) d.mode = "timeline";
-    h.push('<div class="fld"><label>Mode</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), tileOf(d.mode)) +
+    var physical = d.mode === "classic";
+    if(!physical && !groupModes().some(function(m){ return m.key === tileOf(d.mode); })) d.mode = "timeline";
+    if(physical){
+      h.push('<div class="fld"><strong>Classical · printed cards required</strong><div class="sub">Scan each card with this phone and build your timelines on the table. Flip the card, then tap what the team got right.</div></div>');
+    }else h.push('<div class="fld"><label>Online game</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), tileOf(d.mode)) +
            '<div class="sub">' + (d.mode === "timeline" ? "Your first card starts your timeline. After that, place each new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
                                   d.mode === "streams" ? "Your first card starts your row. After that, place each new song by its all-time Spotify streams. Right spot = 1 point." :
                                   d.mode === "billboard" ? "Your first card starts your row. After that, place each new song by how high it got on the Billboard Hot 100. Same peak? More weeks at that spot ranks higher. Right spot = 1 point. Songs that never made the Hot 100 are left out." :
                                   d.mode === "closest" && d.score === "years" ? "Everyone hears the song and says a year at the same time. Your misses add up, so lower is better." :
                                   d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
-                                  d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
-                                  "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.") + '</div></div>');
-    if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Classic · real cards" }], d.mode) + '</div>');
-    var flagship = tileOf(d.mode) === "timeline";
+                                  "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds.") + '</div></div>');
+    var flagship = physical || d.mode === "timeline";
     if(flagship){
       var preset = d.target === 5 && d.clip === "30" && d.by === "year" ? "quick" :
         d.target === 10 && d.clip === "60" && d.by === "year" ? "standard" :
         d.target === 15 && d.clip === "15" && d.by === "month" ? "buff" : "";
-      var choices = [{v:"quick",t:"Quick"},{v:"standard",t:"Classic"}];
+      var choices = [{v:"quick",t:"Quick"},{v:"standard",t:"Standard"}];
       if(d.mode === "timeline") choices.push({v:"buff",t:"Music buff"});
       h.push('<div class="fld"><label>Game length</label>' + seg("preset",choices,d.years.kind === "all" ? preset : "") +
         '<div class="sub">' + d.target + ' points · ' + lenByKey(d.clip).label + ' · ' +
@@ -1635,13 +1641,14 @@
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
-    h.push(yearsField(d),shuffleField());
+    h.push(yearsField(d));
+    if(!physical) h.push(shuffleField());
     if(!yo) h.push(bonusField(d));
     if(!yo) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
       '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
     if(d.mode === "timeline") h.push(optionalRules(d));
     if(flagship) h.push('</details>');
-    h.push('<div class="fld"><label>' + (tileOf(d.mode) === "timeline" ? "Players or teams" : "Players") + '</label>');
+    h.push('<div class="fld"><label>' + (flagship ? "Players or teams" : "Players") + '</label>');
     d.players.forEach(function(p, i){
       var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
       h.push('<div class="pcard">' +
@@ -1664,7 +1671,7 @@
     var b = [];
     if(d.players.length < MAX_PLAYERS) b.push('<button data-a="addplayer">+ Add player</button>');
     b.push('<button class="primary" data-a="go">Start game</button>');
-    b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
+    if(!physical) b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
     document.getElementById("btns").innerHTML = b.join("");
   }
@@ -1782,9 +1789,7 @@
     if(h) document.getElementById("btns").insertAdjacentHTML("beforeend", h);
   }
   function classicControls(){
-    var preferScan = Store.getRaw("tr_source", "scan") === "scan";
-    return '<button class="' + (preferScan ? "primary" : "") + '" data-a="scan">Scan card</button>' +
-      '<button class="' + (preferScan ? "" : "primary") + '" data-a="random">Random card</button>' +
+    return '<button class="primary" data-a="scan">Scan card</button>' +
       '<label><input type="checkbox" id="autoScan"' + (Store.getJSON("tr_auto",false) ? " checked" : "") + '> Open scanner after each turn</label>';
   }
   function renderGameScreen(){
@@ -1846,7 +1851,7 @@
                                         : "Everyone races to name it · " + len.label + " clip") + '</div>' +
         (isSolo() ? '<div class="tstats">' + soloSoFar() + '</div>' : '') + '</div>';
       btns.innerHTML =
-        '<button class="primary" data-a="random">Random card</button>' +
+        '<button class="primary" data-a="random">Random song</button>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip this song</button>');
       return;
@@ -2340,7 +2345,7 @@
     if(!song){
       stage.innerHTML = '<div class="answer">Free play</div><div class="sub">Pick a random song or open a printed QR code with your phone’s camera.</div>';
       btns.innerHTML =
-        '<button class="primary" data-a="random">Random Card (no cards needed)</button>' +
+        '<button class="primary" data-a="random">Random song</button>' +
         '<button class="linkbtn" data-a="setup">' + (game && !game.over ? "Back to the game" : "Set up a game with players and scores") + '</button>';
       return;
     }
@@ -2469,7 +2474,7 @@
       }
       else if(k === "hilo") draft.mode = v;
       else if(k === "bonus") draft.bonus = v;
-      else if(k === "table"){ draft.mode = v; if(v === "classic") draft.by = "year"; }
+
       else if(k === "pick") draft.pick = v;
       else if(k === "by") draft.by = v;
       else if(k === "clip") draft.clip = v;
@@ -2561,7 +2566,7 @@
         revealed = true; stopTimers(); clearFail();
         Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
         revealCard(); break;
-      case "random": if(inGame() && game.mode === "classic") Store.setRaw("tr_source","random"); randomSong(); break;
+      case "random": randomSong(); break;
       case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
       case "scan": openScanner(); break;
       case "newgame":
