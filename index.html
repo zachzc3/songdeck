@@ -322,6 +322,10 @@
     .winner{animation:win .5s ease-out}
     @keyframes win{from{opacity:0;transform:scale(.75)}}
   }
+  .recap{text-align:left;margin-top:6px}
+  .highlight,.recap a{display:block;padding:10px 4px;border-top:1px solid var(--line);color:var(--ink);font-size:.94rem;text-decoration:none}
+  .highlight span,.recap small{display:block;font-size:.82rem;color:var(--muted)}
+  .recap button{width:100%;padding:11px}
 </style>
 </head>
 <body>
@@ -1404,7 +1408,12 @@
     stage.classList.toggle("form", view === "setup" || view === "home");
     if(view === "home") return renderHome();
     if(view === "setup") return renderSetup();
-    if(view === "game" && game) return game.over ? renderWinner() : renderGame();
+    if(view === "game" && game){
+      if(!game.over) return renderGame();
+      renderWinner();
+      stage.insertAdjacentHTML("beforeend",recap());
+      return;
+    }
     return renderFree();
   }
   function videoButton(){
@@ -2057,6 +2066,41 @@
       '<button data-a="setup">Change game, round or years</button>' +
       '<button class="linkbtn" data-a="gohome">Home</button>';
   }
+  function recap(){
+    var log = game.log || [], html = "";
+    function highlight(label,measure,unit){
+      var best = Math.max.apply(null,game.players.map(measure));
+      if(!best) return;
+      var leaders = game.players.filter(function(p){ return measure(p) === best; });
+      html += '<div class="highlight"><span>' + label + '</span><b>' + esc(namesText(leaders)) + ' · ' + best + unit + '</b></div>';
+    }
+    if(!isSolo()){
+      if(rowGame() || game.mode === "classic") highlight("Best streak",function(p){ return streamStats(p).best; },"");
+      if(isTimeline()) highlight("Widest timeline",function(p){
+        var years = rowOf(p).map(yearOf);
+        return years.length ? Math.max.apply(null,years)-Math.min.apply(null,years) : 0;
+      }," years");
+      highlight("Titles named",function(p){
+        return log.filter(function(e){ return e.title === p.id || (e.title === true && e.player === p.id); }).length;
+      },"");
+      highlight("Predictions right",function(p){
+        return log.filter(function(e){ return e.predictions && e.predictions[p.id] === e.year; }).length;
+      },"");
+    }
+    var tracks = log.map(function(e){ return songById(e.song); }).filter(Boolean);
+    return '<div class="recap">' + html +
+      '<details><summary>Tonight’s playlist · ' + songsText(tracks.length) + '</summary>' +
+      tracks.map(function(s){
+        return '<a target="_blank" rel="noopener" href="' + ytWatchUrl(s) + '">' + esc(s.title) + ' ↗<small>' + esc(s.artist) + ' · ' + s.year + '</small></a>';
+      }).join("") + '</details><button data-a="share">Share results</button></div>';
+  }
+  async function shareRecap(){
+    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0];
+    try{
+      if(navigator.share) await navigator.share({text:result});
+      else { await navigator.clipboard.writeText(result); alert("Results copied."); }
+    }catch(e){ if(e.name !== "AbortError") prompt("Copy your results",result); }
+  }
   function renderWinner(){
     if(isSolo()) return renderSoloScore();
     var w = game.players.filter(function(p){ return p.id === game.winner; })[0] || game.players[0];
@@ -2348,6 +2392,7 @@
       case "undo": undoTurn(); break;
       case "reopen": reopen(); break;
       case "skipturn": if(isSolo()){ stopTimers(); judge = null; song = null; render(); break; } judge = null; song = null; endTurn(); break;
+      case "share": shareRecap(); break;
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;
       case "gohome": goHome(); break;
