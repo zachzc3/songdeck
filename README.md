@@ -344,3 +344,8 @@ After a right answer the header counts the new song too, so it matches what's sh
 ### Date range dropdowns (Dec 15, 2026)
 - The years picker's Exact dates is now Date range: month and year dropdowns for From and To.
   Both months are included in full, and the ends swap if they're back to front. Cache: `songdeck-v24`.
+
+### Higher or Lower (Dec 15, 2026)
+- Streams and Billboard are now one game, Higher or Lower, with a "Rank songs by" choice in setup.
+  The rules haven't changed. Inside, the modes are still `streams` and `billboard`, so saved games and
+  solo best scores carry over. Cache: `songdeck-v26`.

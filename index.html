@@ -316,16 +316,20 @@
   var MODES = [
     { key:"classic",   name:"Classic",   icon:"🎴", desc:"Each card plays its own song." },
     { key:"buckhouse", name:"Buckhouse", icon:"🎲", desc:"The card only picks the year. The song is a surprise from that year." },
-    { key:"streams",   name:"Streams",   icon:"📈", desc:"Place each song in your row by its all-time Spotify streams." },
-    { key:"billboard", name:"Billboard", icon:"🏆", desc:"Place each song in your row by its Billboard Hot 100 peak." },
+    { key:"hilo",      name:"Higher or Lower", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
     { key:"closest",   name:"Closest year", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point." },
     { key:"shazam",    name:"Human Shazam", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." },
     { key:"timeline",  name:"Track Record", icon:"📅", desc:"Each team builds its own timeline. Place each song by year among the songs already on it." }
   ];
+  // Higher or Lower is one tile with two versions. The game itself still runs (and saves) as "streams" or "billboard".
+  var HILO = { streams:"Streams", billboard:"Billboard" };
+  function tileOf(m){ return HILO[m] ? "hilo" : m; }
+  function hiloOf(d){ return HILO[d.mode] ? d.mode : d.hilo || "streams"; }
+  function pickMode(d, tile){ if(HILO[d.mode]) d.hilo = d.mode; d.mode = tile === "hilo" ? hiloOf(d) : tile; }
   function groupModes(){ return MODES.filter(function(m){ return !m.soloOnly; }); }
   // modes where the whole table plays every song (no one player's turn to guess)
   function groupMode(m){ return m === "closest" || m === "shazam"; }
-  function modeName(m){ for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Classic"; }
+  function modeName(m){ if(HILO[m]) return "Higher or Lower · " + HILO[m]; for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Classic"; }
   // Streams, Closest year, Human Shazam and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
@@ -426,7 +430,7 @@
 
   // ---- Solo: one player. A round is a set number of songs (score out of N) or a race to N right (score = songs it took). Fits the modes the phone can judge:
   // Streams (row placement), Closest year (within N years counts) and Human Shazam (you say if you named it).
-  var SOLO_OF = 10, SOLO_MODES = ["timeline", "streams", "billboard", "closest", "shazam"], BEST_KEY = "sd_solo_best";
+  var SOLO_OF = 10, SOLO_MODES = ["timeline", "hilo", "closest", "shazam"], BEST_KEY = "sd_solo_best";
   var SOLO_DESC = { timeline: "You start with one song. Place each new song in your row by when it came out, oldest at the top.",
                     streams: "Place each song in your row by its Spotify streams.",
                     billboard: "Place each song in your row by its Billboard Hot 100 peak. Same peak? More weeks at that spot ranks higher.",
@@ -1128,8 +1132,8 @@
     document.getElementById("lenrow").innerHTML = "";
     var d = draft, h = [];
     if(d.solo) return renderSoloSetup(d, h);
-    if(!groupModes().some(function(m){ return m.key === d.mode; })) d.mode = "classic";
-    h.push('<div class="fld"><label>Mode</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), d.mode) +
+    if(!groupModes().some(function(m){ return m.key === tileOf(d.mode); })) d.mode = "classic";
+    h.push('<div class="fld"><label>Mode</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), tileOf(d.mode)) +
            '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." :
                                   d.mode === "timeline" ? "Each player or team starts with one song on its own timeline. On your turn, place the new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
                                   d.mode === "streams" ? "Everyone starts with one song. Place each new song in your row by its all-time Spotify streams. Right spot = 1 point." :
@@ -1172,6 +1176,7 @@
   }
 
   function byField(d){
+    if(HILO[d.mode]) return '<div class="fld"><label>Rank songs by</label>' + seg("hilo", [{ v:"streams", t:"Spotify streams" }, { v:"billboard", t:"Billboard peak" }], d.mode) + '</div>';
     if(d.mode !== "timeline") return "";
     return '<div class="fld"><label>Place songs by</label>' + seg("by", [{ v:"year", t:"Year" }, { v:"month", t:"Month + year" }], d.by || "year") +
       '<div class="sub">' + (d.by === "month" ? "Finer splits, good for playing a single decade. Same month counts either side. Songs without a sure month sit out."
@@ -1179,12 +1184,12 @@
   }
   function renderSoloSetup(d, h){
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Play solo</div></div>';
-    if(SOLO_MODES.indexOf(d.mode) === -1) d.mode = "timeline";
+    if(SOLO_MODES.indexOf(tileOf(d.mode)) === -1) d.mode = "timeline";
     var r = d.round || (d.round = { kind: "songs", n: SOLO_OF });
     h.push('<div class="fld"><label>Game</label><div class="solotiles">' + SOLO_MODES.map(function(k){
-        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(modeKey(k, d.tol, d.by) + roundKey(r.kind, r.n));
-        return '<button data-set="mode" data-v="' + k + '" class="' + (k === d.mode ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
-               '<span class="mbest">' + (b == null ? "&nbsp;" : esc(bestText(b, r.kind, r.n))) + '</span></button>';
+        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(r.kind, r.n));
+        return '<button data-set="mode" data-v="' + k + '" class="' + (k === tileOf(d.mode) ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
+               '<span class="mbest">' + (b == null ? "&nbsp;" : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(b, r.kind, r.n))) + '</span></button>';
       }).join("") + '</div>' +
            '<div class="sub">' + esc(SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
     h.push(byField(d));
@@ -1427,12 +1432,12 @@
       return a === b ? "Also " + a : "Between " + a + " and " + b;
     }
     if(isChart()){
-      if(i === 0) return "Above " + chartShort(row[0]);
-      if(i === row.length) return "Below " + chartShort(row[row.length - 1]);
+      if(i === 0) return "Higher than " + chartShort(row[0]);
+      if(i === row.length) return "Lower than " + chartShort(row[row.length - 1]);
       return "Between " + chartShort(row[i - 1]) + " and " + chartShort(row[i]);
     }
-    if(i === 0) return "More than " + fmtStreams(streamsOf(row[0]));
-    if(i === row.length) return "Fewer than " + fmtStreams(streamsOf(row[row.length - 1]));
+    if(i === 0) return "Higher than " + fmtStreams(streamsOf(row[0]));
+    if(i === row.length) return "Lower than " + fmtStreams(streamsOf(row[row.length - 1]));
     return "Between " + fmtStreams(streamsOf(row[i])) + " and " + fmtStreams(streamsOf(row[i - 1]));
   }
   function renderStreamsGame(p, len, stage, btns){
@@ -1705,7 +1710,7 @@
     if(mb){ mode = setMode(mb.dataset.mode); updateStatus(); render(); return; }
     if(t.closest("#homebtn")){ goHome(); return; }
     var nm = t.closest("button[data-newmode]");
-    if(nm){ startSetup(false); draft.mode = nm.dataset.newmode; render(); return; }
+    if(nm){ startSetup(false); pickMode(draft, nm.dataset.newmode); render(); return; }
     var sl = t.closest("button[data-solo]");
     if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.tol = 2; draft.round = { kind: "songs", n: SOLO_OF }; render(); return; }
     if(t.closest("button[data-vid]")){ peek = !peek; render(); return; }
@@ -1717,7 +1722,8 @@
     if(sb && view === "setup"){
       readDraftNames();
       var k = sb.dataset.set, v = sb.dataset.v;
-      if(k === "mode") draft.mode = v;
+      if(k === "mode") pickMode(draft, v);
+      else if(k === "hilo") draft.mode = v;
       else if(k === "by") draft.by = v;
       else if(k === "clip") draft.clip = v;
       else if(k === "target") draft.target = +v;
