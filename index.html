@@ -312,6 +312,16 @@
   @media(prefers-reduced-motion:no-preference){
     .spinning .record{animation:spin 3s linear infinite}
   }
+  .sheet .inner{max-height:92dvh;overflow:auto}
+  .sheet .inner label,.btns label{display:flex;align-items:center;gap:8px;min-height:44px}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+  [data-screen=game] .pill{font-size:11px;letter-spacing:.06em}
+  [data-screen=game] main{justify-content:flex-start;gap:9px}
+  [data-screen=game] #lenrow:empty{display:none}
+  @media(prefers-reduced-motion:no-preference){
+    .winner{animation:win .5s ease-out}
+    @keyframes win{from{opacity:0;transform:scale(.75)}}
+  }
 </style>
 </head>
 <body>
@@ -1257,6 +1267,32 @@
     var ring = document.getElementById("ring"), secs = currentLen().secs;
     if(ring) ring.style.setProperty("--progress", (secs ? Math.max(0,1-clipPlayed/secs) : 1)*360 + "deg");
   }
+  var fxContext;
+  function celebrate(){
+    if(!Store.getJSON("tr_fx",false)) return;
+    try{
+      if(navigator.vibrate) navigator.vibrate(30);
+      fxContext = fxContext || new (window.AudioContext || window.webkitAudioContext)();
+      fxContext.resume().catch(function(){});
+      var tone = fxContext.createOscillator(), gain = fxContext.createGain(), now = fxContext.currentTime;
+      tone.frequency.value = 523;
+      tone.frequency.setValueAtTime(784,now+.08);
+      gain.gain.value = .055;
+      gain.gain.exponentialRampToValueAtTime(.001,now+.25);
+      tone.connect(gain); gain.connect(fxContext.destination);
+      tone.start(); tone.stop(now+.26);
+    }catch(e){}
+  }
+  function revealCard(){
+    render(); window.scrollTo(0,0);
+    var stage = document.getElementById("stage");
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches && stage.animate){
+      stage.animate([{transform:"perspective(550px) rotateY(-74deg)",opacity:.35},{transform:"none",opacity:1}],{duration:290,easing:"ease-out"});
+      var item = document.querySelector(".sitem.new,.sitem.ghost");
+      if(item) item.animate([{transform:"translateX(-30px)",opacity:0},{transform:"none",opacity:1}],{delay:160,duration:260,fill:"backwards"});
+    }
+    if(judge && judge.right) celebrate();
+  }
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
     var covered = !!song && !revealed && !peek;
@@ -1273,9 +1309,12 @@
       if(playing() || paused) ringProgress();
     }
     document.documentElement.classList.toggle("placing",!!(covered && inGame() && rowGame()));
-    document.getElementById("ytbox").inert = !song;
+    var parked = !song || (inGame() && rowGame() && revealed && !peek && !playing() && !wantPlay);
+    document.getElementById("ytbox").inert = parked;
+    var frame = document.querySelector("#ytbox iframe");
+    if(frame) frame.inert = covered;
     shield.classList.toggle("off", !(song && !revealed && peek));
-    document.documentElement.classList.toggle("noytbox", !song);
+    document.documentElement.classList.toggle("noytbox", parked);
     document.documentElement.classList.toggle("spinning", playing());
     document.documentElement.classList.toggle("scrollvid", !!song && inGame() && (rowGame() || game.mode === "closest"));
   }
@@ -1290,7 +1329,8 @@
     return renderFree();
   }
   function videoButton(){
-    if(revealed) return "";
+    if(revealed) return inGame() && rowGame() && !playing() ?
+      '<button data-vid="1">' + (peek ? 'Hide video' : 'Show video') + '</button>' : "";
     return '<button data-vid="1" class="' + (peek ? "active" : "") + '">' + (peek ? "Cover video" : "&#128065; Peek at video") + "</button>";
   }
   function moreLine(){ return '<div class="bonus">Buckhouse song · no card</div>'; }
@@ -1831,6 +1871,12 @@
   function resultWhy(){
     var row = rowOf(currentPlayer()), n = songVal(song), i = rightGap(row, n);
     var above = i > 0 ? songById(row[i - 1]) : null, below = i < row.length ? songById(row[i]) : null;
+    if(isTimeline() && !judge.right && judge.gap != null){
+      var g = judge.gap, lower = g ? timeVal(row[g-1]) : -Infinity, upper = g < row.length ? timeVal(row[g]) : Infinity;
+      var diff = Math.max(lower-timeVal(song.id),timeVal(song.id)-upper);
+      return "You chose " + gapLabel(row,g).toLowerCase() + ". " + (diff === 1 ? "Just one " + (byMonth() ? "month" : "year") + " out!" :
+        diff + (byMonth() ? " months" : " years") + " outside that gap.");
+    }
     if(above && below) return "It goes between " + above.title + " and " + below.title + ".";
     if(isChart()){
       if(above) return "Ranks below " + above.title + " (" + chartShort(row[i - 1]) + ").";
@@ -1863,8 +1909,7 @@
     judge.year = judge.right;        // endTurn gives the point for a right placement
     revealed = true; stopTimers(); clearFail();
     Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer(), right: judge.right });
-    render();
-    window.scrollTo(0, 0);
+    revealCard();
   }
   function nextLabel(){
     if(offGame()){
@@ -2028,6 +2073,7 @@
   function openMenu(){
     document.getElementById("sheet").innerHTML =
       '<div class="sheet" data-a="closesheet"><div class="inner">' +
+      '<label><input type="checkbox" id="effects"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime &amp; vibrate on correct placements</label>' +
       (canUndo() ? '<button data-m="undo">&#8630; ' + undoLabel() + '</button>' : '') +
       '<button data-m="edit">Change players or settings</button>' +
       '<button data-m="restart">Restart with the same players</button>' +
@@ -2071,7 +2117,11 @@
     if(nm){ startSetup(false); pickMode(draft, nm.dataset.newmode); render(); return; }
     var sl = t.closest("button[data-solo]");
     if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; render(); return; }
-    if(t.closest("button[data-vid]")){ peek = !peek; render(); return; }
+    if(t.closest("button[data-vid]")){
+      if(!peek && loadedId !== song.id && apiReady){
+        try{ player.cueVideoById({videoId:song.yt,startSeconds:song.start || 0}); loadedId = song.id; }catch(e){}
+      }
+      peek = !peek; render(); return; }
     var lb = t.closest("button[data-len]");
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
 
@@ -2181,7 +2231,7 @@
            !confirm("Nobody has a year in yet. Flip anyway?")) break;
         revealed = true; stopTimers(); clearFail();
         Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
-        render(); break;
+        revealCard(); break;
       case "random": if(inGame() && game.mode === "classic") Store.setRaw("tr_source","random"); randomSong(); break;
       case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
       case "scan": openScanner(); break;
@@ -2229,6 +2279,7 @@
   });
   document.addEventListener("change", function(e){
     var t = e.target;
+    if(t.id === "effects") Store.setJSON("tr_fx",t.checked);
     if(t.id === "autoScan") Store.setJSON("tr_auto",t.checked);
     if(t.dataset && t.dataset.yd && draft && view === "setup"){
       var yd = t.dataset.yd, part = function(x){ return document.querySelector('select[data-yd="' + yd + '"][data-part="' + x + '"]').value; };
