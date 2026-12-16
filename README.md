@@ -455,3 +455,10 @@ The final recap includes a playlist and optional sharing. No server or build ste
 
 Cache `songdeck-v35` removes manual card-number entry throughout the game. Classic still
 scans printed cards, and phone-camera QR links still open their exact songs in Free play.
+
+### Classical and online games (cache `songdeck-v36`)
+
+Classical requires the printed deck and uses the in-game scanner. Track Record, Higher or
+Lower, Closest year and Human Shazam draw random songs from the Classical library.
+Classical+ is marked coming soon. Play solo sits below both group sections.
+Printed QR links still open the corresponding song in Free play.
