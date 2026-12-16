@@ -334,6 +334,24 @@
   .calls button{font-size:14px;min-height:44px}
   .calls [aria-pressed=true],[data-a=wager][aria-pressed=true]{background:var(--accent);color:#191411}
   .shared select{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  @media(max-width:400px){
+    .guesses{grid-template-columns:minmax(0,1fr)}
+    .grow{gap:5px;padding:6px;flex-wrap:wrap}
+    .grow .gname{min-width:64px}
+    .grow input{width:74px}
+    .grow:has(input){display:grid;grid-template-columns:32px 1fr 44px 74px 44px}
+    .grow:has(input) .gname{grid-column:2 / -1}
+    .grow:has(input) button:first-of-type{grid-column:3}
+  }
+  .placing .minibar{margin:0}
+  .placing #stage{gap:0}
+  .btns details summary{min-height:44px}
+  .btns details summary,.density,.gap{touch-action:manipulation}
+  .sleeve:focus-visible,.deck:focus-visible{outline:3px solid #1a1a1a;outline-offset:-5px}
+  .density{padding:8px 12px}
+  .srow .shead{letter-spacing:.06em}
+  .sitem .st,.srow .shead,.minibar,.calls b,.winner{overflow-wrap:anywhere}
+  .deck #coversub{font-weight:750}
 </style>
 </head>
 <body>
@@ -1395,7 +1413,7 @@
         '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span></span></button>';
       if(playing() || paused) ringProgress();
     }
-    document.documentElement.classList.toggle("placing",!!(covered && inGame() && rowGame()));
+    document.documentElement.classList.toggle("placing",!!(covered && inGame() && (rowGame() || game.mode === "classic")));
     var parked = !song || (inGame() && rowGame() && revealed && !peek && !playing() && !wantPlay);
     document.getElementById("ytbox").inert = parked;
     var frame = document.querySelector("#ytbox iframe");
@@ -1447,7 +1465,8 @@
   function songStageParts(){
     var len = currentLen(), p = [];
     if(note) p.push('<div class="note">' + esc(note) + '</div>');
-    if(playing()) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
+    if(playing() && (!inGame() || game.mode !== "classic" || peek || revealed)) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
+    else if(playing()) p.push('<div class="sub">Place your card on the table, then flip.</div>');
     else if(!revealed) p.push('<div class="sub">' + (song.mode === "closest" ? (isSolo() ? "tap Play, then put in your year" : "tap Play, then everyone say a year at once") :
                                                     song.mode === "shazam" ? (isSolo() ? "tap Play, then name it in your head or out loud" : "tap Play. First to shout the song wins the card") :
                                                     inGame() && isDraw() ? "First card: tap Play, then try to name the title and artist" :
@@ -1766,20 +1785,22 @@
     }
 
     stage.innerHTML = '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + len.label + '</div>' + songStageParts();
-    var h = [swapButton()].concat(playButtons());
+    var h = [swapButton()];
     if(!revealed){
-      h.push('<button data-a="reveal">Flip card</button>');
-      h.push('<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">&#128247; Different card</button></div>');
+      if(peek) h.push(playButtons()[0]);
+      h.push('<button class="primary" data-a="reveal">Flip card</button>');
+      h.push('<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">Different card</button></div>');
+      h.push('<details><summary>Song options</summary>' + playButtons().join("") + '</details>');
     }else{
       h.push(judgeHtml(p));
       h.push('<button class="primary" data-a="endturn">' + nextLabel() + '</button>');
-      h.push('<button data-a="replay">Replay</button>');
+      h.push(playButtons().join("") + '<button data-a="replay">Replay</button>');
     }
     h.push(boardHtml());
     btns.innerHTML = h.join("");
   }
   // ------------------------------------------------------------ render: Closest year and Human Shazam
-  // One player picks the song (scan, Random or a number) and everyone at the table plays it.
+  // One player picks the song (Random or a number) and everyone at the table plays it.
   function renderTableGame(p, len, stage, btns){
     var closest = game.mode === "closest";
     if(!song){ // turn screen: whose turn it is to pick the song
