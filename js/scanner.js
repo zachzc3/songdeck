@@ -143,7 +143,7 @@
     lastBad = "";
     say("Starting the camera…");
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      say("This browser can't use the camera here. Use the phone's camera app, or type the card number.");
+      say("This browser can't use the camera here. Try a random card, or scan with the phone's camera app for Free play.");
       return;
     }
     var ready = Promise.all([

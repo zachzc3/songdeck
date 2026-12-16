@@ -443,3 +443,15 @@ After a right answer the header counts the new song too, so it matches what's sh
 Printed links open in Free play even with a month timeline saved. A failed deck download can be
 retried from the same link. Flipping cancels pending playback. Solo races keep scores beyond
 300 songs, and starting a replacement game asks first. Phone controls and group setup are clearer.
+
+### Track Record party preview (cache `songdeck-v34`)
+
+Choose **Start a game** for a phone timeline or **Classic · real cards** for the table.
+Only Classic uses the in-app camera. Printed `?s=` links still open directly in Free play.
+Tap the record to play or pause, tap a gap, then lock in. Unfinished turns resume silently.
+Open **Customise rules** for optional group rules (off by default), or **Preferences**
+on the home screen for shuffle, appearance, the card collection and screen wake lock.
+The final recap includes a playlist and optional sharing. No server or build step is required.
+
+Cache `songdeck-v35` removes manual card-number entry throughout the game. Classic still
+scans printed cards, and phone-camera QR links still open their exact songs in Free play.
