@@ -452,3 +452,6 @@ Tap the record to play or pause, tap a gap, then lock in. Unfinished turns resum
 Open **Customise rules** for optional group rules (off by default), or **Preferences**
 on the home screen for shuffle, appearance, the card collection and screen wake lock.
 The final recap includes a playlist and optional sharing. No server or build step is required.
+
+Cache `songdeck-v35` removes manual card-number entry throughout the game. Classic still
+scans printed cards, and phone-camera QR links still open their exact songs in Free play.

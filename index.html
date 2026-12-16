@@ -80,9 +80,6 @@
   a.btn .hint{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  .idbox{display:flex;gap:8px}
-  .idbox input{flex:1;min-width:0;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);
-               border-radius:12px;padding:12px;text-transform:lowercase}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
 
   /* ---- beta additions */
@@ -1054,7 +1051,7 @@
     else showSong(pick);   // a Buckhouse song: no card, so nothing to check
   }
 
-  // every card id comes through here: URL, typed, Random, scanner
+  // every card id comes through here: URL, Random, scanner
   function setSong(raw){
     var cardId = cardById(raw);
     if(!cardId){ alert("No card " + raw + " in this deck"); return; }
@@ -1787,7 +1784,7 @@
   function classicControls(){
     var preferScan = Store.getRaw("tr_source", "scan") === "scan";
     return '<button class="' + (preferScan ? "primary" : "") + '" data-a="scan">Scan card</button>' +
-      '<div class="row2"><button class="' + (preferScan ? "" : "primary") + '" data-a="random">Random card</button><button data-a="typecard">Type a number</button></div>' +
+      '<button class="' + (preferScan ? "" : "primary") + '" data-a="random">Random card</button>' +
       '<label><input type="checkbox" id="autoScan"' + (Store.getJSON("tr_auto",false) ? " checked" : "") + '> Open scanner after each turn</label>';
   }
   function renderGameScreen(){
@@ -1837,7 +1834,7 @@
     btns.innerHTML = h.join("");
   }
   // ------------------------------------------------------------ render: Closest year and Human Shazam
-  // One player picks the song (Random or a number) and everyone at the table plays it.
+  // One player draws a random song and everyone at the table plays it.
   function renderTableGame(p, len, stage, btns){
     var closest = game.mode === "closest";
     if(!song){ // turn screen: whose turn it is to pick the song
@@ -1849,7 +1846,7 @@
                                         : "Everyone races to name it · " + len.label + " clip") + '</div>' +
         (isSolo() ? '<div class="tstats">' + soloSoFar() + '</div>' : '') + '</div>';
       btns.innerHTML =
-        '<div class="row2"><button class="primary" data-a="random">Random card</button><button data-a="typecard">Type a number</button></div>' +
+        '<button class="primary" data-a="random">Random card</button>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip this song</button>');
       return;
@@ -2026,7 +2023,7 @@
       '<div class="sub">' + (sudden ? 'Tied leaders call a year together. A single closest guess wins.' :
         'One song for the whole round. Place it on each timeline for one point each.') + '</div>';
     if(!song){
-      btns.innerHTML = '<button class="primary" data-a="random">Random song</button><button data-a="typecard">Type a number</button>' + boardHtml();
+      btns.innerHTML = '<button class="primary" data-a="random">Random song</button>' + boardHtml();
       return;
     }
     var h = [swapButton()];
@@ -2115,7 +2112,7 @@
       var wagerButton = rule("double") && !isDraw() && p.points >= 1 ?
         '<button data-a="wager" aria-pressed="' + !!game.wager + '">' + (game.wager ? "✓ " : "") + 'Double or nothing · +2 / −1</button>' : "";
       btns.innerHTML = wagerButton +
-        '<div class="row2"><button class="primary" data-a="random">Random song</button><button data-a="typecard">Type a number</button></div>' +
+        '<button class="primary" data-a="random">Random song</button>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
@@ -2150,8 +2147,8 @@
       var ready = judge && judge.gap !== null;
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
       else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock in &amp; reveal" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
-      h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button><button data-a="random">Different song</button>' +
-             '<button data-a="typecard">Type a number</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a></div></details>');
+      h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button><button data-a="random">Different song</button></div>' +
+             '<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a></details>');
     } else {
       h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
       h.push(streamsJudgeHtml(p));
@@ -2341,12 +2338,7 @@
     }).join("") + videoButton();
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
     if(!song){
-      stage.innerHTML =
-        '<div class="sub">Free play: ' + (mode === "buckhouse" ? "Random plays the card songs plus more that have no card" : "type a card number or pick a random song") + '</div>' +
-        '<div class="idbox"><input id="idInput" aria-label="Card number" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 42">' +
-        '<button id="idGo">Go</button></div>';
-      document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
-      document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
+      stage.innerHTML = '<div class="answer">Free play</div><div class="sub">Pick a random song or open a printed QR code with your phone’s camera.</div>';
       btns.innerHTML =
         '<button class="primary" data-a="random">Random Card (no cards needed)</button>' +
         '<button class="linkbtn" data-a="setup">' + (game && !game.over ? "Back to the game" : "Set up a game with players and scores") + '</button>';
@@ -2360,7 +2352,7 @@
     btns.innerHTML = h.join("");
   }
 
-  // ------------------------------------------------------------ sheets (score edit, menu, type a number)
+  // ------------------------------------------------------------ sheets (score edit, menu)
   function closeSheet(){ document.getElementById("sheet").innerHTML = ""; }
   function openEdit(i){
     var p = game.players[i];
@@ -2426,11 +2418,6 @@
       else render();
     };
   }
-  function askCardNumber(){
-    var v = prompt("Card number (for example 42 or s042)");
-    if(v) setSong(v);
-  }
-
   // ------------------------------------------------------------ clicks
   document.addEventListener("click", function(e){
     if(e.target.closest("#sheet")) return; // sheets handle their own taps
@@ -2577,7 +2564,6 @@
       case "random": if(inGame() && game.mode === "classic") Store.setRaw("tr_source","random"); randomSong(); break;
       case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
       case "scan": openScanner(); break;
-      case "typecard": askCardNumber(); break;
       case "newgame":
         if(confirm("Start over? Songs already played can come up again.")){ Store.newGame("button"); render(); }
         break;
