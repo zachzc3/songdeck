@@ -81,7 +81,7 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   .idbox{display:flex;gap:8px}
-  .idbox input{flex:1;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);
+  .idbox input{flex:1;min-width:0;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);
                border-radius:12px;padding:12px;text-transform:lowercase}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
 
@@ -194,7 +194,7 @@
   #themebtn span{width:32px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
   :root[data-theme=light] #themebtn span[data-t=light],
   :root[data-theme=dark] #themebtn span[data-t=dark]{background:var(--chip);opacity:1}
-  .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
+  .linkbtn{min-height:44px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
   .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
   .sheet .inner{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:520px;
                 padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:12px}
@@ -1552,9 +1552,9 @@
       playersIn().map(function(p){
         var raw = judge.raw[p.id] != null ? judge.raw[p.id] : "";
         return '<div class="grow">' + avatar(p, 30) + '<span class="gname">' + esc(p.name) + '</span>' +
-          '<button data-gstep="' + p.id + '" data-d="-1" aria-label="one year earlier">−</button>' +
-          '<input data-guess="' + p.id + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="year" value="' + esc(raw) + '">' +
-          '<button data-gstep="' + p.id + '" data-d="1" aria-label="one year later">+</button></div>';
+          '<button data-gstep="' + p.id + '" data-d="-1" aria-label="One year earlier for ' + esc(p.name) + '">−</button>' +
+          '<input aria-label="Year for ' + esc(p.name) + '" data-guess="' + p.id + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="year" value="' + esc(raw) + '">' +
+          '<button data-gstep="' + p.id + '" data-d="1" aria-label="One year later for ' + esc(p.name) + '">+</button></div>';
       }).join("") + '</div>';
   }
   function offResults(){
@@ -1862,7 +1862,7 @@
     if(!song){
       stage.innerHTML =
         '<div class="sub">Free play: ' + (mode === "buckhouse" ? "Random plays the card songs plus more that have no card" : "scan a card, or type its number") + '</div>' +
-        '<div class="idbox"><input id="idInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. s042 or 42">' +
+        '<div class="idbox"><input id="idInput" aria-label="Card number" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. s042 or 42">' +
         '<button id="idGo">Go</button></div>';
       document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
       document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
