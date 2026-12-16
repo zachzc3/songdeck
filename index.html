@@ -17,10 +17,10 @@
     var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
     function apply(){
       var pick = null; try{ pick = localStorage.getItem("sd_theme"); }catch(e){}
-      var t = (pick === "light" || pick === "dark") ? pick : (mq && mq.matches ? "light" : "dark");
+      var t = (pick === "light" || pick === "dark" || pick === "party") ? pick : (mq && mq.matches ? "light" : "dark");
       document.documentElement.setAttribute("data-theme", t);
       var m = document.querySelector('meta[name="theme-color"]');
-      if(m) m.setAttribute("content", t === "light" ? "#f6f4f0" : "#0f1115");
+      if(m) m.setAttribute("content", t === "light" ? "#f6f4f0" : t === "party" ? "#170e25" : "#0f1115");
     }
     window.SongDeckTheme = { apply: apply,
       pick: function(){ try{ return localStorage.getItem("sd_theme") || "auto"; }catch(e){ return "auto"; } },
@@ -352,6 +352,13 @@
   .srow .shead{letter-spacing:.06em}
   .sitem .st,.srow .shead,.minibar,.calls b,.winner{overflow-wrap:anywhere}
   .deck #coversub{font-weight:750}
+  :root[data-theme=party]{--bg:#170e25;--panel:#28183c;--card:#211431;--line:#563768;--field:#170e25;--chip:#4c295d;--accent:#ff9060;--accent-text:#ffb28e;--muted:#d1bfdf}
+  [data-theme=party] body{background:radial-gradient(ellipse at top,#462049,transparent 440px),var(--bg)}
+  [data-theme=party] .sleeve{background:linear-gradient(125deg,#ffbd77,#ff7e91)}
+  [data-theme=party] .gap.pick{box-shadow:0 0 14px #ff6e8055}
+  [data-theme=party] #themebtn [data-t=dark]{opacity:1;background:var(--chip)}
+  .progressTrack{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+  .progressTrack i{display:block;height:100%;background:var(--team)}
 </style>
 </head>
 <body>
@@ -1396,7 +1403,13 @@
       var item = document.querySelector(".sitem.new,.sitem.ghost");
       if(item) item.animate([{transform:"translateX(-30px)",opacity:0},{transform:"none",opacity:1}],{delay:160,duration:260,fill:"backwards"});
     }
-    if(judge && judge.right) celebrate();
+    if(judge && judge.right){
+      celebrate();
+      var streak = streamStats(currentPlayer(),true).streak;
+      var tally = stage.querySelector(".tally");
+      if(streak >= 3 && tally && tally.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        tally.animate([{transform:"scale(1)"},{transform:"scale(1.16)"},{transform:"scale(1)"}],{duration:480,delay:280});
+    }
   }
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
@@ -1542,6 +1555,7 @@
           '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
       }).join("") + '</div>');
     h.push('<details><summary>Preferences · ' + Object.keys(collection).length + ' of ' + Object.keys(DATA.songs).length + ' cards discovered</summary>' +
+      '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Balanced favours decades heard less in the last 20 picks. Fresh avoids the last 100 picks. Artist variety avoids consecutive repeats when possible.</p>' +
       '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>');
     document.getElementById("stage").innerHTML = h.join("");
@@ -1767,6 +1781,11 @@
     var fin = song ? "" : finishNote();
     document.getElementById("lenrow").innerHTML = song ? videoButton() : fin ? '<div class="note finish">&#127937; ' + fin + '</div>' : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
+    if(song && isTimeline()){
+      var progress = isSolo() ? (soloRace() ? soloScore() : p.turns) / soloN() : p.points / game.target;
+      document.getElementById("lenrow").insertAdjacentHTML("beforeend",
+        '<div class="progressTrack" style="width:100%;--team:' + p.color + '"><i style="width:' + Math.min(100,progress*100) + '%"></i></div>');
+    }
     var shared = song ? judge.shared : sharedRound();
     if(shared) return renderShared(shared,stage,btns);
     if(rowGame()) return renderStreamsGame(p, len, stage, btns);
@@ -2417,9 +2436,10 @@
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
 
     // setup screen
-    var shuffle = t.closest('[data-set="shuffle"]');
+    var shuffle = t.closest('[data-set="shuffle"],[data-set="appearance"]');
     if(shuffle){
-      Store.setRaw("tr_shuffle",shuffle.dataset.v);
+      if(shuffle.dataset.set === "appearance") window.SongDeckTheme.set(shuffle.dataset.v);
+      else Store.setRaw("tr_shuffle",shuffle.dataset.v);
       shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); });
       return;
     }
