@@ -373,3 +373,10 @@ After a right answer the header counts the new song too, so it matches what's sh
   script as a bot). Rows marked `check` (year in doubt) are left out of the game even with a video.
 - Switched off for now: `BUCKHOUSE = false` in index.html hides the choice (setup and free play) and skips
   `extras.json`. Set it to `true` once the songs marked Yes in the confirm sheet are in.
+
+### Closest year: years off (Dec 15, 2026)
+- Misses add up (`p.off`). Go past `game.limit` (25, 50, 100 or custom; exactly on it is still in) and you're out.
+- Solo: a third round type, and the default for Closest year. Score = songs lasted. Bests: `closest|limit:50`.
+- Group: "How to win: Fewest years off". Last one in wins. If the last ones go out on the same song, the lowest
+  total of those wins; ties share. No chips or bonuses. Everyone still in needs a year before the flip.
+- If every song in the chosen years has been played, the game ends there. Cache: `songdeck-v30`.
