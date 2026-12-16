@@ -966,7 +966,7 @@
   function updateStatus(){
     if(!DATA) return;
     var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).length;
-    document.getElementById("status").textContent = (inGame() ? gameName() : mode === "buckhouse" ? "Buckhouse" : OWN_KEY_MODES[mode] ? modeName(mode) : "Classic") + " · " + c + " cards" + (x ? " + " + x + " more songs" : "");
+    document.getElementById("status").textContent = (inGame() ? gameName() : view === "free" ? "Free play" : "Track Record") + " · " + c + " cards" + (x ? " + " + x + " more songs" : "");
   }
   function songById(id){
     if(DATA && DATA.songs && DATA.songs[id]) return DATA.songs[id];
@@ -1477,6 +1477,7 @@
   document.addEventListener("visibilitychange",updateWake);
   function render(){
     updateWake();
+    if(view !== document.body.dataset.screen) updateStatus();
     document.body.dataset.screen = view;
     updateVideoBox();
     var stage = document.getElementById("stage");
