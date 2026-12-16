@@ -969,6 +969,7 @@
     if(nIn < 15 && !confirm("Only " + nIn + " songs fall in " + yrs.label + ". Play anyway?")) return;
     var rnd = draft.round || { kind: "songs", n: SOLO_OF };
     if(draft.solo && rnd.kind !== "limit" && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " fit those years, too few for this round. Pick a shorter round or more years."); return; }
+    if(game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")) return;
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
