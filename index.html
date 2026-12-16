@@ -285,6 +285,10 @@
   summary{cursor:pointer;font-weight:700;padding:11px 3px}
   details{font-size:.93rem;text-align:left}
   details p{margin:6px 0 12px}
+  .personal summary{font-size:13px;padding:4px;color:var(--muted)}
+  .personal .icons,#custom .fld{margin:10px 0}
+  [data-screen=setup] main{padding-inline:12px}
+  [data-screen=setup] #stage{padding:14px}
 </style>
 </head>
 <body>
@@ -1017,10 +1021,15 @@
   }
   function readDraftNames(){
     if(!draft) return;
+    var custom = document.getElementById("custom");
+    if(custom) draft.custom = custom.open;
     var inputs = document.querySelectorAll("input[data-pname]");
     for(var i=0;i<inputs.length;i++){
       var p = draft.players[+inputs[i].dataset.pname];
-      if(p) p.name = inputs[i].value;
+      if(p){
+        p.name = inputs[i].value;
+        p.expanded = inputs[i].closest(".pcard").querySelector(".personal").open;
+      }
     }
   }
   function applyChipTrade(p){
@@ -1341,6 +1350,19 @@
                                   d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
                                   "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.") + '</div></div>');
     if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Classic · real cards" }], d.mode) + '</div>');
+    var flagship = tileOf(d.mode) === "timeline";
+    if(flagship){
+      var preset = d.target === 5 && d.clip === "30" && d.by === "year" ? "quick" :
+        d.target === 10 && d.clip === "60" && d.by === "year" ? "standard" :
+        d.target === 15 && d.clip === "15" && d.by === "month" ? "buff" : "";
+      var choices = [{v:"quick",t:"Quick"},{v:"standard",t:"Classic"}];
+      if(d.mode === "timeline") choices.push({v:"buff",t:"Music buff"});
+      h.push('<div class="fld"><label>Game length</label>' + seg("preset",choices,d.years.kind === "all" ? preset : "") +
+        '<div class="sub">' + d.target + ' points · ' + lenByKey(d.clip).label + ' · ' +
+        (d.mode === "classic" ? 'Table' : d.by === "month" ? 'Month + year' : 'Year') + ' · ' +
+        (d.years.kind === "all" ? "All years" : "Selected years") + '</div></div>' +
+        '<details id="custom"' + (d.custom ? " open" : "") + '><summary>Customise rules</summary>');
+    }
     var yo = d.mode === "closest" && d.score === "years";
     if(d.mode === "closest") h.push('<div class="fld"><label>How to win</label>' + seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points") +
       (yo ? '</div><div class="fld"><label>You\'re out past</label>' + limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you\'re out. Last one in wins.</div>' : '') + '</div>');
@@ -1353,6 +1375,7 @@
     if(!yo) h.push(bonusField(d));
     if(!yo) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
       '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
+    if(flagship) h.push('</details>');
     h.push('<div class="fld"><label>' + (tileOf(d.mode) === "timeline" ? "Players or teams" : "Players") + '</label>');
     d.players.forEach(function(p, i){
       var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
@@ -1360,7 +1383,7 @@
         '<div class="top">' + avatar(p) +
           '<input data-pname="' + i + '" maxlength="16" autocomplete="off" placeholder="Player ' + (i + 1) + '" value="' + esc(p.name) + '">' +
           (d.players.length > 1 ? '<button class="rm" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
-        '<div class="swatches">' + COLORS.map(function(c){
+        '<details class="personal" ' + (p.expanded ? 'open' : '') + '><summary>Colour, icon' + (groupMode(d.mode) ? '' : ' &amp; clip') + '</summary><div class="swatches">' + COLORS.map(function(c){
           var used = taken.indexOf(c) !== -1;
           return '<button aria-label="color" data-color="' + i + '" data-v="' + c + '" class="' + (p.color === c ? "active" : "") + '" style="background:' + c + (used ? ';opacity:.25' : '') + '"></button>';
         }).join("") + '</div>' +
@@ -1369,7 +1392,7 @@
         }).join("") + '</div>' +
         (groupMode(d.mode) ? '' : '<div class="fld"><span class="lbl">Song length for ' + esc(p.name || ("Player " + (i + 1))) + '</span>' +
           playerLenSeg("pclip" + i, p.clip) + '</div>') +
-        '</div>');
+        '</details></div>');
     });
     h.push('</div>');
     document.getElementById("stage").innerHTML = h.join("");
@@ -2013,6 +2036,13 @@
         var was = draft.mode; pickMode(draft, v);
         if(draft.solo && draft.mode === "closest" && was !== "closest") draft.round = { kind: "limit", n: LIMIT_DEFAULT };   // years off is how solo Closest year plays unless you change it
       }
+      else if(k === "preset"){
+        draft.target = v === "quick" ? 5 : v === "buff" ? 15 : 10;
+        draft.clip = v === "quick" ? "30" : v === "buff" ? "15" : "60";
+        draft.by = v === "buff" ? "month" : "year";
+        draft.years = {kind:"all",decades:[]};
+        draft.players.forEach(function(p){ p.clip = null; });
+      }
       else if(k === "score") draft.score = v;
       else if(k === "limit"){
         var ln = v === "custom" ? askLimit(draft.solo ? draft.round.n : draft.limit) : +v;
@@ -2020,7 +2050,7 @@
       }
       else if(k === "hilo") draft.mode = v;
       else if(k === "bonus") draft.bonus = v;
-      else if(k === "table") draft.mode = v;
+      else if(k === "table"){ draft.mode = v; if(v === "classic") draft.by = "year"; }
       else if(k === "pick") draft.pick = v;
       else if(k === "by") draft.by = v;
       else if(k === "clip") draft.clip = v;
