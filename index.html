@@ -773,6 +773,26 @@
     size = size || 44;
     return '<span class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*.55) + 'px;background:' + p.color + '">' + p.icon + '</span>';
   }
+  // Keep the unscored turn separate from the committed game and its undo snapshot.
+  function turnKey(){
+    return [game.started,game.round,game.turn,game.log.length].join("/");
+  }
+  function rememberTurn(){
+    if(!inGame()) return;
+    Store.setJSON("tr_pending", song && judge ?
+      {key:turnKey(),id:song.id,judge:judge,revealed:revealed} : null);
+  }
+  function resumeGame(){
+    view = "game"; draft = null; mode = setMode(game.mode);
+    song = judge = null; revealed = peek = false; note = vidFail = "";
+    var pending = Store.getJSON("tr_pending",null);
+    if(pending && pending.key === turnKey() && pending.judge && songById(pending.id)){
+      song = makeSong(pending.id,pending.id,songMode());
+      judge = pending.judge;
+      revealed = !!pending.revealed;
+    }
+    updateStatus(); render();
+  }
   function saveGame(){ Store.setJSON(GAME_KEY, game); }
 
   // ------------------------------------------------------------ playback
@@ -1147,6 +1167,7 @@
     song = null; judge = null; note = "";
     var leader = winnerIfAny(game.turn === game.players.length - 1);
     if(leader){
+      Store.setJSON("tr_pending",null);
       if(isSolo()) game.solo.newBest = saveSoloBest();
       game.over = true; game.winner = leader.id; saveGame();
       Store.emit("game:end", { winner: leader, game: game });
@@ -1241,6 +1262,7 @@
     if(!confirm("End this game? Scores will be cleared.")) return;
     stopTimers();
     Store.emit("game:end", { winner: null, game: game, ended: true });
+    Store.setJSON("tr_pending",null);
     game = null; Store.setJSON(GAME_KEY, null); song = null; setUndo(null);
     goHome();
   }
@@ -1596,6 +1618,7 @@
     }).join("") + '</div>';
   }
   function renderGame(){
+    rememberTurn();
     renderGameScreen();
     var h = "";
     if(!song && canUndo()) h = '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>';
@@ -2245,10 +2268,10 @@
         render(); break;
       case "go": startGame(); break;
       case "freeplay": readDraftNames(); view = "free"; song = null; render(); break;
-      case "backtogame": view = "game"; draft = null; render(); break;
-      case "resume": view = "game"; draft = null; mode = setMode(game.mode); updateStatus(); render(); break;
+      case "backtogame": resumeGame(); break;
+      case "resume": resumeGame(); break;
       case "setup":
-        if(game && !game.over && view === "free"){ stopTimers(); song = null; view = "game"; render(); }
+        if(game && !game.over && view === "free"){ stopTimers(); resumeGame(); }
         else startSetup(!!game);
         break;
       case "endturn":
@@ -2275,6 +2298,7 @@
       if(v !== t.value) t.value = v;
       judge.raw[t.dataset.guess] = v;
       if(v.length === 4) judge.guesses[t.dataset.guess] = +v; else delete judge.guesses[t.dataset.guess];
+      rememberTurn();
     }
   });
   document.addEventListener("change", function(e){
@@ -2300,7 +2324,7 @@
       return;
     }
     if(q){ view = "free"; render(); setSong(q); return; }
-    if(game && !game.over){ view = "game"; mode = setMode(game.mode); updateStatus(); render(); }
+    if(game && !game.over) resumeGame();
     else goHome();
   });
 })();
