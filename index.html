@@ -760,9 +760,9 @@
   function dealStarters(){
     game.rows = {}; game.used = [];
     game.players.forEach(function(p){
-      var pool = streamsPool(), pick = pool[Math.floor(Math.random() * pool.length)];
+      var pool = streamsPool(), pick = chooseSong(pool);
       game.rows[p.id] = pick ? [pick] : [];
-      if(pick) game.used.push(pick);
+      if(pick){ game.used.push(pick); discover(pick); }
     });
   }
   function ytWatchUrl(s){
@@ -941,6 +941,45 @@
     if(!inGame()) return mode === "buckhouse" ? "buckhouse" : "classic";
     return rowGame() || groupMode(game.mode) ? game.mode : "classic";
   }
+  var historyIds = Store.getJSON("tr_recent",[]) || [];
+  var collection = Store.getJSON("tr_collection",{}) || {};
+  function discover(id){
+    if(!DATA.songs[id]) return;
+    if(!collection[id]){
+      collection[id] = true;
+      Store.setJSON("tr_collection",collection);
+    }
+    historyIds = [id].concat(historyIds.slice(0,99));
+    Store.setJSON("tr_recent",historyIds);
+  }
+  function chooseSong(ids){
+    var shuffle = Store.getRaw("tr_shuffle","random");
+    function prefer(test){
+      var pool = ids.filter(test);
+      if(pool.length) ids = pool;
+    }
+    if(song) prefer(function(id){ return id !== song.id; });
+    if(shuffle === "fresh") prefer(function(id){ return historyIds.indexOf(id) < 0; });
+    if(shuffle === "artist" && historyIds.length){
+      var last = songById(historyIds[0]);
+      if(last) prefer(function(id){ return songById(id).artist !== last.artist; });
+    }
+    if(shuffle === "decade"){
+      var counts = {};
+      ids.forEach(function(id){ counts[Math.floor(yearOf(id)/10)] = 0; });
+      historyIds.slice(0,20).forEach(function(id){
+        var d = Math.floor(yearOf(id)/10);
+        if(d in counts) counts[d]++;
+      });
+      var min = Math.min.apply(null,Object.values(counts));
+      prefer(function(id){ return counts[Math.floor(yearOf(id)/10)] === min; });
+    }
+    return ids[Math.floor(Math.random()*ids.length)];
+  }
+  function shuffleField(){
+    return '<div class="fld"><label>Shuffle · random songs only</label>' +
+      seg("shuffle",[{v:"random",t:"Random"},{v:"decade",t:"Balanced decades"},{v:"fresh",t:"Fresh songs"},{v:"artist",t:"Artist variety"}],Store.getRaw("tr_shuffle","random")) + '</div>';
+  }
   function randomSong(){
     if(!DATA || !DATA.songs) return;
     var ids;
@@ -966,8 +1005,7 @@
       }
     }
     if(!ids.length) ids = Object.keys(DATA.songs);
-    var pick = ids[Math.floor(Math.random() * ids.length)];
-    if(ids.length > 1 && song && pick === song.cardId) pick = ids[(ids.indexOf(pick) + 1) % ids.length];
+    var pick = chooseSong(ids);
     if(DATA.songs[pick]) setSong(pick);
     else showSong(pick);   // a Buckhouse song: no card, so nothing to check
   }
@@ -1005,6 +1043,7 @@
       ? { guesses:{}, raw:{}, first:null, title:null, artist:null, allowed: +(game.snip || 5), extra:0, played:false }
       : { year:false, title:false, artist:false, steal:null, gap:null, right:null };
     history.replaceState(null, "", location.pathname);
+    discover(id);
     Store.emit("pick", pickDetail(song));
     render();
   }
@@ -1340,7 +1379,25 @@
     document.documentElement.classList.toggle("spinning", playing());
     document.documentElement.classList.toggle("scrollvid", !!song && inGame() && (rowGame() || game.mode === "closest"));
   }
+  var wakeLock, requestingWake = false;
+  async function updateWake(){
+    if(!navigator.wakeLock) return;
+    if(!inGame() || document.hidden || !Store.getJSON("tr_wake",false)){
+      if(wakeLock) wakeLock.release().catch(function(){});
+      wakeLock = null;
+    }else if(!wakeLock && !requestingWake){
+      requestingWake = true;
+      try{
+        var lock = await navigator.wakeLock.request("screen");
+        wakeLock = lock;
+        lock.addEventListener("release",function(){ if(wakeLock === lock) wakeLock = null; });
+        updateWake();
+      }catch(e){} finally{ requestingWake = false; }
+    }
+  }
+  document.addEventListener("visibilitychange",updateWake);
   function render(){
+    updateWake();
     document.body.dataset.screen = view;
     updateVideoBox();
     var stage = document.getElementById("stage");
@@ -1434,6 +1491,9 @@
         return '<button class="modecard" data-newmode="' + m.key + '">' + modeIcon(m.key) +
           '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
       }).join("") + '</div>');
+    h.push('<details><summary>Preferences · ' + Object.keys(collection).length + ' of ' + Object.keys(DATA.songs).length + ' cards discovered</summary>' +
+      shuffleField() + '<p>Balanced favours decades heard less in the last 20 picks. Fresh avoids the last 100 picks. Artist variety avoids consecutive repeats when possible.</p>' +
+      '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>');
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
@@ -1480,7 +1540,7 @@
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
-    h.push(yearsField(d));
+    h.push(yearsField(d),shuffleField());
     if(!yo) h.push(bonusField(d));
     if(!yo) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
       '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
@@ -1569,7 +1629,7 @@
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
-    h.push(yearsField(d));
+    h.push(yearsField(d),shuffleField());
     document.getElementById("stage").innerHTML = h.join("");
     var b = ['<button class="primary" data-a="go">' + (lim ? "Start: out past " + yearsText(+r.n) + " off" : r.kind === "race" ? "Start: race to " + r.n + (half ? " points" : " right") : "Start " + r.n + " songs") + '</button>'];
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
@@ -2149,6 +2209,12 @@
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
 
     // setup screen
+    var shuffle = t.closest('[data-set="shuffle"]');
+    if(shuffle){
+      Store.setRaw("tr_shuffle",shuffle.dataset.v);
+      shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); });
+      return;
+    }
     var sb = t.closest("button[data-set]");
     if(sb && view === "setup"){
       readDraftNames();
@@ -2303,6 +2369,7 @@
   });
   document.addEventListener("change", function(e){
     var t = e.target;
+    if(t.id === "wake"){ Store.setJSON("tr_wake",t.checked); updateWake(); }
     if(t.id === "effects") Store.setJSON("tr_fx",t.checked);
     if(t.id === "autoScan") Store.setJSON("tr_auto",t.checked);
     if(t.dataset && t.dataset.yd && draft && view === "setup"){
