@@ -320,8 +320,7 @@
     { key:"billboard", name:"Billboard", icon:"🏆", desc:"Place each song in your row by its Billboard Hot 100 peak." },
     { key:"closest",   name:"Closest year", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point." },
     { key:"shazam",    name:"Human Shazam", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." },
-    { key:"timeline",  name:"Track Record", icon:"📅", desc:"Each team builds its own timeline. Place each song by year among the songs already on it." },
-    { key:"decade",    name:"Decades", icon:"🕺", desc:"Pick one decade. Place each song on your timeline by month and year." }
+    { key:"timeline",  name:"Track Record", icon:"📅", desc:"Each team builds its own timeline. Place each song by year among the songs already on it." }
   ];
   function groupModes(){ return MODES.filter(function(m){ return !m.soloOnly; }); }
   // modes where the whole table plays every song (no one player's turn to guess)
@@ -329,7 +328,7 @@
   function modeName(m){ for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Classic"; }
   // Streams, Closest year, Human Shazam and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
-  var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1, decade:1 };
+  var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
   function setMode(m){
     if(OWN_KEY_MODES[m]){ Store.setRaw(MODE_KEY, m); return m; }
     Store.setRaw(MODE_KEY, ""); return Store.setMode(m);
@@ -347,6 +346,7 @@
 
   var view = "home";         // "home" | "setup" | "game" | "free"
   var game = Store.getJSON(GAME_KEY, null);   // the game in progress, if any
+  if(game && game.mode === "decade") game.mode = "timeline";   // Decades was briefly its own game: carry on as Track Record by month
   var draft = null;          // setup screen state
   var judge = null;          // { year, title, artist, steal } for the current turn
 
@@ -426,9 +426,8 @@
 
   // ---- Solo: one player. A round is a set number of songs (score out of N) or a race to N right (score = songs it took). Fits the modes the phone can judge:
   // Streams (row placement), Closest year (within N years counts) and Human Shazam (you say if you named it).
-  var SOLO_OF = 10, SOLO_MODES = ["timeline", "decade", "streams", "billboard", "closest", "shazam"], BEST_KEY = "sd_solo_best";
+  var SOLO_OF = 10, SOLO_MODES = ["timeline", "streams", "billboard", "closest", "shazam"], BEST_KEY = "sd_solo_best";
   var SOLO_DESC = { timeline: "You start with one song. Place each new song in your row by when it came out, oldest at the top.",
-                    decade: "Every song is from one decade. Place each one by month and year, oldest at the top. Same month counts either side.",
                     streams: "Place each song in your row by its Spotify streams.",
                     billboard: "Place each song in your row by its Billboard Hot 100 peak. Same peak? More weeks at that spot ranks higher.",
                     closest: "Hear each song and guess its year.",
@@ -456,8 +455,8 @@
   function soloRace(){ return isSolo() && game.solo.kind === "race"; }
   // best-score keys: "streams", "closest:2" are the old 10-song bests; other rounds add "|songs:5" or "|race:10"
   function roundKey(kind, n){ return kind === "race" ? "|race:" + n : (+n === SOLO_OF ? "" : "|songs:" + n); }
-  function modeKey(m, tol, by, dc){ return m + (m === "decade" ? ":" + (dc || DECADE_START) : m === "closest" ? ":" + (tol == null ? 2 : tol) : m === "timeline" && by === "month" ? ":month" : ""); }
-  function soloKey(){ return modeKey(game.mode, soloTol(), game.by, game.decade) + roundKey(game.solo.kind, soloN()); }
+  function modeKey(m, tol, by){ return m + (m === "closest" ? ":" + (tol == null ? 2 : tol) : m === "timeline" && by === "month" ? ":month" : ""); }
+  function soloKey(){ return modeKey(game.mode, soloTol(), game.by) + roundKey(game.solo.kind, soloN()); }
   function soloDone(){
     var played = game.players[0].turns;
     return soloRace() ? (soloRight() >= soloN() || played >= soloCap()) : played >= soloN();
@@ -493,7 +492,7 @@
   // release date (dates.json) places the song, so a range can start or end mid-year.
   // A song with no exact day, or whose found date is in another year than its card
   // (cards still being checked), sits in the middle of its card's year (month only: the 15th).
-  var FIRST_DECADE = 1930, LAST_DECADE = 2020, DECADE_FIRST = 1950, DECADE_START = 1980, DATE_MIN = "1939-01-01", DATE_MAX = "2026-12-31";
+  var FIRST_DECADE = 1930, LAST_DECADE = 2020, DATE_MIN = "1939-01-01", DATE_MAX = "2026-12-31";
   // playMonth in dates.json is our most likely month where the workbook date is doubtful
   function dateOf(id){ return PLAY_MONTH[id] || DATES[id] || ""; }
   function songDate(id){
@@ -540,10 +539,15 @@
   function gameRanges(){ return inGame() && game.years ? game.years.ranges : null; }
   function cardsIn(ranges){
     if(!DATA || !DATA.songs) return [];
-    return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges) && (!draftByMonth() || monthVal(id)); });
+    return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges) && draftCanUse(id); });
   }
   // setting up a month + year timeline: the song counts leave out songs with no sure month
-  function draftByMonth(){ return view === "setup" && !!draft && (draft.mode === "decade" || (draft.mode === "timeline" && draft.by === "month")); }
+  function draftByMonth(){ return view === "setup" && !!draft && draft.mode === "timeline" && draft.by === "month"; }
+  // songs the game being set up can use, so the counts by each decade are right for it
+  function draftCanUse(id){
+    if(view !== "setup" || !draft) return true;
+    return draft.mode === "billboard" ? !!chartOf(id) : draft.mode === "streams" ? !!streamsOf(id) : !draftByMonth() || !!monthVal(id);
+  }
   function decadeCount(dc){ return cardsIn([{ from: dc + "-01-01", to: (dc + 9) + "-12-31" }]).length; }
   function freezeYears(spec){
     spec = spec || { kind:"all" };
@@ -563,8 +567,7 @@
   // Row games: Streams (most streams at the top) and Timeline (solo; oldest at the top, by the
   // card's year, so two songs from the same year both count as right either way round).
   function rowGame(){ return !!game && (game.mode === "streams" || isTimeline() || game.mode === "billboard"); }
-  // Decades is a timeline too: one decade, always by month + year
-  function isTimeline(){ return !!game && (game.mode === "timeline" || game.mode === "decade"); }
+  function isTimeline(){ return !!game && game.mode === "timeline"; }
   function tl2(){ return isTimeline(); }
   // Billboard (charts.json, from Zach's music-through-the-decades Hot 100 data): best peak at the top;
   // same peak, more weeks at that peak ranks higher; then more weeks on the chart. Songs that never
@@ -858,12 +861,12 @@
   function startSetup(fromGame){
     stopTimers(); song = null;
     if(fromGame && game){
-      draft = { mode: game.mode, by: game.mode === "decade" ? "year" : game.by || "year", decade: game.decade || DECADE_START, clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
+      draft = { mode: game.mode, by: game.by || "year", clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
                 round: game.solo ? { kind: game.solo.kind || "songs", n: +(game.solo.of || SOLO_OF) } : null,
-                years: game.years && game.mode !== "decade" ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] },
+                years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] },
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: mode, by: "year", decade: DECADE_START, clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
+      draft = { mode: mode, by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -872,21 +875,20 @@
   }
   function startGame(){
     readDraftNames();
-    var dec = draft.mode === "decade";
-    var yrs = freezeYears(dec ? { kind:"decades", decades:[draft.decade] } : draft.years);
-    if(!dec && draft.years.kind === "decades" && !yrs.ranges.length){ alert("Pick at least one decade, or choose All years."); return; }
+    var yrs = freezeYears(draft.years);
+    if(draft.years.kind === "decades" && !yrs.ranges.length){ alert("Pick at least one decade, or choose All years."); return; }
     var nIn = cardsIn(yrs.ranges).length;
     if(!nIn){ alert("No songs fall in those dates. Widen the range."); return; }
     if(nIn < 15 && !confirm("Only " + nIn + " songs fall in " + yrs.label + ". Play anyway?")) return;
     var rnd = draft.round || { kind: "songs", n: SOLO_OF };
-    if(draft.solo && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline" || dec || draft.mode === "billboard") ? 1 : 0)){ alert(dec ? "The " + yrs.label + " has " + nIn + " songs. Pick a shorter round or another decade." : "Solo needs at least " + rnd.n + " songs in those dates. Widen the range."); return; }
+    if(draft.solo && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " fit those years, too few for this round. Pick a shorter round or more years."); return; }
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
       return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
                clip: p.clip, points: 0, chips: 0, turns: 0 };
     });
-    game = { started: Date.now(), mode: draft.mode, by: dec ? "month" : draft.mode === "timeline" ? (draft.by || "year") : "year", decade: dec ? draft.decade : null, clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
+    game = { started: Date.now(), mode: draft.mode, by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(draft.solo) game.solo = { of: rnd.n, kind: rnd.kind, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
     if(rowGame()) dealStarters();
@@ -1130,7 +1132,6 @@
     h.push('<div class="fld"><label>Mode</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), d.mode) +
            '<div class="sub">' + (d.mode === "buckhouse" ? "The card picks the year; the song is a surprise from that year." :
                                   d.mode === "timeline" ? "Each player or team starts with one song on its own timeline. On your turn, place the new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
-                                  d.mode === "decade" ? "Every song is from one decade. Each player or team starts with one song on its own timeline. Place each new song by month and year. Right spot = 1 point and the song stays. Same month counts either side." :
                                   d.mode === "streams" ? "Everyone starts with one song. Place each new song in your row by its all-time Spotify streams. Right spot = 1 point." :
                                   d.mode === "billboard" ? "Everyone starts with one song. Place each new song in your row by how high it got on the Billboard Hot 100. Same peak? More weeks at that spot ranks higher. Right spot = 1 point. Songs that never made the Hot 100 are left out." :
                                   d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
@@ -1142,7 +1143,7 @@
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     h.push(yearsField(d));
     h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) + '</div>');
-    h.push('<div class="fld"><label>' + (d.mode === "timeline" || d.mode === "decade" ? "Players or teams" : "Players") + '</label>');
+    h.push('<div class="fld"><label>' + (d.mode === "timeline" ? "Players or teams" : "Players") + '</label>');
     d.players.forEach(function(p, i){
       var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
       h.push('<div class="pcard">' +
@@ -1181,7 +1182,7 @@
     if(SOLO_MODES.indexOf(d.mode) === -1) d.mode = "timeline";
     var r = d.round || (d.round = { kind: "songs", n: SOLO_OF });
     h.push('<div class="fld"><label>Game</label><div class="solotiles">' + SOLO_MODES.map(function(k){
-        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(modeKey(k, d.tol, d.by, d.decade) + roundKey(r.kind, r.n));
+        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(modeKey(k, d.tol, d.by) + roundKey(r.kind, r.n));
         return '<button data-set="mode" data-v="' + k + '" class="' + (k === d.mode ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
                '<span class="mbest">' + (b == null ? "&nbsp;" : esc(bestText(b, r.kind, r.n))) + '</span></button>';
       }).join("") + '</div>' +
@@ -1207,13 +1208,6 @@
 
   // Years: all, whole decades, or exact dates (to split a decade any way you like)
   function yearsField(d){
-    if(d.mode === "decade"){
-      var ch = [];
-      for(var c = DECADE_FIRST; c <= LAST_DECADE; c += 10) ch.push(c);
-      return '<div class="fld"><label>Decade</label><div class="decades">' + ch.map(function(c){
-        return '<button data-set="decade" data-v="' + c + '" class="' + (c === d.decade ? "active" : "") + '">' + c + 's<small>' + decadeCount(c) + '</small></button>';
-      }).join("") + '</div><div class="sub">The small number is how many songs it has. Songs without a sure month sit out.</div></div>';
-    }
     var y = d.years || (d.years = { kind:"all", decades:[] });
     var h = ['<div class="fld"><label>Years</label>' +
       seg("ykind", [{ v:"all", t:"All years" }, { v:"decades", t:"Pick decades" }, { v:"dates", t:"Date range" }], y.kind)];
@@ -1725,7 +1719,6 @@
       var k = sb.dataset.set, v = sb.dataset.v;
       if(k === "mode") draft.mode = v;
       else if(k === "by") draft.by = v;
-      else if(k === "decade") draft.decade = +v;
       else if(k === "clip") draft.clip = v;
       else if(k === "target") draft.target = +v;
       else if(k === "snip") draft.snip = v;
