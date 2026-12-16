@@ -902,14 +902,18 @@
   function setSong(raw){
     var cardId = cardById(raw);
     if(!cardId){ alert("No card " + raw + " in this deck"); return; }
+    if(inGame() && game.mode === "classic"){
+      var prior = game.log.find(function(entry){ return entry.card === cardId; });
+      if(prior && !confirm("Already played by " + playerById(prior.player).name + ". Use this card again?")) return;
+    }
     var streamsGame = inGame() && rowGame();
     if(streamsGame){
       var inRow = null;
       game.players.forEach(function(p){ if(rowOf(p).indexOf(cardId) !== -1) inRow = p; });
-      if(inRow){ alert("That song is already in " + (isSolo() ? "your" : inRow.name + "'s") + " row. Scan a different card."); return; }
-      if(game.mode === "billboard" && !chartOf(cardId)){ alert("That song never made the Billboard Hot 100 (or came out before it began in 1958), so it can't go in a row. Scan a different card."); return; }
+      if(inRow){ alert("That song is already in " + (isSolo() ? "your" : inRow.name + "'s") + " row. Choose another card."); return; }
+      if(game.mode === "billboard" && !chartOf(cardId)){ alert("That song never made the Billboard Hot 100 (or came out before it began in 1958), so it can't go in a row. Choose another card."); return; }
     }
-    if(streamsGame && byMonth() && !monthVal(cardId)){ alert("We don't have a sure month for that song, so it sits out when you place by month. Scan a different card."); return; }
+    if(streamsGame && byMonth() && !monthVal(cardId)){ alert("We don't have a sure month for that song, so it sits out when you place by month. Choose another card."); return; }
     var rg = gameRanges();
     if(rg){
       var ok = inRanges(cardId, rg);
@@ -932,10 +936,11 @@
   }
 
   function openScanner(){
+    if(!inGame() || game.mode !== "classic") return;
     stopTimers(); render();
     Scanner.open({
       accept: function(id){ return !!cardById(id); },
-      onCard: function(id){ setSong(id); }
+      onCard: function(id){ Store.setRaw("tr_source","scan"); setSong(id); }
     });
   }
 
@@ -1074,7 +1079,7 @@
       if(judge.artist) giveBonus(p, "artist");
       game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, draw: draw || undefined,
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
-      if(!isSolo() && game.log.length > 300) game.log = game.log.slice(-300);
+
     }
     if(song && !rowGame() && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     game.players.forEach(applyChipTrade);
@@ -1309,7 +1314,7 @@
                                   d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
                                   d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
                                   "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.") + '</div></div>');
-    if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"With real cards" }], d.mode) + '</div>');
+    if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Classic · real cards" }], d.mode) + '</div>');
     var yo = d.mode === "closest" && d.score === "years";
     if(d.mode === "closest") h.push('<div class="fld"><label>How to win</label>' + seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points") +
       (yo ? '</div><div class="fld"><label>You\'re out past</label>' + limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you\'re out. Last one in wins.</div>' : '') + '</div>');
@@ -1461,6 +1466,12 @@
     else if(canReopen()) h = '<button data-a="reopen">' + (game.mode === "closest" ? "Change the years or the song" : isDraw() ? "Use a different card" : "Change the spot or the song") + '</button>';
     if(h) document.getElementById("btns").insertAdjacentHTML("beforeend", h);
   }
+  function classicControls(){
+    var preferScan = Store.getRaw("tr_source", "scan") === "scan";
+    return '<button class="' + (preferScan ? "primary" : "") + '" data-a="scan">Scan card</button>' +
+      '<div class="row2"><button class="' + (preferScan ? "" : "primary") + '" data-a="random">Random card</button><button data-a="typecard">Type a number</button></div>' +
+      '<label><input type="checkbox" id="autoScan"' + (Store.getJSON("tr_auto",false) ? " checked" : "") + '> Open scanner after each turn</label>';
+  }
   function renderGameScreen(){
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
@@ -1479,8 +1490,7 @@
         '<div class="tname">' + esc(p.name) + "'s turn</div>" +
         '<div class="tsub">' + (isDraw() ? "Draw your first card. Can you name it? · " : "Ready? ") + 'You get ' + (len.secs ? len.label : "the full song") + '</div></div>';
       btns.innerHTML =
-        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
-        '<div class="row2"><button data-a="random">&#127922; Random card</button><button data-a="typecard">Type a number</button></div>' +
+        classicControls() +
         boardHtml() +
         '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>";
       return;
@@ -1512,8 +1522,7 @@
                                         : "Everyone races to name it · " + len.label + " clip") + '</div>' +
         (isSolo() ? '<div class="tstats">' + soloSoFar() + '</div>' : '') + '</div>';
       btns.innerHTML =
-        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
-        '<div class="row2"><button data-a="random">&#127922; Random card</button><button data-a="typecard">Type a number</button></div>' +
+        '<div class="row2"><button class="primary" data-a="random">Random card</button><button data-a="typecard">Type a number</button></div>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip this song</button>');
       return;
@@ -1537,8 +1546,8 @@
         if(judge.played && !playing()) h.push('<button class="primary" data-a="more">' + (isSolo() ? "Not yet?" : "Nobody yet?") + ' Play ' + (+game.snip || 5) + ' more seconds</button>');
         h.push('<button data-a="reveal">Flip card</button>');
       }
-      h.push(closest ? '<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">&#128247; Different card</button></div>'
-                     : '<button data-a="scan">&#128247; Different card</button>');
+      h.push(closest ? '<div class="row2"><button data-a="replay">Replay</button><button data-a="random">Different song</button></div>'
+                     : '<button data-a="random">Different song</button>');
     } else {
       if(closest) h.push(guessResults());
       h.push(tableJudgeHtml());
@@ -1677,8 +1686,7 @@
         '<div class="tstats">' + esc(statLine(p)) + '</div></div>' +
         rowHtml(p, {}));
       btns.innerHTML =
-        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
-        '<div class="row2"><button data-a="random">&#127922; Random song</button><button data-a="typecard">Type a number</button></div>' +
+        '<div class="row2"><button class="primary" data-a="random">Random song</button><button data-a="typecard">Type a number</button></div>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
@@ -1713,7 +1721,7 @@
       var ready = judge && judge.gap !== null;
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
       else h.push(rowHtml(p, { gaps:true }) + '<button class="primary" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
-      h.push('<div class="row2"><button data-a="scan">&#128247; Different card</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube &#8599;</a></div>');
+      h.push('<div class="row2"><button data-a="random">Different song</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube &#8599;</a></div>');
     } else {
       h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
       h.push(streamsJudgeHtml(p));
@@ -1862,22 +1870,21 @@
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
     if(!song){
       stage.innerHTML =
-        '<div class="sub">Free play: ' + (mode === "buckhouse" ? "Random plays the card songs plus more that have no card" : "scan a card, or type its number") + '</div>' +
+        '<div class="sub">Free play: ' + (mode === "buckhouse" ? "Random plays the card songs plus more that have no card" : "type a card number or pick a random song") + '</div>' +
         '<div class="idbox"><input id="idInput" aria-label="Card number" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 42">' +
         '<button id="idGo">Go</button></div>';
       document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
       document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
       btns.innerHTML =
-        '<button class="primary" data-a="scan">&#128247; Scan card</button>' +
-        '<button data-a="random">&#127922; Random Card (no cards needed)</button>' +
+        '<button class="primary" data-a="random">Random Card (no cards needed)</button>' +
         '<button class="linkbtn" data-a="setup">' + (game && !game.over ? "Back to the game" : "Set up a game with players and scores") + '</button>';
       return;
     }
     stage.innerHTML = songStageParts();
     var h = playButtons();
     if(!revealed) h.push('<button data-a="reveal">Flip card</button>');
-    h.push('<div class="row3"><button data-a="replay">Replay</button><button data-a="random">&#127922; Random</button><button data-a="next">Next card</button></div>');
-    h.push('<button data-a="scan">&#128247; Scan next card</button>');
+    h.push('<div class="row3"><button data-a="replay">Replay</button><button class="primary" data-a="random">Random</button><button data-a="next">Next card</button></div>');
+
     btns.innerHTML = h.join("");
   }
 
@@ -2069,7 +2076,7 @@
         revealed = true; stopTimers(); clearFail();
         Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
         render(); break;
-      case "random": randomSong(); break;
+      case "random": if(inGame() && game.mode === "classic") Store.setRaw("tr_source","random"); randomSong(); break;
       case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
       case "scan": openScanner(); break;
       case "typecard": askCardNumber(); break;
@@ -2088,7 +2095,10 @@
         if(game && !game.over && view === "free"){ stopTimers(); song = null; view = "game"; render(); }
         else startSetup(!!game);
         break;
-      case "endturn": endTurn(); window.scrollTo(0, 0); break;
+      case "endturn":
+        endTurn(); window.scrollTo(0, 0);
+        if(inGame() && game.mode === "classic" && Store.getJSON("tr_auto",false)) openScanner();
+        break;
       case "lock": lockIn(); break;
       case "undo": undoTurn(); break;
       case "reopen": reopen(); break;
@@ -2113,6 +2123,7 @@
   });
   document.addEventListener("change", function(e){
     var t = e.target;
+    if(t.id === "autoScan") Store.setJSON("tr_auto",t.checked);
     if(t.dataset && t.dataset.yd && draft && view === "setup"){
       var yd = t.dataset.yd, part = function(x){ return document.querySelector('select[data-yd="' + yd + '"][data-part="' + x + '"]').value; };
       draft.years[yd] = part("y") + "-" + ("0" + part("m")).slice(-2) + (yd === "from" ? "-01" : "-31");
