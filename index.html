@@ -420,8 +420,8 @@
   // Which songs are in play: "card" (Classic, the songs with a card) or "more" (Buckhouse, those plus the
   // songs in extras.json, which have no card and only come up with Random). A card always plays its own song.
   // Extras only have a year, so they sit out where a song needs streams, a chart peak, a month or a real card.
-  // Off until the extra songs have been listened to: hides the choice everywhere, so every game plays only card songs.
-  var BUCKHOUSE = false;
+  // false hides the choice everywhere, so every game plays only card songs.
+  var BUCKHOUSE = true;
   function canMore(m, by){ return BUCKHOUSE && !HILO[m] && m !== "classic" && !(m === "timeline" && by === "month"); }
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
@@ -664,7 +664,7 @@
   // release date (dates.json) places the song, so a range can start or end mid-year.
   // A song with no exact day, or whose found date is in another year than its card
   // (cards still being checked), sits in the middle of its card's year (month only: the 15th).
-  var FIRST_DECADE = 1930, LAST_DECADE = 2020, DATE_MIN = "1939-01-01", DATE_MAX = "2026-12-31";
+  var FIRST_DECADE = 1930, LAST_DECADE = 2020, DATE_MIN = "1937-01-01", DATE_MAX = "2026-12-31";
   // playMonth in dates.json is our most likely month where the workbook date is doubtful
   function dateOf(id){ return PLAY_MONTH[id] || DATES[id] || ""; }
   function songDate(id){
@@ -1680,7 +1680,7 @@
     if(!canMore(d.mode, d.by)) return "";
     var n = Object.keys(EXTRAS).length; if(!n) return "";
     return '<div class="fld"><label>Songs</label>' + seg("pick", [{ v:"card", t:"Classic" }, { v:"more", t:"Buckhouse" }], d.pick === "more" ? "more" : "card") +
-      '<div class="sub">' + (d.pick === "more" ? "The card songs plus " + n + " more that don't have a card. The extra ones come up when you tap Random. A scanned card always plays its own song."
+      '<div class="sub">' + (d.pick === "more" ? "The card songs plus " + n + " more that don't have a card."
                                                : "Only the songs that have a card.") + '</div></div>';
   }
   function byField(d){
@@ -1757,7 +1757,7 @@
       '</select><select data-yd="' + end + '" data-part="y" aria-label="' + label + ' year">' + ys.join("") + '</select></span></div>';
   }
   function yearsCountHtml(y){
-    if(y.kind === "all") return '<div class="ycount" id="ycount"><b>' + songsIn(null).length + '</b> songs, 1939 to 2026</div>';
+    if(y.kind === "all") return '<div class="ycount" id="ycount"><b>' + songsIn(null).length + '</b> songs, ' + (moreSongs() ? DATE_MIN.slice(0,4) : 1939) + ' to 2026</div>';
     var f = freezeYears(y), n = f.ranges && f.ranges.length ? songsIn(f.ranges).length : 0;
     if(y.kind === "decades" && !f.ranges.length) return '<div class="ycount" id="ycount">Tap one or more decades</div>';
     return '<div class="ycount' + (n < 15 ? " warn" : "") + '" id="ycount"><b>' + n + '</b> songs · ' + esc(f.label) +

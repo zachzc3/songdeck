@@ -140,14 +140,12 @@ If Safari asks for the camera every time: aA menu > Website Settings > Camera > 
 
 ## Bonus songs (extras.json)
 
-`build/extras.csv` lists the first round: 237 songs so every year from 1960 to
-2025 has at least 15 songs and every earlier year with cards has 6.
-2026 is still short (2 cards); add rows for it when you like.
-Rows marked `check` in the `confidence` column are ones where the year was a
-judgment call (album vs single, or a 2025 song near the edge of what I knew);
-the `note` column says why.
+`build/extras.csv` holds the 378 songs Zach approved (Dec 16, 2026), with their videos. To add more, add rows
+with an `x` number that has never been used (next: `x0521`), then run
+`python build/build_extras.py --no-search` and `python build/check_deck.py`.
+Rows marked `check` in `confidence` stay out of the game.
 
-The YouTube ids are **not filled yet**. They come from a real lookup, never a guess:
+To look up a missing YouTube id instead of pasting one:
 
 ```
 python -m pip install yt-dlp
@@ -455,3 +453,11 @@ The final recap includes a playlist and optional sharing. No server or build ste
 
 Cache `songdeck-v35` removes manual card-number entry throughout the game. Classic still
 scans printed cards, and phone-camera QR links still open their exact songs in Free play.
+
+### Buckhouse is on (Dec 16, 2026, cache `songdeck-v37`)
+
+`BUCKHOUSE = true`. `extras.json` was replaced by the songs marked Yes in "Buckhouse Songs - Confirm v3.xlsx"
+(377 of 379; Mickey and Flashdance are already cards s455 and s466) plus Classical Gas from its Maybe Add tab.
+Years follow the album when a song came out there first: Rock the Boat 1973, Patience 1988, Only Wanna Be with You
+1994, Old Town Road 2018 (solo version), Because I Got High 2000. Rock Lobster is 1979, the recording that plays.
+All 378 videos started in the embedded player; nobody has checked them by ear here.
