@@ -333,6 +333,7 @@
   .yearCall input{width:6em}
   .calls button{font-size:14px;min-height:44px}
   .calls [aria-pressed=true],[data-a=wager][aria-pressed=true]{background:var(--accent);color:#191411}
+  .shared select{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px}
 </style>
 </head>
 <body>
@@ -512,7 +513,7 @@
   function streamStats(p, now){
     var st = { right:0, wrong:0, streak:0, best:0 };
     function add(ok){ if(ok){ st.right++; st.streak++; if(st.streak > st.best) st.best = st.streak; } else { st.wrong++; st.streak = 0; } }
-    ((game && game.log) || []).forEach(function(e){ if(e.player === p.id && !e.draw) add(!!e.year); });
+    ((game && game.log) || []).forEach(function(e){ if(e.shared === "all") add(e.winners.indexOf(p.id) >= 0); else if(e.player === p.id && !e.draw) add(!!e.year); });
     if(now !== undefined) add(!!now);
     return st;
   }
@@ -1053,6 +1054,11 @@
     judge = (inGame() && groupMode(game.mode))
       ? { guesses:{}, raw:{}, first:null, title:null, artist:null, allowed: +(game.snip || 5), extra:0, played:false }
       : { year:false, title:false, artist:false, steal:null, gap:null, right:null };
+    if(inGame() && sharedRound()){
+      judge.shared = sharedRound();
+      judge.teams = (judge.shared === "all" ? game.players : topPlayers()).map(function(q){ return q.id; });
+      judge.votes = {};
+    }
     history.replaceState(null, "", location.pathname);
     discover(id);
     Store.emit("pick", pickDetail(song));
@@ -1153,7 +1159,7 @@
   function setUndo(u){ undo = u; Store.setJSON(UNDO_KEY, u); }
   function canUndo(){ return !!(game && undo && undo.game && !isSolo() && undo.game.started === game.started); }
   function undoLabel(){
-    if(groupMode(game.mode)) return "Undo the last song";
+    if(groupMode(game.mode) || (undo.judge && undo.judge.shared)) return "Undo the last song";
     var q = undo.game.players[undo.game.turn];
     return "Undo " + esc(q ? q.name : "") + "'s last turn";
   }
@@ -1192,12 +1198,14 @@
       if(judge) delete judge.redo;
       setUndo(JSON.parse(JSON.stringify({ game: game, song: song ? song.id : null, judge: song ? judge : null })));
     }
-    if(song && judge && rowGame() && game.rows){
+    var shared = song && judge && judge.shared;
+    if(!shared && song && judge && rowGame() && game.rows){
       var taker = judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year || draw ? p : null);
       if(taker){ (game.rows[taker.id] = game.rows[taker.id] || []).push(song.id); }
       if((game.used || []).indexOf(song.id) === -1) (game.used = game.used || []).push(song.id);
     }
-    if(song && judge && groupMode(game.mode)){
+    if(shared) scoreShared();
+    else if(song && judge && groupMode(game.mode)){
       scoreTableTurn(p);
     } else if(song && judge){
       if(judge.steal){
@@ -1216,7 +1224,7 @@
     if(song && !rowGame() && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     delete game.wager;
     game.players.forEach(applyChipTrade);
-    if(!(draw && isSolo())) p.turns += 1;   // solo: the first card is a warm-up, not one of the round's songs
+    if(!shared && !(draw && isSolo())) p.turns += 1;   // solo: the first card is a warm-up, not one of the round's songs
     stopTimers();
     song = null; judge = null; note = "";
     var leader = winnerIfAny(game.turn === game.players.length - 1);
@@ -1289,6 +1297,7 @@
     var t = topPlayers(); if(!t.length) return "";
     var tie = t.length > 1, pts = ptsText(t[0].points), who = esc(namesText(t));
     if(!turnGame()) return tie ? "Tied at " + pts + ": " + who + ". Keep going until someone leads." : "";
+    if(sharedRound() === "sudden") return "Tied at " + pts + ": " + who + ". Sudden death!";
     if(game.turn === 0) return tie ? "Tied at " + pts + ": " + who + ". Everyone plays one more round." : "";
     return (tie ? who + " are tied at " + pts : who + (t[0].points === game.target ? " reached " : " has ") + pts) + ". Finish the round, then the highest score wins.";
   }
@@ -1527,6 +1536,8 @@
     }).join("") + '</div>';
   }
   var options = {
+    all:["Everyone plays","Every third round, everyone places the same song on their own timeline. One point per correct placement. No bonuses."],
+    sudden:["Sudden death","Tied leaders guess the next song’s year. A sole closest guess earns the winning point. Repeat if tied."],
     predict:["Predict the outcome","Other teams call hit or miss before the flip. Correct calls count in the recap only."],
     exact:["Exact year","Call the release year before locking in for one extra point."],
     double:["Double or nothing","With a point to risk, opt in before drawing. Gain two for a hit or lose one for a miss."],
@@ -1737,6 +1748,8 @@
     var fin = song ? "" : finishNote();
     document.getElementById("lenrow").innerHTML = song ? videoButton() : fin ? '<div class="note finish">&#127937; ' + fin + '</div>' : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
+    var shared = song ? judge.shared : sharedRound();
+    if(shared) return renderShared(shared,stage,btns);
     if(rowGame()) return renderStreamsGame(p, len, stage, btns);
     if(groupMode(game.mode)) return renderTableGame(p, len, stage, btns);
 
@@ -1932,6 +1945,70 @@
     if(i === 0) return "Higher than " + fmtStreams(streamsOf(row[0]));
     if(i === row.length) return "Lower than " + fmtStreams(streamsOf(row[row.length - 1]));
     return "Between " + fmtStreams(streamsOf(row[i])) + " and " + fmtStreams(streamsOf(row[i - 1]));
+  }
+  function sharedRound(){
+    if(game.turn !== 0 || game.players.length < 2) return "";
+    if(rule("sudden") && topPlayers().length > 1) return "sudden";
+    if(rule("all") && game.round % 3 === 0 && game.players.every(function(q){return rowOf(q).length;})) return "all";
+    return "";
+  }
+  function sharedResults(){
+    var votes = judge.votes, teams = judge.teams;
+    if(judge.shared === "all") return teams.filter(function(id){
+      return gapFits(rowOf(playerById(id)),Number(votes[id]),songVal(song));
+    });
+    function miss(id){ return Math.abs(Number(votes[id])-Number(song.year)); }
+    var best = Math.min.apply(null,teams.map(miss));
+    var closest = teams.filter(function(id){ return miss(id) === best; });
+    return closest.length === 1 ? closest : [];
+  }
+  function renderShared(kind,stage,btns){
+    var sudden = kind === "sudden";
+    stage.innerHTML = '<div class="answer">' + (sudden ? "Sudden death" : "Everyone plays") + '</div>' +
+      '<div class="sub">' + (sudden ? 'Tied leaders call a year together. A single closest guess wins.' :
+        'One song for the whole round. Place it on each timeline for one point each.') + '</div>';
+    if(!song){
+      btns.innerHTML = '<button class="primary" data-a="random">Random song</button><button data-a="typecard">Type a number</button>' + boardHtml();
+      return;
+    }
+    var h = [swapButton()];
+    if(note) stage.innerHTML += '<div class="note">' + esc(note) + '</div>';
+    if(revealed){
+      var wins = sharedResults();
+      stage.innerHTML += '<div class="big">' + esc(song.year) + '</div><b>' + esc(song.title) + ' · ' + esc(song.artist) + '</b>';
+      if(sudden && !wins.length) stage.innerHTML += '<b>Still tied · play another song</b>';
+    }else if(peek) h.push(playButtons()[0]);
+    judge.teams.forEach(function(id){
+      var q = playerById(id), vote = judge.votes[id], row = rowOf(q);
+      var label = '<b>' + esc(q.name) + '</b>';
+      if(revealed){
+        h.push('<div>' + label + ' · ' + esc(sudden ? vote : gapLabel(row,+vote)) +
+          (wins.indexOf(id) >= 0 ? ' · ✓ +1' : '') + '</div>');
+      }else if(sudden){
+        h.push('<label class="yearCall">' + label + '<input inputmode="numeric" maxlength="4" data-vote="' + id + '" value="' + esc(vote) + '"></label>');
+      }else{
+        h.push('<label class="shared">' + label + '<select data-vote="' + id + '"><option value="">Choose a gap</option>' +
+          row.concat(null).map(function(_,i){ return '<option value="' + i + '"' + (String(i) === vote ? ' selected' : '') + '>' +
+            gapLabel(row,i) + '</option>'; }).join("") + '</select></label>' +
+          '<details><summary>View timeline</summary>' + rowHtml(q,{}) + '</details>');
+      }
+    });
+    if(revealed) h.push('<button class="primary" data-a="endturn">Score round</button><button data-a="replay">Replay</button>');
+    else h.push('<button class="primary" data-a="shared">Lock in &amp; reveal</button><button data-a="random">Different song</button>');
+    btns.innerHTML = h.join("") + boardHtml();
+  }
+  function scoreShared(){
+    var winners = sharedResults();
+    judge.teams.forEach(function(id){
+      var q = playerById(id);
+      q.turns++;
+      if(winners.indexOf(id) < 0) return;
+      changeScore(q,"points",1,judge.shared);
+      if(judge.shared === "all") game.rows[id].push(song.id);
+    });
+    if(game.used.indexOf(song.id) < 0) game.used.push(song.id);
+    game.log.push({at:Date.now(),song:song.id,card:song.id,shared:judge.shared,winners:winners,votes:judge.votes});
+    game.turn = game.players.length-1; // the single song completes this round
   }
   function sideCalls(p){
     var h = "";
@@ -2466,6 +2543,14 @@
       case "undo": undoTurn(); break;
       case "reopen": reopen(); break;
       case "skipturn": if(isSolo()){ stopTimers(); judge = null; song = null; render(); break; } judge = null; song = null; endTurn(); break;
+      case "shared":
+        if(judge.teams.some(function(id){
+          var v = judge.votes[id];
+          return judge.shared === "sudden" ? !/^[0-9]{4}$/.test(v) : !v;
+        })){ alert("Enter a choice for each team."); break; }
+        revealed = true; stopTimers(); clearFail();
+        Store.emit("reveal",{songId:song.id,cardId:song.cardId,mode:song.mode,song:song,player:currentPlayer()});
+        revealCard(); break;
       case "wager": game.wager = !game.wager; saveGame(); render(); break;
       case "share": shareRecap(); break;
       case "menu": openMenu(); break;
@@ -2479,6 +2564,10 @@
   // typing: Closest year guesses and the date range dropdowns
   document.addEventListener("input", function(e){
     var t = e.target;
+    if(t.dataset.vote && judge && judge.votes){
+      judge.votes[t.dataset.vote] = t.value;
+      rememberTurn();
+    }
     if(t.id === "exact"){
       judge.exact = t.value = t.value.replace(/[^0-9]/g,"").slice(0,4);
       rememberTurn();
@@ -2494,6 +2583,10 @@
   document.addEventListener("change", function(e){
     var t = e.target;
     if(t.id === "wake"){ Store.setJSON("tr_wake",t.checked); updateWake(); }
+    if(t.dataset.vote && judge && judge.votes){
+      judge.votes[t.dataset.vote] = t.value;
+      rememberTurn();
+    }
     if(t.dataset.rule && draft){
       draft.rules = draft.rules || {};
       draft.rules[t.dataset.rule] = t.checked;
