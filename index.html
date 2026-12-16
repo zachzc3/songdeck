@@ -94,6 +94,7 @@
   .newgame{padding:8px 12px;font-size:12px;border-radius:999px;color:var(--muted)}
   .bonus{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
   .note{color:var(--accent-text);font-size:.9rem}
+  .note.finish{text-align:center;font-weight:650}
   .betatag{text-transform:none;color:var(--accent-text);font-weight:700}
   #scanner{position:fixed;inset:0;z-index:50;background:#000;display:none}
   #scanner.on{display:block}
@@ -379,7 +380,10 @@
   var draft = null;          // setup screen state
   var judge = null;          // { year, title, artist, steal } for the current turn
 
-  var DEAD_CODES = { 100:1, 101:1, 150:1 };
+  var DEAD_CODES = { 2:1, 100:1, 101:1, 150:1 };   // this video will never play here; any other error might be the connection
+  var SLOW_MS = 12000;       // no sound by then: say so and offer a different song (it keeps trying)
+  var vidFail = "";          // "" | "slow" | "error": why the song that's up isn't playing
+  var loadedId = null;       // the song the player was last told to load
 
   window.onYouTubeIframeAPIReady = function(){
     player = new YT.Player("yt", {
@@ -388,7 +392,6 @@
       events:{
         onReady:function(){ apiReady = true; if(wantPlay){ wantPlay = false; playClip(); } },
         onStateChange:function(e){
-          if(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) clearWatchdog();
           if(e.data === YT.PlayerState.ENDED){ stopTimers(); render(); }
         },
         onError:function(e){ onVideoError(e && e.data); }
@@ -723,7 +726,10 @@
   function playClip(){
     if(!song || !song.yt) return;
     stopTimers();
+    vidFail = ""; note = "";
+    watchdog = setTimeout(slowStart, SLOW_MS);
     if(!apiReady){ wantPlay = true; return; }
+    loadedId = song.id;
     try{
       player.loadVideoById({ videoId: song.yt, startSeconds: song.start || 0 });
       player.playVideo();
@@ -755,7 +761,10 @@
         if(d > 0 && d < 1.5){ clipPlayed += d; }   // a jump means a seek, not listening time
       }
       lastT = t;
-      if(clipPlayed > 0.2) songStarted = true;
+      if(clipPlayed > 0.2 && !songStarted){
+        songStarted = true; clearWatchdog();
+        if(vidFail){ vidFail = ""; note = ""; render(); }
+      }
     } else {
       lastT = null;                                // paused, buffering or an ad: the clock waits
     }
@@ -797,13 +806,25 @@
   function clearWatchdog(){ if(watchdog){ clearTimeout(watchdog); watchdog = null; } }
 
   function onVideoError(code){
-    if(!song || !DEAD_CODES[code]) return;
-    deadIds[song.id] = 1;
-    Store.emit("deadvideo", { songId: song.id, code: code });
+    if(!song || loadedId !== song.id) return;   // a late error from the song before
+    if(DEAD_CODES[code]){ deadIds[song.id] = 1; Store.emit("deadvideo", { songId: song.id, code: code }); }
     stopTimers();
-    note = "This video won't play here. Try Open in YouTube" + (inGame() ? ", or play a different song." : ".");
+    vidFail = "error";
+    note = (DEAD_CODES[code] ? "This video won't play here." + (inGame() ? "" : " Try Open in YouTube.") : "YouTube couldn't play this one. Tap Play to try again.") + swapHint();
     render();
   }
+  function clearFail(){ if(vidFail){ vidFail = ""; note = ""; } }
+  function swapHint(){ return canSwap() ? " You can try another song: it won't use up a turn." : ""; }
+  function slowStart(){
+    watchdog = null;
+    if(!song || (!wantPlay && (!playing() || songStarted))) return;
+    vidFail = "slow";
+    note = (wantPlay ? "YouTube isn't loading. Check your connection." : "The song hasn't started yet. Still trying.") + swapHint();
+    render();
+  }
+  // the song that's up won't play and nobody has seen the answer: swap it for a random one, same player's turn
+  function canSwap(){ return inGame() && !!song && !revealed; }
+  function swapButton(){ return vidFail && canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : ""; }
 
   // ------------------------------------------------------------ data
   function fetchJSON(url){
@@ -858,7 +879,7 @@
       }
     }
     else {
-      ids = songsIn(gameRanges());
+      ids = songsIn(gameRanges()).filter(function(id){ return !deadIds[id]; });
       if(!inGame() && moreSongs()){
         var played = Store.played().ids, rest = ids.filter(function(id){ return played.indexOf(id) === -1; });
         if(rest.length) ids = rest;
@@ -896,7 +917,7 @@
   }
   function showSong(id){
     stopTimers();
-    note = "";
+    note = ""; vidFail = ""; wantPlay = false;
     song = makeSong(id, id, songMode());
     if(!inGame() && moreSongs()) Store.markPlayed(id);
     revealed = false; peek = false;
@@ -963,7 +984,7 @@
     mode = setMode(game.mode);
     clipKey = game.clip; Store.setRaw("sd_cliplen", clipKey);
     Store.newGame("game");
-    deadIds = {};
+    deadIds = {}; setUndo(null);
     saveGame();
     view = "game"; song = null; draft = null;
     updateStatus();
@@ -987,8 +1008,51 @@
     if(field === "off") markOut(p);
     Store.emit("score", { player: p, field: field, delta: delta, reason: reason || "edit", game: game });
   }
+  // ---- Undo last turn (group games): a copy of the game from just before "Score it", with the song that was up.
+  // One step back. It's kept on the phone too, so it survives a reload.
+  var UNDO_KEY = "sd_undo", undo = Store.getJSON(UNDO_KEY, null);
+  function setUndo(u){ undo = u; Store.setJSON(UNDO_KEY, u); }
+  function canUndo(){ return !!(game && undo && undo.game && !isSolo() && undo.game.started === game.started); }
+  function undoLabel(){
+    if(groupMode(game.mode)) return "Undo the last song";
+    var q = undo.game.players[undo.game.turn];
+    return "Undo " + esc(q ? q.name : "") + "'s last turn";
+  }
+  function undoTurn(){
+    if(!canUndo()) return;
+    var u = undo;
+    stopTimers(); closeSheet();
+    game = u.game; setUndo(null); view = "game";
+    song = null; judge = null; note = ""; vidFail = ""; peek = false; revealed = false; wantPlay = false;
+    if(u.song && songById(u.song)){
+      song = makeSong(u.song, u.song, songMode());
+      judge = u.judge; judge.redo = true; revealed = true;
+      try{ if(player && player.cueVideoById) player.cueVideoById({ videoId: song.yt, startSeconds: song.start || 0 }); }catch(e){}
+    }
+    saveGame();
+    Store.emit("undo", { game: game });
+    render(); window.scrollTo(0, 0);
+  }
+  // a score fixed by hand after the turn was scored isn't part of that turn, so it stays after an undo
+  function keepInUndo(p, change){
+    if(!canUndo()) return;
+    var q = undo.game.players.filter(function(x){ return x.id === p.id; })[0];
+    if(q){ change(q); setUndo(undo); }
+  }
+  // after an undo: take the flip back, to move the song, fix a year or use a different card
+  function canReopen(){ return !!(judge && judge.redo && revealed && (rowGame() || game.mode === "closest")); }
+  function reopen(){
+    if(!canReopen()) return;
+    revealed = false; peek = false;
+    if(rowGame()){ judge.right = null; judge.year = false; judge.steal = null; }
+    render(); window.scrollTo(0, 0);
+  }
   function endTurn(){
     var p = currentPlayer(), draw = isDraw();
+    if(!isSolo()){
+      if(judge) delete judge.redo;
+      setUndo(JSON.parse(JSON.stringify({ game: game, song: song ? song.id : null, judge: song ? judge : null })));
+    }
     if(song && judge && rowGame() && game.rows){
       var taker = judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year || draw ? p : null);
       if(taker){ (game.rows[taker.id] = game.rows[taker.id] || []).push(song.id); }
@@ -1014,7 +1078,7 @@
     if(!(draw && isSolo())) p.turns += 1;   // solo: the first card is a warm-up, not one of the round's songs
     stopTimers();
     song = null; judge = null; note = "";
-    var leader = winnerIfAny();
+    var leader = winnerIfAny(game.turn === game.players.length - 1);
     if(leader){
       if(isSolo()) game.solo.newBest = saveSoloBest();
       game.over = true; game.winner = leader.id; saveGame();
@@ -1070,14 +1134,31 @@
     });
     game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, mode: game.mode, guesses: judge.guesses, off: off, tot: tot, winners: [] });
   }
-  function winnerIfAny(){
+  // Turn games (a song each): everyone gets the same number of turns, so the winner is only named once the round is over.
+  function turnGame(){ return !!game && !isSolo() && !groupMode(game.mode); }
+  function topPlayers(){
+    var top = Math.max.apply(null, game.players.map(function(p){ return p.points; }));
+    return top >= game.target ? game.players.filter(function(p){ return p.points === top; }) : [];
+  }
+  function namesText(list){ var n = list.map(function(p){ return p.name; }); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; }
+  // shown between songs once someone has reached the target but the game isn't settled
+  function finishNote(){
+    if(!game || game.over || isSolo() || offGame()) return "";
+    var t = topPlayers(); if(!t.length) return "";
+    var tie = t.length > 1, pts = ptsText(t[0].points), who = esc(namesText(t));
+    if(!turnGame()) return tie ? "Tied at " + pts + ": " + who + ". Keep going until someone leads." : "";
+    if(game.turn === 0) return tie ? "Tied at " + pts + ": " + who + ". Everyone plays one more round." : "";
+    return (tie ? who + " are tied at " + pts : who + (t[0].points === game.target ? " reached " : " has ") + pts) + ". Finish the round, then the highest score wins.";
+  }
+  function winnerIfAny(roundOver){
     if(isSolo()) return soloDone() ? game.players[0] : null;
     if(offGame()){ var ow = offWinners(); game.tied = ow.length > 1 ? ow.map(function(q){ return q.id; }) : null; return ow[0] || null; }
-    var best = null;
-    game.players.forEach(function(p){ if(p.points >= game.target && (!best || p.points > best.points)) best = p; });
-    return best;
+    if(turnGame() && !roundOver) return null;
+    var top = topPlayers();
+    return top.length === 1 ? top[0] : null;   // a tie plays on
   }
   function rematch(){
+    setUndo(null);
     if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; }
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(offGame()){ p.off = 0; p.outAt = 0; } });
     game.tied = null;
@@ -1093,7 +1174,7 @@
     if(!confirm("End this game? Scores will be cleared.")) return;
     stopTimers();
     Store.emit("game:end", { winner: null, game: game, ended: true });
-    game = null; Store.setJSON(GAME_KEY, null); song = null;
+    game = null; Store.setJSON(GAME_KEY, null); song = null; setUndo(null);
     goHome();
   }
 
@@ -1235,7 +1316,8 @@
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     h.push(yearsField(d));
     if(!yo) h.push(bonusField(d));
-    if(!yo) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) + '</div>');
+    if(!yo) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
+      '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
     h.push('<div class="fld"><label>' + (tileOf(d.mode) === "timeline" ? "Players or teams" : "Players") + '</label>');
     d.players.forEach(function(p, i){
       var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
@@ -1369,12 +1451,20 @@
     }).join("") + '</div>';
   }
   function renderGame(){
+    renderGameScreen();
+    var h = "";
+    if(!song && canUndo()) h = '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>';
+    else if(canReopen()) h = '<button data-a="reopen">' + (game.mode === "closest" ? "Change the years or the song" : isDraw() ? "Use a different card" : "Change the spot or the song") + '</button>';
+    if(h) document.getElementById("btns").insertAdjacentHTML("beforeend", h);
+  }
+  function renderGameScreen(){
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
       '<div class="pill">' + (isSolo() ? 'Solo · ' : '') + gameName() + (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') +
         (isSolo() ? ' · ' + soloSoFar() : ' · Round ' + game.round + goalText()) + '</div>' +
       '<button class="newgame" data-a="menu">Menu</button>';
-    document.getElementById("lenrow").innerHTML = song ? videoButton() : "";
+    var fin = song ? "" : finishNote();
+    document.getElementById("lenrow").innerHTML = song ? videoButton() : fin ? '<div class="note finish">&#127937; ' + fin + '</div>' : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
     if(rowGame()) return renderStreamsGame(p, len, stage, btns);
     if(groupMode(game.mode)) return renderTableGame(p, len, stage, btns);
@@ -1393,7 +1483,7 @@
     }
 
     stage.innerHTML = '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + len.label + '</div>' + songStageParts();
-    var h = playButtons();
+    var h = [swapButton()].concat(playButtons());
     if(!revealed){
       h.push('<button data-a="reveal">Flip card</button>');
       h.push('<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">&#128247; Different card</button></div>');
@@ -1429,7 +1519,7 @@
     var parts = [head, songStageParts()];
     if(!closest && (judge.extra || revealed)) parts.push('<div class="heard">Heard ' + shazamAllowed() + ' seconds</div>');
     stage.innerHTML = parts.join("");
-    var h = [];
+    var h = [swapButton()];
     if(!revealed){
       if(closest){
         var pb = playButtons();
@@ -1612,7 +1702,7 @@
     }
     stage.innerHTML = parts.join("");
 
-    var h = [];
+    var h = [swapButton()];
     if(!revealed){
       h.push(playing() ? '<div class="row2"><button data-a="stop">&#9632; Stop</button><button data-a="restart">&#8634; Restart timer</button></div>'
                        : '<button data-a="play">&#9654; Play ' + len.label + '</button>');
@@ -1662,7 +1752,7 @@
     var row = rowOf(currentPlayer());
     judge.right = gapFits(row, judge.gap, songVal(song));
     judge.year = judge.right;        // endTurn gives the point for a right placement
-    revealed = true; stopTimers();
+    revealed = true; stopTimers(); clearFail();
     Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer(), right: judge.right });
     render();
     window.scrollTo(0, 0);
@@ -1747,7 +1837,8 @@
       }).join("");
     document.getElementById("btns").innerHTML =
       '<button class="primary" data-a="rematch">Rematch, same players</button>' +
-      '<button data-a="setup">New game setup</button>';
+      '<button data-a="setup">New game setup</button>' +
+      (canUndo() ? '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>' : '');
   }
 
   // ------------------------------------------------------------ render: free play (the old screen)
@@ -1806,18 +1897,21 @@
       var t = e.target;
       if(t.closest("[data-sc]")){
         var b = t.closest("[data-sc]");
-        changeScore(p, b.dataset.sc, +b.dataset.d * (halfPts() ? 0.5 : 1), "edit");
+        var fld = b.dataset.sc, had = p[fld] || 0;
+        changeScore(p, fld, +b.dataset.d * (halfPts() ? 0.5 : 1), "edit");
+        keepInUndo(p, function(q){ q[fld] = Math.max(0, (q[fld] || 0) + p[fld] - had); if(fld === "off" && q.off <= offLimit()) q.outAt = 0; });
         saveGame(); draw(); return;
       }
       if(t.closest("[data-set=eclip]")){
         var ev = t.closest("[data-set]").dataset.v;
         if(ev === "custom"){ var c = askCustomSecs(p.name, p.clip); if(c) p.clip = c; }
         else p.clip = ev || null;
+        keepInUndo(p, function(q){ q.clip = p.clip; });
         saveGame(); draw(); return;
       }
       if(t.dataset.a === "closesheet" || t.closest("button[data-a=closesheet]")){
         closeSheet(); document.getElementById("sheet").onclick = null;
-        var w = winnerIfAny();
+        var w = winnerIfAny(game.turn === 0);
         if(w && !song){ game.over = true; game.winner = w.id; saveGame(); Store.emit("game:end", { winner: w, game: game }); }
         render();
       }
@@ -1826,6 +1920,7 @@
   function openMenu(){
     document.getElementById("sheet").innerHTML =
       '<div class="sheet" data-a="closesheet"><div class="inner">' +
+      (canUndo() ? '<button data-m="undo">&#8630; ' + undoLabel() + '</button>' : '') +
       '<button data-m="edit">Change players or settings</button>' +
       '<button data-m="restart">Restart with the same players</button>' +
       '<button data-m="free">Free play (game stays saved)</button>' +
@@ -1837,6 +1932,7 @@
       var m = b ? b.dataset.m : "close";
       closeSheet(); document.getElementById("sheet").onclick = null;
       if(m === "edit") startSetup(true);
+      else if(m === "undo"){ if(!song || confirm("Go back to the last turn? The song that's up now won't be scored.")) undoTurn(); else render(); }
       else if(m === "free"){ stopTimers(); song = null; view = "free"; render(); }
       else if(m === "end") endGame();
       else if(m === "restart"){
@@ -1957,7 +2053,7 @@
     if(!b) return;
     switch(b.dataset.a){
       case "play": case "replay": note = ""; playClip(); break;
-      case "stop": stopTimers(); render(); break;
+      case "stop": stopTimers(); clearFail(); render(); break;
       case "restart": note = ""; restartClip(); break;
       case "more": moreClip(); break;
       case "reveal":
@@ -1966,7 +2062,7 @@
         }
         if(inGame() && game.mode === "closest" && !Object.keys(judge.guesses).length &&
            !confirm("Nobody has a year in yet. Flip anyway?")) break;
-        revealed = true; stopTimers();
+        revealed = true; stopTimers(); clearFail();
         Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
         render(); break;
       case "random": randomSong(); break;
@@ -1990,6 +2086,8 @@
         break;
       case "endturn": endTurn(); window.scrollTo(0, 0); break;
       case "lock": lockIn(); break;
+      case "undo": undoTurn(); break;
+      case "reopen": reopen(); break;
       case "skipturn": if(isSolo()){ stopTimers(); judge = null; song = null; render(); break; } judge = null; song = null; endTurn(); break;
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;

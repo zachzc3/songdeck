@@ -380,3 +380,15 @@ After a right answer the header counts the new song too, so it matches what's sh
 - Group: "How to win: Fewest years off". Last one in wins. If the last ones go out on the same song, the lowest
   total of those wins; ties share. No chips or bonuses. Everyone still in needs a year before the flip.
 - If every song in the chosen years has been played, the game ends there. Cache: `songdeck-v30`.
+
+### Fair finishes, undo, and videos that won't play (Dec 15, 2026)
+- Turn games (Track Record, Higher or Lower) finish the round before naming a winner, so everyone gets the
+  same number of turns. A tie at the top plays another round. Closest year and Human Shazam: a tie at the
+  top keeps going until someone leads. Solo and years-off games are unchanged.
+- Undo last turn (group games): on the turn screen, the winner screen and in the menu. Goes back to the flipped
+  card so the taps can be fixed; "Change the spot or the song" takes the flip back too. One step, kept in
+  `sd_undo`. Scores fixed by hand since then are kept.
+- A video that errors, or hasn't started after 12 seconds, says so and offers "Try another song", which
+  doesn't use up a turn. Random skips videos that failed for good.
+- New videos for s181 Voodoo Child and s295 The Logical Song (the old ones were removed from YouTube).
+  Cache: `songdeck-v31`. Prior page: commit `edb7e73`.

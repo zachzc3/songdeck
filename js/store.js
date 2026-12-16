@@ -10,6 +10,7 @@
  *   sd_mode      "classic" | "buckhouse"                         new
  *   sd_played    { ids: [song ids played this game], last: ms }  new (Buckhouse no-repeat list)
  *   sd_game      the game in progress (players, scores, turn); see below      new
+ *   sd_undo      { game, song, judge }: the game just before the last scored turn (group games)
  *   sd_theme     "light" | "dark"; missing = follow the phone                  new
  *
  * Events: the page calls SongDeckStore.emit(name, detail) at key moments, and
@@ -27,6 +28,7 @@
  *   "turn"     { player, round, game }                 a player's turn begins
  *   "score"    { player, field: "points"|"chips", delta, reason, game }
  *              reason: "year" | "title" | "artist" | "steal" | "edit"
+ *   "undo"     { game }                                Undo last turn: the game as it was before that turn was scored
  *   "game:end" { winner, game, ended? }                someone reached the target, or End game
  * pick / play / reveal also carry { player } during a game (null in free play).
  *
