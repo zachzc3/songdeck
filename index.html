@@ -504,6 +504,7 @@
   }
   function soloTol(){ return game && game.solo ? +(game.solo.tol || 0) : 0; }
   function tolText(t){ return +t === 0 ? "exact year only" : "within " + t + " year" + (+t === 1 ? "" : "s"); }
+  // Keep the whole solo log: races can take 500 songs and scores depend on earlier entries.
   function soloResults(){
     var p = game.players[0];
     return (game.log || []).filter(function(e){ return e.player === p.id && !e.draw; }).map(function(e){
@@ -1072,7 +1073,7 @@
       if(judge.artist) giveBonus(p, "artist");
       game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, draw: draw || undefined,
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
-      if(game.log.length > 300) game.log = game.log.slice(-300);
+      if(!isSolo() && game.log.length > 300) game.log = game.log.slice(-300);
     }
     if(song && !rowGame() && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     game.players.forEach(applyChipTrade);
@@ -1123,7 +1124,7 @@
                     guesses: game.mode === "closest" ? judge.guesses : undefined,
                     heard: game.mode === "shazam" ? shazamAllowed() : undefined,
                     winners: winners.map(function(w){ return w.id; }), title: judge.title || null, artist: judge.artist || null });
-    if(game.log.length > 300) game.log = game.log.slice(-300);
+    if(!isSolo() && game.log.length > 300) game.log = game.log.slice(-300);
   }
   function scoreYearsOff(p){
     var off = {}, tot = {}, at = (game.log || []).length + 1;
