@@ -796,6 +796,7 @@
     render();
   }
   function stopTimers(){
+    wantPlay = false;   // a delayed YouTube callback must not restart a stopped clip
     document.documentElement.classList.remove("spinning");
     clearWatchdog();
     if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
