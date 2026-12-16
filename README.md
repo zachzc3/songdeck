@@ -392,3 +392,9 @@ After a right answer the header counts the new song too, so it matches what's sh
   doesn't use up a turn. Random skips videos that failed for good.
 - New videos for s181 Voodoo Child and s295 The Logical Song (the old ones were removed from YouTube).
   Cache: `songdeck-v31`. Prior page: commit `edb7e73`.
+
+### Phone play and saved games (cache `songdeck-v32`)
+
+Printed links open in Free play even with a month timeline saved. A failed deck download can be
+retried from the same link. Flipping cancels pending playback. Solo races keep scores beyond
+300 songs, and starting a replacement game asks first. Phone controls and group setup are clearer.

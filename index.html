@@ -81,7 +81,7 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   .idbox{display:flex;gap:8px}
-  .idbox input{flex:1;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);
+  .idbox input{flex:1;min-width:0;font:inherit;background:var(--field);border:1px solid var(--line);color:var(--ink);
                border-radius:12px;padding:12px;text-transform:lowercase}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
 
@@ -194,7 +194,7 @@
   #themebtn span{width:32px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
   :root[data-theme=light] #themebtn span[data-t=light],
   :root[data-theme=dark] #themebtn span[data-t=dark]{background:var(--chip);opacity:1}
-  .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
+  .linkbtn{min-height:44px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
   .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
   .sheet .inner{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:520px;
                 padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:12px}
@@ -285,7 +285,7 @@
 <div id="sheet"></div>
 <footer><span id="status">loading&hellip;</span></footer>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
 <script src="./js/scanner.js"></script>
 <!-- your local-save layer goes in this file; see the README -->
@@ -504,6 +504,7 @@
   }
   function soloTol(){ return game && game.solo ? +(game.solo.tol || 0) : 0; }
   function tolText(t){ return +t === 0 ? "exact year only" : "within " + t + " year" + (+t === 1 ? "" : "s"); }
+  // Keep the whole solo log: races can take 500 songs and scores depend on earlier entries.
   function soloResults(){
     var p = game.players[0];
     return (game.log || []).filter(function(e){ return e.player === p.id && !e.draw; }).map(function(e){
@@ -796,6 +797,7 @@
     render();
   }
   function stopTimers(){
+    wantPlay = false;   // a delayed YouTube callback must not restart a stopped clip
     document.documentElement.classList.remove("spinning");
     clearWatchdog();
     if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
@@ -907,7 +909,7 @@
       if(inRow){ alert("That song is already in " + (isSolo() ? "your" : inRow.name + "'s") + " row. Scan a different card."); return; }
       if(game.mode === "billboard" && !chartOf(cardId)){ alert("That song never made the Billboard Hot 100 (or came out before it began in 1958), so it can't go in a row. Scan a different card."); return; }
     }
-    if(byMonth() && !monthVal(cardId)){ alert("We don't have a sure month for that song, so it sits out when you place by month. Scan a different card."); return; }
+    if(streamsGame && byMonth() && !monthVal(cardId)){ alert("We don't have a sure month for that song, so it sits out when you place by month. Scan a different card."); return; }
     var rg = gameRanges();
     if(rg){
       var ok = inRanges(cardId, rg);
@@ -967,6 +969,7 @@
     if(nIn < 15 && !confirm("Only " + nIn + " songs fall in " + yrs.label + ". Play anyway?")) return;
     var rnd = draft.round || { kind: "songs", n: SOLO_OF };
     if(draft.solo && rnd.kind !== "limit" && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " fit those years, too few for this round. Pick a shorter round or more years."); return; }
+    if(game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")) return;
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
@@ -1071,7 +1074,7 @@
       if(judge.artist) giveBonus(p, "artist");
       game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, draw: draw || undefined,
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
-      if(game.log.length > 300) game.log = game.log.slice(-300);
+      if(!isSolo() && game.log.length > 300) game.log = game.log.slice(-300);
     }
     if(song && !rowGame() && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     game.players.forEach(applyChipTrade);
@@ -1122,7 +1125,7 @@
                     guesses: game.mode === "closest" ? judge.guesses : undefined,
                     heard: game.mode === "shazam" ? shazamAllowed() : undefined,
                     winners: winners.map(function(w){ return w.id; }), title: judge.title || null, artist: judge.artist || null });
-    if(game.log.length > 300) game.log = game.log.slice(-300);
+    if(!isSolo() && game.log.length > 300) game.log = game.log.slice(-300);
   }
   function scoreYearsOff(p){
     var off = {}, tot = {}, at = (game.log || []).length + 1;
@@ -1276,11 +1279,12 @@
     h.push('<div class="fld"><button class="modecard" data-a="solo"><span class="micon">🎧</span>' +
       '<span><span class="mname">Play solo</span><span class="mdesc">Just you and the phone. Pick a game, then a set number of songs or a race to a score.</span></span></button></div>');
     h.push('<div class="fld"><label>' + (live ? "Or start a group game" : "Group game") + '</label>' +
+      '<div class="sub">Share one phone. Scan printed cards or tap Random card to play without them.</div>' +
       groupModes().map(function(m){
         return '<button class="modecard" data-newmode="' + m.key + '"><span class="micon">' + m.icon + '</span>' +
                '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
       }).join("") +
-      (live ? '<div class="sub">The game in progress stays saved until you press Go on a new one.</div>' : "") + '</div>');
+      (live ? '<div class="sub">Your game stays saved until you confirm a replacement.</div>' : "") + '</div>');
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
@@ -1340,7 +1344,7 @@
     document.getElementById("stage").innerHTML = h.join("");
     var b = [];
     if(d.players.length < MAX_PLAYERS) b.push('<button data-a="addplayer">+ Add player</button>');
-    b.push('<button class="primary" data-a="go">Go</button>');
+    b.push('<button class="primary" data-a="go">Start game</button>');
     b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
     document.getElementById("btns").innerHTML = b.join("");
@@ -1549,9 +1553,9 @@
       playersIn().map(function(p){
         var raw = judge.raw[p.id] != null ? judge.raw[p.id] : "";
         return '<div class="grow">' + avatar(p, 30) + '<span class="gname">' + esc(p.name) + '</span>' +
-          '<button data-gstep="' + p.id + '" data-d="-1" aria-label="one year earlier">−</button>' +
-          '<input data-guess="' + p.id + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="year" value="' + esc(raw) + '">' +
-          '<button data-gstep="' + p.id + '" data-d="1" aria-label="one year later">+</button></div>';
+          '<button data-gstep="' + p.id + '" data-d="-1" aria-label="One year earlier for ' + esc(p.name) + '">−</button>' +
+          '<input aria-label="Year for ' + esc(p.name) + '" data-guess="' + p.id + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="year" value="' + esc(raw) + '">' +
+          '<button data-gstep="' + p.id + '" data-d="1" aria-label="One year later for ' + esc(p.name) + '">+</button></div>';
       }).join("") + '</div>';
   }
   function offResults(){
@@ -1859,7 +1863,7 @@
     if(!song){
       stage.innerHTML =
         '<div class="sub">Free play: ' + (mode === "buckhouse" ? "Random plays the card songs plus more that have no card" : "scan a card, or type its number") + '</div>' +
-        '<div class="idbox"><input id="idInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. s042 or 42">' +
+        '<div class="idbox"><input id="idInput" aria-label="Card number" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. s042 or 42">' +
         '<button id="idGo">Go</button></div>';
       document.getElementById("idGo").onclick = function(){ setSong(document.getElementById("idInput").value); };
       document.getElementById("idInput").onkeydown = function(e){ if(e.key === "Enter") setSong(this.value); };
@@ -1958,7 +1962,7 @@
     }
     var mb = t.closest("button[data-mode]");
     if(mb){ mode = setMode(mb.dataset.mode); updateStatus(); render(); return; }
-    if(t.closest("#homebtn")){ goHome(); return; }
+    if(t.closest("#homebtn")){ if(!DATA) return; goHome(); return; }
     var nm = t.closest("button[data-newmode]");
     if(nm){ startSetup(false); pickMode(draft, nm.dataset.newmode); render(); return; }
     var sl = t.closest("button[data-solo]");
@@ -2121,7 +2125,13 @@
   // otherwise resume a saved game, or open the home page.
   loadData().then(function(){
     var q = new URLSearchParams(location.search).get("s");
-    if(q && DATA){ view = "free"; setSong(q); return; }
+    if(!DATA){
+      document.getElementById("stage").innerHTML = '<div role="alert">Couldn’t load the deck. Check your connection and try again.</div>';
+      document.getElementById("btns").innerHTML = '<button class="primary" id="retryDeck">Try again</button>';
+      document.getElementById("retryDeck").onclick = function(){ location.reload(); };
+      return;
+    }
+    if(q){ view = "free"; render(); setSong(q); return; }
     if(game && !game.over){ view = "game"; mode = setMode(game.mode); updateStatus(); render(); }
     else goHome();
   });
