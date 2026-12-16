@@ -67,12 +67,8 @@ with `?s=` opens straight into free play on that card.
 
 **Classic** plays exactly the song on the card, the same as the live page.
 
-**Buckhouse** takes the card's year and plays a random song from that year: the
-card's own song or a bonus song from `extras.json`. No repeats within a game;
-once a year runs out it allows repeats but never the same song twice in a row.
-Flip card shows the song that actually played, plus "Card s042 · bonus song"
-(or "the card's own song"). If YouTube refuses a video, Buckhouse picks another
-song from the same year; Classic shows "This video won't play here".
+**Buckhouse** is Classic with more songs: Random can also play the songs in
+`extras.json`, which have no card. A scanned card always plays its own song.
 **New game** clears the played list; it also clears after 8 hours without a pick.
 The mode is saved per phone (`sd_mode`) and applies from the next card.
 
@@ -88,7 +84,7 @@ page; the camera only works over https, which GitHub Pages gives you).
 
 1. Set up two players and press Go. On the turn screen tap **Scan card**, allow
    the camera, point it at a card. Tap Play, then Flip card and score it.
-2. Try a Buckhouse game and scan the same card a few times: same year, different songs.
+2. Try a Buckhouse game and tap Random a few times: some songs have no card.
 3. A printed card scanned with the phone's own camera still opens the **live** page,
    as before. The beta only reads cards through its own Scan button (or the number box).
 4. To add the beta to your home screen: Safari Share > Add to Home Screen.
@@ -121,7 +117,7 @@ video can be embedded, writes the id and length back into the CSV, and writes
 Run workflow (YouTube sometimes refuses GitHub's servers; if most rows come back
 empty, run it on your computer). Listen to a few per decade before you push.
 
-Until extras.json has songs, Buckhouse picks from the cards of that year alone.
+Until extras.json has songs, the game doesn't offer Buckhouse in setup.
 
 ## Your local-save layer
 
@@ -364,3 +360,16 @@ After a right answer the header counts the new song too, so it matches what's sh
 - Track Record and Higher or Lower then start with a warm-up card you draw and name. It isn't one of
   the round's songs; its bonus (up to 1) counts on top. With the bonus off, a starter is still dealt.
 - A race counts points instead of songs right. Best scores are kept apart (`|half`). Cache: `songdeck-v28`.
+
+### Buckhouse = Classic with more songs (Dec 15, 2026)
+- Classic and Buckhouse are no longer games. A card always plays its own song. "Songs" is a choice in
+  setup, solo and group: Classic (songs with a card, default) or Buckhouse (those plus `extras.json`,
+  which have no card and come up with Random). `game.pick` is `card` or `more`.
+- Extras only have a year, so the choice is hidden where a song needs more than that: Higher or Lower,
+  Month + year, and Track Record with real cards.
+- The old Classic game, with the real cards on the table, is now Track Record > With real cards (mode
+  key still `classic`). Saved Buckhouse games carry on there. Cache: `songdeck-v29`.
+- The first 87 videos came from Wikidata's YouTube links, each picked by hand (YouTube blocks the search
+  script as a bot). Rows marked `check` (year in doubt) are left out of the game even with a video.
+- Switched off for now: `BUCKHOUSE = false` in index.html hides the choice (setup and free play) and skips
+  `extras.json`. Set it to `true` once the songs marked Yes in the confirm sheet are in.
