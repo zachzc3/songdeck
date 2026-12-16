@@ -270,6 +270,21 @@
   .pickrow button{padding:8px 12px;border-radius:999px;font-size:14px}
   .pickrow button.on{background:#2f6f3a;border-color:#4fae5e;color:#fff}
   .heard{font-size:.95rem;font-weight:700;color:var(--accent-text)}
+  [data-screen=home] main{gap:10px;justify-content:flex-start;padding-inline:16px}
+  [data-screen=home] .stage{border:0;background:none;padding:0;gap:10px}
+  [data-screen=home] .logo.big{font-size:2.35rem}
+  [data-screen=home] .logo .tag{display:none}
+  [data-screen=home] .modecard{background:var(--panel);padding:12px 16px}
+  .modecard svg{width:24px;flex:none;color:var(--accent-text)}
+  .sleeve{position:relative;overflow:hidden;text-align:left;background:#ef7549;color:#211914;border:0;padding:18px 20px;font-size:14px}
+  .sleeve:after,.record{content:"";border-radius:50%;background:radial-gradient(circle,#f9edce 3%,#c44926 4% 20%,#ffb085 21% 22%,transparent 23%),conic-gradient(#171719,#41404480,#18181a,#19191d,#53535888,#19191c),repeating-radial-gradient(#0b0a0b 0 2px,#555 3px 4px)}
+  .sleeve:after{position:absolute;width:188px;height:188px;top:-10px;left:max(215px,70%);transform:rotate(30deg);box-shadow:-5px 8px 14px #51200966}
+  .sleeve span{letter-spacing:.18em;font-size:11px}
+  .sleeve strong{display:block;font-size:clamp(23px,7vw,31px);letter-spacing:-.04em}
+  .sleeve b{display:block;width:fit-content;background:#211914;color:#fff8e8;padding:9px 14px;border-radius:30px;margin-top:12px}
+  summary{cursor:pointer;font-weight:700;padding:11px 3px}
+  details{font-size:.93rem;text-align:left}
+  details p{margin:6px 0 12px}
 </style>
 </head>
 <body>
@@ -1209,6 +1224,7 @@
     document.documentElement.classList.toggle("scrollvid", !!song && inGame() && (rowGame() || game.mode === "closest"));
   }
   function render(){
+    document.body.dataset.screen = view;
     updateVideoBox();
     var stage = document.getElementById("stage");
     stage.classList.toggle("form", view === "setup" || view === "home");
@@ -1267,6 +1283,15 @@
     view = "home"; closeSheet(); render();
   }
   function goalText(){ return offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
+  function modeIcon(key){
+    var paths = {
+      solo:"M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z",
+      hilo:"M4 20V9m5 11V4m6 16V12m5 8V7",
+      closest:"M12 2a10 10 0 1 0 10 10M12 7a5 5 0 1 0 5 5M12 12l9-9m-4 0h4v4",
+      shazam:"M14 2 4 14h7l-1 8 10-12h-7z"
+    };
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
+  }
   function renderHome(){
     document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '</div>';
     document.getElementById("lenrow").innerHTML = "";
@@ -1281,15 +1306,16 @@
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
-    h.push('<div class="fld"><button class="modecard" data-a="solo"><span class="micon">🎧</span>' +
-      '<span><span class="mname">Play solo</span><span class="mdesc">Just you and the phone. Pick a game, then a set number of songs or a race to a score.</span></span></button></div>');
-    h.push('<div class="fld"><label>' + (live ? "Or start a group game" : "Group game") + '</label>' +
-      '<div class="sub">Share one phone. Scan printed cards or tap Random card to play without them.</div>' +
-      groupModes().map(function(m){
-        return '<button class="modecard" data-newmode="' + m.key + '"><span class="micon">' + m.icon + '</span>' +
-               '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
-      }).join("") +
-      (live ? '<div class="sub">Your game stays saved until you confirm a replacement.</div>' : "") + '</div>');
+    h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
+      '<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>' +
+      '<details><summary>How to play Track Record</summary><p>Share one phone. Each team starts a timeline with its first song. Listen to the next song and tap where it fits, oldest to newest. Ties fit on either side.</p>' +
+      '<p>Lock in to reveal. A correct placement earns a point and keeps the song. Finish the round when someone hits the target.</p>' +
+      '<p>Playing with printed cards? Choose Classic, scan each card and arrange the cards on your table. Report the result after flipping.</p></details>');
+    h.push('<div class="fld"><label>More ways to play</label>' +
+      groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
+        return '<button class="modecard" data-newmode="' + m.key + '">' + modeIcon(m.key) +
+          '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
+      }).join("") + '</div>');
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
