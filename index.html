@@ -289,6 +289,29 @@
   .personal .icons,#custom .fld{margin:10px 0}
   [data-screen=setup] main{padding-inline:12px}
   [data-screen=setup] #stage{padding:14px}
+  .deck{display:flex;gap:20px;align-items:center;justify-content:center;background:transparent;width:100%;height:100%;border:none;color:#171411;font-size:15px;letter-spacing:normal;text-transform:none;padding:5px}
+  .deck b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+  #ring{padding:3px;background:conic-gradient(#fff9ed var(--progress,360deg),#1113 0deg);border-radius:50%}
+  .record{display:block;width:72px;height:72px}
+  .placing #ytbox{height:96px}
+  .placing main{padding-top:calc(158px + env(safe-area-inset-top));justify-content:start;gap:7px}
+  [data-screen=game] main{padding-inline:14px}
+  [data-screen=game] .stage{min-height:0;padding:12px}
+  .placing #stage{padding:6px;gap:2px;border:none;background:transparent}
+  .placing .lenrow button{padding:5px 12px}
+  .placing .sub{font-size:14px}
+  .sitem{border-left:5px solid var(--stripe);padding:8px 10px;min-height:48px}
+  .sitem:not(.new,.ghost):before{content:"";width:15px;height:15px;flex:none;background:radial-gradient(var(--panel) 10%,var(--stripe) 15% 38%,#252527 42%);border-radius:50%}
+  .sitem .sn{font-size:1.08rem}
+  .srow.compact .sitem{min-height:34px;padding:4px 9px}
+  .compact .ta{display:none}
+  .density{padding:4px 10px;font-size:12px;align-self:flex-end}
+  .gap,.gap.pick{min-height:44px;margin:3px 0;scroll-margin:75px;font-size:14px}
+  .btns{grid-template-columns:minmax(0,1fr)}
+  .btns .stickybar{width:100%;box-shadow:0 4px 12px #0002}
+  @media(prefers-reduced-motion:no-preference){
+    .spinning .record{animation:spin 3s linear infinite}
+  }
 </style>
 </head>
 <body>
@@ -748,7 +771,7 @@
     stopTimers();
     vidFail = ""; note = "";
     watchdog = setTimeout(slowStart, SLOW_MS);
-    if(!apiReady){ wantPlay = true; return; }
+    if(!apiReady){ wantPlay = true; render(); return; }
     loadedId = song.id;
     try{
       player.loadVideoById({ videoId: song.yt, startSeconds: song.start || 0 });
@@ -794,7 +817,8 @@
     var el = document.getElementById("cd"); if(el && el.textContent !== shown) el.textContent = shown;
     var ce = document.getElementById("covercd"); if(ce && ce.textContent !== shown) ce.textContent = shown;
     var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
-    var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "listen…" : "starting…";
+    var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "Ⅱ Pause" : "Starting…";
+    ringProgress();
     if(len.secs && clipPlayed >= len.secs){ stopTimers(); render(); }
   }
   // Human Shazam: nobody got it, so play a few more seconds from where it stopped
@@ -816,6 +840,7 @@
     render();
   }
   function stopTimers(){
+    paused = false;
     wantPlay = false;   // a delayed YouTube callback must not restart a stopped clip
     document.documentElement.classList.remove("spinning");
     clearWatchdog();
@@ -1213,6 +1238,25 @@
   // ------------------------------------------------------------ render: shared
   // The video stays under a solid cover while you guess (the sound still plays).
   // Flip card lifts it; "Peek at video" lifts it early for this song only.
+  var paused = false;
+  function toggleRecord(){
+    if(playing()){
+      stopTimers();
+      paused = true;
+      lastT = null;
+    }else if(paused){
+      try{ player.playVideo(); }catch(e){ playClip(); return; }
+      paused = false;
+      cdTimer = setInterval(tick,250);
+      if(!songStarted) watchdog = setTimeout(slowStart,SLOW_MS);
+    }else if(wantPlay) stopTimers();
+    else return playClip();
+    render();
+  }
+  function ringProgress(){
+    var ring = document.getElementById("ring"), secs = currentLen().secs;
+    if(ring) ring.style.setProperty("--progress", (secs ? Math.max(0,1-clipPlayed/secs) : 1)*360 + "deg");
+  }
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
     var covered = !!song && !revealed && !peek;
@@ -1220,13 +1264,16 @@
     if(covered){
       var p = currentPlayer(), len = currentLen();
       if(p && groupMode(game.mode)) p = { color: "", icon: game.mode === "shazam" ? "⚡" : "🎯" };
-      var t = playing() ? (len.secs ? clipLeft + "s" : mmss(clipElapsed)) : (len.secs ? len.label : "Full song");
-      cover.style.background = p ? p.color : "";
-      cover.classList.toggle("tinted", !!(p && p.color));
-      cover.innerHTML = '<div class="cov"><div class="covicon">' + (p ? p.icon : "&#9834;") + '</div>' +
-        '<div class="covcd" id="covercd">' + t + '</div>' +
-        '<div class="covsub" id="coversub">' + (playing() ? (songStarted ? "listen…" : "starting…") : "tap Play") + '</div></div>';
+      var label = playing() ? "Pause" : paused ? "Resume" : wantPlay ? "Cancel" : "Play";
+      var t = playing() || paused ? (len.secs ? clipLeft + "s" : mmss(clipElapsed)) : (len.secs ? len.label : "Full song");
+      cover.style.background = p && p.color || "#ef7549";
+      cover.classList.add("tinted");
+      cover.innerHTML = '<button class="deck" data-a="record" aria-label="' + label + ' song"><span id="ring"><span class="record"></span></span>' +
+        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span></span></button>';
+      if(playing() || paused) ringProgress();
     }
+    document.documentElement.classList.toggle("placing",!!(covered && inGame() && rowGame()));
+    document.getElementById("ytbox").inert = !song;
     shield.classList.toggle("off", !(song && !revealed && peek));
     document.documentElement.classList.toggle("noytbox", !song);
     document.documentElement.classList.toggle("spinning", playing());
@@ -1676,26 +1723,27 @@
   // the new song in green (right) or a red dashed box where it really goes (wrong).
   function rowHtml(p, opts){
     opts = opts || {};
-    var row = rowOf(p), h = ['<div class="srow">'];
+    var row = rowOf(p), h = ['<div class="srow' + (Store.getJSON("tr_compact",row.length >= 6) ? ' compact' : '') + '">'];
     var tl = isTimeline();
     // after a right answer the new song is shown in place and is joining the row, so count it
     var shown = row.length + (opts.result === "ok" ? 1 : 0);
     h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + (tl ? " timeline · " : " row · ") + shown + ' song' + (shown === 1 ? "" : "s") + '</span><span>' + (tl ? (byMonth() ? "month" : "year") : isChart() ? "peak · wks at peak" : "streams") + '</span></div>');
+    if(row.length > 1) h.push('<button class="density" data-a="density">' + (Store.getJSON("tr_compact",row.length >= 6) ? "Show artists" : "Compact view") + '</button>');
     h.push('<div class="end">' + (tl ? "▲ oldest" : isChart() ? "▲ highest peak" : "▲ most streams") + '</div>');
     var showAt = -1, showCls = "";
     if(opts.result){ showAt = rightGap(row, songVal(song)); showCls = opts.result === "ok" ? "new" : "ghost"; }
     function item(id, cls, tag){
       var sg = songById(id) || {};
-      return '<div class="sitem ' + (cls || "") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(sg.title) + '</span><span class="ta">' + esc(sg.artist) + (sg.year && !tl ? " · " + sg.year : "") + '</span></span>' +
+      var decade = Math.floor(+sg.year/10) - 195;
+      var stripe = ["#cc9e35","#d45720","#929742","#a473c9","#299e93","#5189dc","#ed7666","#db6294"][decade] || "#98816e";
+      return '<div class="sitem ' + (cls || "") + '" style="--stripe:' + stripe + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(sg.title) + '</span><span class="ta">' + esc(sg.artist) + (sg.year && !tl ? " · " + sg.year : "") + '</span></span>' +
              '<span class="sn">' + rowNum(id) + '</span></div>';
     }
     for(var i=0;i<=row.length;i++){
       if(opts.gaps){
         var picked = judge && judge.gap === i;
-        h.push(picked ? '<div class="sitem mystery">♪ this song goes here</div>' : "");
-        h.push('<button class="gap' + (picked ? " pick" : "") + '" data-gap="' + i + '">' + (picked ? "✓ Placed here · tap again to undo" : gapLabel(row, i)) + '</button>');
-        // lock right where you placed it, so the button at the bottom never has to cover the row
-        if(picked) h.push('<button class="primary gaplock" data-a="lock">Lock it in and flip</button>');
+        h.push('<button class="gap' + (picked ? " pick" : "") + '" aria-pressed="' + !!picked + '" data-gap="' + i + '">' +
+          (picked ? "✓ " : "") + gapLabel(row,i) + '</button>');
       } else if(i === showAt){
         h.push('<div class="slot"></div>' + item(song.id, showCls, showCls === "ghost" ? "Right spot · not added" : "") + '<div class="slot"></div>');
       } else if(opts.result === "bad" && judge && judge.gap === i){
@@ -1740,12 +1788,12 @@
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
     }
-    var parts = ['<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + len.label + '</div>'];
+    var parts = ['<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + (isSolo() ? soloBanner() : scoreText(p)) + '</div>'];
     if(note) parts.push('<div class="note">' + esc(note) + '</div>');
     if(!revealed){
-      if(playing()) parts.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
+      if(playing() && peek) parts.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
       else if(isDraw()) parts.push('<div class="sub">First card: play it, try to name the title and artist, then flip</div>');
-      else parts.push('<div class="sub">Play the song, then tap where it goes in your ' + (isTimeline() ? 'timeline' : 'row') + '</div>');
+      else parts.push('<div class="sub">Tap a gap to place the song by ' + rowWord() + '.</div>');
     } else {
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
@@ -1765,12 +1813,12 @@
 
     var h = [swapButton()];
     if(!revealed){
-      h.push(playing() ? '<div class="row2"><button data-a="stop">&#9632; Stop</button><button data-a="restart">&#8634; Restart timer</button></div>'
-                       : '<button data-a="play">&#9654; Play ' + len.label + '</button>');
+      if(peek) h.push(playButtons()[0]);
       var ready = judge && judge.gap !== null;
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
-      else h.push(rowHtml(p, { gaps:true }) + '<button class="primary" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock it in and flip" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
-      h.push('<div class="row2"><button data-a="random">Different song</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube &#8599;</a></div>');
+      else h.push(rowHtml(p, { gaps:true }) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock in &amp; reveal" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
+      h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button><button data-a="random">Different song</button>' +
+             '<button data-a="typecard">Type a number</button><a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a></div></details>');
     } else {
       h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
       h.push(streamsJudgeHtml(p));
@@ -2119,6 +2167,8 @@
     var b = t.closest("button[data-a]");
     if(!b) return;
     switch(b.dataset.a){
+      case "density": Store.setJSON("tr_compact",!b.closest(".srow").classList.contains("compact")); render(); break;
+      case "record": toggleRecord(); break;
       case "play": case "replay": note = ""; playClip(); break;
       case "stop": stopTimers(); clearFail(); render(); break;
       case "restart": note = ""; restartClip(); break;
