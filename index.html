@@ -479,7 +479,11 @@
       width:"100%", height:"100%",
       playerVars:{ controls:1, modestbranding:1, playsinline:1, rel:0, fs:1 },
       events:{
-        onReady:function(){ apiReady = true; if(wantPlay){ wantPlay = false; playClip(); } },
+        onReady:function(){
+          apiReady = true;
+          if(wantPlay){ wantPlay = false; playClip(); }
+          else if(song) syncVideo();
+        },
         onStateChange:function(e){
           if(e.data === YT.PlayerState.ENDED){ stopTimers(); render(); }
         },
@@ -826,6 +830,8 @@
     if(pending && pending.key === turnKey() && pending.judge && songById(pending.id)){
       song = makeSong(pending.id,pending.id,songMode());
       judge = pending.judge;
+      // A restored clip has no reliable playhead. Replay the earned length first.
+      if(game.mode === "shazam" && !pending.revealed) judge.played = false;
       revealed = !!pending.revealed;
     }
     updateStatus(); render();
@@ -893,7 +899,8 @@
     if(!song || !judge) return;
     judge.allowed = shazamAllowed() + (+game.snip || 5);
     judge.extra = (judge.extra || 0) + 1;
-    if(!apiReady || !judge.played){ playClip(); return; }
+    if(!apiReady || !judge.played || loadedId !== song.id){ playClip(); return; }
+    paused = false;
     if(!cdTimer){ lastT = null; cdTimer = setInterval(tick, 250); }
     try{ player.playVideo(); }catch(e){}
     render();
@@ -1041,7 +1048,7 @@
         if(fresh.length) ids = fresh;
       }
     }
-    if(!ids.length) ids = Object.keys(DATA.songs);
+    if(!ids.length){ alert("No playable songs remain in those years. Try a wider range."); return; }
     var pick = chooseSong(ids);
     if(DATA.songs[pick]) setSong(pick);
     else showSong(pick);   // a Buckhouse song: no card, so nothing to check
@@ -1053,7 +1060,10 @@
     if(!cardId){ alert("No card " + raw + " in this deck"); return; }
     if(inGame() && game.mode === "classic"){
       var prior = game.log.find(function(entry){ return entry.card === cardId; });
-      if(prior && !confirm("Already played by " + playerById(prior.player).name + ". Use this card again?")) return;
+      if(prior){
+        var who = playerById(prior.player);
+        if(!confirm("Already played" + (who ? " by " + who.name : "") + ". Use this card again?")) return;
+      }
     }
     var streamsGame = inGame() && rowGame();
     if(streamsGame){
@@ -1197,7 +1207,6 @@
     if(u.song && songById(u.song)){
       song = makeSong(u.song, u.song, songMode());
       judge = u.judge; judge.redo = true; revealed = true;
-      try{ if(player && player.cueVideoById) player.cueVideoById({ videoId: song.yt, startSeconds: song.start || 0 }); }catch(e){}
     }
     saveGame();
     Store.emit("undo", { game: game });
@@ -1297,7 +1306,7 @@
                     guesses: game.mode === "closest" ? judge.guesses : undefined,
                     heard: game.mode === "shazam" ? shazamAllowed() : undefined,
                     winners: winners.map(function(w){ return w.id; }), title: judge.title || null, artist: judge.artist || null });
-    if(!isSolo() && game.log.length > 300) game.log = game.log.slice(-300);
+
   }
   function scoreYearsOff(p){
     var off = {}, tot = {}, at = (game.log || []).length + 1;
@@ -1411,6 +1420,16 @@
         tally.animate([{transform:"scale(1)"},{transform:"scale(1.16)"},{transform:"scale(1)"}],{duration:480,delay:280});
     }
   }
+  function syncVideo(){
+    var frame = document.querySelector("#ytbox iframe");
+    if(frame) frame.inert = !!song && !revealed && !peek;
+    if(!apiReady || !song || loadedId === song.id || (!peek && !revealed)) return;
+    if(document.documentElement.classList.contains("noytbox")) return;
+    try{
+      player.cueVideoById({videoId:song.yt,startSeconds:song.start || 0});
+      loadedId = song.id;
+    }catch(e){}
+  }
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
     var covered = !!song && !revealed && !peek;
@@ -1429,10 +1448,9 @@
     document.documentElement.classList.toggle("placing",!!(covered && inGame() && (rowGame() || game.mode === "classic")));
     var parked = !song || (inGame() && rowGame() && revealed && !peek && !playing() && !wantPlay);
     document.getElementById("ytbox").inert = parked;
-    var frame = document.querySelector("#ytbox iframe");
-    if(frame) frame.inert = covered;
     shield.classList.toggle("off", !(song && !revealed && peek));
     document.documentElement.classList.toggle("noytbox", parked);
+    syncVideo();
     document.documentElement.classList.toggle("spinning", playing());
     document.documentElement.classList.toggle("scrollvid", !!song && inGame() && (rowGame() || game.mode === "closest"));
   }
@@ -2052,6 +2070,7 @@
   }
   function sideCalls(p){
     var h = "";
+    if(game.wager) h += '<div class="pill">Double or nothing · +2 / −1</div>';
     if(rule("exact")) h += '<label class="yearCall">Exact year · +1 <input id="exact" aria-label="Exact year" inputmode="numeric" maxlength="4" placeholder="Year" value="' + esc(judge.exact || "") + '"></label>';
     game.players.forEach(function(other){
       if(other === p) return;
@@ -2197,6 +2216,7 @@
       }
     }
     if(isSolo()) return !isDraw() && !soloRace() && game.players[0].turns + 1 >= soloN() ? "See your score →" : "Next song →";
+    if(rule("sudden") || rule("all")) return "Score this turn →";
     if(game.players.length === 1) return "Score it and next card →";
     var n = game.players[(game.turn + 1) % game.players.length];
     return "Score it · " + esc(n.name) + "'s turn next →";
@@ -2428,9 +2448,6 @@
     var sl = t.closest("button[data-solo]");
     if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; render(); return; }
     if(t.closest("button[data-vid]")){
-      if(!peek && loadedId !== song.id && apiReady){
-        try{ player.cueVideoById({videoId:song.yt,startSeconds:song.start || 0}); loadedId = song.id; }catch(e){}
-      }
       peek = !peek; render(); return; }
     var lb = t.closest("button[data-len]");
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
