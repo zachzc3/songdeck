@@ -1959,7 +1959,7 @@
     }
     var mb = t.closest("button[data-mode]");
     if(mb){ mode = setMode(mb.dataset.mode); updateStatus(); render(); return; }
-    if(t.closest("#homebtn")){ goHome(); return; }
+    if(t.closest("#homebtn")){ if(!DATA) return; goHome(); return; }
     var nm = t.closest("button[data-newmode]");
     if(nm){ startSetup(false); pickMode(draft, nm.dataset.newmode); render(); return; }
     var sl = t.closest("button[data-solo]");
@@ -2122,7 +2122,13 @@
   // otherwise resume a saved game, or open the home page.
   loadData().then(function(){
     var q = new URLSearchParams(location.search).get("s");
-    if(q && DATA){ view = "free"; setSong(q); return; }
+    if(!DATA){
+      document.getElementById("stage").innerHTML = '<div role="alert">Couldn’t load the deck. Check your connection and try again.</div>';
+      document.getElementById("btns").innerHTML = '<button class="primary" id="retryDeck">Try again</button>';
+      document.getElementById("retryDeck").onclick = function(){ location.reload(); };
+      return;
+    }
+    if(q){ view = "free"; render(); setSong(q); return; }
     if(game && !game.over){ view = "game"; mode = setMode(game.mode); updateStatus(); render(); }
     else goHome();
   });
