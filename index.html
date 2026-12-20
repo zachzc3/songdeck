@@ -239,6 +239,17 @@
   button.soloitem small{display:block;font-size:.82rem;color:var(--muted);font-weight:600}
   button.soloitem:after{content:"\25B6";font-size:.7rem;color:var(--muted);flex:none}
   .recap button.track{display:block;width:100%;min-height:44px;padding:10px 4px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink);font-size:.94rem;font-weight:400;text-align:left}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .tile b{display:block;font-size:1.6rem;font-weight:800;line-height:1.15}
+  .tile span{display:block;font-size:.8rem;line-height:1.3;color:var(--muted)}
+  .drow{display:grid;grid-template-columns:3.4em 1fr 7.6em;gap:8px;align-items:center;min-height:28px;font-size:.9rem;font-variant-numeric:tabular-nums}
+  .drow b{font-weight:700}
+  .drow .bar{height:12px;background:var(--chip);border-radius:0 4px 4px 0}
+  .drow .bar i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+  .drow .num{text-align:right;color:var(--muted)}
+  .srowline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.94rem}
+  .srowline span{color:var(--muted);text-align:right}
   .hearit{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
   .hearit iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .squares{font-size:1.1rem;letter-spacing:.04em;line-height:1.3;margin-top:6px;padding:6px 10px;border-radius:12px;background:#fffaf0}
@@ -458,7 +469,7 @@
   function canMore(m, by){ return BUCKHOUSE && !HILO[m] && m !== "classic" && !(m === "timeline" && by === "month"); }
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
-  function gameName(){ return isDaily() ? "Daily 10" : modeName(game.mode) + (moreOn(game) ? " · Buckhouse" : ""); }
+  function gameName(){ return isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : modeName(game.mode) + (moreOn(game) ? " · Buckhouse" : ""); }
   // Streams, Closest year, Human Shazam and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
@@ -492,7 +503,7 @@
   var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
   var note = "", deadIds = {}, watchdog = null;
 
-  var view = "home";         // "home" | "setup" | "game" | "free"
+  var view = "home";         // "home" | "setup" | "game" | "free" | "stats"
   var game = Store.getJSON(GAME_KEY, null);   // the game in progress, if any
   if(game && game.mode === "buckhouse"){ game.mode = "classic"; game.pick = "card"; }   // Buckhouse used to be its own game
   if(game && game.mode === "decade") game.mode = "timeline";   // Decades was briefly its own game: carry on as Track Record by month
@@ -769,6 +780,122 @@
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("Copied. Paste it into your group chat."); }
     }catch(e){ if(e.name !== "AbortError") prompt("Copy your result", text); }
+  }
+  // ---- Your stats, and Practice my misses. Solo games and the Daily 10 only: in a group game the phone can't tell which player is you.
+  // tr_stats: totals as [right, songs]. tr_misses: songs whose year you got wrong, until you get them right: { id: { n, at } }.
+  var STATS_KEY = "tr_stats", MISS_KEY = "tr_misses", CLOSE_YEARS = 5, PRACTICE_N = 10;
+  function newStats(){ return { since: Date.now(), dec: {}, off: [0, 0], title: [0, 0], artist: [0, 0], hilo: [0, 0], shazam: [0, 0], closest: [0, 0] }; }
+  var stats = Store.getJSON(STATS_KEY, null), misses = Store.getJSON(MISS_KEY, {}) || {};
+  function missIds(){ return Object.keys(misses).filter(songById).sort(function(a, b){ return misses[b].n - misses[a].n || misses[b].at - misses[a].at; }); }
+  // one scored solo song. g is its game, e its line in the game's log.
+  function countSong(g, e){
+    var s = songById(e.song), me = g.players[0].id; if(!s) return;
+    function add(pair, ok){ pair[1] += 1; if(ok) pair[0] += 1; }
+    var ok = null, miss = null;          // ok: for the totals. miss: goes on (true) or comes off (false) the practice list
+    if(g.mode === "timeline" && !e.draw){
+      ok = !!e.year; miss = !ok;
+      var m = /(\d+) (year|month)s? off/.exec(e.put || ""), years = m ? (m[2] === "year" ? +m[1] : +m[1] / 12) : 0;
+      if(m && years < 1) miss = null;    // month games: right year, wrong month isn't one to practice
+      if(!g.practice){
+        var dc = Math.floor(s.year / 10) * 10;
+        add(stats.dec[dc] = stats.dec[dc] || [0, 0], ok);
+        if(m){ stats.off[0] += years; stats.off[1] += 1; }
+      }
+    }
+    if(g.mode === "closest"){
+      var guess = e.guesses && e.guesses[me], d = typeof guess === "number" ? Math.abs(guess - s.year) : null;
+      miss = e.off ? d > CLOSE_YEARS : (e.winners || []).indexOf(me) === -1;
+      if(d !== null){ stats.closest[0] += d; stats.closest[1] += 1; }
+    }
+    if(HILO[g.mode] && !e.draw) add(stats.hilo, !!e.year);
+    if(g.mode === "shazam") add(stats.shazam, (e.winners || []).indexOf(me) !== -1);
+    if(g.bonus === "half"){
+      if(g.mode !== "shazam") add(stats.title, !!e.title);
+      add(stats.artist, !!e.artist);
+    }
+    if(miss === true) misses[e.song] = { n: ((misses[e.song] || {}).n || 0) + 1, at: e.at || Date.now() };
+    if(miss === false) delete misses[e.song];
+    return true;
+  }
+  function saveStats(){ Store.setJSON(STATS_KEY, stats); Store.setJSON(MISS_KEY, misses); }
+  function startStats(){   // the first time only: count the solo games still saved on this phone
+    if(stats) return;
+    stats = newStats();
+    [game, dailySaved()].forEach(function(g){
+      if(!g || !g.solo) return;
+      (g.log || []).forEach(function(e){ countSong(g, e); });
+      if(g.started && g.started < stats.since) stats.since = g.started;
+    });
+    saveStats();
+  }
+  function placed(){ return Object.keys(stats.dec).reduce(function(a, k){ return [a[0] + stats.dec[k][0], a[1] + stats.dec[k][1]]; }, [0, 0]); }
+  function pct(a){ return Math.round(100 * a[0] / a[1]) + "%"; }
+  function statsCard(){
+    var a = placed(), n = missIds().length;
+    return (n ? '<button class="modecard" data-a="practice">' + modeIcon("practice") + '<span><span class="mname">Practice my misses</span><span class="mdesc">' + songsText(n) + ' to get right</span></span></button>' : '') +
+      '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' placed right · ' + songsText(a[1]) : 'Fills in as you play solo') + '</span></span></button>';
+  }
+  function practiceButton(main){ var n = missIds().length; return n ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practice">Practice my misses · ' + songsText(n) + '</button>' : ''; }
+  function renderStats(){
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Your stats</div></div>';
+    document.getElementById("lenrow").innerHTML = "";
+    var a = placed(), h = [], decs = Object.keys(stats.dec).sort(), days = dailyResults(), nos = Object.keys(days), ids = missIds();
+    function tile(big, small){ return '<div class="tile"><b>' + big + '</b><span>' + small + '</span></div>'; }
+    function line(name, val){ return '<div class="srowline"><b>' + name + '</b><span>' + val + '</span></div>'; }
+    function of(x){ return x[0] + " of " + x[1] + " · " + pct(x); }
+    if(a[1]){
+      h.push('<div class="tiles">' + tile(pct(a), "placed right") + tile(fullNum(a[1]), "song" + (a[1] === 1 ? "" : "s") + " placed") + (stats.off[1] ? tile(Math.max(1, Math.round(stats.off[0] / stats.off[1])), "years off, average miss") : "") + '</div>');
+      var big = decs.filter(function(d){ return stats.dec[d][1] >= 5; }).sort(function(x, y){ return stats.dec[y][0] / stats.dec[y][1] - stats.dec[x][0] / stats.dec[x][1]; });
+      var best = big[0], worst = big[big.length - 1], rate = function(d){ return stats.dec[d][0] / stats.dec[d][1]; };
+      h.push('<div class="fld"><label>Placed right by decade</label>' + (big.length > 1 && rate(best) > rate(worst) ? '<div class="sub">Your best is the ' + best + 's. The ' + worst + 's are your toughest.</div>' : '') +
+        decs.map(function(d){ var x = stats.dec[d]; return '<div class="drow"><b>' + d + 's</b><div class="bar" aria-hidden="true"><i style="width:' + 100 * x[0] / x[1] + '%"></i></div><span class="num">' + of(x) + '</span></div>'; }).join("") + '</div>');
+    } else h.push('<div class="sub">Nothing here yet. Play Track Record solo or the Daily 10, and this shows how you do in each decade.</div>');
+    var more = [];
+    if(stats.title[1]) more.push(line("Titles named", of(stats.title)));
+    if(stats.artist[1]) more.push(line("Artists named", of(stats.artist)));
+    if(stats.shazam[1]) more.push(line("Human Shazam", of(stats.shazam)));
+    if(stats.hilo[1]) more.push(line("Higher or Lower", of(stats.hilo)));
+    if(stats.closest[1]){ var c = Math.round(10 * stats.closest[0] / stats.closest[1]) / 10; more.push(line("Closest year", c + (c === 1 ? " year" : " years") + " off on average · " + songsText(stats.closest[1]))); }
+    if(nos.length){
+      var sum = nos.reduce(function(n, k){ return n + days[k].right; }, 0), top = Math.max.apply(null, nos.map(function(k){ return days[k].right; })), run = dailyRun(dailyNo());
+      more.push(line("Daily 10", "average " + Math.round(10 * sum / nos.length) / 10 + " · best " + top + " · " + nos.length + (nos.length === 1 ? " day" : " days") + (run > 1 ? " · 🔥 " + run + " in a row" : "")));
+    }
+    if(more.length) h.push('<div class="fld"><label>More</label><div>' + more.join("") + '</div></div>');
+    if(ids.length) h.push('<div class="fld"><label>Your misses</label><div class="sub">Each one stays here until you get it right. Tap to hear it.</div>' + ids.slice(0, 10).map(function(id){
+        var s = songById(id), n = misses[id].n;
+        return '<button class="minibar soloitem" data-a="hear" data-id="' + esc(id) + '"><span><b>' + esc(s.title) + '</b> · ' + esc(s.artist) + ' · ' + s.year + (n > 1 ? '<small>Missed ' + n + ' times</small>' : '') + '</span></button>';
+      }).join("") + (ids.length > 10 ? '<div class="sub">and ' + (ids.length - 10) + ' more</div>' : '') + '</div>');
+    var d = new Date(stats.since);
+    h.push('<div class="sub">Counts solo games and the Daily 10 on this phone since ' + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '. Group games and practice don’t count.</div>');
+    document.getElementById("stage").innerHTML = h.join("");
+    document.getElementById("btns").innerHTML = (practiceButton(true) || '<button class="primary" data-a="solo">Play solo</button>') + '<button data-a="gohome">Home</button>' +
+      (a[1] || more.length || ids.length ? '<button class="linkbtn" data-a="clearstats">Clear my stats</button>' : '');
+  }
+  // A solo round made of your misses: placed by year against three starter songs from different times, so it isn't a coin flip.
+  function startPractice(sure){
+    leaveDaily();
+    var ids = missIds();
+    if(!ids.length){ alert("No misses to practice. Nice work!"); goHome(); return; }
+    if(!sure && game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")){ goHome(); return; }
+    stopTimers(); song = null; judge = null; draft = null; deadIds = {}; setUndo(null);
+    var deck = Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].year && !misses[id]; }).sort(function(a, b){ return DATA.songs[a].year - DATA.songs[b].year; });
+    var third = Math.floor(deck.length / 3), starters = [0, 1, 2].map(function(i){ return deck[i * third + Math.floor(Math.random() * third)]; });
+    var id = "p" + Date.now().toString(36) + "s", rows = {}; rows[id] = starters.slice();
+    game = { started: Date.now(), mode: "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 999, snip: "5", years: freezeYears({ kind:"all" }), mix: newMix(),
+      players: [{ id: id, name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: starters.slice(), rows: rows,
+      solo: { of: Math.min(PRACTICE_N, ids.length), kind: "songs", tol: 0 }, practice: { songs: ids } };
+    Store.setJSON(pendingKey(), null); saveGame(); resumeGame(); window.scrollTo(0, 0);
+    Store.emit("game:start", { game: game });
+  }
+  function practiceSong(){
+    var ids = game.practice.songs.filter(function(id){ return songById(id) && game.used.indexOf(id) === -1 && !deadIds[id] && !(song && song.id === id); });
+    if(ids.length) return showSong(ids[Math.floor(Math.random() * ids.length)]);
+    if(song && !deadIds[song.id]){ alert("That's the last song in this round."); return; }
+    alert("The rest of your misses won't play right now, so this round ends here.");
+    stopTimers(); song = null; judge = null; Store.setJSON(pendingKey(), null);
+    var played = game.players[0].turns;
+    if(!played){ game = null; Store.setJSON(GAME_KEY, null); goHome(); return; }
+    game.solo.of = played; game.over = true; game.winner = game.players[0].id; saveGame(); render();
   }
   // 3 significant figures, so two songs never look the same when they aren't: 1.02B, 845M, 26.1M
   function fmtStreams(n){
@@ -1171,6 +1298,7 @@
   function randomSong(){
     if(!DATA || !DATA.songs) return;
     if(inGame() && isDaily()) return dailySong();
+    if(inGame() && game.practice) return practiceSong();
     var ids;
     if(inGame() && rowGame()){
       ids = streamsPool();
@@ -1406,6 +1534,7 @@
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
 
     }
+    if(song && judge && isSolo() && game.log.length && countSong(game, game.log[game.log.length - 1])) saveStats();
     if(song && !rowGame() && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     delete game.wager;
     game.players.forEach(applyChipTrade);
@@ -1416,7 +1545,7 @@
     if(leader){
       Store.setJSON(pendingKey(),null);
       if(isDaily()) saveDaily();
-      else if(isSolo()) game.solo.newBest = saveSoloBest();
+      else if(isSolo() && !game.practice) game.solo.newBest = saveSoloBest();
       game.over = true; game.winner = leader.id; saveGame();
       Store.emit("game:end", { winner: leader, game: game });
       render();
@@ -1495,6 +1624,7 @@
     return top.length === 1 ? top[0] : null;   // a tie plays on
   }
   function rematch(){
+    if(game.practice) return startPractice(true);
     setUndo(null);
     delete game.wager;
     game.players.forEach(function(p){ delete p.challenged; });
@@ -1718,9 +1848,10 @@
     document.body.dataset.screen = view;
     updateVideoBox();
     var stage = document.getElementById("stage");
-    stage.classList.toggle("form", view === "setup" || view === "home");
+    stage.classList.toggle("form", view === "setup" || view === "home" || view === "stats");
     if(view === "home") return renderHome();
     if(view === "setup") return renderSetup();
+    if(view === "stats") return renderStats();
     if(view === "game" && game){
       if(!game.over) return renderGame();
       renderWinner();
@@ -1786,6 +1917,8 @@
     var paths = {
       solo:"M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z",
       hilo:"M4 20V9m5 11V4m6 16V12m5 8V7",
+      stats:"M4 4v16h16M8 15l3-4 3 2 5-6",
+      practice:"M4 12a8 8 0 1 1 2.5 5.8M4 20v-5h5",
       daily:"M4 5h16v16H4zM4 10h16M8 2v5m8-5v5M9 15.5l2 2 4-4",
       closest:"M12 2a10 10 0 1 0 10 10M12 7a5 5 0 1 0 5 5M12 12l9-9m-4 0h4v4",
       shazam:"M14 2 4 14h7l-1 8 10-12h-7z"
@@ -1808,7 +1941,7 @@
     }
     h.push(dailyCard());
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
-      '<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>' +
+      '<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>' + statsCard() +
       '<details><summary>How to play Track Record</summary><p>Share one phone. Each team starts a timeline with its first song. Listen to the next song and tap where it fits, oldest to newest. Ties fit on either side.</p>' +
       '<p>Lock in to reveal. A correct placement earns a point and keeps the song. Finish the round when someone hits the target.</p>' +
       '<p>Playing with printed cards? Choose Classic, scan each card and arrange the cards on your table. Report the result after flipping.</p></details>');
@@ -2377,7 +2510,7 @@
       var wagerButton = rule("double") && !isDraw() && p.points >= 1 ?
         '<button data-a="wager" aria-pressed="' + !!game.wager + '">' + (game.wager ? "✓ " : "") + 'Double or nothing · +2 / −1</button>' : "";
       btns.innerHTML = wagerButton +
-        '<button class="primary" data-a="random">' + (isDaily() ? "Next song" : "Random song") + '</button>' +
+        '<button class="primary" data-a="random">' + (isDaily() || game.practice ? "Next song" : "Random song") + '</button>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
@@ -2426,8 +2559,9 @@
   function gapMiss(row, g, v){ return Math.max(g ? timeVal(row[g-1]) - v : -Infinity, g < row.length ? v - timeVal(row[g]) : -Infinity); }
   // for the results page: where a wrong song was put, and how far out that was
   function putText(row, g){
-    var label = gapLabel(row, g), d = isTimeline() ? gapMiss(row, g, timeVal(song.id)) : 0;
-    return "You put it " + label.charAt(0).toLowerCase() + label.slice(1) + (d > 0 ? " · " + d + (byMonth() ? " month" : " year") + (d === 1 ? "" : "s") + " off" : "") + (isTimeline() ? "" : " · it’s " + rowNum(song.id));
+    var label = gapLabel(row, g).replace(/^(Between|Also|Higher|Lower)/, function(w){ return w.toLowerCase(); }), d = isTimeline() ? gapMiss(row, g, timeVal(song.id)) : 0, months = byMonth() && d < 24;
+    if(byMonth() && !months) d = Math.round(d / 12);
+    return "You put it " + label + (d > 0 ? " · " + d + (months ? " month" : " year") + (d === 1 ? "" : "s") + " off" : "") + (isTimeline() ? "" : " · it’s " + rowNum(song.id));
   }
   function resultWhy(){
     var row = rowOf(currentPlayer()), n = songVal(song), i = rightGap(row, n);
@@ -2522,6 +2656,7 @@
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
       (isDaily() ? '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
+      (game.practice ? '<div class="tsub">' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
       (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
       (warm ? '<button class="minibar soloitem" data-a="hear" data-id="' + esc(warm.song) + '">🎴 <span><b>' + esc((songById(warm.song) || {}).title || "") + '</b> · ' + esc((songById(warm.song) || {}).artist || "") + ' · warm-up · +' + (ptsText(entryPts({ e: warm })) || "0") + '</span></button>' : '') +
       res.map(function(r){
@@ -2533,11 +2668,15 @@
                (sg.year ? ' · ' + (byMonth() ? timeText(e.song) : sg.year) : '') + esc(extra) + (e.put ? '<small>' + esc(e.put) + '</small>' : '') + '</span></button>';
       }).join("");
     if(isDaily()){
-      document.getElementById("btns").innerHTML = '<button class="primary" data-a="sharedaily">Share your Daily 10</button><div class="sub">A new one starts tomorrow.</div><button class="linkbtn" data-a="gohome">Home</button>';
+      document.getElementById("btns").innerHTML = '<button class="primary" data-a="sharedaily">Share your Daily 10</button><div class="sub">A new one starts tomorrow.</div>' + practiceButton() + '<button class="linkbtn" data-a="gohome">Home</button>';
+      return;
+    }
+    if(game.practice){
+      document.getElementById("btns").innerHTML = practiceButton(true) + '<button data-a="stats">Your stats</button><button class="linkbtn" data-a="gohome">Home</button>';
       return;
     }
     document.getElementById("btns").innerHTML =
-      '<button class="primary" data-a="rematch">Play again</button>' +
+      '<button class="primary" data-a="rematch">Play again</button>' + practiceButton() +
       '<button data-a="setup">Change game, round or years</button>' +
       '<button class="linkbtn" data-a="gohome">Home</button>';
   }
@@ -2887,6 +3026,11 @@
       case "wager": game.wager = !game.wager; saveGame(); render(); break;
       case "share": shareRecap(); break;
       case "daily": openDaily(); break;
+      case "stats": goHome(); view = "stats"; render(); window.scrollTo(0, 0); break;
+      case "practice": startPractice(); break;
+      case "clearstats":
+        if(confirm("Clear your stats and your misses list? Your Daily 10 scores stay.")){ stats = newStats(); misses = {}; saveStats(); render(); }
+        break;
       case "sharedaily": shareDaily(); break;
       case "hear": openHear(b.dataset.id); break;
       case "problem": openProblem(b.dataset.id); break;
@@ -2952,6 +3096,7 @@
       document.getElementById("retryDeck").onclick = function(){ location.reload(); };
       return;
     }
+    startStats();
     if(q){ view = "free"; render(); setSong(q); return; }
     var daily = Store.getRaw(DAILY_OPEN, "") && dailySaved();   // it was open when the page closed
     if(daily && !daily.over){ enterDaily(daily); resumeGame(); }

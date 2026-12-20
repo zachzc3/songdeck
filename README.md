@@ -500,3 +500,17 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
 - It has its own save (`tr_daily_game`), so it never touches a game in progress. Scores by day are in `tr_daily`. One try is per phone.
 
 **Results page:** tap any song to hear it again, open it in YouTube or report a problem. In Track Record and Higher or Lower, a miss also says where you put it and how far off it was. The playlist after a group game works the same way.
+
+### Your stats, and Practice my misses (Dec 20, 2026, cache `songdeck-v42`)
+
+**Your stats** (home screen): how often you place songs right, overall and by decade, plus titles and artists named, the other solo games, the Daily 10 and the songs you've missed.
+
+- Only solo games and the Daily 10 count. In a group game the phone can't tell which player is you. It's all kept on the phone: totals in `tr_stats`, missed songs in `tr_misses`.
+- The decade numbers come from Track Record (placing songs). Titles and artists only count in games that ask for them (half points).
+- The first time this version opens, it counts the last solo game and Daily 10 still saved on the phone. Older games weren't kept.
+
+**Practice my misses:** a solo round of up to 10 songs whose year you got wrong. You start with three songs from different times, so it isn't a coin flip.
+
+- A song joins the list when you place it wrong in Track Record or the Daily 10, or miss it in Closest year (in the years off version, by more than 5 years). It leaves when you get it right, in practice or any other solo game.
+- In games by month, the right year with the wrong month doesn't join the list.
+- Practice rounds don't change your stats or best scores.
