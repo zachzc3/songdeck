@@ -1,7 +1,7 @@
 {
  "meta": {
-  "built": "2026-12-16",
-  "count": 378,
+  "built": "2026-12-19",
+  "count": 491,
   "note": "Buckhouse bonus songs. Built from build/extras.csv by build/build_extras.py. Ids are x0001, x0002 ... and never clash with cards s001-s963."
  },
  "songs": {
@@ -3406,6 +3406,1023 @@
    "artist": "Mason Williams",
    "length": "2:57",
    "genre": "OLDIES"
+  },
+  "x0521": {
+   "yt": "23zLefwiii4",
+   "start": 0,
+   "year": 1957,
+   "title": "All Shook Up",
+   "artist": "Elvis Presley",
+   "length": "1:59",
+   "genre": "OLDIES"
+  },
+  "x0522": {
+   "yt": "kMXBJW1PuU8",
+   "start": 0,
+   "year": 1961,
+   "title": "Jump in the Line",
+   "artist": "Harry Belafonte",
+   "length": "3:39",
+   "genre": "WORLD"
+  },
+  "x0523": {
+   "yt": "dO2BKiFpMVc",
+   "start": 0,
+   "year": 1965,
+   "title": "Barbara Ann",
+   "artist": "The Beach Boys",
+   "length": "2:14",
+   "genre": "ROCK"
+  },
+  "x0524": {
+   "yt": "Man4Xw8Xypo",
+   "start": 0,
+   "year": 1968,
+   "title": "Blackbird",
+   "artist": "The Beatles",
+   "length": "2:18",
+   "genre": "ROCK"
+  },
+  "x0525": {
+   "yt": "3r_qd2yxIsM",
+   "start": 0,
+   "year": 1970,
+   "title": "American Woman",
+   "artist": "The Guess Who",
+   "length": "3:52",
+   "genre": "ROCK"
+  },
+  "x0526": {
+   "yt": "EVcpKjXYa5c",
+   "start": 0,
+   "year": 1970,
+   "title": "Joy to the World",
+   "artist": "Three Dog Night",
+   "length": "3:41",
+   "genre": "ROCK"
+  },
+  "x0527": {
+   "yt": "QGKiC2suCHQ",
+   "start": 0,
+   "year": 1973,
+   "title": "Jungle Boogie",
+   "artist": "Kool & The Gang",
+   "length": "3:07",
+   "genre": "R&B/SOUL"
+  },
+  "x0528": {
+   "yt": "YQzVnFwcR74",
+   "start": 0,
+   "year": 1975,
+   "title": "Low Rider",
+   "artist": "War",
+   "length": "3:11",
+   "genre": "R&B/SOUL"
+  },
+  "x0529": {
+   "yt": "yaMNseIe_vI",
+   "start": 0,
+   "year": 1975,
+   "title": "Slow Ride",
+   "artist": "Foghat",
+   "length": "3:58",
+   "genre": "ROCK"
+  },
+  "x0530": {
+   "yt": "AxWejrVYcCg",
+   "start": 0,
+   "year": 1976,
+   "title": "Gonna Fly Now",
+   "artist": "Bill Conti",
+   "length": "2:48",
+   "genre": "R&B/SOUL"
+  },
+  "x0531": {
+   "yt": "uQ9_MwZIaoc",
+   "start": 0,
+   "year": 1977,
+   "title": "More Than a Woman",
+   "artist": "Bee Gees",
+   "length": "3:16",
+   "genre": "R&B/SOUL"
+  },
+  "x0532": {
+   "yt": "P160_odTwyY",
+   "start": 0,
+   "year": 1977,
+   "title": "The Chain",
+   "artist": "Fleetwood Mac",
+   "length": "4:29",
+   "genre": "ROCK"
+  },
+  "x0533": {
+   "yt": "3jL4S4X97sQ",
+   "start": 0,
+   "year": 1977,
+   "title": "Vienna",
+   "artist": "Billy Joel",
+   "length": "3:36",
+   "genre": "ROCK"
+  },
+  "x0534": {
+   "yt": "ulZQTrV8QlQ",
+   "start": 0,
+   "year": 1980,
+   "title": "Lay All Your Love on Me",
+   "artist": "ABBA",
+   "length": "4:41",
+   "genre": "POP"
+  },
+  "x0535": {
+   "yt": "ccenFp_3kq8",
+   "start": 2,
+   "year": 1981,
+   "title": "I Can't Go for That (No Can Do)",
+   "artist": "Daryl Hall & John Oates",
+   "length": "4:14",
+   "genre": "R&B/SOUL"
+  },
+  "x0536": {
+   "yt": "vWz9VN40nCA",
+   "start": 0,
+   "year": 1981,
+   "title": "Physical",
+   "artist": "Olivia Newton-John",
+   "length": "3:44",
+   "genre": "POP"
+  },
+  "x0537": {
+   "yt": "Yxep-9BQ6Uo",
+   "start": 0,
+   "year": 1982,
+   "title": "Electric Avenue",
+   "artist": "Eddy Grant",
+   "length": "3:11",
+   "genre": "WORLD"
+  },
+  "x0538": {
+   "yt": "BNirQXe8HOA",
+   "start": 0,
+   "year": 1983,
+   "title": "Ain't Nobody",
+   "artist": "Rufus & Chaka Khan",
+   "length": "3:21",
+   "genre": "R&B/SOUL"
+  },
+  "x0539": {
+   "yt": "G89chAA4l8s",
+   "start": 0,
+   "year": 1983,
+   "title": "Blister in the Sun",
+   "artist": "Violent Femmes",
+   "length": "2:26",
+   "genre": "ALTERNATIVE"
+  },
+  "x0540": {
+   "yt": "wO0A0XcWy88",
+   "start": 0,
+   "year": 1983,
+   "title": "Major Tom (Coming Home)",
+   "artist": "Peter Schilling",
+   "length": "4:06",
+   "genre": "ALTERNATIVE"
+  },
+  "x0541": {
+   "yt": "tiLWy9zZSRQ",
+   "start": 0,
+   "year": 1984,
+   "title": "I Want to Break Free",
+   "artist": "Queen",
+   "length": "3:19",
+   "genre": "ROCK"
+  },
+  "x0542": {
+   "yt": "lrpXArn3hII",
+   "start": 70,
+   "year": 1984,
+   "title": "I'm on Fire",
+   "artist": "Bruce Springsteen",
+   "length": "3:31",
+   "genre": "ROCK"
+  },
+  "x0543": {
+   "yt": "azdwsXLmrHE",
+   "start": 6,
+   "year": 1984,
+   "title": "Radio Ga Ga",
+   "artist": "Queen",
+   "length": "5:53",
+   "genre": "ROCK"
+  },
+  "x0544": {
+   "yt": "f3KnUxhCo3s",
+   "start": 0,
+   "year": 1986,
+   "title": "It's Tricky",
+   "artist": "Run-D.M.C.",
+   "length": "3:03",
+   "genre": "HIP-HOP"
+  },
+  "x0545": {
+   "yt": "uCGD9dT12C0",
+   "start": 0,
+   "year": 1987,
+   "title": "Little Lies",
+   "artist": "Fleetwood Mac",
+   "length": "3:39",
+   "genre": "ROCK"
+  },
+  "x0546": {
+   "yt": "PSoOFn3wQV4",
+   "start": 4,
+   "year": 1988,
+   "title": "Eternal Flame",
+   "artist": "The Bangles",
+   "length": "4:02",
+   "genre": "POP"
+  },
+  "x0547": {
+   "yt": "Qt2mbGP6vFI",
+   "start": 0,
+   "year": 1989,
+   "title": "Another Day in Paradise",
+   "artist": "Phil Collins",
+   "length": "4:51",
+   "genre": "ROCK"
+  },
+  "x0548": {
+   "yt": "WMT5XzXFhUs",
+   "start": 0,
+   "year": 1989,
+   "title": "Lambada",
+   "artist": "Kaoma feat. Loalwa Braz",
+   "length": "3:27",
+   "genre": "WORLD"
+  },
+  "x0549": {
+   "yt": "d05tQrhNMkA",
+   "start": 3,
+   "year": 1991,
+   "title": "Boot Scootin' Boogie",
+   "artist": "Brooks & Dunn",
+   "length": "3:20",
+   "genre": "COUNTRY"
+  },
+  "x0550": {
+   "yt": "cwXMI7zLw0k",
+   "start": 0,
+   "year": 1991,
+   "title": "I'm Too Sexy",
+   "artist": "Right Said Fred",
+   "length": "2:54",
+   "genre": "POP"
+  },
+  "x0551": {
+   "yt": "pkcJEvMcnEg",
+   "start": 0,
+   "year": 1991,
+   "title": "Lithium",
+   "artist": "Nirvana",
+   "length": "4:15",
+   "genre": "ALTERNATIVE"
+  },
+  "x0552": {
+   "yt": "domjqjQ_WRI",
+   "start": 0,
+   "year": 1991,
+   "title": "The Unforgiven",
+   "artist": "Metallica",
+   "length": "6:27",
+   "genre": "METAL"
+  },
+  "x0553": {
+   "yt": "OnT58cIJSpw",
+   "start": 1,
+   "year": 1993,
+   "title": "The Rhythm of the Night",
+   "artist": "Corona",
+   "length": "3:47",
+   "genre": "DANCE"
+  },
+  "x0554": {
+   "yt": "SiJie3Z7DG8",
+   "start": 0,
+   "year": 1994,
+   "title": "Buddy Holly",
+   "artist": "Weezer",
+   "length": "2:40",
+   "genre": "ALTERNATIVE"
+  },
+  "x0555": {
+   "yt": "MBIWFTXQbi4",
+   "start": 0,
+   "year": 1994,
+   "title": "Hakuna Matata",
+   "artist": "Nathan Lane, Ernie Sabella, Jason Weaver & Joseph Williams",
+   "length": "3:34",
+   "genre": "POP"
+  },
+  "x0556": {
+   "yt": "z5rRZdiu1UE",
+   "start": 1,
+   "year": 1994,
+   "title": "Sabotage",
+   "artist": "Beastie Boys",
+   "length": "3:03",
+   "genre": "HIP-HOP"
+  },
+  "x0557": {
+   "yt": "i8dh9gDzmz8",
+   "start": 0,
+   "year": 1994,
+   "title": "When I Come Around",
+   "artist": "Green Day",
+   "length": "3:00",
+   "genre": "ALTERNATIVE"
+  },
+  "x0558": {
+   "yt": "S8PNXgLhkT0",
+   "start": 0,
+   "year": 1995,
+   "title": "I'll Be There for You",
+   "artist": "The Rembrandts",
+   "length": "3:07",
+   "genre": "POP"
+  },
+  "x0559": {
+   "yt": "gO3cFz53vs8",
+   "start": 0,
+   "year": 1996,
+   "title": "Space Jam",
+   "artist": "Quad City DJ's",
+   "length": "5:05",
+   "genre": "POP"
+  },
+  "x0560": {
+   "yt": "M3mdHmhI3cs",
+   "start": 0,
+   "year": 1996,
+   "title": "Time to Say Goodbye (Con te partirò)",
+   "artist": "Sarah Brightman & Andrea Bocelli",
+   "length": "4:06",
+   "genre": "POP"
+  },
+  "x0561": {
+   "yt": "0Uc3ZrmhDN4",
+   "start": 0,
+   "year": 1996,
+   "title": "What I Got",
+   "artist": "Sublime",
+   "length": "2:51",
+   "genre": "ALTERNATIVE"
+  },
+  "x0562": {
+   "yt": "9cQlVww0zKo",
+   "start": 0,
+   "year": 1997,
+   "title": "Ecuador",
+   "artist": "Sash! feat. Rodriguez",
+   "length": "3:32",
+   "genre": "DANCE"
+  },
+  "x0563": {
+   "yt": "1uYWYWPc9HU",
+   "start": 0,
+   "year": 1997,
+   "title": "Karma Police",
+   "artist": "Radiohead",
+   "length": "4:22",
+   "genre": "ALTERNATIVE"
+  },
+  "x0564": {
+   "yt": "elBKil5zE2g",
+   "start": 0,
+   "year": 1998,
+   "title": "I'll Make a Man Out of You",
+   "artist": "Donny Osmond",
+   "length": "3:22",
+   "genre": "POP"
+  },
+  "x0565": {
+   "yt": "x9WO2ieJMYk",
+   "start": 0,
+   "year": 1998,
+   "title": "Mundian To Bach Ke",
+   "artist": "Panjabi MC feat. Labh Janjua",
+   "length": "3:57",
+   "genre": "DANCE"
+  },
+  "x0566": {
+   "yt": "ruAi4VBoBSM",
+   "start": 0,
+   "year": 1998,
+   "title": "Praise You",
+   "artist": "Fatboy Slim",
+   "length": "3:46",
+   "genre": "DANCE"
+  },
+  "x0567": {
+   "yt": "QtTR-_Klcq8",
+   "start": 3,
+   "year": 1998,
+   "title": "Pretty Fly (for a White Guy)",
+   "artist": "The Offspring",
+   "length": "3:13",
+   "genre": "ALTERNATIVE"
+  },
+  "x0568": {
+   "yt": "eZ2PtEx9-ls",
+   "start": 0,
+   "year": 1998,
+   "title": "Tunak Tunak Tun",
+   "artist": "Daler Mehndi",
+   "length": "4:16",
+   "genre": "POP"
+  },
+  "x0569": {
+   "yt": "hAx6mYeC6pY",
+   "start": 2,
+   "year": 2001,
+   "title": "Murder on the Dancefloor",
+   "artist": "Sophie Ellis-Bextor",
+   "length": "3:53",
+   "genre": "DANCE"
+  },
+  "x0570": {
+   "yt": "arZZw8NyPq8",
+   "start": 2,
+   "year": 2002,
+   "title": "The Ketchup Song (Aserejé)",
+   "artist": "Las Ketchup",
+   "length": "3:33",
+   "genre": "WORLD"
+  },
+  "x0571": {
+   "yt": "Obim8BYGnOE",
+   "start": 0,
+   "year": 2002,
+   "title": "Till I Collapse",
+   "artist": "Eminem feat. Nate Dogg",
+   "length": "4:58",
+   "genre": "HIP-HOP"
+  },
+  "x0572": {
+   "yt": "fGx6K90TmCI",
+   "start": 0,
+   "year": 2002,
+   "title": "X Gon' Give It to Ya",
+   "artist": "DMX",
+   "length": "3:39",
+   "genre": "HIP-HOP"
+  },
+  "x0573": {
+   "yt": "MzTLMp-vh9s",
+   "start": 0,
+   "year": 2003,
+   "title": "99 Problems",
+   "artist": "JAY-Z",
+   "length": "4:18",
+   "genre": "HIP-HOP"
+  },
+  "x0574": {
+   "yt": "MJj1v31FgHw",
+   "start": 0,
+   "year": 2003,
+   "title": "Dragostea din tei",
+   "artist": "O-Zone",
+   "length": "3:34",
+   "genre": "POP"
+  },
+  "x0575": {
+   "yt": "tlq-Le7V18Q",
+   "start": 0,
+   "year": 2003,
+   "title": "I Believe in a Thing Called Love",
+   "artist": "The Darkness",
+   "length": "3:36",
+   "genre": "ROCK"
+  },
+  "x0576": {
+   "yt": "yur9yD2TgS0",
+   "start": 0,
+   "year": 2004,
+   "title": "Let's Get It Started",
+   "artist": "The Black Eyed Peas",
+   "length": "3:39",
+   "genre": "POP"
+  },
+  "x0577": {
+   "yt": "FjVjHkezTIM",
+   "start": 0,
+   "year": 2004,
+   "title": "Mockingbird",
+   "artist": "Eminem",
+   "length": "4:11",
+   "genre": "HIP-HOP"
+  },
+  "x0578": {
+   "yt": "7T2A9V3mEWc",
+   "start": 0,
+   "year": 2004,
+   "title": "My Boo",
+   "artist": "Usher & Alicia Keys",
+   "length": "3:37",
+   "genre": "R&B/SOUL"
+  },
+  "x0579": {
+   "yt": "82dDnv9zeLs",
+   "start": 0,
+   "year": 2004,
+   "title": "Redneck Woman",
+   "artist": "Gretchen Wilson",
+   "length": "3:32",
+   "genre": "COUNTRY"
+  },
+  "x0580": {
+   "yt": "gPDcwjJ8pLg",
+   "start": 0,
+   "year": 2005,
+   "title": "Dirty Little Secret",
+   "artist": "The All-American Rejects",
+   "length": "3:13",
+   "genre": "ALTERNATIVE"
+  },
+  "x0581": {
+   "yt": "84sHTvn6xf8",
+   "start": 0,
+   "year": 2005,
+   "title": "Everytime We Touch",
+   "artist": "Cascada",
+   "length": "3:17",
+   "genre": "DANCE"
+  },
+  "x0582": {
+   "yt": "k4V3Mo61fJM",
+   "start": 11,
+   "year": 2005,
+   "title": "Fix You",
+   "artist": "Coldplay",
+   "length": "4:54",
+   "genre": "ALTERNATIVE"
+  },
+  "x0583": {
+   "yt": "2GZwbKnjRyE",
+   "start": 0,
+   "year": 2006,
+   "title": "Mas que Nada",
+   "artist": "Sérgio Mendes feat. The Black Eyed Peas",
+   "length": "4:23",
+   "genre": "WORLD"
+  },
+  "x0584": {
+   "yt": "MmZexg8sxyk",
+   "start": 0,
+   "year": 2007,
+   "title": "Electric Feel",
+   "artist": "MGMT",
+   "length": "3:48",
+   "genre": "ALTERNATIVE"
+  },
+  "x0585": {
+   "yt": "aCyGvGEtOwc",
+   "start": 0,
+   "year": 2007,
+   "title": "Misery Business",
+   "artist": "Paramore",
+   "length": "3:19",
+   "genre": "ALTERNATIVE"
+  },
+  "x0586": {
+   "yt": "8sgycukafqQ",
+   "start": 0,
+   "year": 2007,
+   "title": "What I've Done",
+   "artist": "Linkin Park",
+   "length": "3:27",
+   "genre": "ALTERNATIVE"
+  },
+  "x0587": {
+   "yt": "z_aC5xPQ2f4",
+   "start": 0,
+   "year": 2008,
+   "title": "Closer",
+   "artist": "Ne-Yo",
+   "length": "3:55",
+   "genre": "R&B/SOUL"
+  },
+  "x0588": {
+   "yt": "vDHr85LiwUM",
+   "start": 0,
+   "year": 2008,
+   "title": "Dog Days Are Over",
+   "artist": "Florence + The Machine",
+   "length": "4:11",
+   "genre": "ALTERNATIVE"
+  },
+  "x0589": {
+   "yt": "u0n4eMGXAyk",
+   "start": 0,
+   "year": 2008,
+   "title": "Let It Rock",
+   "artist": "Kevin Rudolf feat. Lil Wayne",
+   "length": "3:53",
+   "genre": "HIP-HOP"
+  },
+  "x0590": {
+   "yt": "1-pUaogoX5o",
+   "start": 7,
+   "year": 2008,
+   "title": "Waking Up in Vegas",
+   "artist": "Katy Perry",
+   "length": "3:18",
+   "genre": "POP"
+  },
+  "x0591": {
+   "yt": "r00ikilDxW4",
+   "start": 1,
+   "year": 2009,
+   "title": "21 Guns",
+   "artist": "Green Day",
+   "length": "5:26",
+   "genre": "ALTERNATIVE"
+  },
+  "x0592": {
+   "yt": "WkLMsQHLFtk",
+   "start": 0,
+   "year": 2009,
+   "title": "Alors on danse",
+   "artist": "Stromae",
+   "length": "3:34",
+   "genre": "POP"
+  },
+  "x0593": {
+   "yt": "LefQdEMJP1I",
+   "start": 0,
+   "year": 2010,
+   "title": "Hey Baby (Drop It to the Floor)",
+   "artist": "Pitbull feat. T-Pain",
+   "length": "3:25",
+   "genre": "POP"
+  },
+  "x0594": {
+   "yt": "rM2PLYnKNfI",
+   "start": 0,
+   "year": 2010,
+   "title": "We No Speak Americano",
+   "artist": "Yolanda Be Cool & DCUP",
+   "length": "2:59",
+   "genre": "DANCE"
+  },
+  "x0595": {
+   "yt": "rtOvBOTyX00",
+   "start": 0,
+   "year": 2011,
+   "title": "A Thousand Years",
+   "artist": "Christina Perri",
+   "length": "4:48",
+   "genre": "POP"
+  },
+  "x0596": {
+   "yt": "T-sxSd1uwoU",
+   "start": 37,
+   "year": 2011,
+   "title": "I Wanna Go",
+   "artist": "Britney Spears",
+   "length": "4:33",
+   "genre": "POP"
+  },
+  "x0597": {
+   "yt": "dX3k_QDnzHE",
+   "start": 0,
+   "year": 2011,
+   "title": "Midnight City",
+   "artist": "M83",
+   "length": "4:03",
+   "genre": "DANCE"
+  },
+  "x0598": {
+   "yt": "wyx6JDQCslE",
+   "start": 0,
+   "year": 2011,
+   "title": "Sexy and I Know It",
+   "artist": "LMFAO",
+   "length": "3:24",
+   "genre": "DANCE"
+  },
+  "x0599": {
+   "yt": "qV0LHCHf-pE",
+   "start": 0,
+   "year": 2012,
+   "title": "Harlem Shake",
+   "artist": "Baauer",
+   "length": "3:16",
+   "genre": "DANCE"
+  },
+  "x0600": {
+   "yt": "OpQFFLBMEPI",
+   "start": 0,
+   "year": 2012,
+   "title": "Just Give Me a Reason",
+   "artist": "P!nk feat. Nate Ruess",
+   "length": "4:03",
+   "genre": "POP"
+  },
+  "x0601": {
+   "yt": "tUEqnzSvCr4",
+   "start": 0,
+   "year": 2012,
+   "title": "Whistle",
+   "artist": "Flo Rida",
+   "length": "3:45",
+   "genre": "POP"
+  },
+  "x0602": {
+   "yt": "ilLEuwH4hws",
+   "start": 0,
+   "year": 2013,
+   "title": "Pompeii",
+   "artist": "Bastille",
+   "length": "3:34",
+   "genre": "ALTERNATIVE"
+  },
+  "x0603": {
+   "yt": "dAuAyA9dBBU",
+   "start": 0,
+   "year": 2013,
+   "title": "Stolen Dance",
+   "artist": "Milky Chance",
+   "length": "4:44",
+   "genre": "ALTERNATIVE"
+  },
+  "x0604": {
+   "yt": "VPRjCeoBqrI",
+   "start": 3,
+   "year": 2014,
+   "title": "A Sky Full of Stars",
+   "artist": "Coldplay",
+   "length": "4:14",
+   "genre": "ALTERNATIVE"
+  },
+  "x0605": {
+   "yt": "2ArN3HfSebw",
+   "start": 0,
+   "year": 2014,
+   "title": "Anaconda",
+   "artist": "Nicki Minaj",
+   "length": "4:20",
+   "genre": "HIP-HOP"
+  },
+  "x0606": {
+   "yt": "XmIgg9De9hY",
+   "start": 0,
+   "year": 2014,
+   "title": "The Nights",
+   "artist": "Avicii",
+   "length": "2:56",
+   "genre": "DANCE"
+  },
+  "x0607": {
+   "yt": "LHCob76kigA",
+   "start": 2,
+   "year": 2015,
+   "title": "7 Years",
+   "artist": "Lukas Graham",
+   "length": "3:59",
+   "genre": "POP"
+  },
+  "x0608": {
+   "yt": "60ItHLz5WEA",
+   "start": 0,
+   "year": 2015,
+   "title": "Faded",
+   "artist": "Alan Walker",
+   "length": "3:33",
+   "genre": "DANCE"
+  },
+  "x0609": {
+   "yt": "tD4HCZe-tew",
+   "start": 1,
+   "year": 2015,
+   "title": "Lush Life",
+   "artist": "Zara Larsson",
+   "length": "3:22",
+   "genre": "POP"
+  },
+  "x0610": {
+   "yt": "2SUwOgmvzK4",
+   "start": 0,
+   "year": 2015,
+   "title": "The Less I Know the Better",
+   "artist": "Tame Impala",
+   "length": "3:37",
+   "genre": "ALTERNATIVE"
+  },
+  "x0611": {
+   "yt": "SC4xMk98Pdc",
+   "start": 6,
+   "year": 2016,
+   "title": "Congratulations",
+   "artist": "Post Malone feat. Quavo",
+   "length": "3:47",
+   "genre": "HIP-HOP"
+  },
+  "x0612": {
+   "yt": "papuvlVeZg8",
+   "start": 0,
+   "year": 2016,
+   "title": "Rockabye",
+   "artist": "Clean Bandit feat. Sean Paul & Anne-Marie",
+   "length": "4:14",
+   "genre": "DANCE"
+  },
+  "x0613": {
+   "yt": "Pvcc5yEPpTc",
+   "start": 0,
+   "year": 2016,
+   "title": "We Don't Talk Anymore",
+   "artist": "Charlie Puth feat. Selena Gomez",
+   "length": "3:38",
+   "genre": "POP"
+  },
+  "x0614": {
+   "yt": "9RuCOqofMYo",
+   "start": 0,
+   "year": 2017,
+   "title": "Dusk Till Dawn",
+   "artist": "ZAYN feat. Sia",
+   "length": "3:57",
+   "genre": "POP"
+  },
+  "x0615": {
+   "yt": "wnJ6LuUFpMo",
+   "start": 0,
+   "year": 2017,
+   "title": "Mi Gente",
+   "artist": "J Balvin & Willy William",
+   "length": "3:06",
+   "genre": "WORLD"
+  },
+  "x0616": {
+   "yt": "qN4ooNx77u0",
+   "start": 0,
+   "year": 2017,
+   "title": "Sign of the Times",
+   "artist": "Harry Styles",
+   "length": "5:41",
+   "genre": "POP"
+  },
+  "x0617": {
+   "yt": "dT2owtxkU8k",
+   "start": 26,
+   "year": 2017,
+   "title": "There's Nothing Holdin' Me Back",
+   "artist": "Shawn Mendes",
+   "length": "3:57",
+   "genre": "POP"
+  },
+  "x0618": {
+   "yt": "CTFtOOh47oo",
+   "start": 22,
+   "year": 2017,
+   "title": "Unforgettable",
+   "artist": "French Montana feat. Swae Lee",
+   "length": "4:47",
+   "genre": "HIP-HOP"
+  },
+  "x0619": {
+   "yt": "IHNzOHi8sJs",
+   "start": 1,
+   "year": 2018,
+   "title": "DDU-DU DDU-DU",
+   "artist": "BLACKPINK",
+   "length": "3:35",
+   "genre": "POP"
+  },
+  "x0620": {
+   "yt": "GX8Hg6kWQYI",
+   "start": 0,
+   "year": 2018,
+   "title": "Moonlight",
+   "artist": "XXXTENTACION",
+   "length": "2:17",
+   "genre": "HIP-HOP"
+  },
+  "x0621": {
+   "yt": "DkeiKbqa02g",
+   "start": 8,
+   "year": 2018,
+   "title": "One Kiss",
+   "artist": "Calvin Harris & Dua Lipa",
+   "length": "3:43",
+   "genre": "DANCE"
+  },
+  "x0622": {
+   "yt": "MGYJuETPQEg",
+   "start": 0,
+   "year": 2018,
+   "title": "Psycho",
+   "artist": "Post Malone feat. Ty Dolla $ign",
+   "length": "3:41",
+   "genre": "HIP-HOP"
+  },
+  "x0623": {
+   "yt": "VbvXsRaUTtg",
+   "start": 0,
+   "year": 2018,
+   "title": "Without Me",
+   "artist": "Halsey",
+   "length": "3:22",
+   "genre": "POP"
+  },
+  "x0624": {
+   "yt": "XsX3ATc3FbA",
+   "start": 17,
+   "year": 2019,
+   "title": "Boy With Luv",
+   "artist": "BTS feat. Halsey",
+   "length": "4:13",
+   "genre": "POP"
+  },
+  "x0625": {
+   "yt": "TmKh7lAwnBI",
+   "start": 0,
+   "year": 2020,
+   "title": "DÁKITI",
+   "artist": "Bad Bunny & Jhay Cortez",
+   "length": "3:34",
+   "genre": "WORLD"
+  },
+  "x0626": {
+   "yt": "nyRJVkgutDQ",
+   "start": 0,
+   "year": 2020,
+   "title": "Life Is Good",
+   "artist": "Future feat. Drake",
+   "length": "3:58",
+   "genre": "HIP-HOP"
+  },
+  "x0627": {
+   "yt": "Dwzk-XZxZ4k",
+   "start": 0,
+   "year": 2020,
+   "title": "telepatía",
+   "artist": "Kali Uchis",
+   "length": "2:40",
+   "genre": "WORLD"
+  },
+  "x0628": {
+   "yt": "IOrbP1OqNsg",
+   "start": 0,
+   "year": 2021,
+   "title": "Enemy",
+   "artist": "Imagine Dragons & JID",
+   "length": "2:53",
+   "genre": "ALTERNATIVE"
+  },
+  "x0629": {
+   "yt": "2w_nFl_87Sw",
+   "start": 0,
+   "year": 2022,
+   "title": "La Bachata",
+   "artist": "Manuel Turizo",
+   "length": "2:43",
+   "genre": "WORLD"
+  },
+  "x0630": {
+   "yt": "QpKkNIT84GY",
+   "start": 10,
+   "year": 2022,
+   "title": "Tití Me Preguntó",
+   "artist": "Bad Bunny",
+   "length": "4:04",
+   "genre": "WORLD"
+  },
+  "x0631": {
+   "yt": "Qc7_zRjH808",
+   "start": 3,
+   "year": 2023,
+   "title": "Cupid",
+   "artist": "FIFTY FIFTY",
+   "length": "3:23",
+   "genre": "POP"
+  },
+  "x0632": {
+   "yt": "xaPNR-_Cfn0",
+   "start": 26,
+   "year": 2023,
+   "title": "HOT TO GO!",
+   "artist": "Chappell Roan",
+   "length": "3:32",
+   "genre": "POP"
+  },
+  "x0633": {
+   "yt": "8AtiHCDGZ8c",
+   "start": 0,
+   "year": 2023,
+   "title": "greedy",
+   "artist": "Tate McRae",
+   "length": "2:13",
+   "genre": "POP"
   }
  }
 }

@@ -140,8 +140,8 @@ If Safari asks for the camera every time: aA menu > Website Settings > Camera > 
 
 ## Bonus songs (extras.json)
 
-`build/extras.csv` holds the 378 songs Zach approved (Dec 16, 2026), with their videos. To add more, add rows
-with an `x` number that has never been used (next: `x0521`), then run
+`build/extras.csv` holds the 491 songs Zach approved (last added Dec 19, 2026), with their videos. To add more, add rows
+with an `x` number that has never been used (next: `x0634`), then run
 `python build/build_extras.py --no-search` and `python build/check_deck.py`.
 Rows marked `check` in `confidence` stay out of the game.
 
@@ -461,3 +461,19 @@ scans printed cards, and phone-camera QR links still open their exact songs in F
 Years follow the album when a song came out there first: Rock the Boat 1973, Patience 1988, Only Wanna Be with You
 1994, Old Town Road 2018 (solo version), Because I Got High 2000. Rock Lobster is 1979, the recording that plays.
 All 378 videos started in the embedded player; nobody has checked them by ear here.
+
+### Song types, and 113 more Buckhouse songs (Dec 19, 2026, cache `songdeck-v38`)
+
+- **Song types** in setup (group and solo) and free play: All songs, Leave some out, or Only these. The types are
+  Christmas, Movie & TV, Other languages and 14 genres. Any mix can be picked; a song that fits one picked type counts.
+  It works together with Years and Classic / Buckhouse. Saved as `game.mix`; free play keeps its own in `tr_mix`.
+- Printed `?s=` links ignore it, so a card always opens. In a real-cards game, scanning a card of another type asks first.
+- The types live in `tags.json`, built from `build/tags.csv` by `python build/make_tags.py`. Edit the CSV to move a song.
+  New Buckhouse songs need a row there too; `check_deck.py` warns if one is missing. Genres and types are judgment calls.
+  "Movie & TV" = made for, or made famous by, a movie, show or musical. "Other languages" = a big part isn't in English.
+- The genre shown after a flip now comes from tags.json (no more OLDIES or WORLD). `songs.json` is unchanged.
+- "Songs" and "Song types" moved out of Customise rules, so they're always visible in setup.
+- Added x0521 to x0633 from "Track Record - Song Additions v2.xlsx" (all rows left in it except "In set"). 33 use the
+  plain audio upload instead of the sheet's video, where the video ran longer or the link was Apple Music. Start times
+  for videos with an intro come from [SponsorBlock](https://sponsor.ajay.app/) (CC BY-NC-SA 4.0).
+  All 113 started in the embedded player; nobody has checked them by ear here.

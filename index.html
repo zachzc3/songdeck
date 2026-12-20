@@ -245,6 +245,13 @@
   .decades button{padding:8px 2px;border-radius:12px;font-size:14px;line-height:1.1;color:var(--muted)}
   .decades button small{display:block;font-size:10px;font-weight:600;opacity:.8}
   .decades button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  /* ---- Song types (setup and free play) */
+  .types{display:flex;flex-wrap:wrap;gap:6px}
+  .types button{min-height:44px;width:auto;padding:8px 12px;border-radius:999px;font-size:14px;color:var(--muted)}
+  .types button small{font-size:11px;font-weight:600;opacity:.8;margin-left:5px}
+  .types button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  .types.out button.active{background:transparent;border-color:#d9534f;color:var(--ink)}
+  .types.out button.active span{text-decoration:line-through;text-decoration-color:#d9534f;text-decoration-thickness:2px}
   .daterow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .daterow > div{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
   .daterow .mypick{display:grid;grid-template-columns:1fr 1.15fr;gap:6px}
@@ -463,7 +470,7 @@
   var mode = OWN_KEY_MODES[Store.getRaw(MODE_KEY, "")] ? Store.getRaw(MODE_KEY, "") : Store.mode();
   if(mode === "buckhouse" && !BUCKHOUSE) mode = "classic";
 
-  var DATA = null, EXTRAS = {}, DATES = {}, NO_MONTH = {}, PLAY_MONTH = {}, CHARTS = {};
+  var DATA = null, EXTRAS = {}, DATES = {}, NO_MONTH = {}, PLAY_MONTH = {}, CHARTS = {}, TAGS = {};
   var player = null, apiReady = false, wantPlay = false;
   var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
   var note = "", deadIds = {}, watchdog = null;
@@ -717,16 +724,43 @@
     for(var i=0;i<ranges.length;i++) if(d >= ranges[i].from && d <= ranges[i].to) return true;
     return false;
   }
+  // ---- Song types: play everything, leave some types out, or play only some types (tags.json, built from build/tags.csv).
+  // A mix is { kind:"all"|"out"|"only", out:[types], only:[types] }. A type is a kind below or a genre.
+  var KINDS = [["xmas", "Christmas"], ["movie", "Movie & TV"], ["lang", "Other languages"]];
+  var GENRES = ["Pop", "Rock", "Alternative", "Hip-Hop", "R&B & Soul", "Country", "Dance & Electronic", "Disco & Funk", "Rock & Roll", "Jazz & Standards", "Metal", "Latin", "Reggae & Caribbean", "Folk"];
+  function newMix(m){ m = m || {}; return { kind: m.kind || "all", out: (m.out || []).slice(), only: (m.only || []).slice() }; }
+  var freeMix = newMix(Store.getJSON("tr_mix", null));   // free play's own choice
+  var mixOff = false;        // true while counting how many songs each type has
+  function activeMix(){ return inGame() ? game.mix : view === "setup" && draft ? draft.mix : view === "free" ? freeMix : null; }
+  function mixList(m){ return (m && m.kind !== "all" && m[m.kind]) || []; }
+  function hasType(id, type){ var t = TAGS[id]; return !!t && (t.g === type || (t.k || []).indexOf(type) !== -1); }
+  function mixOk(id){
+    var m = activeMix(), list = mixOff || !Object.keys(TAGS).length ? [] : mixList(m);
+    if(!list.length) return true;
+    var hit = list.some(function(type){ return hasType(id, type); });
+    return m.kind === "only" ? hit : !hit;
+  }
+  function typeName(type){ for(var i=0;i<KINDS.length;i++) if(KINDS[i][0] === type) return KINDS[i][1]; return type; }
+  function mixLabel(m){
+    var list = mixList(m); if(!list.length) return "";
+    if(list.length > 2) return m.kind === "only" ? "Only " + list.length + " song types" : list.length + " song types left out";
+    return (m.kind === "only" ? "Only " : "No ") + list.map(typeName).join(m.kind === "only" ? " + " : " or ");
+  }
+  function genreOf(s){ var t = TAGS[s.id]; return t ? (t.g === "Holiday" ? "Christmas" : t.g) : s.genre; }
+  // the years and song types a game is limited to, for the line at the top ("" when there's no limit)
+  function limitsText(g, short){
+    return (g.years && g.years.kind !== "all" ? " · " + esc(short ? yearsShort(g.years) : g.years.label) : "") + (mixLabel(g.mix) ? " · " + esc(mixLabel(g.mix)) : "");
+  }
   function gameRanges(){ return inGame() && game.years ? game.years.ranges : null; }
   function cardsIn(ranges){
     if(!DATA || !DATA.songs) return [];
-    return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges) && draftCanUse(id); });
+    return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges) && draftCanUse(id) && mixOk(id); });
   }
   // the Buckhouse songs in these years. They only have a year, so the whole year has to be inside the range.
   function extrasIn(ranges){
     if(!moreSongs()) return [];
     return Object.keys(EXTRAS).filter(function(id){
-      var s = EXTRAS[id]; if(DATA.songs[id] || !s.yt || !s.year || deadIds[id]) return false;
+      var s = EXTRAS[id]; if(DATA.songs[id] || !s.yt || !s.year || deadIds[id] || !mixOk(id)) return false;
       return !ranges || !ranges.length || ranges.some(function(r){ return s.year + "-01-01" >= r.from && s.year + "-12-31" <= r.to; });
     });
   }
@@ -795,7 +829,7 @@
   function rightGap(row, n){ for(var i=0;i<=row.length;i++) if(gapFits(row, i, n)) return i; return row.length; }
   function streamsPool(){
     var used = (game && game.used) || [];
-    return Object.keys((DATA && DATA.songs) || {}).filter(function(id){ return rowVal(id) && used.indexOf(id) === -1 && !deadIds[id] && inRanges(id, game && game.years ? game.years.ranges : null); })
+    return Object.keys((DATA && DATA.songs) || {}).filter(function(id){ return rowVal(id) && used.indexOf(id) === -1 && !deadIds[id] && inRanges(id, game && game.years ? game.years.ranges : null) && mixOk(id); })
       .concat(extrasIn(gameRanges()).filter(function(id){ return used.indexOf(id) === -1; }));
   }
   // solo is dealt a starter; in group games everyone draws their own first card (see isDraw)
@@ -961,15 +995,16 @@
     var extras = !BUCKHOUSE ? Promise.resolve() : fetchJSON("./extras.json").then(function(j){ EXTRAS = (j && j.songs) || {}; Object.keys(EXTRAS).forEach(function(id){ if(EXTRAS[id].check) delete EXTRAS[id]; }); }).catch(function(){ EXTRAS = {}; });
     var dates = fetchJSON("./dates.json").then(function(j){ DATES = (j && j.dates) || {}; NO_MONTH = (j && j.noMonth) || {}; PLAY_MONTH = (j && j.playMonth) || {}; }).catch(function(){ DATES = {}; });
     var charts = fetchJSON("./charts.json").then(function(j){ CHARTS = (j && j.charts) || {}; }).catch(function(){ CHARTS = {}; });
-    return Promise.all([deck, extras, dates, charts]).then(function(){
+    var tags = fetchJSON("./tags.json").then(function(j){ TAGS = j || {}; }).catch(function(){ TAGS = {}; });
+    return Promise.all([deck, extras, dates, charts, tags]).then(function(){
       updateStatus();
       Store.emit("ready", { cards: Object.keys(DATA.songs || {}).length, extras: Object.keys(EXTRAS).length });
     }).catch(function(){ document.getElementById("status").textContent = "offline — data not cached yet"; });
   }
   function updateStatus(){
     if(!DATA) return;
-    var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).length;
-    document.getElementById("status").textContent = (inGame() ? gameName() : mode === "buckhouse" ? "Buckhouse" : OWN_KEY_MODES[mode] ? modeName(mode) : "Classic") + " · " + c + " cards" + (x ? " + " + x + " more songs" : "");
+    var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).length, lim = mixLabel(activeMix());
+    document.getElementById("status").textContent = (inGame() ? gameName() : mode === "buckhouse" ? "Buckhouse" : OWN_KEY_MODES[mode] ? modeName(mode) : "Classic") + " · " + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " more songs" : ""));
   }
   function songById(id){
     if(DATA && DATA.songs && DATA.songs[id]) return DATA.songs[id];
@@ -1039,7 +1074,7 @@
         var keep = (game.used || []).slice(-1);
         game.players.forEach(function(p){ keep = keep.concat(rowOf(p)); });
         game.used = keep; ids = streamsPool();
-        if(!ids.length){ alert("Every song in these years is already on someone's timeline or row. End the game from the menu, or pick more years."); return; }
+        if(!ids.length){ alert("Every song this game can use is already on someone's timeline or row. End the game from the menu, then start one with more years or song types."); return; }
         saveGame();
       }
     }
@@ -1054,7 +1089,7 @@
         if(fresh.length) ids = fresh;
       }
     }
-    if(!ids.length){ alert("No playable songs remain in those years. Try a wider range."); return; }
+    if(!ids.length){ alert("No playable songs left. Try more years or song types."); return; }
     var pick = chooseSong(ids);
     if(DATA.songs[pick]) setSong(pick);
     else showSong(pick);   // a Buckhouse song: no card, so nothing to check
@@ -1084,6 +1119,7 @@
       var ok = inRanges(cardId, rg);
       if(!ok && !confirm("That card is outside this game's years (" + game.years.label + "). Play it anyway?")) return;
     }
+    if(inGame() && !mixOk(cardId) && !confirm("That card isn't one of this game's song types (" + mixLabel(game.mix) + "). Play it anyway?")) return;
     showSong(cardId);
   }
   function showSong(id){
@@ -1126,10 +1162,10 @@
       draft = { mode: game.mode, pick: game.pick || "card", bonus: game.bonus || "chips", by: game.by || "year", clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
                 limit: offLimit() || LIMIT_DEFAULT, score: offGame() && !game.solo ? "years" : "points",
                 round: game.solo ? { kind: game.solo.kind || "songs", n: +(game.solo.of || SOLO_OF) } : null,
-                years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] },
+                years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] }, mix: newMix(game.mix),
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: OWN_KEY_MODES[mode] ? mode : "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, players: [] };   // everyone starts at 1 min
+      draft = { mode: OWN_KEY_MODES[mode] ? mode : "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, mix: newMix(), players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -1141,11 +1177,15 @@
     readDraftNames();
     var yrs = freezeYears(draft.years);
     if(draft.years.kind === "decades" && !yrs.ranges.length){ alert("Pick at least one decade, or choose All years."); return; }
+    var mix = newMix(draft.mix), ml;
+    if(mix.kind === "only" && !mix.only.length){ alert("Pick at least one song type, or choose All songs."); return; }
+    if(!mixList(mix).length) mix.kind = "all";
+    ml = mixLabel(mix);
     var nIn = songsIn(yrs.ranges).length;
-    if(!nIn){ alert("No songs fall in those dates. Widen the range."); return; }
-    if(nIn < 15 && !confirm("Only " + nIn + " songs fall in " + yrs.label + ". Play anyway?")) return;
+    if(!nIn){ alert("No songs fit those choices. Pick more years or song types."); return; }
+    if(nIn < 15 && !confirm("Only " + songsText(nIn) + " to play with (" + yrs.label + (ml ? ", " + ml : "") + "). Play anyway?")) return;
     var rnd = draft.round || { kind: "songs", n: SOLO_OF };
-    if(draft.solo && rnd.kind !== "limit" && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " fit those years, too few for this round. Pick a shorter round or more years."); return; }
+    if(draft.solo && rnd.kind !== "limit" && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " to play with, too few for this round. Pick a shorter round, or more years or song types."); return; }
     if(game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")) return;
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
@@ -1153,7 +1193,7 @@
       return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
                clip: p.clip, points: 0, chips: 0, turns: 0 };
     });
-    game = { started: Date.now(), mode: draft.mode, pick: draft.pick || "card", bonus: draft.bonus === "half" ? "half" : "chips", by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs,
+    game = { started: Date.now(), mode: draft.mode, pick: draft.pick || "card", bonus: draft.bonus === "half" ? "half" : "chips", by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs, mix: mix,
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(draft.mode === "timeline" && !draft.solo) game.rules = draft.rules || {};
     if(draft.mode === "closest" && (draft.solo ? rnd.kind === "limit" : draft.score === "years")){
@@ -1512,7 +1552,7 @@
       p.push('<div class="big">' + (song.year || "—") + '</div>');
       p.push('<div class="answer">' + esc(song.title) + '</div>');
       p.push('<div class="sub">' + esc(song.artist) + '</div>');
-      p.push('<div class="sub">' + [song.length, song.genre, song.bonus ? "" : song.id].filter(Boolean).map(esc).join(" · ") + '</div>');
+      p.push('<div class="sub">' + [song.length, genreOf(song), song.bonus ? "" : song.id].filter(Boolean).map(esc).join(" · ") + '</div>');
       if(song.streams) p.push('<div class="sub">&#127925; ' + fmtNum(song.streams) + ' Spotify streams</div>');
       if(song.bonus) p.push(moreLine());
     }
@@ -1560,7 +1600,7 @@
     var h = [], live = game && !game.over;
     if(live){
       h.push('<div class="fld"><label>Game in progress</label>' +
-        '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + gameName() + (game.years && game.years.kind !== "all" ? ' · ' + esc(game.years.label) : '') +
+        '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game) +
           (isSolo() ? ' · ' + (soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + game.round + goalText()) + '</div>' +
         (isSolo() ? [] : game.players).map(function(p){
           return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
@@ -1623,6 +1663,7 @@
                                   d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
                                   "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.") + '</div></div>');
     if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Classic · real cards" }], d.mode) + '</div>');
+    h.push(pickField(d), mixField(d.mix));
     var flagship = tileOf(d.mode) === "timeline";
     if(flagship){
       var preset = d.target === 5 && d.clip === "30" && d.by === "year" ? "quick" :
@@ -1640,7 +1681,6 @@
     if(d.mode === "closest") h.push('<div class="fld"><label>How to win</label>' + seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points") +
       (yo ? '</div><div class="fld"><label>You\'re out past</label>' + limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you\'re out. Last one in wins.</div>' : '') + '</div>');
     h.push(byField(d));
-    h.push(pickField(d));
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
@@ -1692,6 +1732,20 @@
       '<div class="sub">' + (d.pick === "more" ? "The card songs plus " + n + " more that don't have a card."
                                                : "Only the songs that have a card.") + '</div></div>';
   }
+  function mixField(m){
+    if(!Object.keys(TAGS).length) return "";
+    var ranges = view === "setup" ? freezeYears(draft.years).ranges : null, n = songsIn(ranges).length;
+    var h = '<div class="fld"><label>Song types</label>' + seg("mix", [{ v:"all", t:"All songs" }, { v:"out", t:"Leave some out" }, { v:"only", t:"Only these" }], m.kind);
+    if(m.kind !== "all"){
+      mixOff = true; var ids = songsIn(ranges); mixOff = false;
+      h += '<div class="types ' + m.kind + '">' + KINDS.map(function(k){ return k[0]; }).concat(GENRES).map(function(type){
+        var on = m[m.kind].indexOf(type) !== -1, c = ids.filter(function(id){ return hasType(id, type); }).length;
+        return !c && !on ? "" : '<button data-type="' + esc(type) + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '"><span>' + esc(typeName(type)) + '</span><small>' + c + '</small></button>';
+      }).join("") + '</div><div class="ycount' + (n < 15 ? " warn" : "") + '">' +
+        (!m[m.kind].length ? (m.kind === "only" ? "Tap the types to play" : "Tap the types to leave out") : '<b>' + n + '</b> song' + (n === 1 ? "" : "s") + ' to play with · ' + esc(mixLabel(m))) + '</div>';
+    }
+    return h + '</div>';
+  }
   function byField(d){
     if(HILO[d.mode]) return '<div class="fld"><label>Rank songs by</label>' + seg("hilo", [{ v:"streams", t:"Spotify streams" }, { v:"billboard", t:"Billboard peak" }], d.mode) + '</div>';
     if(d.mode !== "timeline") return "";
@@ -1720,7 +1774,7 @@
       }).join("") + '</div>' +
            '<div class="sub">' + esc(half && d.mode === "timeline" ? SOLO_DESC.timeline.replace("You start with one song. ", "Your warm-up card starts your row. ") : SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
     h.push(byField(d));
-    h.push(pickField(d));
+    h.push(pickField(d), mixField(d.mix));
     h.push('<div class="fld"><label>Round</label>' + seg("rkind", (d.mode === "closest" ? [{ v:"limit", t:"Years off limit" }] : []).concat([{ v:"songs", t:"Set number of songs" }, { v:"race", t:"Race to a score" }]), r.kind) +
       (lim ? limitSeg(r.n) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. See how many songs you can last before you go past ' + yearsText(+r.n) + ' off.</div></div>' :
       seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: n + (r.kind === "race" ? (half ? " points" : " right") : " songs") }; })
@@ -1766,7 +1820,10 @@
       '</select><select data-yd="' + end + '" data-part="y" aria-label="' + label + ' year">' + ys.join("") + '</select></span></div>';
   }
   function yearsCountHtml(y){
-    if(y.kind === "all") return '<div class="ycount" id="ycount"><b>' + songsIn(null).length + '</b> songs, ' + (moreSongs() ? DATE_MIN.slice(0,4) : 1939) + ' to 2026</div>';
+    if(y.kind === "all") {
+      var all = songsIn(null), ys = all.map(yearOf);
+      return '<div class="ycount" id="ycount"><b>' + all.length + '</b> songs' + (all.length ? ', ' + Math.min.apply(null, ys) + ' to ' + Math.max.apply(null, ys) : '') + '</div>';
+    }
     var f = freezeYears(y), n = f.ranges && f.ranges.length ? songsIn(f.ranges).length : 0;
     if(y.kind === "decades" && !f.ranges.length) return '<div class="ycount" id="ycount">Tap one or more decades</div>';
     return '<div class="ycount' + (n < 15 ? " warn" : "") + '" id="ycount"><b>' + n + '</b> songs · ' + esc(f.label) +
@@ -1799,7 +1856,7 @@
   function renderGameScreen(){
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
-      '<div class="pill">' + (isSolo() ? 'Solo · ' : '') + gameName() + (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') +
+      '<div class="pill">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game, true) +
         (isSolo() ? ' · ' + soloSoFar() : ' · Round ' + game.round + goalText()) + '</div>' +
       '<button class="newgame" data-a="menu">Menu</button>';
     var fin = song ? "" : finishNote();
@@ -2350,7 +2407,8 @@
       stage.innerHTML = '<div class="answer">Free play</div><div class="sub">Pick a random song or open a printed QR code with your phone’s camera.</div>';
       btns.innerHTML =
         '<button class="primary" data-a="random">Random Card (no cards needed)</button>' +
-        '<button class="linkbtn" data-a="setup">' + (game && !game.over ? "Back to the game" : "Set up a game with players and scores") + '</button>';
+        '<button class="linkbtn" data-a="setup">' + (game && !game.over ? "Back to the game" : "Set up a game with players and scores") + '</button>' +
+        (Object.keys(TAGS).length ? '<details' + (freeMix.kind !== "all" ? " open" : "") + '><summary>Choose song types</summary>' + mixField(freeMix) + '</details>' : "");
       return;
     }
     stage.innerHTML = songStageParts();
@@ -2455,6 +2513,17 @@
       else Store.setRaw("tr_shuffle",shuffle.dataset.v);
       shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); });
       return;
+    }
+    var mx = t.closest('button[data-set="mix"],button[data-type]');
+    if(mx && (view === "setup" || view === "free")){
+      readDraftNames();
+      var m = view === "setup" ? draft.mix : freeMix;
+      if(mx.dataset.type){
+        var types = m[m.kind], ti = types.indexOf(mx.dataset.type);
+        if(ti === -1) types.push(mx.dataset.type); else types.splice(ti, 1);
+      } else m.kind = mx.dataset.v;
+      if(view === "free"){ Store.setJSON("tr_mix", freeMix); updateStatus(); }
+      render(); return;
     }
     var sb = t.closest("button[data-set]");
     if(sb && view === "setup"){
@@ -2649,8 +2718,7 @@
     if(t.dataset && t.dataset.yd && draft && view === "setup"){
       var yd = t.dataset.yd, part = function(x){ return document.querySelector('select[data-yd="' + yd + '"][data-part="' + x + '"]').value; };
       draft.years[yd] = part("y") + "-" + ("0" + part("m")).slice(-2) + (yd === "from" ? "-01" : "-31");
-      var c = document.getElementById("ycount");
-      if(c) c.outerHTML = yearsCountHtml(draft.years);
+      readDraftNames(); render();   // the song type counts follow the years too
     }
   });
 

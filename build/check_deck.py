@@ -136,6 +136,18 @@ def main():
             errors.append(f"extra {xid} duplicates extra {seen[key]}: {s.get('title')} / {s.get('artist')}")
         seen[key] = xid
 
+    # ---- tags.json (song types). A song without a tag still plays, so that only warns
+    try:
+        tags = load("tags.json")
+    except FileNotFoundError:
+        tags = {}
+        warnings.append("tags.json not found (the Song types choice will be hidden)")
+    untagged = sorted((set(songs) | set(ex)) - set(tags))
+    if tags and untagged:
+        warnings.append(f"{len(untagged)} songs have no row in build/tags.csv: " + ", ".join(untagged[:10]))
+    for i in sorted(set(tags) - set(songs) - set(ex)):
+        errors.append(f"tags.json has {i}, which isn't a song")
+
     for w in warnings:
         print("warning:", w)
     for e in errors:
