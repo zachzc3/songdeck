@@ -481,3 +481,11 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
 ### Songs discovered (Dec 19, 2026, cache `songdeck-v39`)
 - The home screen counter covers Buckhouse songs as well as cards. They also count for the Fresh songs, Artist variety
   and Balanced decades shuffles now. Buckhouse songs heard before this weren't saved, so they start uncounted.
+
+### "Something's wrong" button (Dec 20, 2026, cache `songdeck-v40`)
+
+- After a flip, in every mode, a small link under the answer opens a sheet: pick what's wrong and/or type a note.
+- Saved on that phone only, in `tr_reports` (song id → reasons, note, time, video at the time). Nothing is sent by itself.
+- The home screen shows "Song problems" once there's at least one, with Copy, Share, Change and Clear.
+  Each copied line has the song id, title, artist, year, problem and video, so it can be fixed from the list.
+- Fixing a card song still follows THE RULE above: its video or an approved year can change, never the song. "Take it out" is for Buckhouse songs.

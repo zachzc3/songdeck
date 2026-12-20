@@ -245,6 +245,13 @@
   .decades button{padding:8px 2px;border-radius:12px;font-size:14px;line-height:1.1;color:var(--muted)}
   .decades button small{display:block;font-size:10px;font-weight:600;opacity:.8}
   .decades button.active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  /* ---- Something's wrong (song problems) */
+  .stage .problem{display:block;width:auto;margin:4px auto 0;font-size:13px}
+  .problems .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .problems .prow span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .problems .prow small{display:block;color:var(--muted)}
+  .problems .prow button{width:auto;min-height:44px;padding:8px 14px;flex:none}
+  .sheet .pnote{width:100%;min-height:44px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
   /* ---- Song types (setup and free play) */
   .types{display:flex;flex-wrap:wrap;gap:6px}
   .types button{min-height:44px;width:auto;padding:8px 12px;border-radius:999px;font-size:14px;color:var(--muted)}
@@ -1517,7 +1524,76 @@
     }
   }
   document.addEventListener("visibilitychange",updateWake);
+  // ---- Something's wrong: after a flip, note what's off with a song. Kept on this phone (tr_reports) until you clear it;
+  // the list is on the home screen, to send to whoever looks after the deck.
+  var PROBLEMS = [["intro", "Long intro or talking"], ["version", "Wrong version"], ["year", "Wrong year"], ["name", "Wrong title or artist"], ["sound", "Bad sound or video"], ["type", "Wrong song type"], ["drop", "Take it out"]];
+  var reports = Store.getJSON("tr_reports", {}) || {};
+  function problemIds(){ return Object.keys(reports).filter(songById).sort(function(a, b){ return reports[b].at - reports[a].at; }); }
+  function problemText(id){
+    var r = reports[id];
+    return PROBLEMS.filter(function(x){ return r.why.indexOf(x[0]) !== -1; }).map(function(x){ return x[1]; }).concat(r.note || []).join(", ");
+  }
+  function problemButton(){
+    var had = reports[song.id];
+    return '<button class="linkbtn problem" data-a="problem" data-id="' + esc(song.id) + '">' + (had ? "&#10003; Problem saved · Change" : "Something’s wrong") + '</button>';
+  }
+  function problemsHome(){
+    var ids = problemIds(); if(!ids.length) return "";
+    return '<details class="problems"><summary>Song problems · ' + ids.length + '</summary>' + ids.map(function(id){
+      var s = songById(id);
+      return '<div class="prow"><span><b>' + esc(s.title) + '</b> · ' + esc(s.artist) + '<small>' + esc(problemText(id)) + '</small></span><button data-a="problem" data-id="' + esc(id) + '">Change</button></div>';
+    }).join("") + '<div class="btns"><button class="primary" data-a="copyproblems">Copy the list</button>' +
+      (navigator.share ? '<button data-a="shareproblems">Share the list</button>' : "") +
+      '<button class="linkbtn" data-a="clearproblems">Clear the list</button></div></details>';
+  }
+  async function sendProblems(share){
+    var text = "Track Record song problems\n" + problemIds().map(function(id){
+      var s = songById(id);
+      return id + " · " + s.title + " · " + s.artist + " · " + s.year + " · " + problemText(id) + " · https://youtu.be/" + reports[id].yt;
+    }).join("\n");
+    try{
+      if(share) await navigator.share({ text: text });
+      else { await navigator.clipboard.writeText(text); alert("List copied. Paste it into a message."); }
+    }catch(e){ if(e.name !== "AbortError") prompt("Copy the list", text); }
+  }
+  function openProblem(id){
+    var s = songById(id); if(!s) return;
+    var old = reports[id], why = old ? old.why.slice() : [], sheet = document.getElementById("sheet");
+    sheet.innerHTML = '<div class="sheet"><div class="inner" role="dialog" aria-label="What’s wrong with this song?">' +
+      '<div class="answer">What’s wrong?</div><div class="sub">' + esc(s.title) + ' · ' + esc(s.artist) + '</div>' +
+      '<div class="types">' + PROBLEMS.filter(function(x){ return x[0] !== "drop" || !DATA.songs[id]; }).map(function(x){   // a printed card can't be taken out
+        var on = why.indexOf(x[0]) !== -1;
+        return '<button data-why="' + x[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '">' + x[1] + '</button>';
+      }).join("") + '</div>' +
+      '<input class="pnote" maxlength="200" aria-label="Note (optional)" placeholder="Note (optional), like: starts at 0:20" value="' + esc(old ? old.note : "") + '">' +
+      '<button class="primary" data-p="save">Save</button>' + (old ? '<button data-p="remove">Remove from the list</button>' : "") +
+      '<button class="linkbtn" data-p="cancel">Cancel</button></div></div>';
+    sheet.onclick = function(e){
+      var w = e.target.closest("[data-why]"), b = e.target.closest("[data-p]");
+      if(w){
+        var i = why.indexOf(w.dataset.why);
+        if(i === -1) why.push(w.dataset.why); else why.splice(i, 1);
+        w.classList.toggle("active", i === -1); w.setAttribute("aria-pressed", i === -1);
+        return;
+      }
+      if(!b) return;   // a tap outside doesn't lose what's typed
+      if(b.dataset.p === "save"){
+        var text = sheet.querySelector(".pnote").value.trim();
+        if(!why.length && !text){ alert("Pick what’s wrong, or type a note."); return; }
+        reports[id] = { why: why, note: text, at: Date.now(), yt: s.yt };
+      }
+      if(b.dataset.p === "remove") delete reports[id];
+      if(b.dataset.p !== "cancel") Store.setJSON("tr_reports", reports);
+      closeSheet(); sheet.onclick = null;
+      var open = view === "home"; render();
+      if(open && document.querySelector(".problems")) document.querySelector(".problems").open = true;
+    };
+  }
   function render(){
+    renderView();
+    if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", problemButton());
+  }
+  function renderView(){
     updateWake();
     document.body.dataset.screen = view;
     updateVideoBox();
@@ -1621,7 +1697,7 @@
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Balanced favours decades heard less in the last 20 picks. Fresh avoids the last 100 picks. Artist variety avoids consecutive repeats when possible.</p>' +
-      '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>');
+      '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>' + problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
@@ -2675,6 +2751,12 @@
         revealCard(); break;
       case "wager": game.wager = !game.wager; saveGame(); render(); break;
       case "share": shareRecap(); break;
+      case "problem": openProblem(b.dataset.id); break;
+      case "copyproblems": sendProblems(false); break;
+      case "shareproblems": sendProblems(true); break;
+      case "clearproblems":
+        if(confirm("Clear all the song problems? Send the list first if you still need it.")){ reports = {}; Store.setJSON("tr_reports", reports); render(); }
+        break;
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;
       case "gohome": goHome(); break;
