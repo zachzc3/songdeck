@@ -477,3 +477,7 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
   plain audio upload instead of the sheet's video, where the video ran longer or the link was Apple Music. Start times
   for videos with an intro come from [SponsorBlock](https://sponsor.ajay.app/) (CC BY-NC-SA 4.0).
   All 113 started in the embedded player; nobody has checked them by ear here.
+
+### Songs discovered (Dec 19, 2026, cache `songdeck-v39`)
+- The home screen counter covers Buckhouse songs as well as cards. They also count for the Fresh songs, Artist variety
+  and Balanced decades shuffles now. Buckhouse songs heard before this weren't saved, so they start uncounted.

@@ -1029,7 +1029,7 @@
   var historyIds = Store.getJSON("tr_recent",[]) || [];
   var collection = Store.getJSON("tr_collection",{}) || {};
   function discover(id){
-    if(!DATA.songs[id]) return;
+    if(!songById(id)) return;
     if(!collection[id]){
       collection[id] = true;
       Store.setJSON("tr_collection",collection);
@@ -1618,7 +1618,7 @@
         return '<button class="modecard" data-newmode="' + m.key + '">' + modeIcon(m.key) +
           '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
       }).join("") + '</div>');
-    h.push('<details><summary>Preferences · ' + Object.keys(collection).length + ' of ' + Object.keys(DATA.songs).length + ' cards discovered</summary>' +
+    h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Balanced favours decades heard less in the last 20 picks. Fresh avoids the last 100 picks. Artist variety avoids consecutive repeats when possible.</p>' +
       '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>');
