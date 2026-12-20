@@ -234,6 +234,16 @@
   .minibar.soloitem{justify-content:flex-start;text-align:left;gap:6px;font-weight:600}
   .minibar.soloitem.ok{color:#2f8a43}
   .minibar.soloitem.bad{color:#b03a3a}
+  button.soloitem{width:100%;min-height:44px;padding:5px 2px;background:none;border:0;border-radius:10px;font-size:inherit;color:inherit}
+  button.soloitem > span{flex:1;min-width:0}
+  button.soloitem small{display:block;font-size:.82rem;color:var(--muted);font-weight:600}
+  button.soloitem:after{content:"\25B6";font-size:.7rem;color:var(--muted);flex:none}
+  .recap button.track{display:block;width:100%;min-height:44px;padding:10px 4px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink);font-size:.94rem;font-weight:400;text-align:left}
+  .hearit{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+  .hearit iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .squares{font-size:1.1rem;letter-spacing:.04em;line-height:1.3;margin-top:6px;padding:6px 10px;border-radius:12px;background:#fffaf0}
+  html:not([data-theme=light]) .minibar.soloitem.ok{color:#63c777}
+  html:not([data-theme=light]) .minibar.soloitem.bad{color:#f08a86}
   .stream-big{font-size:clamp(2.4rem,13vw,3.6rem);font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
   .stream-full{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
   .stickybar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -400,7 +410,7 @@
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
-/* Track Record — games: Track Record (on the phone or with the real cards), Higher or Lower, Closest year, Human Shazam; Classic / Buckhouse is a rule in all of them; years picker; solo rounds (set songs or race to a score; incl. solo Track Record)
+/* Track Record — games: Track Record (on the phone or with the real cards), Higher or Lower, Closest year, Human Shazam; Classic / Buckhouse is a rule in all of them; years picker; Daily 10; solo rounds (set songs or race to a score; incl. solo Track Record)
  *  - Game: setup (players, names, colors, icons, clip length per player,
  *    Classic or Buckhouse, points to win), then turn by turn: whose turn,
  *    scan, play, flip, score. Saved on the phone (sd_game) so a reload resumes.
@@ -448,7 +458,7 @@
   function canMore(m, by){ return BUCKHOUSE && !HILO[m] && m !== "classic" && !(m === "timeline" && by === "month"); }
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
-  function gameName(){ return modeName(game.mode) + (moreOn(game) ? " · Buckhouse" : ""); }
+  function gameName(){ return isDaily() ? "Daily 10" : modeName(game.mode) + (moreOn(game) ? " · Buckhouse" : ""); }
   // Streams, Closest year, Human Shazam and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
@@ -675,6 +685,91 @@
     var parts = keys.map(function(k){ var v = soloBest(k); return v == null ? null : v + "/" + SOLO_OF + (m === "closest" ? " (" + tolText(k.split(":")[1]) + ")" : ""); }).filter(Boolean);
     return parts.length ? "Best: " + parts.join(", ") : "";
   }
+  // ---- Daily 10: the same starter and 10 songs for everyone, in the same order, one try a day (by the phone's date).
+  // Picked by date from the printed deck only: those cards are locked, so every phone gets the same list whatever else is added.
+  // A fixed shuffle is dealt out 14 at a time (starter, 10 songs, 3 spares for videos that won't play), so nothing repeats for 68 days.
+  // It has its own save, so it never touches a game in progress. Results by date are in tr_daily.
+  var DAILY_GAME_KEY = "tr_daily_game", DAILY_KEY = "tr_daily", DAILY_OPEN = "tr_daily_open", DAILY_FIRST = Date.UTC(2026, 11, 20), DAILY_TAKE = 14;
+  var dailyAway = null;      // the other game and mode, put back when you leave the Daily 10
+  function isDaily(){ return !!(game && game.daily); }
+  function dayText(n){ var d = new Date(DAILY_FIRST + (n - 1) * 864e5); return MON[d.getUTCMonth()] + " " + d.getUTCDate(); }
+  function dailyNo(){ var d = new Date(); return Math.max(1, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAILY_FIRST) / 864e5) + 1); }
+  function dailySongs(no){
+    var ids = Object.keys(DATA.songs).sort(), days = Math.floor(ids.length / DAILY_TAKE);
+    var seed = 7919 + Math.floor((no - 1) / days), at = ((no - 1) % days) * DAILY_TAKE;
+    function rnd(){
+      seed = (seed + 0x6D2B79F5) | 0;
+      var x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    }
+    for(var i = ids.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), k = ids[i]; ids[i] = ids[j]; ids[j] = k; }
+    return ids.slice(at, at + DAILY_TAKE);
+  }
+  function dailySaved(){ var g = Store.getJSON(DAILY_GAME_KEY, null); return g && g.daily ? g : null; }
+  function dailyResults(){ return Store.getJSON(DAILY_KEY, {}) || {}; }
+  function dailyRun(no){   // days in a row up to this one; today doesn't break it until it's over
+    var all = dailyResults(), n = 0;
+    if(!all[no]) no -= 1;
+    while(all[no]){ n += 1; no -= 1; }
+    return n;
+  }
+  function enterDaily(g){
+    if(!isDaily()) dailyAway = { game: game, mode: mode };
+    game = g; Store.setRaw(DAILY_OPEN, "1"); deadIds = {};
+  }
+  function leaveDaily(){
+    Store.setRaw(DAILY_OPEN, "");
+    if(!isDaily()) return;
+    game = dailyAway ? dailyAway.game : null; mode = dailyAway ? dailyAway.mode : mode; dailyAway = null;
+  }
+  function openDaily(){
+    var no = dailyNo(), g = dailySaved();
+    stopTimers(); song = null; judge = null;
+    if(g && g.daily.no === no){
+      enterDaily(g);
+      if(!g.over) return resumeGame();
+      view = "game"; note = ""; updateStatus(); render(); window.scrollTo(0, 0); return;
+    }
+    if(dailyResults()[no]){ alert("You've played today's Daily 10. A new one starts tomorrow."); return; }
+    var list = dailySongs(no), id = "p" + Date.now().toString(36) + "d", rows = {};
+    rows[id] = [list[0]];
+    enterDaily({ started: Date.now(), mode: "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 999, snip: "5", years: freezeYears({ kind:"all" }), mix: newMix(),
+      players: [{ id: id, name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: [list[0]], rows: rows,
+      solo: { of: 10, kind: "songs", tol: 0 }, daily: { no: no, songs: list.slice(1, 11), spares: list.slice(11) } });
+    Store.setJSON(pendingKey(), null); saveGame(); resumeGame(); window.scrollTo(0, 0);
+    Store.emit("game:start", { game: game });
+  }
+  function dailySong(){
+    var d = game.daily, i = game.players[0].turns;
+    if(song){
+      if(!deadIds[song.id]) return;
+      if(!d.spares.length){ alert("No spare songs left for today. Try Play again, or come back to it later today."); return; }
+      d.songs[i] = d.spares.shift(); saveGame();
+    }
+    showSong(d.songs[i]);
+  }
+  function dailyMarks(){ return soloResults().map(function(r){ return r.ok ? "1" : "0"; }).join(""); }
+  function saveDaily(){
+    var all = dailyResults();
+    all[game.daily.no] = { right: soloRight(), marks: dailyMarks() };
+    Store.setJSON(DAILY_KEY, all);
+  }
+  function squares(marks){ return marks.replace(/1/g, "✅").replace(/0/g, "❌"); }
+  function runText(n){ return n > 1 ? "🔥 " + n + " days in a row" : ""; }
+  function dailyCard(){
+    var no = dailyNo(), done = dailyResults()[no], g = dailySaved(), on = g && g.daily.no === no && !g.over, run = runText(dailyRun(no));
+    var text = done ? "Today: " + done.right + " out of 10 · See your results" : on ? "Song " + (g.players[0].turns + 1) + " of 10 · Carry on" : "Same 10 songs for everyone today. One try.";
+    return '<button class="modecard" data-a="daily">' + modeIcon("daily") + '<span><span class="mname">Daily 10</span><span class="mdesc">' + text + (run ? "<br>" + run : "") + '</span></span></button>';
+  }
+  async function shareDaily(){
+    var n = game.daily.no, run = runText(dailyRun(n));
+    var text = "Track Record Daily 10 · #" + n + "\n" + squares(dailyMarks()) + " " + soloRight() + "/10" + (run ? "\n" + run : "") + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
+    try{
+      if(navigator.share) await navigator.share({ text: text });
+      else { await navigator.clipboard.writeText(text); alert("Copied. Paste it into your group chat."); }
+    }catch(e){ if(e.name !== "AbortError") prompt("Copy your result", text); }
+  }
   // 3 significant figures, so two songs never look the same when they aren't: 1.02B, 845M, 26.1M
   function fmtStreams(n){
     function sig(x, u){ return (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)) + u; }
@@ -867,13 +962,13 @@
   }
   function rememberTurn(){
     if(!inGame()) return;
-    Store.setJSON("tr_pending", song && judge ?
+    Store.setJSON(pendingKey(), song && judge ?
       {key:turnKey(),id:song.id,judge:judge,revealed:revealed} : null);
   }
   function resumeGame(){
-    view = "game"; draft = null; mode = setMode(game.mode);
+    view = "game"; draft = null; mode = isDaily() ? "timeline" : setMode(game.mode);
     song = judge = null; revealed = peek = false; note = vidFail = "";
-    var pending = Store.getJSON("tr_pending",null);
+    var pending = Store.getJSON(pendingKey(),null);
     if(pending && pending.key === turnKey() && pending.judge && songById(pending.id)){
       song = makeSong(pending.id,pending.id,songMode());
       judge = pending.judge;
@@ -883,7 +978,8 @@
     }
     updateStatus(); render();
   }
-  function saveGame(){ Store.setJSON(GAME_KEY, game); }
+  function saveGame(){ Store.setJSON(isDaily() ? DAILY_GAME_KEY : GAME_KEY, game); }
+  function pendingKey(){ return isDaily() ? "tr_pending_daily" : "tr_pending"; }
 
   // ------------------------------------------------------------ playback
   function playClip(){
@@ -990,7 +1086,7 @@
     render();
   }
   // the song that's up won't play and nobody has seen the answer: swap it for a random one, same player's turn
-  function canSwap(){ return inGame() && !!song && !revealed; }
+  function canSwap(){ return inGame() && !!song && !revealed && (!isDaily() || !!deadIds[song.id]); }   // Daily 10: only for a video that will never play
   function swapButton(){ return vidFail && canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : ""; }
 
   // ------------------------------------------------------------ data
@@ -1074,6 +1170,7 @@
   }
   function randomSong(){
     if(!DATA || !DATA.songs) return;
+    if(inGame() && isDaily()) return dailySong();
     var ids;
     if(inGame() && rowGame()){
       ids = streamsPool();
@@ -1286,6 +1383,7 @@
       setUndo(JSON.parse(JSON.stringify({ game: game, song: song ? song.id : null, judge: song ? judge : null })));
     }
     var shared = song && judge && judge.shared;
+    var put = !shared && song && judge && rowGame() && !draw && judge.right === false && judge.gap != null ? putText(rowOf(p), judge.gap) : undefined;   // before the song joins a row
     if(!shared && song && judge && rowGame() && game.rows){
       var taker = judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year || draw ? p : null);
       if(taker){ (game.rows[taker.id] = game.rows[taker.id] || []).push(song.id); }
@@ -1304,7 +1402,7 @@
       if(game.rules && !draw) scoreSideCalls(p);
       if(judge.title)  giveBonus(p, "title");
       if(judge.artist) giveBonus(p, "artist");
-      game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, predictions: judge.predictions, draw: draw || undefined,
+      game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, put: put, predictions: judge.predictions, draw: draw || undefined,
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
 
     }
@@ -1316,8 +1414,9 @@
     song = null; judge = null; note = "";
     var leader = winnerIfAny(game.turn === game.players.length - 1);
     if(leader){
-      Store.setJSON("tr_pending",null);
-      if(isSolo()) game.solo.newBest = saveSoloBest();
+      Store.setJSON(pendingKey(),null);
+      if(isDaily()) saveDaily();
+      else if(isSolo()) game.solo.newBest = saveSoloBest();
       game.over = true; game.winner = leader.id; saveGame();
       Store.emit("game:end", { winner: leader, game: game });
       render();
@@ -1414,7 +1513,7 @@
     if(!confirm("End this game? Scores will be cleared.")) return;
     stopTimers();
     Store.emit("game:end", { winner: null, game: game, ended: true });
-    Store.setJSON("tr_pending",null);
+    Store.setJSON(pendingKey(),null);
     game = null; Store.setJSON(GAME_KEY, null); song = null; setUndo(null);
     goHome();
   }
@@ -1524,6 +1623,10 @@
     }
   }
   document.addEventListener("visibilitychange",updateWake);
+  document.addEventListener("visibilitychange",function(){   // left open overnight: show the new day's Daily 10
+    var c = view === "home" && !document.hidden && DATA && document.querySelector('[data-a="daily"]');
+    if(c) c.outerHTML = dailyCard();
+  });
   // ---- Something's wrong: after a flip, note what's off with a song. Kept on this phone (tr_reports) until you clear it;
   // the list is on the home screen, to send to whoever looks after the deck.
   var PROBLEMS = [["intro", "Long intro or talking"], ["version", "Wrong version"], ["year", "Wrong year"], ["name", "Wrong title or artist"], ["sound", "Bad sound or video"], ["type", "Wrong song type"], ["drop", "Take it out"]];
@@ -1589,6 +1692,23 @@
       if(open && document.querySelector(".problems")) document.querySelector(".problems").open = true;
     };
   }
+  // results page: tap a song to hear it again or report it. Its own small player, so the game's player isn't disturbed.
+  function openHear(id){
+    var s = songById(id); if(!s) return;
+    var sheet = document.getElementById("sheet");
+    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-label="Hear this song again">' +
+      '<div class="answer">' + esc(s.title) + '</div><div class="sub">' + esc(s.artist) + ' · ' + s.year + '</div>' +
+      '<div class="hearit"><iframe title="' + esc(s.title) + '" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/' + encodeURIComponent(s.yt) + '?autoplay=1&amp;playsinline=1&amp;rel=0&amp;start=' + (+s.start || 0) + '"></iframe></div>' +
+      '<a class="btn" href="' + ytWatchUrl(s) + '" target="_blank" rel="noopener">Open in YouTube ↗</a>' +
+      '<button data-h="problem">' + (reports[id] ? "✓ Problem saved · Change" : "Something’s wrong") + '</button>' +
+      '<button class="primary" data-h="close">Close</button></div></div>';
+    sheet.onclick = function(e){
+      var b = e.target.closest("[data-h]");
+      if(!b && e.target.dataset.a !== "closesheet") return;
+      closeSheet(); sheet.onclick = null;
+      if(b && b.dataset.h === "problem") openProblem(id);
+    };
+  }
   function render(){
     renderView();
     if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", problemButton());
@@ -1604,7 +1724,7 @@
     if(view === "game" && game){
       if(!game.over) return renderGame();
       renderWinner();
-      stage.insertAdjacentHTML("beforeend",recap());
+      if(!isDaily()) stage.insertAdjacentHTML("beforeend",recap());
       return;
     }
     return renderFree();
@@ -1658,6 +1778,7 @@
   // ------------------------------------------------------------ render: home
   function goHome(){
     stopTimers(); song = null; note = ""; draft = null; peek = false;
+    leaveDaily(); updateStatus();
     view = "home"; closeSheet(); render();
   }
   function goalText(){ return offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
@@ -1665,6 +1786,7 @@
     var paths = {
       solo:"M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z",
       hilo:"M4 20V9m5 11V4m6 16V12m5 8V7",
+      daily:"M4 5h16v16H4zM4 10h16M8 2v5m8-5v5M9 15.5l2 2 4-4",
       closest:"M12 2a10 10 0 1 0 10 10M12 7a5 5 0 1 0 5 5M12 12l9-9m-4 0h4v4",
       shazam:"M14 2 4 14h7l-1 8 10-12h-7z"
     };
@@ -1684,6 +1806,7 @@
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
+    h.push(dailyCard());
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>' +
       '<details><summary>How to play Track Record</summary><p>Share one phone. Each team starts a timeline with its first song. Listen to the next song and tap where it fits, oldest to newest. Ties fit on either side.</p>' +
@@ -1932,7 +2055,7 @@
   function renderGameScreen(){
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
-      '<div class="pill">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game, true) +
+      '<div class="pill">' + (isSolo() && !isDaily() ? 'Solo · ' : '') + gameName() + limitsText(game, true) +
         (isSolo() ? ' · ' + soloSoFar() : ' · Round ' + game.round + goalText()) + '</div>' +
       '<button class="newgame" data-a="menu">Menu</button>';
     var fin = song ? "" : finishNote();
@@ -2254,7 +2377,7 @@
       var wagerButton = rule("double") && !isDraw() && p.points >= 1 ?
         '<button data-a="wager" aria-pressed="' + !!game.wager + '">' + (game.wager ? "✓ " : "") + 'Double or nothing · +2 / −1</button>' : "";
       btns.innerHTML = wagerButton +
-        '<button class="primary" data-a="random">Random song</button>' +
+        '<button class="primary" data-a="random">' + (isDaily() ? "Next song" : "Random song") + '</button>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
@@ -2289,7 +2412,7 @@
       var ready = judge && judge.gap !== null;
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
       else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock in &amp; reveal" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
-      h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button><button data-a="random">Different song</button></div>' +
+      h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (isDaily() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
              '<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a></details>');
     } else {
       h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
@@ -2300,12 +2423,17 @@
     h.push(boardHtml());
     btns.innerHTML = h.join("");
   }
+  function gapMiss(row, g, v){ return Math.max(g ? timeVal(row[g-1]) - v : -Infinity, g < row.length ? v - timeVal(row[g]) : -Infinity); }
+  // for the results page: where a wrong song was put, and how far out that was
+  function putText(row, g){
+    var label = gapLabel(row, g), d = isTimeline() ? gapMiss(row, g, timeVal(song.id)) : 0;
+    return "You put it " + label.charAt(0).toLowerCase() + label.slice(1) + (d > 0 ? " · " + d + (byMonth() ? " month" : " year") + (d === 1 ? "" : "s") + " off" : "") + (isTimeline() ? "" : " · it’s " + rowNum(song.id));
+  }
   function resultWhy(){
     var row = rowOf(currentPlayer()), n = songVal(song), i = rightGap(row, n);
     var above = i > 0 ? songById(row[i - 1]) : null, below = i < row.length ? songById(row[i]) : null;
     if(isTimeline() && !judge.right && judge.gap != null){
-      var g = judge.gap, lower = g ? timeVal(row[g-1]) : -Infinity, upper = g < row.length ? timeVal(row[g]) : Infinity;
-      var diff = Math.max(lower-timeVal(song.id),timeVal(song.id)-upper);
+      var g = judge.gap, diff = gapMiss(row, g, timeVal(song.id));
       return "You chose " + gapLabel(row,g).toLowerCase() + ". " + (diff === 1 ? "Just one " + (byMonth() ? "month" : "year") + " out!" :
         diff + (byMonth() ? " months" : " years") + " outside that gap.");
     }
@@ -2385,24 +2513,29 @@
     if(soloLeft()) headline = "You lasted " + songsText(n);
     var bestTxt = s.newBest ? (s.prevBest == null ? "First score saved as your best" : "New best! Old best was " + unit(s.prevBest))
                             : (s.prevBest != null ? "Your best is " + unit(s.prevBest) : "");
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Solo · ' + esc(gameName()) +
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">' + (isDaily() ? 'Daily 10 · #' + game.daily.no + ' · ' + dayText(game.daily.no) + '</div></div>' : 'Solo · ' + esc(gameName()) +
       (soloLeft() ? '' : game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : game.mode === "timeline" && byMonth() ? ' by month' : '') + ' · ' + (soloLeft() ? 'out past ' + yearsText(goal) + ' off' : race ? 'race to ' + goal + ' ' + soloUnit(goal) : goal + ' songs') +
-      (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>';
+      (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>');
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon">' + icon + '</div>' +
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
+      (isDaily() ? '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
       (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
-      (warm ? '<div class="minibar soloitem">🎴 <span><b>' + esc((songById(warm.song) || {}).title || "") + '</b> · ' + esc((songById(warm.song) || {}).artist || "") + ' · warm-up · +' + (ptsText(entryPts({ e: warm })) || "0") + '</span></div>' : '') +
+      (warm ? '<button class="minibar soloitem" data-a="hear" data-id="' + esc(warm.song) + '">🎴 <span><b>' + esc((songById(warm.song) || {}).title || "") + '</b> · ' + esc((songById(warm.song) || {}).artist || "") + ' · warm-up · +' + (ptsText(entryPts({ e: warm })) || "0") + '</span></button>' : '') +
       res.map(function(r){
         var e = r.e, sg = songById(e.song) || DATA.songs[e.card] || {}, extra = "";
         if(game.mode === "closest"){ var g = e.guesses && e.guesses[game.players[0].id]; extra = typeof g === "number" ? " · you said " + g : " · no guess"; if(e.off) extra += " · +" + e.off[game.players[0].id]; }
         if(game.mode === "shazam") extra = " · heard " + (e.heard || "") + "s";
         if(half) extra += " · +" + ptsText(entryPts(r));
-        return '<div class="minibar soloitem ' + (r.ok ? "ok" : "bad") + '">' + (r.ok ? "✓ " : "✗ ") + '<span><b>' + esc(sg.title || "") + '</b> · ' + esc(sg.artist || "") +
-               (sg.year ? ' · ' + (byMonth() ? timeText(e.song) : sg.year) : '') + esc(extra) + '</span></div>';
+        return '<button class="minibar soloitem ' + (r.ok ? "ok" : "bad") + '" data-a="hear" data-id="' + esc(e.song) + '">' + (r.ok ? "✓ " : "✗ ") + '<span><b>' + esc(sg.title || "") + '</b> · ' + esc(sg.artist || "") +
+               (sg.year ? ' · ' + (byMonth() ? timeText(e.song) : sg.year) : '') + esc(extra) + (e.put ? '<small>' + esc(e.put) + '</small>' : '') + '</span></button>';
       }).join("");
+    if(isDaily()){
+      document.getElementById("btns").innerHTML = '<button class="primary" data-a="sharedaily">Share your Daily 10</button><div class="sub">A new one starts tomorrow.</div><button class="linkbtn" data-a="gohome">Home</button>';
+      return;
+    }
     document.getElementById("btns").innerHTML =
       '<button class="primary" data-a="rematch">Play again</button>' +
       '<button data-a="setup">Change game, round or years</button>' +
@@ -2429,11 +2562,11 @@
         return log.filter(function(e){ return e.predictions && e.predictions[p.id] === e.year; }).length;
       },"");
     }
-    var tracks = log.map(function(e){ return songById(e.song); }).filter(Boolean);
+    var tracks = log.map(function(e){ var s = songById(e.song); return s && Object.assign({ id: e.song }, s); }).filter(Boolean);
     return '<div class="recap">' + html +
       '<details><summary>Tonight’s playlist · ' + songsText(tracks.length) + '</summary>' +
       tracks.map(function(s){
-        return '<a target="_blank" rel="noopener" href="' + ytWatchUrl(s) + '">' + esc(s.title) + ' ↗<small>' + esc(s.artist) + ' · ' + s.year + '</small></a>';
+        return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>';
       }).join("") + '</details><button data-a="share">Share results</button></div>';
   }
   async function shareRecap(){
@@ -2540,17 +2673,19 @@
       '<div class="sheet" data-a="closesheet"><div class="inner">' +
       '<label><input type="checkbox" id="effects"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime &amp; vibrate on correct placements</label>' +
       (canUndo() ? '<button data-m="undo">&#8630; ' + undoLabel() + '</button>' : '') +
+      (isDaily() ? '<button data-m="home">Home (your Daily 10 stays saved)</button>' :
       '<button data-m="edit">Change players or settings</button>' +
       '<button data-m="restart">Restart with the same players</button>' +
       '<button data-m="free">Free play (game stays saved)</button>' +
-      '<button data-m="end">End game</button>' +
+      '<button data-m="end">End game</button>') +
       '<button class="primary" data-m="close">Back to the game</button></div></div>';
     document.getElementById("sheet").onclick = function(e){
       var b = e.target.closest("[data-m]");
       if(!b && e.target.dataset.a !== "closesheet") return;
       var m = b ? b.dataset.m : "close";
       closeSheet(); document.getElementById("sheet").onclick = null;
-      if(m === "edit") startSetup(true);
+      if(m === "home") goHome();
+      else if(m === "edit") startSetup(true);
       else if(m === "undo"){ if(!song || confirm("Go back to the last turn? The song that's up now won't be scored.")) undoTurn(); else render(); }
       else if(m === "free"){ stopTimers(); song = null; view = "free"; render(); }
       else if(m === "end") endGame();
@@ -2751,6 +2886,9 @@
         revealCard(); break;
       case "wager": game.wager = !game.wager; saveGame(); render(); break;
       case "share": shareRecap(); break;
+      case "daily": openDaily(); break;
+      case "sharedaily": shareDaily(); break;
+      case "hear": openHear(b.dataset.id); break;
       case "problem": openProblem(b.dataset.id); break;
       case "copyproblems": sendProblems(false); break;
       case "shareproblems": sendProblems(true); break;
@@ -2815,7 +2953,9 @@
       return;
     }
     if(q){ view = "free"; render(); setSong(q); return; }
-    if(game && !game.over) resumeGame();
+    var daily = Store.getRaw(DAILY_OPEN, "") && dailySaved();   // it was open when the page closed
+    if(daily && !daily.over){ enterDaily(daily); resumeGame(); }
+    else if(game && !game.over) resumeGame();
     else goHome();
   });
 })();

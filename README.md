@@ -489,3 +489,14 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
 - The home screen shows "Song problems" once there's at least one, with Copy, Share, Change and Clear.
   Each copied line has the song id, title, artist, year, problem and video, so it can be fixed from the list.
 - Fixing a card song still follows THE RULE above: its video or an approved year can change, never the song. "Take it out" is for Buckhouse songs.
+
+### Daily 10, and a better results page (Dec 20, 2026, cache `songdeck-v41`)
+
+**Daily 10** is on the home screen: the same starter and 10 songs for everyone each day, in the same order, one try, placed by year. At the end you can share a row of ticks and crosses with no song names in it.
+
+- No accounts or database. The phone's date picks the songs (`dailySongs()` in `index.html`). Day 1 is December 20, 2026 (`DAILY_FIRST`).
+- It only uses the 963 printed cards. Those are locked, so every phone gets the same list even when Buckhouse grows. **Don't change the shuffle in `dailySongs()` or the card numbers**, or people on different versions would get different songs.
+- Each day takes 14 cards: a starter, 10 songs and 3 spares. A spare only comes in when YouTube says a video can't be played. Nothing repeats for 68 days.
+- It has its own save (`tr_daily_game`), so it never touches a game in progress. Scores by day are in `tr_daily`. One try is per phone.
+
+**Results page:** tap any song to hear it again, open it in YouTube or report a problem. In Track Record and Higher or Lower, a miss also says where you put it and how far off it was. The playlist after a group game works the same way.
