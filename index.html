@@ -214,6 +214,7 @@
   .sitem.mystery{border:2px dashed var(--accent);background:transparent;justify-content:center;color:var(--accent-text);font-weight:800}
   .gap{display:block;width:100%;margin:4px 0;padding:0;min-height:40px;border:1px dashed var(--line);border-radius:12px;
        background:transparent;color:var(--muted);font-size:13px;font-weight:650}
+  .gap:disabled{opacity:.45;cursor:default}
   .gap.pick{border:2px solid var(--accent);background:var(--accent);color:#1b0f0b;min-height:48px;font-size:15px}
   .slot{height:8px}
   .yours{border:2px dashed var(--muted);border-radius:12px;padding:8px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin:4px 0}
@@ -535,6 +536,21 @@
   var judge = null;          // { year, title, artist, steal } for the current turn
 
   var DEAD_CODES = { 2:1, 100:1, 101:1, 150:1 };   // this video will never play here; any other error might be the connection
+  // Time attack: YouTube reports "unstarted" for as long as an ad runs (or when it wants a tap before it will play).
+  // After HELD_MS of that the video is uncovered so Skip can be tapped. It is covered again when the song loads.
+  var HELD_MS = 2000, adHold = false, heldFrom = 0;
+  function vidOpen(){ return peek || adHold; }
+  function endHold(){ heldFrom = 0; if(!adHold) return false; adHold = false; clearFail(); return true; }
+  function checkHold(st){
+    if(st === 1 || st === 3 || songStarted){ if(endHold()) render(); return; }   // playing or loading the song itself
+    if(st !== -1 || adHold || !inGame() || !isAttack()) return;
+    if(!heldFrom) heldFrom = performance.now();
+    else if(performance.now() - heldFrom > HELD_MS){
+      adHold = true; vidFail = "ad"; clearWatchdog();
+      note = "Is an ad playing? Tap Skip on the video. If it's stuck, tap the video or try another song. Your clock is stopped.";
+      render(); window.scrollTo(0, 0);
+    }
+  }
   var SLOW_MS = 12000;       // no sound by then: say so and offer a different song (it keeps trying)
   var vidFail = "";          // "" | "slow" | "error": why the song that's up isn't playing
   var loadedId = null;       // the song the player was last told to load
@@ -550,6 +566,7 @@
           else if(song) syncVideo();
         },
         onStateChange:function(e){
+          if(e.data === 1 || e.data === 3) checkHold(e.data);   // cover the song's video at once, not on the next tick
           if(e.data === YT.PlayerState.ENDED){
             if(inGame() && isAttack() && song){ playClip(); return; }   // the music never stops in Time attack
             if(judge) judge.done = true;
@@ -883,7 +900,7 @@
     window.scrollTo(0, 0);
   }
   function attackPlace(i){
-    if(!playing() && !wantPlay) return;
+    if(!playing() || !judge.heard) return;      // no guessing while an ad runs or the song loads
     var row = rowOf(currentPlayer()), s = song;
     judge.gap = i; judge.right = judge.year = gapFits(row, i, songVal(song));
     if(judge.right) celebrate();
@@ -1268,11 +1285,15 @@
       lastT = t;
       if(clipPlayed > 0.2 && !songStarted){
         songStarted = true; clearWatchdog();
-        if(vidFail){ vidFail = ""; note = ""; render(); }
+        var unlock = isAttack() && judge && !judge.heard;   // the gaps open once the song is heard
+        if(judge) judge.heard = true;
+        if(vidFail){ vidFail = ""; note = ""; unlock = true; }
+        if(unlock) render();
       }
     } else {
       lastT = null;                                // paused, buffering or an ad: the clock waits
     }
+    checkHold(st);
     clipElapsed = Math.floor(clipPlayed);
     clipLeft = len.secs ? Math.max(0, Math.ceil(len.secs - clipPlayed)) : 0;
     var shown = len.secs ? clipLeft + "s" : mmss(clipElapsed);
@@ -1304,6 +1325,7 @@
   }
   function stopTimers(){
     paused = false;
+    adHold = false; heldFrom = 0;
     wantPlay = false;   // a delayed YouTube callback must not restart a stopped clip
     document.documentElement.classList.remove("spinning");
     clearWatchdog();
@@ -2060,7 +2082,7 @@
   }
   function syncVideo(){
     var frame = document.querySelector("#ytbox iframe");
-    if(frame) frame.inert = !!song && !revealed && !peek;
+    if(frame) frame.inert = !!song && !revealed && !vidOpen();
     if(!apiReady || !song || loadedId === song.id || (!peek && !revealed)) return;
     if(document.documentElement.classList.contains("noytbox")) return;
     try{
@@ -2070,7 +2092,7 @@
   }
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
-    var covered = !!song && !revealed && !peek;
+    var covered = !!song && !revealed && !vidOpen();
     cover.classList.toggle("off", !covered);
     if(covered){
       var p = currentPlayer(), len = currentLen();
@@ -2086,7 +2108,7 @@
     document.documentElement.classList.toggle("placing",!!(covered && inGame() && (rowGame() || game.mode === "classic")));
     var parked = !song || (inGame() && rowGame() && revealed && !peek && !playing() && !wantPlay);
     document.getElementById("ytbox").inert = parked;
-    shield.classList.toggle("off", !(song && !revealed && peek));
+    shield.classList.toggle("off", !(song && !revealed && vidOpen()));
     document.documentElement.classList.toggle("noytbox", parked);
     syncVideo();
     document.documentElement.classList.toggle("spinning", playing());
@@ -2219,6 +2241,7 @@
   function videoButton(){
     if(revealed) return inGame() && rowGame() && !playing() ?
       '<button data-vid="1">' + (peek ? 'Hide video' : 'Show video') + '</button>' : "";
+    if(adHold) return "";
     return '<button data-vid="1" class="' + (peek ? "active" : "") + '">' + (peek ? "Cover video" : "&#128065; Peek at video") + "</button>";
   }
   function moreLine(){ return '<div class="bonus">Buckhouse song · no card</div>'; }
@@ -2892,7 +2915,7 @@
     if(!revealed){
       if(playing() && peek) parts.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
       else if(isDraw()) parts.push('<div class="sub">First card: play it, try to name the title and artist, then flip</div>');
-      else parts.push('<div class="sub">' + (isAttack() ? (playing() || wantPlay ? "Tap a gap. It counts right away." : "Paused. Tap Play above to carry on.") : "Tap a gap to place the song by " + rowWord() + ".") + (anyTimer() ? '<br>' + timerNames() : '') + '</div>');
+      else parts.push('<div class="sub">' + (isAttack() ? (playing() || wantPlay ? (judge.heard ? "Tap a gap. It counts right away." : adHold ? "The gaps unlock when the song starts." : "Loading the song. The gaps unlock when it starts.") : "Paused. Tap Play above to carry on.") : "Tap a gap to place the song by " + rowWord() + ".") + (anyTimer() ? '<br>' + timerNames() : '') + '</div>');
     } else {
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
@@ -2916,7 +2939,7 @@
       if(peek) h.push(playButtons()[0]);
       var ready = judge && judge.gap !== null;
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
-      else if(isAttack()) h.push(rowHtml(p, { gaps: playing() || wantPlay }));
+      else if(isAttack()) h.push(rowHtml(p, { gaps: playing() || wantPlay }).replace(/<button class="gap/g, judge.heard ? "$&" : '<button disabled class="gap'));
       else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock in &amp; reveal" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
       h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (isDaily() || isAttack() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
              '<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a></details>');

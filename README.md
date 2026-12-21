@@ -537,3 +537,4 @@ Three checked options in group setup, for games where songs are placed on the ph
 - Clocks start when music is first heard. Loading and ads don't count, and opening the menu pauses them. First cards, shared rounds and a turn you've undone aren't timed.
 - In a group game, pausing the song doesn't stop your clock. In Time attack it does, so the gaps are hidden while it's paused.
 - The numbers are at the top of the timers section in `index.html`: `FAST_SECS`, `SHOT_SECS`, `OVER_SECS`, `BANKS`, `ATTACK_TIMES`, `ATTACK_UP`, `ATTACK_DOWN`.
+- **Ads in Time attack** (cache `songdeck-v45`): if YouTube hasn't started the song after 2 seconds (`HELD_MS`), the video is uncovered so Skip can be tapped, and covered again when the song loads. The gaps stay locked until the song is heard.
