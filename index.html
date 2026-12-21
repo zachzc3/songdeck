@@ -268,6 +268,12 @@
   .rgain small{color:var(--muted)}
   .willscore{text-align:center;font-weight:700;font-size:.95rem}
   .stepper input{width:5em;text-align:center;font:inherit;font-size:16px;font-weight:700;min-height:44px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+  #turnclock{font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums;white-space:nowrap;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+  #turnclock.hot{background:#b3261e;border-color:#b3261e;color:#fff}
+  #turnclock.fast{background:#ffd166;border-color:#ffd166;color:#1b1406}
+  .flash{border-radius:12px;padding:8px 12px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+  .flash.ok{background:#2f6f3a}
+  .flash.bad{background:#8c2f2f}
   .hearit{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
   .hearit iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .squares{font-size:1.1rem;letter-spacing:.04em;line-height:1.3;margin-top:6px;padding:6px 10px;border-radius:12px;background:#fffaf0}
@@ -421,7 +427,7 @@
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
+<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -544,7 +550,11 @@
           else if(song) syncVideo();
         },
         onStateChange:function(e){
-          if(e.data === YT.PlayerState.ENDED){ stopTimers(); render(); }
+          if(e.data === YT.PlayerState.ENDED){
+            if(inGame() && isAttack() && song){ playClip(); return; }   // the music never stops in Time attack
+            if(judge) judge.done = true;
+            stopTimers(); render();
+          }
         },
         onError:function(e){ onVideoError(e && e.data); }
       }
@@ -685,17 +695,19 @@
   function soloSoFar(){ return soloLeft() ? offScore(game.players[0]) : ptsText(soloScore()) + " " + soloUnit(soloScore()) + " so far"; }
   function soloRace(){ return isSolo() && game.solo.kind === "race"; }
   // best-score keys: "streams", "closest:2" are the old 10-song bests; other rounds add "|songs:5" or "|race:10"
-  function roundKey(kind, n){ return kind === "limit" ? "|limit:" + n : kind === "race" ? "|race:" + n : (+n === SOLO_OF ? "" : "|songs:" + n); }
+  function roundKey(kind, n){ return kind === "limit" ? "|limit:" + n : kind === "race" ? "|race:" + n : kind === "attack" ? "|attack:" + n : (+n === SOLO_OF ? "" : "|songs:" + n); }
   function modeKey(m, tol, by){ return m + (m === "closest" ? ":" + (tol == null ? 2 : tol) : m === "timeline" && by === "month" ? ":month" : ""); }
   function soloKey(){ return soloLeft() ? "closest|limit:" + soloN() : modeKey(game.mode, soloTol(), game.by) + roundKey(game.solo.kind, soloN()) + (halfPts() ? "|half" : ""); }
   function soloDone(){
     var played = game.players[0].turns;
     if(soloLeft()) return isOut(game.players[0]) || (played > 0 && songsGone());
+    if(isAttack()) return game.left <= 0;
     return soloRace() ? ((played > 0 && soloScore() >= soloN()) || played >= soloCap()) : played >= soloN();
   }
-  function bestText(v, kind, n){ return v == null ? "" : kind === "limit" ? "Best " + songsText(v) : kind === "race" ? "Best " + v + " songs" : "Best " + ptsText(v) + "/" + ptsText(n); }
+  function bestText(v, kind, n){ return v == null ? "" : kind === "limit" ? "Best " + songsText(v) : kind === "attack" ? "Best " + v + " right" : kind === "race" ? "Best " + v + " songs" : "Best " + ptsText(v) + "/" + ptsText(n); }
   function soloBanner(){
     if(isDraw()) return "Warm-up card";
+    if(isAttack()) return "Time attack · " + soloRight() + " right";
     if(soloLeft()) return "Song " + soloSongNo();
     return soloRace() ? "Song " + (game.players[0].turns + 1) + " · " + ptsText(soloScore()) + " of " + soloN() + " " + soloUnit(soloN()) : "Song " + soloSongNo() + " of " + soloN();
   }
@@ -703,7 +715,7 @@
   function saveSoloBest(){
     var b = Store.getJSON(BEST_KEY, {}) || {}, key = soloKey(), prev = b[key], race = soloRace();
     var n = race ? soloResults().length : soloScore();          // race: fewer songs is better
-    var complete = soloLeft() ? true : race ? soloScore() >= soloN() : soloResults().length >= soloN();
+    var complete = soloLeft() ? true : isAttack() ? n > 0 : race ? soloScore() >= soloN() : soloResults().length >= soloN();
     game.solo.prevBest = prev == null ? null : prev;
     if(complete && (prev == null || (race ? n < prev : n > prev))){ b[key] = n; Store.setJSON(BEST_KEY, b); return true; }
     return false;
@@ -798,6 +810,95 @@
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("Copied. Paste it into your group chat."); }
     }catch(e){ if(e.name !== "AbortError") prompt("Copy your result", text); }
+  }
+  // ---- Timers. Group games where you place songs on the phone can turn on any of three (game.timers):
+  // speed: a right spot locked in within FAST_SECS is worth ½ more. shot: SHOT_SECS to lock in once the music stops.
+  // chess: seconds each player has for the whole game (player.bank), then OVER_SECS a song.
+  // judge.t is the player's time on this song. It starts when music is first heard and leaves out loading and ads.
+  // judge.quiet is the part of it with the clip finished or the music stopped.
+  var FAST_SECS = 10, SHOT_SECS = 20, OVER_SECS = 5, BANKS = [120, 180, 300];
+  var ATTACK_TIMES = [60, 120, 180], ATTACK_UP = 5, ATTACK_DOWN = 10, attackFlash = null;
+  var lastTick = 0, lastKept = 0;
+  function timersFit(m){ return m === "timeline" || !!HILO[m]; }
+  function newTimers(x){ x = x || {}; return { speed: !!x.speed, shot: !!x.shot, chess: +x.chess || 0 }; }
+  function anyTimer(){ var x = game && game.timers; return !!x && !!(x.speed || x.shot || x.chess); }
+  function timing(){ return anyTimer() && !!song && !!judge && !revealed && !judge.shared && !judge.redo && !isDraw(); }
+  function bankOf(p){ return Math.max(0, (+p.bank || 0) - (p === currentPlayer() && judge && !revealed ? judge.t || 0 : 0)); }
+  function spendBank(p){ if(p && p.bank != null && judge && judge.t) p.bank = Math.max(0, p.bank - judge.t); }
+  function isAttack(){ return !!(game && game.solo && game.solo.kind === "attack"); }
+  function minsText(s){ return s / 60 + " minute" + (s === 60 ? "" : "s"); }
+  function musicOn(){ try{ return player.getPlayerState() === YT.PlayerState.PLAYING; }catch(e){ return false; } }
+  function timerNames(){
+    var x = game.timers || {};
+    return [x.speed ? "⚡ +½ if you lock in within " + FAST_SECS + "s" : "", x.shot ? "⏳ " + SHOT_SECS + "s once the music stops" : "", x.chess ? "⏱ your clock is running" : ""].filter(Boolean).join(" · ");
+  }
+  function showClock(){
+    var el = document.getElementById("turnclock"), text = "", cls = "";
+    if(inGame() && isAttack()){ var l = Math.max(0, game.left); text = "⏱ " + mmss(Math.ceil(l)); cls = l <= 10 ? "hot" : ""; }
+    else if(timing()){
+      var x = game.timers, used = judge.t || 0, bank = x.chess ? currentPlayer().bank - used : 1;
+      if(x.shot && judge.quiet && (!x.chess || SHOT_SECS - judge.quiet < bank + OVER_SECS)){ text = "⏳ " + Math.max(0, Math.ceil(SHOT_SECS - judge.quiet)) + "s"; cls = "hot"; }
+      else if(x.chess && bank <= 0){ text = "⏱ " + Math.max(0, Math.ceil(OVER_SECS + bank)) + "s"; cls = "hot"; }
+      else if(x.speed && used < FAST_SECS){ text = "⚡ " + Math.ceil(FAST_SECS - used) + "s"; cls = "fast"; }
+      else if(x.chess){ text = "⏱ " + mmss(Math.ceil(bank)); cls = bank <= 15 ? "hot" : ""; }
+    }
+    if(el.textContent !== text) el.textContent = text;
+    el.className = text ? cls : "off";
+  }
+  function turnTick(){
+    var now = performance.now(), d = Math.min(0.6, (now - lastTick) / 1000); lastTick = now;
+    if(inGame() && song && judge && !revealed && !document.hidden && !document.getElementById("sheet").innerHTML){   // the menu pauses the clock
+      var on = playing(), music = on && musicOn();
+      if(isAttack()){
+        if(music && songStarted) game.left -= d;
+        if(game.left <= 0) return attackDone();
+      }
+      else if(timing()){
+        if(on && songStarted) judge.started = true;
+        if(judge.started && !(on && !music)){
+          var x = game.timers, start = currentPlayer().bank || 0;
+          judge.t = (judge.t || 0) + d;
+          if(judge.done || !on) judge.quiet = (judge.quiet || 0) + d;
+          if((x.shot && judge.quiet >= SHOT_SECS) || (x.chess && judge.t >= start + OVER_SECS)) return outOfTime();
+        }
+      }
+      if((isAttack() || timing()) && now - lastKept > 2000){ lastKept = now; if(isAttack()) saveGame(); rememberTurn(); }   // so a reload doesn't give time back
+    }
+    showClock();
+  }
+  setInterval(turnTick, 200);
+  function outOfTime(){          // a spot already tapped is locked in; no spot is a miss
+    judge.late = true;
+    if(judge.exact && judge.exact.length !== 4) judge.exact = "";
+    if(judge.gap !== null) return lockIn();
+    judge.right = false; judge.year = false;
+    revealed = true; stopTimers(); clearFail();
+    Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer(), right: false });
+    revealCard(); showClock();
+  }
+  // Time attack: the next song starts as soon as you place one. The clock only runs while music is playing.
+  function attackNext(){
+    randomSong();
+    if(song && inGame()) playClip();
+    window.scrollTo(0, 0);
+  }
+  function attackPlace(i){
+    if(!playing() && !wantPlay) return;
+    var row = rowOf(currentPlayer()), s = song;
+    judge.gap = i; judge.right = judge.year = gapFits(row, i, songVal(song));
+    if(judge.right) celebrate();
+    game.left += judge.right ? ATTACK_UP : -ATTACK_DOWN;
+    attackFlash = { ok: judge.right, text: rowNum(s.id) + " · " + s.title + " · " + s.artist + " · " + (judge.right ? "+" + ATTACK_UP : "−" + ATTACK_DOWN) + "s" };
+    endTurn();
+    if(inGame()) attackNext(); else { attackFlash = null; showClock(); window.scrollTo(0, 0); }
+  }
+  function attackDone(){
+    stopTimers(); song = null; judge = null; note = ""; vidFail = ""; attackFlash = null;
+    Store.setJSON(pendingKey(), null);
+    game.left = 0; game.solo.newBest = saveSoloBest();
+    game.over = true; game.winner = game.players[0].id; saveGame();
+    Store.emit("game:end", { winner: game.players[0], game: game });
+    render(); showClock(); window.scrollTo(0, 0);
   }
   // ---- Your stats, and Practice my misses. Solo games and the Daily 10 only: in a group game the phone can't tell which player is you.
   // tr_stats: totals as [right, songs]. tr_misses: songs whose year you got wrong, until you get them right: { id: { n, at } }.
@@ -1180,7 +1281,7 @@
     var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
     var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "Ⅱ Pause" : "Starting…";
     ringProgress();
-    if(len.secs && clipPlayed >= len.secs){ stopTimers(); render(); }
+    if(len.secs && clipPlayed >= len.secs){ if(judge) judge.done = true; stopTimers(); render(); }
   }
   // Human Shazam: nobody got it, so play a few more seconds from where it stopped
   function moreClip(){
@@ -1218,6 +1319,7 @@
     if(DEAD_CODES[code]){ deadIds[song.id] = 1; Store.emit("deadvideo", { songId: song.id, code: code }); }
     stopTimers();
     vidFail = "error";
+    if(DEAD_CODES[code] && inGame() && isAttack()) return attackNext();
     note = (DEAD_CODES[code] ? "This video won't play here." + (inGame() ? "" : " Try Open in YouTube.") : "YouTube couldn't play this one. Tap Play to try again.") + swapHint();
     render();
   }
@@ -1374,6 +1476,8 @@
   }
   function showSong(id){
     stopTimers();
+    if(inGame() && judge && !revealed && anyTimer()){ spendBank(currentPlayer()); saveGame(); }   // a swapped song still used the time
+    songStarted = false;
     note = ""; vidFail = ""; wantPlay = false;
     song = makeSong(id, id, songMode());
     if(!inGame() && moreSongs()) Store.markPlayed(id);
@@ -1409,13 +1513,13 @@
   function startSetup(fromGame){
     stopTimers(); song = null;
     if(fromGame && game){
-      draft = { mode: game.mode, pick: game.pick || "card", bonus: game.bonus || "chips", by: game.by || "year", clip: game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
+      draft = { mode: game.mode, pick: game.pick || "card", bonus: game.bonus || "chips", by: game.by || "year", timers: newTimers(game.timers), clip: isAttack() ? "60" : game.clip, target: game.target, snip: game.snip || "5", solo: !!game.solo, tol: game.solo ? game.solo.tol : 2,
                 limit: offLimit() || LIMIT_DEFAULT, score: offGame() && !game.solo ? "years" : "points",
                 round: game.solo ? { kind: game.solo.kind || "songs", n: +(game.solo.of || SOLO_OF) } : null,
                 years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] }, mix: newMix(game.mix),
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: OWN_KEY_MODES[mode] ? mode : "timeline", pick: "card", bonus: Store.getRaw("tr_bonus", "chips"), by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, mix: newMix(), players: [] };   // everyone starts at 1 min
+      draft = { mode: OWN_KEY_MODES[mode] ? mode : "timeline", pick: "card", timers: newTimers(Store.getJSON("tr_timers", null)), bonus: Store.getRaw("tr_bonus", "chips"), by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, mix: newMix(), players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -1435,7 +1539,7 @@
     if(!nIn){ alert("No songs fit those choices. Pick more years or song types."); return; }
     if(nIn < 15 && !confirm("Only " + songsText(nIn) + " to play with (" + yrs.label + (ml ? ", " + ml : "") + "). Play anyway?")) return;
     var rnd = draft.round || { kind: "songs", n: SOLO_OF };
-    if(draft.solo && rnd.kind !== "limit" && nIn < rnd.n + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " to play with, too few for this round. Pick a shorter round, or more years or song types."); return; }
+    if(draft.solo && rnd.kind !== "limit" && nIn < (rnd.kind === "attack" ? 15 : rnd.n) + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " to play with, too few for this round. Pick a shorter round, or more years or song types."); return; }
     if(game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")) return;
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
@@ -1452,9 +1556,12 @@
     }
     if(!draft.solo && draft.score !== "years") Store.setRaw("tr_bonus", game.bonus);   // group games start from your last choice
     if(draft.solo) game.solo = { of: rnd.n, kind: rnd.kind, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
+    if(!draft.solo && timersFit(draft.mode)){ game.timers = newTimers(draft.timers); Store.setJSON("tr_timers", game.timers); }
+    if(isAttack()){ game.clip = "full"; game.bonus = "chips"; attackFlash = null; }
+    resetClocks();
     if(rowGame()) startRows();
     mode = setMode(game.mode);
-    clipKey = game.clip; Store.setRaw("sd_cliplen", clipKey);
+    if(!isAttack()){ clipKey = game.clip; Store.setRaw("sd_cliplen", clipKey); }
     Store.newGame("game");
     deadIds = {}; setUndo(null);
     saveGame();
@@ -1463,6 +1570,10 @@
     Store.emit("game:start", { game: game });
     Store.emit("turn", { player: currentPlayer(), round: game.round, game: game });
     render();
+  }
+  function resetClocks(){
+    if(isAttack()) game.left = soloN();
+    game.players.forEach(function(p){ if(game.timers && game.timers.chess) p.bank = game.timers.chess; else delete p.bank; });
   }
   function readDraftNames(){
     if(!draft) return;
@@ -1525,7 +1636,7 @@
     var ln = g.rounds[i], e = g.log[ln.li], on = !e[what];
     e[what] = on;
     if(what !== "year") return addTo(g, i, ln.p, g.bonus === "half" ? 0 : 1, (on ? 1 : -1) * (g.bonus === "half" ? 0.5 : 1));
-    addTo(g, i, ln.p, 0, (on ? 1 : -1) * (ln.w ? 3 : 1));                       // double or nothing: +2 or -1
+    addTo(g, i, ln.p, 0, (on ? 1 : -1) * ((ln.w ? 3 : 1) + (ln.sp ? 0.5 : 0)));                       // double or nothing: +2 or -1
     (ln.ch || []).forEach(function(id){ addTo(g, i, id, 0, on ? -1 : 1); });    // a challenge pays only on a miss
     delete e.put;
     if(!g.rows) return;
@@ -1650,7 +1761,7 @@
         if(call){
           var tog = function(k, label){ return '<button data-call2="' + k + '" aria-pressed="' + !!e[k] + '" class="' + (e[k] ? "on" : "") + '">' + (e[k] ? "✓ " : "") + label + '</button>'; };
           h += '<div class="judge"><div class="lbl">What ' + esc(playerById(x.p).name) + ' got</div>' +
-            (e.draw || e.stolenBy ? '<div class="sub">' + (e.draw ? "First card: it starts the " + (isTimeline() || game.mode === "classic" ? "timeline" : "row") + ", so there’s no point for placing it." : "This card was stolen by " + esc((playerById(e.stolenBy) || {}).name) + ".") + '</div>' : tog("year", "Placed it right · " + (x.w ? "double or nothing" : "+1 point"))) +
+            (e.draw || e.stolenBy ? '<div class="sub">' + (e.draw ? "First card: it starts the " + (isTimeline() || game.mode === "classic" ? "timeline" : "row") + ", so there’s no point for placing it." : "This card was stolen by " + esc((playerById(e.stolenBy) || {}).name) + ".") + '</div>' : tog("year", "Placed it right · " + (x.w ? "double or nothing" : x.sp ? "+1½ points" : "+1 point"))) +
             '<div class="row2">' + tog("title", "Title · " + bonusTag()) + tog("artist", "Artist · " + bonusTag()) + '</div></div>';
         }
         h += '<div class="lbl">' + (offGame() ? "Years off for this song" : call ? "Or change the numbers" : "Points") + '</div>' + game.players.map(function(p){
@@ -1686,7 +1797,7 @@
   // before you tap Next: what this song is about to score
   function willScore(p){
     var j = judge, pts = 0, chips = 0, n = (j.title ? 1 : 0) + (j.artist ? 1 : 0), got = [];
-    if(!j.steal && j.year && !isDraw()) pts += 1;
+    if(!j.steal && j.year && !isDraw()) pts += j.fast ? 1.5 : 1;
     if(game.rules && !isDraw()){
       if(game.wager) pts += j.right ? 1 : -1;
       if(j.exact && Number(j.exact) === Number(song.year)) pts += 1;
@@ -1750,6 +1861,8 @@
         line.ch = game.players.filter(function(q){ return (judge.challenges || {})[q.id]; }).map(function(q){ return q.id; });
       }
     }
+    if(song && judge && anyTimer()) spendBank(p);
+    if(line && line.k === "song" && !shared && judge.fast) line.sp = true;
     var put = !shared && song && judge && rowGame() && !draw && judge.right === false && judge.gap != null ? putText(rowOf(p), judge.gap) : undefined;   // before the song joins a row
     if(!shared && song && judge && rowGame() && game.rows){
       var taker = judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year || draw ? p : null);
@@ -1765,6 +1878,7 @@
         if(thief){ changeScore(thief, "chips", -STEAL_COST, "steal"); changeScore(thief, "points", 1, "steal"); }
       }else if(judge.year){
         changeScore(p, "points", 1, "year");
+        if(judge.fast) changeScore(p, "points", 0.5, "speed");
       }
       if(game.rules && !draw) scoreSideCalls(p);
       if(judge.title)  giveBonus(p, "title");
@@ -1871,6 +1985,7 @@
     game.players.forEach(function(p){ delete p.challenged; });
     if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; }
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(offGame()){ p.off = 0; p.outAt = 0; } });
+    resetClocks(); attackFlash = null;
     game.tied = null; delete game.rounds; delete game.show;
     game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.used = []; game.started = Date.now();
     if(rowGame()) startRows();
@@ -2173,7 +2288,7 @@
     if(live){
       h.push('<div class="fld"><label>Game in progress</label>' +
         '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game) +
-          (isSolo() ? ' · ' + (soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + game.round + goalText()) + '</div>' +
+          (isSolo() ? ' · ' + (isAttack() ? 'time attack · ' + soloRight() + ' right · ' + mmss(Math.ceil(game.left)) + ' left' : soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + game.round + goalText()) + '</div>' +
         (isSolo() ? [] : game.players).map(function(p){
           return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                  ((game.mode === "streams" || game.mode === "billboard") ? ' · ' + streamStats(p).wrong + ' wrong' : '') + '</div>';
@@ -2213,6 +2328,15 @@
     double:["Double or nothing","With a point to risk, opt in before drawing. Gain two for a hit or lose one for a miss."],
     challenge:["Challenge card","Once per team, challenge a placement before the flip. Earn a point if they miss."],
   };
+  function timersField(d){
+    var x = d.timers = newTimers(d.timers);
+    function box(k, name, text){ return '<label class="rule"><input type="checkbox" data-timer="' + k + '"' + (x[k] ? " checked" : "") + '><span><b>' + name + '</b><br>' + text + '</span></label>'; }
+    return '<div class="fld"><label>Timers</label>' +
+      box("speed", "Speed bonus", "Lock in the right spot within " + FAST_SECS + " seconds of the music starting for an extra ½ point.") +
+      box("shot", "Shot clock", "Once the song is done playing, you have " + SHOT_SECS + " seconds to lock in, or it’s a miss.") +
+      box("chess", "Chess clock", "Everyone gets a set amount of time for the whole game. It runs on your turn. Use it up and you get " + OVER_SECS + " seconds a song.") +
+      (x.chess ? seg("bank", BANKS.map(function(n){ return { v:n, t: minsText(n) + " each" }; }), x.chess) : "") + '</div>';
+  }
   function optionalRules(d){
     return '<div class="fld"><label>Optional rules · group timeline</label>' +
       Object.keys(options).map(function(k){
@@ -2261,6 +2385,7 @@
     if(!yo) h.push(bonusField(d));
     if(!yo) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
       '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
+    if(timersFit(d.mode)) h.push(timersField(d));
     if(d.mode === "timeline") h.push(optionalRules(d));
     if(flagship) h.push('</details>');
     h.push('<div class="fld"><label>' + (tileOf(d.mode) === "timeline" ? "Players or teams" : "Players") + '</label>');
@@ -2337,9 +2462,9 @@
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Play solo</div></div>';
     if(d.mode === "classic" || SOLO_MODES.indexOf(tileOf(d.mode)) === -1) d.mode = "timeline";
     var r = d.round || (d.round = { kind: "songs", n: SOLO_OF });
-    if(r.kind === "limit" && d.mode !== "closest") r = d.round = { kind: "songs", n: SOLO_OF };
+    if((r.kind === "limit" && d.mode !== "closest") || (r.kind === "attack" && !timersFit(d.mode))) r = d.round = { kind: "songs", n: SOLO_OF };
     var lim = r.kind === "limit";
-    var half = d.bonus === "half" && !lim, most = ptsText(r.n * (half ? perSong(d.mode) : 1));
+    var att = r.kind === "attack", half = d.bonus === "half" && !lim && !att, most = ptsText(r.n * (half ? perSong(d.mode) : 1));
     h.push('<div class="fld"><label>Game</label><div class="solotiles">' + SOLO_MODES.map(function(k){
         var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(lim ? "closest|limit:" + (k === "closest" ? r.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(r.kind, r.n) + (half ? "|half" : ""));
         return '<button data-set="mode" data-v="' + k + '" class="' + (k === tileOf(d.mode) ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
@@ -2348,22 +2473,23 @@
            '<div class="sub">' + esc(half && d.mode === "timeline" ? SOLO_DESC.timeline.replace("You start with one song. ", "Your warm-up card starts your row. ") : SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
     h.push(byField(d));
     h.push(pickField(d), mixField(d.mix));
-    h.push('<div class="fld"><label>Round</label>' + seg("rkind", (d.mode === "closest" ? [{ v:"limit", t:"Years off limit" }] : []).concat([{ v:"songs", t:"Set number of songs" }, { v:"race", t:"Race to a score" }]), r.kind) +
+    h.push('<div class="fld"><label>Round</label>' + seg("rkind", (d.mode === "closest" ? [{ v:"limit", t:"Years off limit" }] : []).concat([{ v:"songs", t:"Set number of songs" }, { v:"race", t:"Race to a score" }]).concat(timersFit(d.mode) ? [{ v:"attack", t:"Time attack" }] : []), r.kind) +
+      (att ? seg("rn", ATTACK_TIMES.map(function(n){ return { v:n, t: minsText(n) }; }), r.n) + '<div class="sub">Place as many songs as you can. The music never stops: tap a gap and the next song starts. Right adds ' + ATTACK_UP + ' seconds, wrong takes ' + ATTACK_DOWN + '. The clock waits while a song loads.</div></div>' :
       (lim ? limitSeg(r.n) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. See how many songs you can last before you go past ' + yearsText(+r.n) + ' off.</div></div>' :
       seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: n + (r.kind === "race" ? (half ? " points" : " right") : " songs") }; })
                   .concat([{ v:"custom", t: SOLO_COUNTS.indexOf(+r.n) === -1 ? "Custom: " + r.n : "Custom…" }]),
           SOLO_COUNTS.indexOf(+r.n) === -1 ? "custom" : r.n) +
       '<div class="sub">' + (r.kind === "race" ? "Keep going until you get " + r.n + (half ? " points" : " right") + ". Your score is how many songs it took, so fewer is better."
-                                               : "Play " + r.n + " songs, then see your score out of " + most + (half ? " points." : ".")) + '</div></div>'));
-    if(!lim) h.push(soloBonusField(d));
+                                               : "Play " + r.n + " songs, then see your score out of " + most + (half ? " points." : ".")) + '</div></div>')));
+    if(!lim && !att) h.push(soloBonusField(d));
     if(d.mode === "closest" && !lim) h.push('<div class="fld"><label>Counts as right</label>' +
       seg("tol", [{ v:0, t:"Exact year" }, { v:1, t:"Within 1" }, { v:2, t:"Within 2" }, { v:3, t:"Within 3" }], d.tol == null ? 2 : d.tol) + '</div>');
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
-    else h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
+    else if(!att) h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     h.push(yearsField(d),shuffleField());
     document.getElementById("stage").innerHTML = h.join("");
-    var b = ['<button class="primary" data-a="go">' + (lim ? "Start: out past " + yearsText(+r.n) + " off" : r.kind === "race" ? "Start: race to " + r.n + (half ? " points" : " right") : "Start " + r.n + " songs") + '</button>'];
+    var b = ['<button class="primary" data-a="go">' + (att ? "Start: " + minsText(+r.n) : lim ? "Start: out past " + yearsText(+r.n) + " off" : r.kind === "race" ? "Start: race to " + r.n + (half ? " points" : " right") : "Start " + r.n + " songs") + '</button>'];
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
     document.getElementById("btns").innerHTML = b.join("");
   }
@@ -2406,10 +2532,11 @@
   // ------------------------------------------------------------ render: game
   function boardHtml(){
     if(isSolo()) return "";
+    var chess = game.timers && game.timers.chess;
     return '<div class="board">' + game.players.map(function(p, i){
       return '<button data-edit="' + i + '" class="' + (i === game.turn ? "now" : "") + '">' + avatar(p, 28) +
              '<span><b>' + esc(p.name) + '</b><br><span class="sc">' + scoreText(p) +
-             ((game.mode === "streams" || game.mode === "billboard") ? '<br>' + streamStats(p).wrong + ' wrong · streak ' + streamStats(p).streak : '') + '</span></span></button>';
+             ((game.mode === "streams" || game.mode === "billboard") ? '<br>' + streamStats(p).wrong + ' wrong · streak ' + streamStats(p).streak : '') + (chess ? '<br>⏱ ' + mmss(Math.ceil(bankOf(p))) : '') + '</span></span></button>';
     }).join("") + '</div>';
   }
   function renderGame(){
@@ -2438,7 +2565,7 @@
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
     if(!song && game.show && !isSolo() && (game.rounds || []).length) return renderRounds(stage, btns);
     if(song && isTimeline()){
-      var progress = isSolo() ? (soloRace() ? soloScore() : p.turns) / soloN() : p.points / game.target;
+      var progress = isSolo() ? (isAttack() ? game.left : soloRace() ? soloScore() : p.turns) / soloN() : p.points / game.target;
       document.getElementById("lenrow").insertAdjacentHTML("beforeend",
         '<div class="progressTrack" style="width:100%;--team:' + p.color + '"><i style="width:' + Math.min(100,progress*100) + '%"></i></div>');
     }
@@ -2748,29 +2875,30 @@
         '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
         '<div class="tname">' + (isSolo() ? soloBanner() : esc(p.name) + "'s turn") + '</div>' +
         '<div class="tsub">' + (isDraw() ? "Draw your first card. Name the title and artist for a bonus, then it starts your " + (isTimeline() ? "timeline" : "row") + " · " + (len.secs ? len.label : "full song") + '</div></div>' :
-        'Listen, then place it by ' + rowWord() + (tl2() ? ' on ' + (isSolo() ? 'your' : esc(p.name) + "'s") + ' timeline' : '') + ' · ' + (len.secs ? len.label : "full song") + '</div>' +
+        '' + (isAttack() ? minsText(soloN()) + ' on the clock. +' + ATTACK_UP + 's when you\'re right, −' + ATTACK_DOWN + 's when you\'re wrong. ' : '') + 'Listen, then place it by ' + rowWord() + (tl2() ? ' on ' + (isSolo() ? 'your' : esc(p.name) + "'s") + ' timeline' : '') + (isAttack() ? '' : ' · ' + (len.secs ? len.label : "full song")) + '</div>' +
         '<div class="tstats">' + esc(statLine(p)) + '</div></div>' +
         rowHtml(p, {}));
       var wagerButton = rule("double") && !isDraw() && p.points >= 1 ?
         '<button data-a="wager" aria-pressed="' + !!game.wager + '">' + (game.wager ? "✓ " : "") + 'Double or nothing · +2 / −1</button>' : "";
       btns.innerHTML = wagerButton +
-        '<button class="primary" data-a="random">' + (isDaily() || game.practice ? "Next song" : "Random song") + '</button>' +
+        '<button class="primary" data-a="random">' + (isAttack() ? "▶ " + (game.players[0].turns ? "Carry on" : "Start the clock") : isDaily() || game.practice ? "Next song" : "Random song") + '</button>' +
         boardHtml() +
         (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
     }
     var parts = ['<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + (isSolo() ? soloBanner() : scoreText(p)) + '</div>'];
     if(note) parts.push('<div class="note">' + esc(note) + '</div>');
+    if(isAttack() && attackFlash) parts.unshift('<div class="flash ' + (attackFlash.ok ? "ok" : "bad") + '" role="status">' + (attackFlash.ok ? "✓ " : "✗ ") + esc(attackFlash.text) + '</div>');
     if(!revealed){
       if(playing() && peek) parts.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
       else if(isDraw()) parts.push('<div class="sub">First card: play it, try to name the title and artist, then flip</div>');
-      else parts.push('<div class="sub">Tap a gap to place the song by ' + rowWord() + '.</div>');
+      else parts.push('<div class="sub">' + (isAttack() ? (playing() || wantPlay ? "Tap a gap. It counts right away." : "Paused. Tap Play above to carry on.") : "Tap a gap to place the song by " + rowWord() + ".") + (anyTimer() ? '<br>' + timerNames() : '') + '</div>');
     } else {
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
       var streakNote = judge.right ? streakText(after.streak) : (before.streak >= 2 ? "Streak ends at " + before.streak : "");
       if(isDraw()) parts.push('<div class="pill">First card · starts ' + (isSolo() ? "your " : esc(p.name) + "'s ") + (isTimeline() ? "timeline" : "row") + '</div>');
-      else parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? (game.wager ? "✓ Right spot!" : "✓ Right spot! +1 point") : "✗ Not quite") +
+      else parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? (game.wager ? "✓ Right spot!" : "✓ Right spot! +1 point") + (judge.fast ? " · ⚡ fast +½" : "") : judge.late && judge.gap === null ? "⏳ Out of time" : "✗ Not quite") +
                  '<span class="why">' + esc(resultWhy()) + '</span>' +
                  '<span class="tally">' + (streakNote ? esc(streakNote) + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
       if(!isDraw()) parts.push(sideResult());
@@ -2788,8 +2916,9 @@
       if(peek) h.push(playButtons()[0]);
       var ready = judge && judge.gap !== null;
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
+      else if(isAttack()) h.push(rowHtml(p, { gaps: playing() || wantPlay }));
       else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock in &amp; reveal" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
-      h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (isDaily() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
+      h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (isDaily() || isAttack() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
              '<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a></details>');
     } else {
       h.push(streamsJudgeHtml(p));
@@ -2846,6 +2975,7 @@
     if(judge.exact && judge.exact.length !== 4){ alert("Enter four digits or clear the year."); return; }
     var row = rowOf(currentPlayer());
     judge.right = gapFits(row, judge.gap, songVal(song));
+    judge.fast = !!(anyTimer() && game.timers.speed && !isDraw() && !judge.late && judge.started && judge.t <= FAST_SECS);
     judge.year = judge.right;        // endTurn gives the point for a right placement
     revealed = true; stopTimers(); clearFail();
     Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer(), right: judge.right });
@@ -2887,19 +3017,21 @@
     var half = halfPts(), n = soloScore(), res = soloResults(), of = res.length, s = game.solo, race = soloRace(), goal = soloN(), max = soloMax();
     var warm = (game.log || []).filter(function(e){ return e.draw; })[0];
     var ratio = soloLeft() ? (s.newBest ? 1 : .5) : of ? n / (half ? of * perSong(game.mode) : of) : 0, icon = ratio >= .8 ? "🏆" : ratio >= .5 ? "🎉" : "🎧";
-    var unit = function(v){ return soloLeft() ? songsText(v) : race ? v + " songs" : ptsText(v) + "/" + ptsText(max); };
+    var unit = function(v){ return isAttack() ? v + " right" : soloLeft() ? songsText(v) : race ? v + " songs" : ptsText(v) + "/" + ptsText(max); };
     var headline = race ? (n >= goal ? ptsText(n) + " " + soloUnit(n) + " in " + of + " songs" : "Stopped at " + of + " songs · " + ptsText(n) + " " + soloUnit(n)) : half ? ptsText(n) + " out of " + ptsText(max) + " points" : n + " out of " + of;
+    if(isAttack()) headline = n + " right in " + minsText(goal);
     if(soloLeft()) headline = "You lasted " + songsText(n);
     var bestTxt = s.newBest ? (s.prevBest == null ? "First score saved as your best" : "New best! Old best was " + unit(s.prevBest))
                             : (s.prevBest != null ? "Your best is " + unit(s.prevBest) : "");
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">' + (isDaily() ? 'Daily 10 · #' + game.daily.no + ' · ' + dayText(game.daily.no) + '</div></div>' : 'Solo · ' + esc(gameName()) +
-      (soloLeft() ? '' : game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : game.mode === "timeline" && byMonth() ? ' by month' : '') + ' · ' + (soloLeft() ? 'out past ' + yearsText(goal) + ' off' : race ? 'race to ' + goal + ' ' + soloUnit(goal) : goal + ' songs') +
+      (soloLeft() ? '' : game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : game.mode === "timeline" && byMonth() ? ' by month' : '') + ' · ' + (soloLeft() ? 'out past ' + yearsText(goal) + ' off' : isAttack() ? 'time attack' : race ? 'race to ' + goal + ' ' + soloUnit(goal) : goal + ' songs') +
       (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>');
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon">' + icon + '</div>' +
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
       (isDaily() ? '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
+      (isAttack() ? '<div class="tstats">' + songsText(of) + ' placed</div>' : '') +
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
       (game.practice ? '<div class="tsub">' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
       (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
@@ -3146,6 +3278,7 @@
         if(ln){ if(draft.solo) draft.round.n = ln; else draft.limit = ln; }
       }
       else if(k === "hilo") draft.mode = v;
+      else if(k === "bank") draft.timers.chess = +v;
       else if(k === "bonus") draft.bonus = v;
       else if(k === "table"){ draft.mode = v; if(v === "classic") draft.by = "year"; }
       else if(k === "pick") draft.pick = v;
@@ -3156,7 +3289,7 @@
       else if(k === "tol") draft.tol = +v;
       else if(k === "rkind"){
         var dr = draft.round = draft.round || { kind: "songs", n: SOLO_OF };
-        if((v === "limit") !== (dr.kind === "limit")) dr.n = v === "limit" ? LIMIT_DEFAULT : SOLO_OF;
+        if(v !== dr.kind && (v === "limit" || v === "attack" || dr.kind === "limit" || dr.kind === "attack")) dr.n = v === "limit" ? LIMIT_DEFAULT : v === "attack" ? 120 : SOLO_OF;
         dr.kind = v;
       }
       else if(k === "rn"){
@@ -3217,6 +3350,7 @@
       render(); return;
     }
     var gb = t.closest("button[data-gap]");
+    if(gb && judge && !revealed && isAttack()){ attackPlace(+gb.dataset.gap); return; }
     if(gb && judge && !revealed){ var gi = +gb.dataset.gap; judge.gap = judge.gap === gi ? null : gi; render(); return; }
     var eb = t.closest("button[data-edit]");
     if(eb && game){ openEdit(+eb.dataset.edit); return; }
@@ -3239,7 +3373,7 @@
         revealed = true; stopTimers(); clearFail();
         Store.emit("reveal", { songId: song.id, cardId: song.cardId, mode: song.mode, song: song, player: currentPlayer() });
         revealCard(); break;
-      case "random": if(inGame() && game.mode === "classic") Store.setRaw("tr_source","random"); randomSong(); break;
+      case "random": if(inGame() && game.mode === "classic") Store.setRaw("tr_source","random"); if(inGame() && isAttack()) attackNext(); else randomSong(); break;
       case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
       case "scan": openScanner(); break;
       case "newgame":
@@ -3331,6 +3465,10 @@
     if(t.dataset.rule && draft){
       draft.rules = draft.rules || {};
       draft.rules[t.dataset.rule] = t.checked;
+    }
+    if(t.dataset.timer && draft){
+      draft.timers[t.dataset.timer] = t.dataset.timer === "chess" ? (t.checked ? 180 : 0) : t.checked;
+      if(t.dataset.timer === "chess"){ readDraftNames(); render(); }   // show or hide the minutes
     }
     if(t.id === "effects") Store.setJSON("tr_fx",t.checked);
     if(t.id === "autoScan") Store.setJSON("tr_auto",t.checked);

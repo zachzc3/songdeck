@@ -523,3 +523,17 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
 - `game.rounds` holds one line per song, skipped turn or change by hand, with each player's points, chips and years off. The totals are always the sum of it. A game saved before this starts with one line called Before.
 - Things that made scores look wrong, also changed: Title and Artist now sit above the Next button, with what the song will score. Skipping a turn asks first. New group games start with your last bonus choice (Chips or Half points) instead of always Chips.
 - Moving a song on or off a timeline in an earlier round clears "Undo last turn", since the old copy no longer matches.
+
+### Timers, and Time attack (Dec 21, 2026, cache `songdeck-v44`)
+
+Three checked options in group setup, for games where songs are placed on the phone (Track Record on the phone, Higher or Lower). They can be mixed, and new games start from your last choice.
+
+- **Speed bonus:** a right spot locked in within 10 seconds is worth ½ point more.
+- **Shot clock:** once the music stops, 20 seconds to lock in. A spot already tapped is locked in; no spot is a miss.
+- **Chess clock:** 2, 3 or 5 minutes each for the whole game. After that, 5 seconds a song.
+
+**Time attack** is a solo round for the same two games: 1, 2 or 3 minutes, right adds 5 seconds, wrong takes 10. Tapping a gap counts right away and the next song starts by itself. Best scores are kept by length (`|attack:120`).
+
+- Clocks start when music is first heard. Loading and ads don't count, and opening the menu pauses them. First cards, shared rounds and a turn you've undone aren't timed.
+- In a group game, pausing the song doesn't stop your clock. In Time attack it does, so the gaps are hidden while it's paused.
+- The numbers are at the top of the timers section in `index.html`: `FAST_SECS`, `SHOT_SECS`, `OVER_SECS`, `BANKS`, `ATTACK_TIMES`, `ATTACK_UP`, `ATTACK_DOWN`.
