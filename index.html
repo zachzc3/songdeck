@@ -250,6 +250,24 @@
   .drow .num{text-align:right;color:var(--muted)}
   .srowline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.94rem}
   .srowline span{color:var(--muted);text-align:right}
+  .rounds{text-align:left}
+  .rounds svg{display:block;width:100%;height:auto;margin:4px 0 8px}
+  .rounds .axis{font-size:10px;fill:var(--muted)}
+  .rtable{overflow-x:auto}
+  .rtable table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94rem}
+  .rtable th,.rtable td{padding:8px 6px;text-align:center;border-top:1px solid var(--line)}
+  .rtable th{font-size:.82rem;overflow-wrap:anywhere}
+  .rtable tr.total td{font-weight:800}
+  .rtable td:first-child,.rtable th:first-child{text-align:left;white-space:nowrap}
+  .rtable small{display:block;color:var(--muted);font-weight:600}
+  .rtable td.none{color:var(--muted)}
+  .rtable button{min-height:44px;padding:6px 12px;font-size:.85rem}
+  .rgain{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .rgain div{flex:1 1 120px;border:1px solid var(--line);border-left:5px solid var(--team);border-radius:14px;padding:8px 10px;text-align:center}
+  .rgain b{display:block;font-size:1.7rem;line-height:1.2}
+  .rgain small{color:var(--muted)}
+  .willscore{text-align:center;font-weight:700;font-size:.95rem}
+  .stepper input{width:5em;text-align:center;font:inherit;font-size:16px;font-weight:700;min-height:44px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px}
   .hearit{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
   .hearit iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .squares{font-size:1.1rem;letter-spacing:.04em;line-height:1.3;margin-top:6px;padding:6px 10px;border-radius:12px;background:#fffaf0}
@@ -1397,7 +1415,7 @@
                 years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] }, mix: newMix(game.mix),
                 players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
-      draft = { mode: OWN_KEY_MODES[mode] ? mode : "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, mix: newMix(), players: [] };   // everyone starts at 1 min
+      draft = { mode: OWN_KEY_MODES[mode] ? mode : "timeline", pick: "card", bonus: Store.getRaw("tr_bonus", "chips"), by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, mix: newMix(), players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
@@ -1432,6 +1450,7 @@
       game.limit = +(draft.solo ? rnd.n : draft.limit) || LIMIT_DEFAULT; game.bonus = "chips";
       players.forEach(function(q){ q.off = 0; q.outAt = 0; });
     }
+    if(!draft.solo && draft.score !== "years") Store.setRaw("tr_bonus", game.bonus);   // group games start from your last choice
     if(draft.solo) game.solo = { of: rnd.n, kind: rnd.kind, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
     if(rowGame()) startRows();
     mode = setMode(game.mode);
@@ -1465,6 +1484,217 @@
     p[field] = Math.max(0, (p[field] || 0) + delta);
     if(field === "off") markOut(p);
     Store.emit("score", { player: p, field: field, delta: delta, reason: reason || "edit", game: game });
+  }
+  // ---- Scores by round (group games). game.rounds has one line for every song, skipped turn or change by hand, with what each
+  // player gained: d = { player: [points, chips, years off] }. The totals are always the sum of it, so any line can be put right later.
+  var FIELDS = ["points", "chips", "off"];
+  function startRounds(g){
+    if(g.rounds || g.solo) return;
+    g.rounds = [];
+    var d = {}, any = false;                   // a game from before this was kept: carry its scores in one line
+    g.players.forEach(function(p){ d[p.id] = FIELDS.map(function(f){ return +p[f] || 0; }); any = any || d[p.id].some(Boolean); });
+    if(any) g.rounds.push({ r: 0, k: "start", li: -1, d: d });
+  }
+  function scoresNow(){ return game.players.map(function(p){ return FIELDS.map(function(f){ return +p[f] || 0; }); }); }
+  function noteRound(line, was){
+    line.d = {};
+    game.players.forEach(function(p, i){
+      var g = FIELDS.map(function(f, k){ return (+p[f] || 0) - was[i][k]; });
+      if(g.some(Boolean)) line.d[p.id] = g;
+    });
+    game.rounds.push(line);
+  }
+  function noteEdit(g, pid, field, by){        // a score changed by hand joins the round it was made after
+    if(g.solo || !by) return;
+    if(!g.rounds) return startRounds(g);
+    var last = g.rounds[g.rounds.length - 1];
+    if(!last || last.k !== "edit") g.rounds.push(last = { r: last ? last.r : g.round, k: "edit", li: -1, d: {} });
+    var d = last.d[pid] = last.d[pid] || [0, 0, 0];
+    d[FIELDS.indexOf(field)] += by;
+  }
+  function inGameById(g, id){ return g.players.filter(function(p){ return p.id === id; })[0]; }
+  function addTo(g, i, pid, f, by){
+    var p = inGameById(g, pid), d = g.rounds[i].d[pid] = g.rounds[i].d[pid] || [0, 0, 0];
+    function put(k, n){ var had = +p[FIELDS[k]] || 0; p[FIELDS[k]] = Math.max(0, had + n); d[k] += p[FIELDS[k]] - had; }
+    if(f === 1 && (+p.chips || 0) + by < 0 && p.points >= 1){ put(0, -1); put(1, CHIPS_PER_POINT); }   // those chips were already traded for a point
+    put(f, by);
+    while(f === 1 && p.chips >= CHIPS_PER_POINT){ put(1, -CHIPS_PER_POINT); put(0, 1); }
+  }
+  // what: "year" (placed right), "title" or "artist" for the player whose turn it was
+  function flipCall(g, i, what){
+    var ln = g.rounds[i], e = g.log[ln.li], on = !e[what];
+    e[what] = on;
+    if(what !== "year") return addTo(g, i, ln.p, g.bonus === "half" ? 0 : 1, (on ? 1 : -1) * (g.bonus === "half" ? 0.5 : 1));
+    addTo(g, i, ln.p, 0, (on ? 1 : -1) * (ln.w ? 3 : 1));                       // double or nothing: +2 or -1
+    (ln.ch || []).forEach(function(id){ addTo(g, i, id, 0, on ? -1 : 1); });    // a challenge pays only on a miss
+    delete e.put;
+    if(!g.rows) return;
+    var row = g.rows[ln.p] = g.rows[ln.p] || [], at = row.indexOf(e.song);
+    if(on && at === -1) row.push(e.song);
+    if(!on && at !== -1) row.splice(at, 1);
+  }
+  function setOff(g, i, pid, n){
+    var ln = g.rounds[i], e = g.log[ln.li];
+    addTo(g, i, pid, 2, n - ((ln.d[pid] || [0, 0, 0])[2]));
+    if(e && e.off) e.off[pid] = n;
+    g.players.forEach(function(p){              // work out again who went out, and when
+      var sum = 0; p.outAt = 0;
+      g.rounds.forEach(function(x){ sum += (x.d[p.id] || [0, 0, 0])[2]; if(sum > g.limit && !p.outAt) p.outAt = x.li + 1 || 1; });
+      if(!(p.off > g.limit)) p.outAt = 0;
+    });
+  }
+  // The same fix goes into the undo copy when that round is in it. Moving a song on or off a timeline can't be, so undo goes.
+  function fixRound(i, fix, moves){
+    fix(game);
+    if(canUndo() && undo.game.rounds && undo.game.rounds[i]){ if(moves) setUndo(null); else { fix(undo.game); setUndo(undo); } }
+    saveGame();
+  }
+  // after a fix: someone may have won, or the game that ended may not be over after all
+  function settleGame(){
+    var w = winnerIfAny(game.over || game.turn === 0);
+    if(w){
+      var fresh = !game.over || game.winner !== w.id;
+      game.over = true; game.winner = w.id; game.show = "";
+      Store.setJSON(pendingKey(), null);
+      if(fresh) Store.emit("game:end", { winner: w, game: game });
+    } else {
+      if(game.over){ game.over = false; game.winner = null; nextTurn(); }
+      while(isOut(currentPlayer()) && playersIn().length) nextTurn();
+    }
+    saveGame();
+  }
+  function nextTurn(){ game.turn = (game.turn + 1) % game.players.length; if(game.turn === 0) game.round += 1; }
+  // Lines to show: a round is everyone's turn. When everyone plays every song (Closest year, Human Shazam), each song is a line.
+  function roundLines(){
+    var out = [], songs = 0, each = groupMode(game.mode);
+    (game.rounds || []).forEach(function(x, i){
+      var last = out[out.length - 1], key = x.k === "start" ? "start" : each ? (x.k === "song" ? "s" + i : last ? last.key : "e") : x.r;
+      if(x.k === "song") songs++;
+      if(!last || last.key !== key) out.push(last = { key: key, name: x.k === "start" ? "Before" : each ? (x.k === "song" ? "Song " + songs : "By hand") : "Round " + x.r, items: [], d: {} });
+      last.items.push(i);
+      Object.keys(x.d).forEach(function(id){ var a = last.d[id] = last.d[id] || [0, 0, 0]; x.d[id].forEach(function(n, k){ a[k] += n; }); });
+    });
+    return out;
+  }
+  function signed(n){ return n < 0 ? "−" + ptsText(-n) : "+" + ptsText(n); }
+  function chipText(n){ return n ? signed(n) + " chip" + (Math.abs(n) === 1 ? "" : "s") : ""; }
+  function gainText(d){                         // "+1½", "+1 · +2 chips", "+12 years off"
+    if(offGame()) return d[2] ? "+" + yearsText(d[2]) + " off" : "0 years off";
+    return signed(d[0]) + (d[1] ? " · " + chipText(d[1]) : "");
+  }
+  function roundsHtml(){
+    var lines = roundLines(), f = offGame() ? 2 : 0; if(!lines.length) return "";
+    var ps = game.players, now = function(p){ return +p[FIELDS[f]] || 0; }, fix = !song;
+    var body = lines.map(function(l, i){
+      return '<tr><td><b>' + l.name + '</b></td>' + ps.map(function(p){
+        var d = l.d[p.id] || [0, 0, 0];
+        return '<td class="' + (d[f] || d[1] ? "" : "none") + '">' + (d[f] ? signed(d[f]) : "0") + (f === 0 && d[1] ? '<small>' + chipText(d[1]) + '</small>' : "") + '</td>';
+      }).join("") + '<td>' + (fix && l.key !== "start" ? '<button data-a="round" data-r="' + i + '" aria-label="Fix ' + l.name + '">Fix</button>' : "") + '</td></tr>';
+    }).reverse().join("");
+    return '<div class="rounds">' + roundsChart(lines, f) +
+      '<div class="rtable"><table><thead><tr><th></th>' + ps.map(function(p){ return '<th scope="col">' + p.icon + ' ' + esc(p.name) + '</th>'; }).join("") + '<th></th></tr></thead><tbody>' +
+      '<tr class="total"><td>' + (f ? "Years off" : "Total") + '</td>' + ps.map(function(p){ return '<td>' + ptsText(now(p)) + (f === 0 && !halfPts() && p.chips ? '<small>' + p.chips + ' chip' + (p.chips === 1 ? "" : "s") + '</small>' : "") + '</td>'; }).join("") + '<td></td></tr>' +
+      body + '</tbody></table></div></div>';
+  }
+  // running totals, one line a player, up to the winning score (or the years off limit)
+  function roundsChart(lines, f){
+    var goal = f ? offLimit() : game.target, W = 340, H = 150, L = 26, R = 30, T = 14, B = 18, n = lines.length;
+    var tot = game.players.map(function(p){ var s = 0; return [0].concat(lines.map(function(l){ return s += (l.d[p.id] || [0, 0, 0])[f]; })); });
+    var top = Math.max.apply(null, [goal].concat(tot.map(function(a){ return Math.max.apply(null, a); })));
+    var x = function(i){ return L + (W - L - R) * i / n; }, y = function(v){ return T + (H - T - B) * (1 - Math.max(0, v) / top); };
+    var ends = game.players.map(function(p, k){ return { k: k, y: y(tot[k][n]) }; }).sort(function(a, b){ return a.y - b.y; });
+    ends.forEach(function(e, i){ if(i && e.y - ends[i - 1].y < 15) e.y = ends[i - 1].y + 15; });
+    var over = ends[ends.length - 1].y - (H - B); if(over > 0) ends.forEach(function(e){ e.y -= over; });
+    var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (f ? "Years off" : "Points") + ' after each round. The table below has the numbers.">' +
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--line)"/>' +
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(goal) + '" y2="' + y(goal) + '" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>' +
+      '<text class="axis" x="' + (L - 6) + '" y="' + (y(0) + 3) + '" text-anchor="end">0</text><text class="axis" x="' + (L - 6) + '" y="' + (y(goal) + 3) + '" text-anchor="end">' + goal + '</text>' +
+      '<text class="axis" x="' + L + '" y="' + (y(goal) - 4) + '">' + (f ? "Out past this" : "Points to win") + '</text>' +
+      '<text class="axis" x="' + x(n) + '" y="' + (H - 4) + '" text-anchor="end">' + lines[n - 1].name + '</text>';
+    game.players.forEach(function(p, k){
+      var nudge = (k - (game.players.length - 1) / 2) * 1.6, pts = tot[k].map(function(v, i){ return x(i).toFixed(1) + "," + (y(v) + nudge).toFixed(1); }).join(" ");   // tied lines stay visible
+      h += '<polyline points="' + pts + '" fill="none" stroke="var(--muted)" stroke-width="3.4" stroke-linejoin="round"/><polyline points="' + pts + '" fill="none" stroke="' + p.color + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      tot[k].forEach(function(v, i){ if(i && (n <= 15 || i === n)) h += '<circle cx="' + x(i).toFixed(1) + '" cy="' + (y(v) + nudge).toFixed(1) + '" r="4" fill="' + p.color + '" stroke="var(--panel)" stroke-width="1.5"><title>' + esc(p.name) + ' · ' + lines[i - 1].name + ' · ' + ptsText(v) + '</title></circle>'; });
+    });
+    ends.forEach(function(e){ h += '<text x="' + (x(n) + 8) + '" y="' + (e.y + 5) + '" font-size="14">' + game.players[e.k].icon + '</text>'; });
+    return h + '</svg>';
+  }
+  // after each round, and any time from "Scores by round"
+  function renderRounds(stage, btns){
+    var lines = roundLines(), last = lines[lines.length - 1], end = game.show === "end", f = offGame() ? 2 : 0;
+    var from = groupMode(game.mode) && end ? (game.rounds || []).filter(function(x){ return x.r === game.round - 1; }) : null;   // several songs make a round here
+    var gain = function(p){ if(!from) return last.d[p.id] || [0, 0, 0]; return from.reduce(function(a, x){ var d = x.d[p.id] || [0, 0, 0]; return a.map(function(v, k){ return v + d[k]; }); }, [0, 0, 0]); };
+    stage.innerHTML = '<div class="answer">' + (end ? "Round " + (game.round - 1) + " scores" : "Scores by round") + '</div>' +
+      (end ? '<div class="rgain">' + game.players.map(function(p){
+        var d = gain(p);
+        return '<div style="--team:' + p.color + '">' + p.icon + ' ' + esc(p.name) + '<b>' + (f ? "+" + d[2] : signed(d[0])) + '</b><small>' + (f ? "years off · " : d[1] ? chipText(d[1]) + " · " : "") + ptsText(+p[FIELDS[f]] || 0) + ' in all</small></div>';
+      }).join("") + '</div>' : '') + roundsHtml() + '<div class="sub">Something counted wrong? Tap Fix next to that ' + (groupMode(game.mode) ? "song" : "round") + '.</div>';
+    btns.innerHTML = '<button class="primary" data-a="nextround">' + (end ? "Start round " + game.round + " →" : "Back to the game") + '</button>';
+  }
+  function openRound(r){
+    var l = roundLines()[r]; if(!l || song) return;
+    var sheet = document.getElementById("sheet"), pick = l.items.length === 1 ? l.items[0] : null;
+    function songName(x){ var s = x.song && songById(x.song); return s ? esc(s.title) + ' <small>· ' + esc(s.artist) + ' · ' + s.year + '</small>' : ""; }
+    function who(x){ var q = x.p && playerById(x.p); return q ? q.icon + " " + esc(q.name) : ""; }
+    function about(x){ return x.k === "skip" ? who(x) + " · turn skipped" : x.k === "edit" ? "Changed by hand" : (groupMode(game.mode) || !x.p ? "" : who(x) + " · ") + songName(x); }
+    function draw(){
+      var h = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-label="Fix ' + l.name + '"><div class="answer">' + l.name + '</div>';
+      if(pick === null){
+        h += '<div class="sub">Which one needs fixing?</div>' + l.items.map(function(i){
+          var x = game.rounds[i], got = game.players.filter(function(p){ return (x.d[p.id] || []).some(Boolean); });
+          return '<button data-pick="' + i + '">' + about(x) + '<br><small>' + (got.length ? got.map(function(p){ return esc(p.name) + " " + gainText(x.d[p.id]); }).join(", ") : "No points") + '</small></button>';
+        }).join("");
+      } else {
+        var x = game.rounds[pick], e = game.log[x.li], call = e && x.p && !e.shared && !groupMode(game.mode);
+        h += '<div class="sub">' + about(x) + '</div>';
+        if(call){
+          var tog = function(k, label){ return '<button data-call2="' + k + '" aria-pressed="' + !!e[k] + '" class="' + (e[k] ? "on" : "") + '">' + (e[k] ? "✓ " : "") + label + '</button>'; };
+          h += '<div class="judge"><div class="lbl">What ' + esc(playerById(x.p).name) + ' got</div>' +
+            (e.draw || e.stolenBy ? '<div class="sub">' + (e.draw ? "First card: it starts the " + (isTimeline() || game.mode === "classic" ? "timeline" : "row") + ", so there’s no point for placing it." : "This card was stolen by " + esc((playerById(e.stolenBy) || {}).name) + ".") + '</div>' : tog("year", "Placed it right · " + (x.w ? "double or nothing" : "+1 point"))) +
+            '<div class="row2">' + tog("title", "Title · " + bonusTag()) + tog("artist", "Artist · " + bonusTag()) + '</div></div>';
+        }
+        h += '<div class="lbl">' + (offGame() ? "Years off for this song" : call ? "Or change the numbers" : "Points") + '</div>' + game.players.map(function(p){
+          var d = x.d[p.id] || [0, 0, 0];
+          if(offGame()) return '<div class="stepper"><span class="lbl">' + esc(p.name) + '</span><input data-off="' + p.id + '" aria-label="Years off for ' + esc(p.name) + '" inputmode="numeric" maxlength="3" value="' + d[2] + '"></div>';
+          var step = function(k, label){ return '<div class="stepper"><span class="lbl">' + label + '</span><button data-by="-1" data-f="' + k + '" data-pl="' + p.id + '" aria-label="Less for ' + esc(p.name) + '">−</button><span class="v">' + (d[k] < 0 ? "−" + ptsText(-d[k]) : ptsText(d[k])) + '</span><button data-by="1" data-f="' + k + '" data-pl="' + p.id + '" aria-label="More for ' + esc(p.name) + '">+</button></div>'; };
+          return step(0, esc(p.name)) + (halfPts() ? "" : step(1, esc(p.name) + " · chips"));
+        }).join("") + '<div class="willscore">Total: ' + game.players.map(function(p){ return esc(p.name) + " " + (offGame() ? offOf(p) : ptsText(p.points)); }).join(" · ") + '</div>' +
+          (l.items.length > 1 ? '<button data-pick="">← Back to ' + l.name + '</button>' : '');
+      }
+      sheet.innerHTML = h + '<button class="primary" data-done="1">Done</button></div></div>';
+    }
+    draw();
+    sheet.oninput = function(ev){
+      var o = ev.target.dataset.off; if(!o) return;
+      var v = ev.target.value.replace(/[^0-9]/g, "").slice(0, 3); if(v !== ev.target.value) ev.target.value = v;
+      if(v === "") return;
+      fixRound(pick, function(g){ setOff(g, pick, o, +v); });
+      sheet.querySelector(".willscore").textContent = "Total: " + game.players.map(function(p){ return p.name + " " + offOf(p); }).join(" · ");
+    };
+    sheet.onclick = function(ev){
+      var b = ev.target.closest("button"), i = pick;
+      if(b && b.dataset.pick !== undefined) pick = b.dataset.pick === "" ? null : +b.dataset.pick;
+      else if(b && b.dataset.call2) fixRound(i, function(g){ flipCall(g, i, b.dataset.call2); }, b.dataset.call2 === "year");
+      else if(b && b.dataset.by) fixRound(i, function(g){ addTo(g, i, b.dataset.pl, +b.dataset.f, +b.dataset.by * (halfPts() ? 0.5 : 1)); });
+      else if((b && b.dataset.done) || ev.target.dataset.a === "closesheet"){
+        closeSheet(); sheet.onclick = sheet.oninput = null;
+        settleGame(); render(); return;
+      } else return;
+      draw();
+    };
+  }
+  // before you tap Next: what this song is about to score
+  function willScore(p){
+    var j = judge, pts = 0, chips = 0, n = (j.title ? 1 : 0) + (j.artist ? 1 : 0), got = [];
+    if(!j.steal && j.year && !isDraw()) pts += 1;
+    if(game.rules && !isDraw()){
+      if(game.wager) pts += j.right ? 1 : -1;
+      if(j.exact && Number(j.exact) === Number(song.year)) pts += 1;
+    }
+    if(halfPts()) pts += n / 2; else chips = n;
+    got.push(esc(p.name) + " " + signed(pts) + (chips ? " · " + chipText(chips) : ""));
+    game.players.forEach(function(q){ if(j.steal === q.id) got.push(esc(q.name) + " +1 · −" + STEAL_COST + " chips"); else if(!j.right && (j.challenges || {})[q.id]) got.push(esc(q.name) + " +1"); });
+    return '<div class="willscore">This song: ' + got.join(", ") + '</div>';
   }
   // ---- Undo last turn (group games): a copy of the game from just before "Score it", with the song that was up.
   // One step back. It's kept on the phone too, so it survives a reload.
@@ -1505,12 +1735,21 @@
     render(); window.scrollTo(0, 0);
   }
   function endTurn(){
-    var p = currentPlayer(), draw = isDraw();
+    var p = currentPlayer(), draw = isDraw(), was, line;
     if(!isSolo()){
+      startRounds(game);
       if(judge) delete judge.redo;
       setUndo(JSON.parse(JSON.stringify({ game: game, song: song ? song.id : null, judge: song ? judge : null })));
     }
     var shared = song && judge && judge.shared;
+    if(!isSolo()){
+      was = scoresNow();
+      line = { r: game.round, k: song && judge ? "song" : "skip", p: shared ? null : p.id, song: song ? song.id : null, li: song && judge ? game.log.length : -1 };
+      if(line.k === "song" && !shared && game.rules && !draw){
+        if(game.wager) line.w = true;
+        line.ch = game.players.filter(function(q){ return (judge.challenges || {})[q.id]; }).map(function(q){ return q.id; });
+      }
+    }
     var put = !shared && song && judge && rowGame() && !draw && judge.right === false && judge.gap != null ? putText(rowOf(p), judge.gap) : undefined;   // before the song joins a row
     if(!shared && song && judge && rowGame() && game.rows){
       var taker = judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year || draw ? p : null);
@@ -1538,6 +1777,7 @@
     if(song && !rowGame() && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     delete game.wager;
     game.players.forEach(applyChipTrade);
+    if(line) noteRound(line, was);
     if(!shared && !(draw && isSolo())) p.turns += 1;   // solo: the first card is a warm-up, not one of the round's songs
     stopTimers();
     song = null; judge = null; note = "";
@@ -1555,6 +1795,7 @@
       game.turn = (game.turn + 1) % game.players.length;
       if(game.turn === 0) game.round += 1;
     }while(isOut(game.players[game.turn]) && playersIn().length);   // someone who's out doesn't pick songs
+    if(!isSolo() && game.players.length > 1 && line.r !== game.round) game.show = "end";   // the round's scores, before the next one starts
     saveGame();
     Store.emit("turn", { player: currentPlayer(), round: game.round, game: game });
     render();
@@ -1630,7 +1871,7 @@
     game.players.forEach(function(p){ delete p.challenged; });
     if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; }
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(offGame()){ p.off = 0; p.outAt = 0; } });
-    game.tied = null;
+    game.tied = null; delete game.rounds; delete game.show;
     game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.used = []; game.started = Date.now();
     if(rowGame()) startRows();
     Store.newGame("game"); saveGame();
@@ -2175,6 +2416,7 @@
     rememberTurn();
     renderGameScreen();
     var h = "";
+    if(!song && !game.show && !isSolo() && (game.rounds || []).length) document.getElementById("btns").insertAdjacentHTML("beforeend", '<button data-a="rounds">Scores by round</button>');
     if(!song && canUndo()) h = '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>';
     else if(canReopen()) h = '<button data-a="reopen">' + (game.mode === "closest" ? "Change the years or the song" : isDraw() ? "Use a different card" : "Change the spot or the song") + '</button>';
     if(h) document.getElementById("btns").insertAdjacentHTML("beforeend", h);
@@ -2194,6 +2436,7 @@
     var fin = song ? "" : finishNote();
     document.getElementById("lenrow").innerHTML = song ? videoButton() : fin ? '<div class="note finish">&#127937; ' + fin + '</div>' : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
+    if(!song && game.show && !isSolo() && (game.rounds || []).length) return renderRounds(stage, btns);
     if(song && isTimeline()){
       var progress = isSolo() ? (soloRace() ? soloScore() : p.turns) / soloN() : p.points / game.target;
       document.getElementById("lenrow").insertAdjacentHTML("beforeend",
@@ -2225,6 +2468,7 @@
       h.push('<details><summary>Song options</summary>' + playButtons().join("") + '</details>');
     }else{
       h.push(judgeHtml(p));
+      h.push(willScore(p));
       h.push('<button class="primary" data-a="endturn">' + nextLabel() + '</button>');
       h.push(playButtons().join("") + '<button data-a="replay">Replay</button>');
     }
@@ -2548,8 +2792,9 @@
       h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (isDaily() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
              '<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a></details>');
     } else {
-      h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
       h.push(streamsJudgeHtml(p));
+      if(!isSolo()) h.push(willScore(p));
+      h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
       if(!isDraw()) h.push(rowHtml(p, { result: judge.right ? "ok" : "bad" }));
       h.push('<button data-a="replay">Replay</button>');
     }
@@ -2709,7 +2954,10 @@
       }).join("") + '</details><button data-a="share">Share results</button></div>';
   }
   async function shareRecap(){
+    var table = document.querySelector("#stage .rounds");
+    if(table) table.hidden = true;   // the message is the final score, not the whole table
     var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0];
+    if(table) table.hidden = false;
     try{
       if(navigator.share) await navigator.share({text:result});
       else { await navigator.clipboard.writeText(result); alert("Results copied."); }
@@ -2729,7 +2977,7 @@
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
         return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                (st ? ' · ' + st.wrong + ' wrong · best streak ' + st.best : '') + '</div>';
-      }).join("");
+      }).join("") + roundsHtml();
     document.getElementById("btns").innerHTML =
       '<button class="primary" data-a="rematch">Rematch, same players</button>' +
       '<button data-a="setup">New game setup</button>' +
@@ -2788,8 +3036,10 @@
       if(t.closest("[data-sc]")){
         var b = t.closest("[data-sc]");
         var fld = b.dataset.sc, had = p[fld] || 0;
+        startRounds(game);
         changeScore(p, fld, +b.dataset.d * (halfPts() ? 0.5 : 1), "edit");
-        keepInUndo(p, function(q){ q[fld] = Math.max(0, (q[fld] || 0) + p[fld] - had); if(fld === "off" && q.off <= offLimit()) q.outAt = 0; });
+        noteEdit(game, p.id, fld, (p[fld] || 0) - had);
+        keepInUndo(p, function(q){ startRounds(undo.game); var qh = q[fld] || 0; noteEdit(undo.game, p.id, fld, Math.max(0, qh + p[fld] - had) - qh); q[fld] = Math.max(0, (q[fld] || 0) + p[fld] - had); if(fld === "off" && q.off <= offLimit()) q.outAt = 0; });
         saveGame(); draw(); return;
       }
       if(t.closest("[data-set=eclip]")){
@@ -2850,7 +3100,7 @@
     var nm = t.closest("button[data-newmode]");
     if(nm){ startSetup(false); pickMode(draft, nm.dataset.newmode); render(); return; }
     var sl = t.closest("button[data-solo]");
-    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; render(); return; }
+    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.bonus = "chips"; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; render(); return; }
     if(t.closest("button[data-vid]")){
       peek = !peek; render(); return; }
     var lb = t.closest("button[data-len]");
@@ -3014,7 +3264,9 @@
       case "lock": lockIn(); break;
       case "undo": undoTurn(); break;
       case "reopen": reopen(); break;
-      case "skipturn": if(isSolo()){ stopTimers(); judge = null; song = null; render(); break; } judge = null; song = null; endTurn(); break;
+      case "skipturn": if(isSolo()){ stopTimers(); judge = null; song = null; render(); break; }
+        if(!confirm(groupMode(game.mode) ? "Skip this song? Nobody scores." : "Skip " + currentPlayer().name + "'s turn? They won't score this round.")) break;
+        judge = null; song = null; endTurn(); break;
       case "shared":
         if(judge.teams.some(function(id){
           var v = judge.votes[id];
@@ -3025,6 +3277,9 @@
         revealCard(); break;
       case "wager": game.wager = !game.wager; saveGame(); render(); break;
       case "share": shareRecap(); break;
+      case "rounds": game.show = "look"; saveGame(); render(); window.scrollTo(0, 0); break;
+      case "nextround": game.show = ""; saveGame(); render(); window.scrollTo(0, 0); break;
+      case "round": openRound(+b.dataset.r); break;
       case "daily": openDaily(); break;
       case "stats": goHome(); view = "stats"; render(); window.scrollTo(0, 0); break;
       case "practice": startPractice(); break;
@@ -3042,7 +3297,7 @@
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;
       case "gohome": goHome(); break;
-      case "solo": startSetup(false); draft.mode = "timeline"; draft.solo = true; draft.tol = 2;
+      case "solo": startSetup(false); draft.mode = "timeline"; draft.solo = true; draft.bonus = "chips"; draft.tol = 2;
                    draft.round = { kind: "songs", n: SOLO_OF }; render(); break;
     }
   });

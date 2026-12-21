@@ -514,3 +514,12 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
 - A song joins the list when you place it wrong in Track Record or the Daily 10, or miss it in Closest year (in the years off version, by more than 5 years). It leaves when you get it right, in practice or any other solo game.
 - In games by month, the right year with the wrong month doesn't join the list.
 - Practice rounds don't change your stats or best scores.
+
+### Scores by round, and fixing a round (Dec 21, 2026, cache `songdeck-v43`)
+
+- Group games stop after each round to show what everyone gained, a graph of the running totals and a table of every round. It's also under **Scores by round** on the turn screen, and on the game over screen.
+- **Fix** opens a round. Turn off or on what a player got (placed right, title, artist), or change the numbers. Totals, chips, the timeline and the winner all follow. A finished game carries on if the fix means nobody has won.
+- In Closest year and Human Shazam everyone plays every song, so each song has its own line.
+- `game.rounds` holds one line per song, skipped turn or change by hand, with each player's points, chips and years off. The totals are always the sum of it. A game saved before this starts with one line called Before.
+- Things that made scores look wrong, also changed: Title and Artist now sit above the Next button, with what the song will score. Skipping a turn asks first. New group games start with your last bonus choice (Chips or Half points) instead of always Chips.
+- Moving a song on or off a timeline in an earlier round clears "Undo last turn", since the old copy no longer matches.
