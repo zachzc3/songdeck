@@ -538,3 +538,9 @@ Three checked options in group setup, for games where songs are placed on the ph
 - In a group game, pausing the song doesn't stop your clock. In Time attack it does, so the gaps are hidden while it's paused.
 - The numbers are at the top of the timers section in `index.html`: `FAST_SECS`, `SHOT_SECS`, `OVER_SECS`, `BANKS`, `ATTACK_TIMES`, `ATTACK_UP`, `ATTACK_DOWN`.
 - **Ads in Time attack** (cache `songdeck-v45`): if YouTube hasn't started the song after 2 seconds (`HELD_MS`), the video is uncovered so Skip can be tapped, and covered again when the song loads. The gaps stay locked until the song is heard.
+
+### Chips are only for the real cards (Dec 21, 2026, cache `songdeck-v46`)
+
+Group games played on the phone (Track Record, Higher or Lower, Closest year, Human Shazam) no longer use chips or steals. Naming the title or artist scores half a point. This replaces the older notes above about chips in those games. Classic, with the printed cards, still has the choice of Chips or Half points.
+
+A phone game already in progress changes over if nobody has a chip yet; otherwise it finishes with chips. The player boxes now share the width and wrap onto new rows.

@@ -126,8 +126,11 @@
   .turnbanner .tsub{font-size:.95rem;font-weight:600;opacity:.75}
   .minibar{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700}
   .minibar .dot{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
-  .board{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
-  .board button{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:999px;font-size:13px;text-align:left}
+  .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 4px}
+  .board button{min-width:0;display:flex;align-items:center;gap:8px;padding:10px;border-radius:16px;font-size:13px;line-height:1.4;text-align:left}
+  .board button>span:last-child{min-width:0}
+  .board b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  .board button:only-child{grid-column:1/-1}
   .board button.now{border-color:var(--ink)}
   .board .sc{color:var(--muted);font-weight:600}
   .judge{display:grid;gap:8px}
@@ -503,6 +506,13 @@
     Store.setRaw(MODE_KEY, ""); return Store.setMode(m);
   }
   // Bonus for naming the title or artist: "chips" (the rules above) or "half" (half a point each, no chips or steals).
+  // Chips are for the real cards. Group games on the phone always score half points.
+  function onPhone(g){ return !g.solo && !g.practice && g.mode !== "classic" && !g.limit; }
+  // A game saved before that changes over if nobody has earned a chip yet. Otherwise it finishes with chips.
+  function dropChips(g){
+    if(g && onPhone(g) && g.bonus !== "half" && !(g.players || []).some(function(p){ return p.chips; }) &&
+       (!(g.log || []).length || (g.rounds && g.rounds.every(function(x){ return Object.keys(x.d || {}).every(function(id){ return !x.d[id][1]; }); }) && !g.rounds.some(function(x){ return x.k === "start"; })))) g.bonus = "half";
+  }
   function halfPts(){ return !!game && game.bonus === "half"; }
   function bonusTag(){ return halfPts() ? "+½ point" : "+1 chip"; }
   function ptsText(n){ n = +n || 0; return n % 1 ? (Math.floor(n) || "") + "½" : "" + n; }
@@ -530,6 +540,7 @@
 
   var view = "home";         // "home" | "setup" | "game" | "free" | "stats"
   var game = Store.getJSON(GAME_KEY, null);   // the game in progress, if any
+  dropChips(game);
   if(game && game.mode === "buckhouse"){ game.mode = "classic"; game.pick = "card"; }   // Buckhouse used to be its own game
   if(game && game.mode === "decade") game.mode = "timeline";   // Decades was briefly its own game: carry on as Track Record by month
   var draft = null;          // setup screen state
@@ -1576,7 +1587,8 @@
       game.limit = +(draft.solo ? rnd.n : draft.limit) || LIMIT_DEFAULT; game.bonus = "chips";
       players.forEach(function(q){ q.off = 0; q.outAt = 0; });
     }
-    if(!draft.solo && draft.score !== "years") Store.setRaw("tr_bonus", game.bonus);   // group games start from your last choice
+    if(onPhone(game) && !draft.solo) game.bonus = "half";
+    if(!draft.solo && draft.mode === "classic") Store.setRaw("tr_bonus", game.bonus);   // games with real cards start from your last choice
     if(draft.solo) game.solo = { of: rnd.n, kind: rnd.kind, tol: draft.mode === "closest" ? (draft.tol == null ? 2 : +draft.tol) : 0 };
     if(!draft.solo && timersFit(draft.mode)){ game.timers = newTimers(draft.timers); Store.setJSON("tr_timers", game.timers); }
     if(isAttack()){ game.clip = "full"; game.bonus = "chips"; attackFlash = null; }
@@ -1832,6 +1844,7 @@
   // ---- Undo last turn (group games): a copy of the game from just before "Score it", with the song that was up.
   // One step back. It's kept on the phone too, so it survives a reload.
   var UNDO_KEY = "sd_undo", undo = Store.getJSON(UNDO_KEY, null);
+  if(undo && game && game.bonus === "half") dropChips(undo.game);
   function setUndo(u){ undo = u; Store.setJSON(UNDO_KEY, u); }
   function canUndo(){ return !!(game && undo && undo.game && !isSolo() && undo.game.started === game.started); }
   function undoLabel(){
@@ -2007,6 +2020,7 @@
     game.players.forEach(function(p){ delete p.challenged; });
     if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; }
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(offGame()){ p.off = 0; p.outAt = 0; } });
+    if(onPhone(game)) game.bonus = "half";
     resetClocks(); attackFlash = null;
     game.tied = null; delete game.rounds; delete game.show;
     game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.used = []; game.started = Date.now();
@@ -2440,11 +2454,13 @@
   }
 
   function bonusField(d){
-    var sz = d.mode === "shazam", half = d.bonus === "half";
-    return '<div class="fld"><label>' + (sz ? "Bonus for naming the artist" : "Bonus for naming the title or artist") + '</label>' +
+    var half = d.bonus === "half";
+    if(d.mode !== "classic") return '<div class="fld"><label>' + (d.mode === "shazam" ? "Bonus for naming the artist" : "Bonus for naming the title or artist") + '</label>' +
+      '<div class="sub">' + (d.mode === "shazam" ? "½ point for the artist, on top of 1 for the song." : d.mode === "closest" ? "½ point for the title and ½ for the artist." : "½ point for the title and ½ for the artist, so a song is worth up to 2 points.") + '</div></div>';
+    return '<div class="fld"><label>Bonus for naming the title or artist</label>' +
       seg("bonus", [{ v:"chips", t:"Chips" }, { v:"half", t:"Half points" }], half ? "half" : "chips") +
-      '<div class="sub">' + (half ? (sz ? "½ point for the artist, on top of 1 for the song. No chips." : "½ point for the title and ½ for the artist, so a song is worth up to 2 points. No chips or steals.")
-                                  : (sz || d.mode === "closest" ? "1 chip each. 7 chips trade for a point." : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.")) + '</div></div>';
+      '<div class="sub">' + (half ? "½ point for the title and ½ for the artist, so a song is worth up to 2 points. No chips or steals."
+                                  : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.") + '</div></div>';
   }
   function pickField(d){
     if(!canMore(d.mode, d.by)) return "";
