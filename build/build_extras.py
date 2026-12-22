@@ -132,6 +132,11 @@ def save_rows(rows):
 
 
 def write_json(rows):
+    try:
+        with open(OUT_PATH, encoding="utf-8") as f:
+            before = json.load(f)["songs"]
+    except FileNotFoundError:
+        before = {}
     songs = {}
     for r in rows:
         if not YT_RE.match(r["yt"] or ""):
@@ -147,6 +152,10 @@ def write_json(rows):
         }
         if r.get("confidence") == "check":
             songs[r["id"]]["check"] = True
+        # keep the stream numbers the Monday job added
+        was = before.get(r["id"]) or {}
+        if (was.get("title"), was.get("artist")) == (r["title"], r["artist"]):
+            songs[r["id"]].update({k: was[k] for k in ("streams", "daily", "tier", "streamsAsOf") if k in was})
     out = {
         "meta": {
             "built": datetime.date.today().isoformat(),

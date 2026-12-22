@@ -62,14 +62,16 @@ to be on. Run it any time from the Actions tab: **Refresh streams and Billboard*
 
 | Numbers | File | Source |
 | --- | --- | --- |
-| Spotify all-time streams | `songs.json` | [kworb.net](https://kworb.net/spotify/) |
+| Spotify all-time streams | `songs.json`, `extras.json` | [kworb.net](https://kworb.net/spotify/) |
 | Billboard Hot 100 peak and weeks | `charts.json` | [UT Data](https://github.com/utdata/rwd-billboard-data) (MIT License) |
 
+- Both cover the cards and the Buckhouse songs. A new Buckhouse song gets its numbers at the
+  next Monday run; until then it sits out of Higher or Lower.
 - If one source is down, the other is still saved and the run is marked failed.
 - **Streams** use the main recording: live takes, remixes and re-recordings are skipped
   unless the card is one. If a count drops by more than 10%, the script assumes it found
   the wrong recording and keeps the old number. A song with no match keeps its last number
-  and its date. If under 85% of songs match, nothing is saved.
+  and its date. If under 85% of cards match, nothing is saved.
 - **Billboard** isn't saved if the file looks incomplete, the newest chart is over four
   weeks old, or a card's chart history shrank.
 
@@ -425,8 +427,9 @@ After a right answer the header counts the new song too, so it matches what's sh
 - Classic and Buckhouse are no longer games. A card always plays its own song. "Songs" is a choice in
   setup, solo and group: Classic (songs with a card, default) or Buckhouse (those plus `extras.json`,
   which have no card and come up with Random). `game.pick` is `card` or `more`.
-- Extras only have a year, so the choice is hidden where a song needs more than that: Higher or Lower,
-  Month + year, and Track Record with real cards.
+- Extras have no month or card, so the choice is hidden for Month + year and Track Record with real
+  cards. Higher or Lower offers it since `songdeck-v47` (Dec 21, 2026), using only the extras that have
+  streams or a Hot 100 peak.
 - The old Classic game, with the real cards on the table, is now Track Record > With real cards (mode
   key still `classic`). Saved Buckhouse games carry on there. Cache: `songdeck-v29`.
 - The first 87 videos came from Wikidata's YouTube links, each picked by hand (YouTube blocks the search

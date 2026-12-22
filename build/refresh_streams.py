@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Refresh all-time Spotify stream counts in songs.json from kworb.net.
+Refresh all-time Spotify stream counts in songs.json, and in extras.json (Buckhouse)
+beside it, from kworb.net.
 
 kworb.net publishes Spotify's own cumulative play counts as plain HTML, updated
 once a day (Spotify itself only refreshes them daily). This script pulls today's
@@ -53,7 +54,7 @@ CACHE_PATH = os.path.join(os.path.dirname(__file__), "artist_ids.json")
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s) if s else "").encode("ascii", "ignore").decode().lower()
     s = re.sub(r"\(.*?\)|\[.*?\]", "", s)
-    s = re.sub(r"\b(feat|ft|with)\b.*", "", s)
+    s = re.sub(r"(?<=\S)\s+(feat|ft|with)\b.*", "", s)   # but keep "With You"
     s = re.sub(r"-\s*(remaster|remastered|mono|stereo|single version|radio edit).*", "", s)
     s = re.sub(r"[^a-z0-9 ]", "", s)
     return re.sub(r"\s+", " ", s).strip()
@@ -67,6 +68,13 @@ def toks(s):
 VARIANT = re.compile(
     r"\b(live|demo|remix|instrumental|acoustic|unplugged|karaoke|re-?record\w*|medley|sessions?|take \d+|"
     r"rockshow|extended|sped up|slowed|a cap+ella|blend|taylor'?s version|spotify sing\w*|club mix|dance mix)\b|12\"", re.I)
+
+
+# Songs whose hit version is listed under another title.
+LISTED_AS = {
+    "x0436": "Jenny from the Block (Remix)",   # the hit is "Track Masters Remix"
+    "x0085": "Wipe Out (Extended)",            # "Hit Version / Extended Ending"
+}
 
 
 def variants(raw):
@@ -84,7 +92,9 @@ def squash(s):
 
 def title_keys(raw):
     raw = raw.lstrip("* ")
-    return {k for k in (squash(raw), squash(raw.split(" - ")[0])) if k}
+    head = raw.split(" - ")[0]
+    opened = re.sub(r"[()\[\]]", " ", head)   # "Whoomp! (There It Is)" = "Whoomp! There It Is"
+    return {k for k in (squash(raw), squash(head), squash(opened)) if k}
 
 
 def primary(artist):
@@ -92,14 +102,14 @@ def primary(artist):
     return re.split(r",|/|&", artist)[0].strip()
 
 
-def best_match(rows, title):
+def best_match(rows, title, artist=""):
     """The main recording of a song: rows is [(title, total, daily)].
 
     Skips live takes, remixes and so on (unless the card is one), then takes the
     most played, since the same recording can be listed more than once.
     """
-    want, kind = squash(title), variants(title)
-    good = [r for r in rows if want in title_keys(r[0]) and variants(r[0]) == kind]
+    want, kind = title_keys(title), variants(title) | variants(artist)   # "OMI (Felix Jaehn Remix)"
+    good = [r for r in rows if want & title_keys(r[0]) and variants(r[0]) == kind]
     return max(good, key=lambda r: r[1])[1:] if good else None
 
 
@@ -152,7 +162,9 @@ def ids_from_kworb():
     """{artist name: id} for the 3,000 most streamed artists (one page)."""
     out = {}
     for aid, name in re.findall(r'artist/(\w+)_songs\.html"[^>]*>([^<]*)<', fetch(KWORB_ARTISTS)):
-        out.setdefault(norm(html.unescape(name)), aid)
+        name = norm(html.unescape(name))
+        out.setdefault(name, aid)
+        out.setdefault("the " + name, aid)   # "Black Eyed Peas"
     return out
 
 
@@ -214,8 +226,15 @@ def main():
     args = ap.parse_args()
 
     data = json.load(open(args.songs_json, encoding="utf-8"))
-    songs = data.get("songs", {})
-    if not songs:
+    cards = data.get("songs", {})
+    songs = dict(cards)
+    # Buckhouse songs live next door in extras.json and get the same numbers
+    extras_path = os.path.join(os.path.dirname(os.path.abspath(args.songs_json)), "extras.json")
+    extras = None
+    if os.path.exists(extras_path):
+        extras = json.load(open(extras_path, encoding="utf-8"))
+        songs.update(extras["songs"])
+    if not cards:
         sys.exit("no songs in " + args.songs_json)
     today = datetime.date.today().isoformat()
 
@@ -247,15 +266,15 @@ def main():
 
     matched, pending = 0, []
     for sid, s in songs.items():
-        artist, title = s.get("artist", ""), s.get("title", "")
-        hit = best_match(by_name.get(norm(artist)) or by_name.get(norm(primary(artist))) or [], title)
+        artist, title = s.get("artist", ""), LISTED_AS.get(sid, s.get("title", ""))
+        hit = best_match(by_name.get(norm(artist)) or by_name.get(norm(primary(artist))) or [], title, artist)
         if not hit:
             # spelled differently ("All American Rejects"): fine if only one act has this title
             acts = by_title.get(norm(title), {})
             if len(acts) == 1:
                 (name, rows), = acts.items()
                 if toks(artist) & toks(name):
-                    hit = best_match(rows, title)
+                    hit = best_match(rows, title, artist)
         if hit and apply(sid, *hit):
             matched += 1
         else:
@@ -312,7 +331,7 @@ def main():
                     print(f"  ! kworb page failed for {artist} ({try_id}): {e}")
                 time.sleep(args.sleep)
             for sid in sids:
-                hit = best_match(rows, songs[sid]["title"])
+                hit = best_match(rows, LISTED_AS.get(sid, songs[sid]["title"]), artist)
                 if hit and apply(sid, *hit):
                     matched += 1
             if i % 25 == 0:
@@ -320,12 +339,18 @@ def main():
             time.sleep(args.sleep)
 
     # 3) write back, unless so little matched that the source must have changed
-    if not args.fast and matched < 0.85 * len(songs):
-        sys.exit(f"only {matched}/{len(songs)} songs matched; songs.json left as it was.")
+    fresh = sum(1 for s in cards.values() if s.get("streamsAsOf") == today)
+    if not args.fast and fresh < 0.85 * len(cards):
+        sys.exit(f"only {fresh}/{len(cards)} cards matched; songs.json left as it was.")
     old = [sid for sid, s in songs.items() if s.get("streamsAsOf") != today]
     data.setdefault("meta", {})["streamsAsOf"] = today
     data["meta"]["streamsRefreshed"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     json.dump(data, open(args.songs_json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+
+    if extras:
+        with open(extras_path, "w", encoding="utf-8") as f:
+            json.dump(extras, f, indent=1, ensure_ascii=False)
+            f.write("\n")
 
     print(f"\ndone: {matched}/{len(songs)} songs refreshed.")
     if held:
@@ -334,7 +359,7 @@ def main():
         print(f"{len(old)} kept their last known number:")
         for sid in old:
             s = songs[sid]
-            print(f'  {sid} {s["artist"]} - {s["title"]} ({s.get("streamsAsOf")})')
+            print(f'  {sid} {s["artist"]} - {s["title"]} ({s.get("streamsAsOf") or "no number"})')
 
 
 if __name__ == "__main__":

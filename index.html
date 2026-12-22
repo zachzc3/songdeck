@@ -491,10 +491,10 @@
   function modeName(m){ if(HILO[m]) return "Higher or Lower · " + HILO[m]; if(m === "classic") return "Track Record · Real cards"; for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Track Record"; }
   // Which songs are in play: "card" (Classic, the songs with a card) or "more" (Buckhouse, those plus the
   // songs in extras.json, which have no card and only come up with Random). A card always plays its own song.
-  // Extras only have a year, so they sit out where a song needs streams, a chart peak, a month or a real card.
+  // Extras have no month or card, so they sit out where a song needs one. In Higher or Lower, only those with streams or a chart peak play.
   // false hides the choice everywhere, so every game plays only card songs.
   var BUCKHOUSE = true;
-  function canMore(m, by){ return BUCKHOUSE && !HILO[m] && m !== "classic" && !(m === "timeline" && by === "month"); }
+  function canMore(m, by){ return BUCKHOUSE && m !== "classic" && !(m === "timeline" && by === "month"); }
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
   function gameName(){ return isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : modeName(game.mode) + (moreOn(game) ? " · Buckhouse" : ""); }
@@ -1136,7 +1136,7 @@
   function extrasIn(ranges){
     if(!moreSongs()) return [];
     return Object.keys(EXTRAS).filter(function(id){
-      var s = EXTRAS[id]; if(DATA.songs[id] || !s.yt || !s.year || deadIds[id] || !mixOk(id)) return false;
+      var s = EXTRAS[id]; if(DATA.songs[id] || !s.yt || !s.year || deadIds[id] || !draftCanUse(id) || !mixOk(id)) return false;
       return !ranges || !ranges.length || ranges.some(function(r){ return s.year + "-01-01" >= r.from && s.year + "-12-31" <= r.to; });
     });
   }
@@ -1206,7 +1206,7 @@
   function streamsPool(){
     var used = (game && game.used) || [];
     return Object.keys((DATA && DATA.songs) || {}).filter(function(id){ return rowVal(id) && used.indexOf(id) === -1 && !deadIds[id] && inRanges(id, game && game.years ? game.years.ranges : null) && mixOk(id); })
-      .concat(extrasIn(gameRanges()).filter(function(id){ return used.indexOf(id) === -1; }));
+      .concat(extrasIn(gameRanges()).filter(function(id){ return rowVal(id) && used.indexOf(id) === -1; }));
   }
   // solo is dealt a starter; in group games everyone draws their own first card (see isDraw)
   function startRows(){
@@ -1386,7 +1386,7 @@
   }
   function updateStatus(){
     if(!DATA) return;
-    var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).length, lim = mixLabel(activeMix());
+    var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).filter(function(id){ return !rowGame() || rowVal(id); }).length, lim = mixLabel(activeMix());
     document.getElementById("status").textContent = (inGame() ? gameName() : mode === "buckhouse" ? "Buckhouse" : OWN_KEY_MODES[mode] ? modeName(mode) : "Classic") + " · " + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " more songs" : ""));
   }
   function songById(id){
@@ -2464,7 +2464,7 @@
   }
   function pickField(d){
     if(!canMore(d.mode, d.by)) return "";
-    var n = Object.keys(EXTRAS).length; if(!n) return "";
+    var n = Object.keys(EXTRAS).filter(draftCanUse).length; if(!n) return "";
     return '<div class="fld"><label>Songs</label>' + seg("pick", [{ v:"card", t:"Classic" }, { v:"more", t:"Buckhouse" }], d.pick === "more" ? "more" : "card") +
       '<div class="sub">' + (d.pick === "more" ? "The card songs plus " + n + " more that don't have a card."
                                                : "Only the songs that have a card.") + '</div></div>';

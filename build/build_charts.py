@@ -1,4 +1,4 @@
-"""Build charts.json: each card's Billboard Hot 100 run, for Billboard mode.
+"""Build charts.json: each card's and Buckhouse song's Billboard Hot 100 run, for Billboard mode.
 
 Reads every weekly Hot 100 since Aug 1958 from UT Data's public file
 (https://github.com/utdata/rwd-billboard-data, MIT License). The Monday job in
@@ -64,7 +64,10 @@ for (t,a),s in songs.items():
     for k in {tnorm(t), tkeep(t)}: bytitle[k].append((t,a,s))
     for w in atoks(a): byart[w].append((t,a,s))
 cards=json.load(open(SD+'/songs.json',encoding='utf-8'))['songs']
-DROP={'s029'}  # 1991 Hot 100 entry is Natalie Cole's duet, not this record
+try: cards.update(json.load(open(SD+'/extras.json',encoding='utf-8'))['songs'])  # Buckhouse songs
+except FileNotFoundError: pass
+DROP={'s029',   # 1991 Hot 100 entry is Natalie Cole's duet, not this record
+      'x0583'}  # 1966 entry is the original, not the 2006 version with The Black Eyed Peas
 ALIAS={'s050':('Shout - Part 1','The Isley Brothers'),'s455':('Mickey','Toni Basil')}
 out={}; miss=[]; fuzzy=[]
 for cid,c in cards.items():
@@ -83,6 +86,7 @@ for cid,c in cards.items():
     if good:
         t,a,s=min(good,key=lambda x:(x[2]['peak'],-x[2]['atPeak'],-x[2]['weeks']))
         out[cid]={'peak':s['peak'],'atPeak':s['atPeak'],'weeks':s['weeks'],'first':s['first'][:10]}
+        if '--audit' in sys.argv and cid[0]=='x' and (how=='close' or norm(a)!=norm(c['artist'])): print('audit',cid,c['year'],c['title'],'|',c['artist'],'->',t,'|',a,out[cid]['first'][:4],out[cid]['peak'])
         if how=='close': fuzzy.append((cid,c['title'],c['artist'],'->',t,a))
     else: miss.append((cid,c['year'],c['title'],c['artist']))
 print('matched',len(out),'missing',len(miss),'close-title',len(fuzzy))
@@ -100,7 +104,7 @@ charts={cid:[v['peak'],v['atPeak'],v['weeks'],v['first']] for cid,v in sorted(ou
 try: old=json.load(open(SD+'/charts.json',encoding='utf-8'))['charts']
 except FileNotFoundError: old={}
 # chart history only grows: a peak can improve and weeks can be added, never the reverse
-bad=[(cid,v,charts.get(cid)) for cid,v in old.items() if cid not in charts or charts[cid][0]>v[0] or charts[cid][2]<v[2]]
+bad=[(cid,v,charts.get(cid)) for cid,v in old.items() if cid in cards and (cid not in charts or charts[cid][0]>v[0] or charts[cid][2]<v[2])]
 if bad and '--force' not in sys.argv: sys.exit('chart history shrank for %d cards, so charts.json was left as it was: %s' % (len(bad),bad[:10]))
 for cid,v in charts.items():
     if old.get(cid)!=v: print('changed',cid,cards[cid]['title'],old.get(cid),'->',v)

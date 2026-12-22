@@ -1,6 +1,6 @@
 name: Refresh streams and Billboard
 
-# Every Monday: Spotify stream counts (songs.json, from kworb.net) and Billboard
+# Every Monday: Spotify stream counts (songs.json and extras.json, from kworb.net) and Billboard
 # Hot 100 runs (charts.json, from UT Data). The two are independent: if one source
 # is down, the other is still saved, and the run is marked failed so GitHub emails.
 # Run by hand: Actions tab > Refresh streams and Billboard > Run workflow.
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "songdeck-bot"
           git config user.email "actions@github.com"
-          git add songs.json charts.json build/artist_ids.json
+          git add songs.json extras.json charts.json build/artist_ids.json
           git diff --cached --quiet && exit 0
           git commit -m "Weekly streams and Billboard refresh"
           for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
