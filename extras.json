@@ -16,7 +16,7 @@
    "streams": 93691902,
    "daily": 34162,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0006": {
    "yt": "pusdvcy-DLw",
@@ -26,10 +26,10 @@
    "artist": "Tommy Dorsey and His Orchestra with Frank Sinatra & The Pied Pipers",
    "length": "3:10",
    "genre": "OLDIES",
-   "streams": 82449369,
-   "daily": 20925,
+   "streams": 82469958,
+   "daily": 20589,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0026": {
    "yt": "U6kRYKvWF1E",
@@ -39,10 +39,10 @@
    "artist": "Gene Autry",
    "length": "2:30",
    "genre": "OLDIES",
-   "streams": 343761796,
-   "daily": 1733092,
+   "streams": 345452771,
+   "daily": 1690975,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0037": {
    "yt": "NIDX18Xl16s",
@@ -55,7 +55,7 @@
    "streams": 45921782,
    "daily": 23931,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0039": {
    "yt": "_usWBT-1ISo",
@@ -65,10 +65,10 @@
    "artist": "Gene Autry",
    "length": "1:55",
    "genre": "OLDIES",
-   "streams": 59144640,
-   "daily": 259697,
+   "streams": 59384000,
+   "daily": 239360,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0043": {
    "yt": "zbaKVfMIxbk",
@@ -81,7 +81,7 @@
    "streams": 77733712,
    "daily": 24775,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0045": {
    "yt": "Mk_GmhD053E",
@@ -94,7 +94,7 @@
    "streams": 463949314,
    "daily": 1410145,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0052": {
    "yt": "H_UJKFZIsLY",
@@ -107,7 +107,7 @@
    "streams": 105258317,
    "daily": 25929,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0053": {
    "yt": "TDbLJUaslPU",
@@ -120,7 +120,7 @@
    "streams": 118784554,
    "daily": 21000,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0055": {
    "yt": "aMShwAnph8k",
@@ -133,7 +133,7 @@
    "streams": 132242556,
    "daily": 30332,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0059": {
    "yt": "n56E3kScoN8",
@@ -146,7 +146,7 @@
    "streams": 50432613,
    "daily": 19855,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0063": {
    "yt": "SKrw_MWNHIQ",
@@ -159,7 +159,7 @@
    "streams": 676829796,
    "daily": 216866,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0064": {
    "yt": "veRHPL9xFpY",
@@ -172,7 +172,7 @@
    "streams": 136507174,
    "daily": 44975,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0067": {
    "yt": "W3EE8Xxx0mo",
@@ -181,7 +181,11 @@
    "title": "Blue Moon",
    "artist": "The Marcels",
    "length": "2:18",
-   "genre": "R&B/SOUL"
+   "genre": "R&B/SOUL",
+   "streams": 58957583,
+   "daily": 17010,
+   "tier": "<100M",
+   "streamsAsOf": "2026-12-22"
   },
   "x0070": {
    "yt": "gEcZ8BlsJhI",
@@ -194,7 +198,7 @@
    "streams": 95667436,
    "daily": 18503,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0072": {
    "yt": "jMcWldfg28s",
@@ -207,7 +211,7 @@
    "streams": 154860568,
    "daily": 52371,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0073": {
    "yt": "JSVw-JHuCnk",
@@ -220,7 +224,7 @@
    "streams": 113773797,
    "daily": 48793,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0075": {
    "yt": "zRZpaxBMJRU",
@@ -233,7 +237,7 @@
    "streams": 112564774,
    "daily": 35848,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0076": {
    "yt": "LZmUfUBqE-s",
@@ -246,7 +250,7 @@
    "streams": 139655415,
    "daily": 42333,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0077": {
    "yt": "7yXujOJ7fJM",
@@ -259,7 +263,7 @@
    "streams": 109273494,
    "daily": 22818,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0081": {
    "yt": "v1HDt1tknTc",
@@ -272,7 +276,7 @@
    "streams": 558208181,
    "daily": 106888,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0085": {
    "yt": "0hLeQCnTGq8",
@@ -285,7 +289,7 @@
    "streams": 34554965,
    "daily": 15837,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0087": {
    "yt": "J-5xGXpNt74",
@@ -298,7 +302,7 @@
    "streams": 201862811,
    "daily": 60435,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0088": {
    "yt": "EOl7dh7a-6g",
@@ -311,7 +315,7 @@
    "streams": 448871712,
    "daily": 110917,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0090": {
    "yt": "PQ1Ll59J3VY",
@@ -324,7 +328,7 @@
    "streams": 411859285,
    "daily": 118403,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0091": {
    "yt": "Sj_9CiNkkn4",
@@ -337,7 +341,7 @@
    "streams": 512339585,
    "daily": 151709,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0092": {
    "yt": "iKr9wZpjBqE",
@@ -350,7 +354,7 @@
    "streams": 162485508,
    "daily": 47979,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0094": {
    "yt": "RNOTF-znQyw",
@@ -363,7 +367,7 @@
    "streams": 324230414,
    "daily": 79540,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0095": {
    "yt": "L0xLLPJ0bOw",
@@ -376,7 +380,7 @@
    "streams": 147214997,
    "daily": 38837,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0099": {
    "yt": "2ZBtPf7FOoM",
@@ -389,7 +393,7 @@
    "streams": 1167418042,
    "daily": 323599,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0102": {
    "yt": "j_QLzthSkfM",
@@ -402,7 +406,7 @@
    "streams": 211652492,
    "daily": 52685,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0103": {
    "yt": "3GwjfUFyY6M",
@@ -415,7 +419,7 @@
    "streams": 332090497,
    "daily": 136167,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0104": {
    "yt": "rXs9MXrHxVE",
@@ -428,7 +432,7 @@
    "streams": 402840380,
    "daily": 107502,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0105": {
    "yt": "qmOLtTGvsbM",
@@ -441,7 +445,7 @@
    "streams": 536330558,
    "daily": 177043,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0106": {
    "yt": "nNEb2k_EmMg",
@@ -454,7 +458,7 @@
    "streams": 357260330,
    "daily": 194012,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0107": {
    "yt": "tY8B0uQpwZs",
@@ -467,7 +471,7 @@
    "streams": 267646377,
    "daily": 101986,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0108": {
    "yt": "l7vRSu_wsNc",
@@ -480,7 +484,7 @@
    "streams": 327291880,
    "daily": 86875,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0109": {
    "yt": "ewxmv2tyeRs",
@@ -493,7 +497,7 @@
    "streams": 296895237,
    "daily": 92448,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0110": {
    "yt": "nKhN1t_7PEY",
@@ -506,7 +510,7 @@
    "streams": 345451287,
    "daily": 128942,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0111": {
    "yt": "-tZ-iH_pkSo",
@@ -519,7 +523,7 @@
    "streams": 363958494,
    "daily": 129755,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0112": {
    "yt": "H9tEvfIsDyo",
@@ -532,7 +536,7 @@
    "streams": 624141943,
    "daily": 216815,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0114": {
    "yt": "k9olaIio3l8",
@@ -545,7 +549,7 @@
    "streams": 190918676,
    "daily": 28035,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0116": {
    "yt": "5cDLZqe735k",
@@ -558,7 +562,7 @@
    "streams": 102196184,
    "daily": 41298,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0117": {
    "yt": "Uq8sAQMVQJg",
@@ -571,7 +575,7 @@
    "streams": 132718112,
    "daily": 40198,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0119": {
    "yt": "0m3X9MLDRKw",
@@ -584,7 +588,7 @@
    "streams": 200336346,
    "daily": 79341,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0120": {
    "yt": "ErvgV4P6Fzc",
@@ -597,7 +601,7 @@
    "streams": 539591246,
    "daily": 175236,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0123": {
    "yt": "qv5xi1hUjg4",
@@ -607,10 +611,10 @@
    "artist": "Mariah Carey",
    "length": "3:29",
    "genre": "R&B/SOUL",
-   "streams": 79247359,
-   "daily": 23890,
+   "streams": 79270000,
+   "daily": 22641,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0124": {
    "yt": "u3ii4BpNVbs",
@@ -623,7 +627,7 @@
    "streams": 511807113,
    "daily": 251174,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0125": {
    "yt": "uIbXvaE39wM",
@@ -636,7 +640,7 @@
    "streams": 263509814,
    "daily": 91244,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0126": {
    "yt": "aGSKrC7dGcY",
@@ -649,7 +653,7 @@
    "streams": 1181038104,
    "daily": 1028992,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0127": {
    "yt": "Y0pdQU87dc8",
@@ -662,7 +666,7 @@
    "streams": 935940879,
    "daily": 460919,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0128": {
    "yt": "YP3W-E0OamU",
@@ -672,10 +676,10 @@
    "artist": "Michael Jackson",
    "length": "3:19",
    "genre": "POP",
-   "streams": 599862510,
-   "daily": 275571,
+   "streams": 600105316,
+   "daily": 242806,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0130": {
    "yt": "Mr_uHJPUlO8",
@@ -688,7 +692,7 @@
    "streams": 571311830,
    "daily": 138136,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0131": {
    "yt": "010KyIQjkTk",
@@ -701,7 +705,7 @@
    "streams": 247009428,
    "daily": 71508,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0132": {
    "yt": "JSOR85cP9jM",
@@ -714,7 +718,7 @@
    "streams": 87136680,
    "daily": 50469,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0135": {
    "yt": "YgSPaXgAdzE",
@@ -727,7 +731,7 @@
    "streams": 641331721,
    "daily": 224906,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0136": {
    "yt": "lgbQXXk1T3c",
@@ -740,7 +744,7 @@
    "streams": 716667629,
    "daily": 195241,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0137": {
    "yt": "g0HOVXRjb10",
@@ -753,7 +757,7 @@
    "streams": 386280514,
    "daily": 111701,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0138": {
    "yt": "NCWDPFlz_4M",
@@ -763,10 +767,10 @@
    "artist": "Mariah Carey & Boyz II Men",
    "length": "4:54",
    "genre": "R&B/SOUL",
-   "streams": 280188962,
-   "daily": 99491,
+   "streams": 280285519,
+   "daily": 96557,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0139": {
    "yt": "62F4rAa-CK0",
@@ -779,7 +783,7 @@
    "streams": 318649523,
    "daily": 139694,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0140": {
    "yt": "6W5pq4bIzIw",
@@ -792,7 +796,7 @@
    "streams": 544954512,
    "daily": 266436,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0142": {
    "yt": "JOImSuV6aQo",
@@ -805,7 +809,7 @@
    "streams": 699473703,
    "daily": 261010,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0144": {
    "yt": "JCjskMUXUY4",
@@ -818,7 +822,7 @@
    "streams": 293864118,
    "daily": 87900,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0146": {
    "yt": "T6QKqFPRZSA",
@@ -831,7 +835,7 @@
    "streams": 695589905,
    "daily": 219578,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0147": {
    "yt": "ln-Jq6X6p-g",
@@ -844,7 +848,7 @@
    "streams": 317448464,
    "daily": 92253,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0149": {
    "yt": "DksSPZTZES0",
@@ -857,7 +861,7 @@
    "streams": 878396994,
    "daily": 554239,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0150": {
    "yt": "cjIvu7e6Wq8",
@@ -870,7 +874,7 @@
    "streams": 410721655,
    "daily": 156468,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0151": {
    "yt": "6rrNR2YdF8c",
@@ -883,7 +887,7 @@
    "streams": 551694607,
    "daily": 236090,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0152": {
    "yt": "YHymfdlGaVU",
@@ -896,7 +900,7 @@
    "streams": 940428031,
    "daily": 431406,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0154": {
    "yt": "6vwNcNOTVzY",
@@ -909,7 +913,7 @@
    "streams": 1605943271,
    "daily": 363927,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0155": {
    "yt": "0habxsuXW4g",
@@ -922,7 +926,7 @@
    "streams": 1015075321,
    "daily": 439477,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0156": {
    "yt": "vt1PkRXjKGw",
@@ -935,7 +939,7 @@
    "streams": 799441606,
    "daily": 513936,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0157": {
    "yt": "YNSxNsr4wmA",
@@ -948,7 +952,7 @@
    "streams": 909132431,
    "daily": 333108,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0158": {
    "yt": "vHIgRoVzrhM",
@@ -961,7 +965,7 @@
    "streams": 1187775383,
    "daily": 510542,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0159": {
    "yt": "Cg6IDiTqIUs",
@@ -974,7 +978,7 @@
    "streams": 1619540863,
    "daily": 971544,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0160": {
    "yt": "-N4jf6rtyuw",
@@ -987,7 +991,7 @@
    "streams": 1640474851,
    "daily": 539176,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0161": {
    "yt": "DUT5rEU6pqM",
@@ -1000,7 +1004,7 @@
    "streams": 2806448725,
    "daily": 1117489,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0162": {
    "yt": "06rBCPmFKZI",
@@ -1013,7 +1017,7 @@
    "streams": 944601143,
    "daily": 448211,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0163": {
    "yt": "0J3vgcE5i2o",
@@ -1026,7 +1030,7 @@
    "streams": 2229493435,
    "daily": 1204510,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0164": {
    "yt": "GemKqzILV4w",
@@ -1039,7 +1043,7 @@
    "streams": 1965652220,
    "daily": 1071523,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0165": {
    "yt": "KUmZp8pR1uc",
@@ -1052,7 +1056,7 @@
    "streams": 753549327,
    "daily": 211993,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0167": {
    "yt": "xXD5tltX9Pg",
@@ -1065,7 +1069,7 @@
    "streams": 2529005046,
    "daily": 1278295,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0168": {
    "yt": "PsO6ZnUZI0g",
@@ -1078,7 +1082,7 @@
    "streams": 1952480172,
    "daily": 654435,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0169": {
    "yt": "MLEfglaTmd0",
@@ -1091,7 +1095,7 @@
    "streams": 751828600,
    "daily": 394943,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0170": {
    "yt": "rywUS-ohqeE",
@@ -1104,7 +1108,7 @@
    "streams": 1323636860,
    "daily": 608012,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0171": {
    "yt": "ITtJ-jegSZo",
@@ -1117,7 +1121,7 @@
    "streams": 1254059728,
    "daily": 487763,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0172": {
    "yt": "OFG04sXpbf8",
@@ -1130,7 +1134,7 @@
    "streams": 1090470435,
    "daily": 458290,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0173": {
    "yt": "4m1EFMoRFvY",
@@ -1143,7 +1147,7 @@
    "streams": 922917794,
    "daily": 269619,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0174": {
    "yt": "xmj2QSbRZLE",
@@ -1156,7 +1160,7 @@
    "streams": 869433318,
    "daily": 388928,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0175": {
    "yt": "a9LwyQQbaTU",
@@ -1169,7 +1173,7 @@
    "streams": 1257325277,
    "daily": 725770,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0176": {
    "yt": "5q7byFPTehs",
@@ -1182,7 +1186,7 @@
    "streams": 2000186186,
    "daily": 958740,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0177": {
    "yt": "8xg3vE8Ie_E",
@@ -1195,7 +1199,7 @@
    "streams": 1234809999,
    "daily": 308948,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0178": {
    "yt": "M11SvDtPBhA",
@@ -1208,7 +1212,7 @@
    "streams": 2384239917,
    "daily": 719809,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0179": {
    "yt": "OF04pKp-r9o",
@@ -1221,7 +1225,7 @@
    "streams": 2020282088,
    "daily": 800388,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0180": {
    "yt": "4m48GqaOz90",
@@ -1234,7 +1238,7 @@
    "streams": 595636352,
    "daily": 250933,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0181": {
    "yt": "ZoG5jJ3E8rg",
@@ -1247,7 +1251,7 @@
    "streams": 1622167359,
    "daily": 740063,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0182": {
    "yt": "pBI3lc18k8Q",
@@ -1260,7 +1264,7 @@
    "streams": 970937452,
    "daily": 550237,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0183": {
    "yt": "KbjaLGsOHaE",
@@ -1273,7 +1277,7 @@
    "streams": 945337718,
    "daily": 348333,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0184": {
    "yt": "w8KQmps-Sog",
@@ -1286,7 +1290,7 @@
    "streams": 902103393,
    "daily": 276403,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0185": {
    "yt": "7PCkvCPvDXk",
@@ -1299,7 +1303,7 @@
    "streams": 1014704491,
    "daily": 239248,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0186": {
    "yt": "O-zpOMYRi0w",
@@ -1312,7 +1316,7 @@
    "streams": 920332635,
    "daily": 332986,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0187": {
    "yt": "iS1g8G_njx8",
@@ -1325,7 +1329,7 @@
    "streams": 1219875879,
    "daily": 309190,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0188": {
    "yt": "1AM_VSfudig",
@@ -1338,7 +1342,7 @@
    "streams": 1818173504,
    "daily": 690506,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0189": {
    "yt": "UBNOY43FJH0",
@@ -1351,7 +1355,7 @@
    "streams": 2167563149,
    "daily": 1085077,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0190": {
    "yt": "zt6aRKpf9T4",
@@ -1364,7 +1368,7 @@
    "streams": 1827152774,
    "daily": 801583,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0191": {
    "yt": "KEI4qSrkPAs",
@@ -1377,7 +1381,7 @@
    "streams": 2317890994,
    "daily": 537170,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0192": {
    "yt": "ru0K8uYEZWw",
@@ -1390,7 +1394,7 @@
    "streams": 2159224972,
    "daily": 356447,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0193": {
    "yt": "puxjq3p-fU0",
@@ -1403,7 +1407,7 @@
    "streams": 1814911015,
    "daily": 504073,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0194": {
    "yt": "b8m9zhNAgKs",
@@ -1416,7 +1420,7 @@
    "streams": 1400913497,
    "daily": 719920,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0195": {
    "yt": "UqyT8IEBkvY",
@@ -1429,7 +1433,7 @@
    "streams": 2097155353,
    "daily": 610077,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0196": {
    "yt": "yJZY2qKsdPo",
@@ -1442,7 +1446,7 @@
    "streams": 3506360920,
    "daily": 541644,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0197": {
    "yt": "_WeAbbw8y08",
@@ -1455,7 +1459,7 @@
    "streams": 1846838390,
    "daily": 363926,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0198": {
    "yt": "Ulg6tNwDBHo",
@@ -1468,7 +1472,7 @@
    "streams": 2397899960,
    "daily": 576516,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0199": {
    "yt": "DRS_PpOrUZ4",
@@ -1481,7 +1485,7 @@
    "streams": 1567485516,
    "daily": 181501,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0200": {
    "yt": "CnAmeh0-E-U",
@@ -1494,7 +1498,7 @@
    "streams": 1720593114,
    "daily": 232314,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0201": {
    "yt": "UNZqm3dxd2w",
@@ -1507,7 +1511,7 @@
    "streams": 2532499226,
    "daily": 619786,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0202": {
    "yt": "9YpvNgCSaCU",
@@ -1520,7 +1524,7 @@
    "streams": 1774462609,
    "daily": 246186,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0203": {
    "yt": "NvK9APEhcdk",
@@ -1533,7 +1537,7 @@
    "streams": 2402426666,
    "daily": 530933,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0204": {
    "yt": "AoAm4om0wTs",
@@ -1546,7 +1550,7 @@
    "streams": 1295750528,
    "daily": 176669,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0207": {
    "yt": "Ab6E2BsuLJ0",
@@ -1559,7 +1563,7 @@
    "streams": 2555919398,
    "daily": 649534,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0208": {
    "yt": "adLGHcj_fmA",
@@ -1572,7 +1576,7 @@
    "streams": 1892406830,
    "daily": 572843,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0209": {
    "yt": "ho1RzYneMtM",
@@ -1585,7 +1589,7 @@
    "streams": 2270993882,
    "daily": 394348,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0210": {
    "yt": "z2_Lrg6rRks",
@@ -1598,7 +1602,7 @@
    "streams": 2186896920,
    "daily": 518977,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0216": {
    "yt": "iJ9Ho-3oH5Y",
@@ -1611,7 +1615,7 @@
    "streams": 1816650592,
    "daily": 785136,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0224": {
    "yt": "NTpbbQUBbuo",
@@ -1624,7 +1628,7 @@
    "streams": 2214129513,
    "daily": 836424,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0226": {
    "yt": "z9Q9OzL_wI8",
@@ -1637,7 +1641,7 @@
    "streams": 1632758465,
    "daily": 453261,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0227": {
    "yt": "TAZkHYyio-M",
@@ -1650,7 +1654,7 @@
    "streams": 1246950233,
    "daily": 1020764,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0232": {
    "yt": "_uu_izpVSEc",
@@ -1663,7 +1667,7 @@
    "streams": 859214182,
    "daily": 385909,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0234": {
    "yt": "x1o2NuPWRCg",
@@ -1676,7 +1680,7 @@
    "streams": 1647527465,
    "daily": 2515361,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0237": {
    "yt": "3PJC6uPIekc",
@@ -1689,7 +1693,7 @@
    "streams": 962319228,
    "daily": 581078,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0238": {
    "yt": "r2S1I_ien6A",
@@ -1711,7 +1715,7 @@
    "streams": 81632829,
    "daily": 12799,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0241": {
    "yt": "ggrmVdOp3XA",
@@ -1724,7 +1728,7 @@
    "streams": 153330795,
    "daily": 38257,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0242": {
    "yt": "YiadNVhaGwk",
@@ -1734,10 +1738,10 @@
    "artist": "Chuck Berry",
    "length": "2:57",
    "genre": "OLDIES",
-   "streams": 532117258,
-   "daily": 2849076,
+   "streams": 534592024,
+   "daily": 2474766,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0243": {
    "yt": "iAEZ9KtkAaI",
@@ -1750,7 +1754,7 @@
    "streams": 173162987,
    "daily": 56162,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0244": {
    "yt": "6MHbyZn14LM",
@@ -1760,10 +1764,10 @@
    "artist": "Brenda Lee",
    "length": "2:42",
    "genre": "OLDIES",
-   "streams": 345558790,
-   "daily": 112045,
+   "streams": 345660238,
+   "daily": 101448,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0248": {
    "yt": "DPtn9KzfsGI",
@@ -1776,7 +1780,7 @@
    "streams": 71964280,
    "daily": 23752,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0249": {
    "yt": "Z5zDRtEC0x0",
@@ -1789,7 +1793,7 @@
    "streams": 285816925,
    "daily": 111074,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0252": {
    "yt": "9MO1KyNUOIs",
@@ -1802,7 +1806,7 @@
    "streams": 107452692,
    "daily": 22633,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0253": {
    "yt": "kk8tFtdHqtw",
@@ -1815,7 +1819,7 @@
    "streams": 167416620,
    "daily": 35671,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0254": {
    "yt": "1UingsUi0mI",
@@ -1828,7 +1832,7 @@
    "streams": 142136153,
    "daily": 41947,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0255": {
    "yt": "ANfifJI5bLs",
@@ -1841,7 +1845,7 @@
    "streams": 282713529,
    "daily": 49506,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0257": {
    "yt": "TFVP7lOqw0c",
@@ -1854,7 +1858,7 @@
    "streams": 270278059,
    "daily": 62686,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0258": {
    "yt": "SyNt5zm3U_M",
@@ -1867,7 +1871,7 @@
    "streams": 220766769,
    "daily": 49630,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0259": {
    "yt": "PTZYI5NR8wc",
@@ -1876,7 +1880,11 @@
    "title": "Wooly Bully",
    "artist": "Sam the Sham & The Pharaohs",
    "length": "2:22",
-   "genre": "OLDIES"
+   "genre": "OLDIES",
+   "streams": 29849395,
+   "daily": 18467,
+   "tier": "<100M",
+   "streamsAsOf": "2026-12-22"
   },
   "x0260": {
    "yt": "Nuw8GJbqx94",
@@ -1898,7 +1906,7 @@
    "streams": 158098153,
    "daily": 39369,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0264": {
    "yt": "CWPo5SC3zik",
@@ -1908,10 +1916,10 @@
    "artist": "The Beach Boys",
    "length": "2:53",
    "genre": "ROCK",
-   "streams": 380128087,
-   "daily": 166636,
+   "streams": 380281460,
+   "daily": 153373,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0265": {
    "yt": "m2uTFF_3MaA",
@@ -1924,7 +1932,7 @@
    "streams": 173021403,
    "daily": 22508,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0266": {
    "yt": "4PQAqprjOuA",
@@ -1937,7 +1945,7 @@
    "streams": 661140590,
    "daily": 168828,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0267": {
    "yt": "S-rB0pHI9fU",
@@ -1950,7 +1958,7 @@
    "streams": 200543868,
    "daily": 42801,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0268": {
    "yt": "DYwQy_9JPtQ",
@@ -1963,7 +1971,7 @@
    "streams": 1002628286,
    "daily": 607578,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0271": {
    "yt": "5C4FnlftQt4",
@@ -1976,7 +1984,7 @@
    "streams": 128366335,
    "daily": 33358,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0275": {
    "yt": "l3LFML_pxlY",
@@ -1989,7 +1997,7 @@
    "streams": 404001829,
    "daily": 104710,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0277": {
    "yt": "hqqkGxZ1_8I",
@@ -2002,7 +2010,7 @@
    "streams": 271442088,
    "daily": 64191,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0278": {
    "yt": "z3rWGUAnQek",
@@ -2015,7 +2023,7 @@
    "streams": 551446253,
    "daily": 102686,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0280": {
    "yt": "EbD7lfrsY2s",
@@ -2028,7 +2036,7 @@
    "streams": 469092384,
    "daily": 87225,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0281": {
    "yt": "wvUQcnfwUUM",
@@ -2041,7 +2049,7 @@
    "streams": 314713139,
    "daily": 114325,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0282": {
    "yt": "jV127kNz0hs",
@@ -2054,7 +2062,7 @@
    "streams": 338170421,
    "daily": 151663,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0283": {
    "yt": "LemG0cvc4oU",
@@ -2067,7 +2075,7 @@
    "streams": 335013864,
    "daily": 95077,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0284": {
    "yt": "Aae_RHRptRg",
@@ -2080,7 +2088,7 @@
    "streams": 391492710,
    "daily": 95409,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0285": {
    "yt": "mUoy_fZDRgE",
@@ -2093,7 +2101,7 @@
    "streams": 219306424,
    "daily": 90623,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0286": {
    "yt": "tx5FotttZjI",
@@ -2106,7 +2114,7 @@
    "streams": 242114321,
    "daily": 59012,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0287": {
    "yt": "5Cg-j0X09Ag",
@@ -2119,7 +2127,7 @@
    "streams": 342339228,
    "daily": 68448,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0290": {
    "yt": "1cs6U097kNQ",
@@ -2132,7 +2140,7 @@
    "streams": 420232654,
    "daily": 50832,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0291": {
    "yt": "fOZ-MySzAac",
@@ -2145,7 +2153,7 @@
    "streams": 474796048,
    "daily": 191900,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0292": {
    "yt": "A38ZhX7AR1k",
@@ -2158,7 +2166,7 @@
    "streams": 245837313,
    "daily": 45438,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0293": {
    "yt": "75r0nQu-hMs",
@@ -2171,7 +2179,7 @@
    "streams": 450744677,
    "daily": 104599,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0294": {
    "yt": "-0kcet4aPpQ",
@@ -2184,7 +2192,7 @@
    "streams": 696794288,
    "daily": 250440,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0295": {
    "yt": "JzYf6qskdfA",
@@ -2197,7 +2205,7 @@
    "streams": 244996186,
    "daily": 74802,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0296": {
    "yt": "A-bSe0i69yA",
@@ -2210,7 +2218,7 @@
    "streams": 292213476,
    "daily": 56538,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0299": {
    "yt": "Zu9a29UR2dU",
@@ -2223,7 +2231,7 @@
    "streams": 151196149,
    "daily": 35703,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0300": {
    "yt": "4gibSb1_GGw",
@@ -2236,7 +2244,7 @@
    "streams": 423512857,
    "daily": 140003,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0301": {
    "yt": "4Dp48Acl62E",
@@ -2258,7 +2266,7 @@
    "streams": 175913284,
    "daily": 109930,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0303": {
    "yt": "yupPvZF6oBw",
@@ -2271,7 +2279,7 @@
    "streams": 247432016,
    "daily": 108589,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0305": {
    "yt": "_dsn0zKSpMk",
@@ -2284,7 +2292,7 @@
    "streams": 94264570,
    "daily": 38298,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0307": {
    "yt": "WuXwSyahgW4",
@@ -2297,7 +2305,7 @@
    "streams": 223444559,
    "daily": 66841,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0308": {
    "yt": "TFfws7uhtXQ",
@@ -2310,7 +2318,7 @@
    "streams": 370062090,
    "daily": 186816,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0310": {
    "yt": "EnNgASBdCeo",
@@ -2323,7 +2331,7 @@
    "streams": 468368170,
    "daily": 115219,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0311": {
    "yt": "rS50UxnVTlA",
@@ -2336,7 +2344,7 @@
    "streams": 450575291,
    "daily": 229407,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0312": {
    "yt": "Ybg_uZxdE0c",
@@ -2349,7 +2357,7 @@
    "streams": 445646845,
    "daily": 85683,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0313": {
    "yt": "ohDqjRGqpIU",
@@ -2362,7 +2370,7 @@
    "streams": 274382719,
    "daily": 78889,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0314": {
    "yt": "ZdJmXeod0RE",
@@ -2375,7 +2383,7 @@
    "streams": 200703738,
    "daily": 46134,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0315": {
    "yt": "yhKe20WWLAY",
@@ -2388,7 +2396,7 @@
    "streams": 220270875,
    "daily": 41787,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0316": {
    "yt": "HaA3YZ6QdJU",
@@ -2401,7 +2409,7 @@
    "streams": 403665372,
    "daily": 106325,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0317": {
    "yt": "Crif5E67ar0",
@@ -2414,7 +2422,7 @@
    "streams": 272192704,
    "daily": 43381,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0318": {
    "yt": "04854XqcfCY",
@@ -2427,7 +2435,7 @@
    "streams": 966224797,
    "daily": 320384,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0319": {
    "yt": "lh0w01S7Jnk",
@@ -2440,7 +2448,7 @@
    "streams": 194824139,
    "daily": 51212,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0320": {
    "yt": "6tynWSAesAo",
@@ -2453,7 +2461,7 @@
    "streams": 369482967,
    "daily": 209251,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0321": {
    "yt": "A_J2bcNx3Gw",
@@ -2466,7 +2474,7 @@
    "streams": 364976898,
    "daily": 91265,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0322": {
    "yt": "vz65vonktMA",
@@ -2479,7 +2487,7 @@
    "streams": 121097103,
    "daily": 44760,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0323": {
    "yt": "ZC7v2gFsCz0",
@@ -2492,7 +2500,7 @@
    "streams": 334460481,
    "daily": 250100,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0324": {
    "yt": "hic-dnps6MU",
@@ -2505,7 +2513,7 @@
    "streams": 384170154,
    "daily": 189024,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0325": {
    "yt": "561fy1vqIo8",
@@ -2518,7 +2526,7 @@
    "streams": 82778413,
    "daily": 11231,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0326": {
    "yt": "naOzftxOKig",
@@ -2531,7 +2539,7 @@
    "streams": 370908077,
    "daily": 86046,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0327": {
    "yt": "fI569nw0YUQ",
@@ -2544,7 +2552,7 @@
    "streams": 186653174,
    "daily": 101569,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0328": {
    "yt": "WGU_4-5RaxU",
@@ -2557,7 +2565,7 @@
    "streams": 438787652,
    "daily": 291461,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0330": {
    "yt": "ZK4_G4ZhvbA",
@@ -2570,7 +2578,7 @@
    "streams": 491005478,
    "daily": 161009,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0331": {
    "yt": "r1UkZLT20TI",
@@ -2583,7 +2591,7 @@
    "streams": 133779216,
    "daily": 146534,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0332": {
    "yt": "51r5f5OdIY0",
@@ -2596,7 +2604,7 @@
    "streams": 272875851,
    "daily": 134836,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0333": {
    "yt": "H8yUxDOHlh8",
@@ -2609,7 +2617,7 @@
    "streams": 152438785,
    "daily": 42088,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0334": {
    "yt": "kLDVTfQGDe4",
@@ -2622,7 +2630,7 @@
    "streams": 610527467,
    "daily": 114646,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0335": {
    "yt": "XEm3Kx7bAxo",
@@ -2635,7 +2643,7 @@
    "streams": 341137917,
    "daily": 67763,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0336": {
    "yt": "8ifjLdWj4y0",
@@ -2645,10 +2653,10 @@
    "artist": "Frank Sinatra",
    "length": "3:24",
    "genre": "OLDIES",
-   "streams": 276730764,
-   "daily": 123392,
+   "streams": 276838955,
+   "daily": 108191,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0337": {
    "yt": "Ms6gz5hpXBE",
@@ -2661,7 +2669,7 @@
    "streams": 416629070,
    "daily": 116066,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0338": {
    "yt": "uN1BS-L1vx8",
@@ -2674,7 +2682,7 @@
    "streams": 181508271,
    "daily": 76851,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0339": {
    "yt": "QYHxGBH6o4M",
@@ -2687,7 +2695,7 @@
    "streams": 500696927,
    "daily": 140687,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0340": {
    "yt": "aENX1Sf3fgQ",
@@ -2700,7 +2708,7 @@
    "streams": 617790919,
    "daily": 193021,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0341": {
    "yt": "4eK_mRRwV78",
@@ -2713,7 +2721,7 @@
    "streams": 259497856,
    "daily": 77424,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0342": {
    "yt": "8-hM3bTmV48",
@@ -2726,7 +2734,7 @@
    "streams": 739957199,
    "daily": 264503,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0343": {
    "yt": "_Mm7c7vGCGU",
@@ -2739,7 +2747,7 @@
    "streams": 245039512,
    "daily": 62900,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0345": {
    "yt": "4x6leDGV7gs",
@@ -2752,7 +2760,7 @@
    "streams": 388856383,
    "daily": 69973,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0346": {
    "yt": "rjlSiASsUIs",
@@ -2765,7 +2773,7 @@
    "streams": 595992987,
    "daily": 135596,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0347": {
    "yt": "1XMvPTFzgVU",
@@ -2775,10 +2783,10 @@
    "artist": "Michael Jackson",
    "length": "6:05",
    "genre": "POP",
-   "streams": 408277777,
-   "daily": 269921,
+   "streams": 408516999,
+   "daily": 239222,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0348": {
    "yt": "LatorN4P9aA",
@@ -2791,7 +2799,7 @@
    "streams": 511244148,
    "daily": 220027,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0349": {
    "yt": "ZoC9_udLNeU",
@@ -2804,7 +2812,7 @@
    "streams": 416414222,
    "daily": 148275,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0351": {
    "yt": "k1yR17W5OgM",
@@ -2817,7 +2825,7 @@
    "streams": 495340343,
    "daily": 111412,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0352": {
    "yt": "mHONNcZbwDY",
@@ -2830,7 +2838,7 @@
    "streams": 375872441,
    "daily": 104334,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0353": {
    "yt": "7YvAYIJSSZY",
@@ -2843,7 +2851,7 @@
    "streams": 307683132,
    "daily": 149236,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0354": {
    "yt": "6yP1tcy9a10",
@@ -2856,7 +2864,7 @@
    "streams": 570083735,
    "daily": 217848,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0355": {
    "yt": "wuvtoyVi7vY",
@@ -2869,7 +2877,7 @@
    "streams": 739245712,
    "daily": 402601,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0356": {
    "yt": "orsonBB3Lf4",
@@ -2882,7 +2890,7 @@
    "streams": 567078067,
    "daily": 140898,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0357": {
    "yt": "UG3VcCAlUgE",
@@ -2895,7 +2903,7 @@
    "streams": 399520573,
    "daily": 166083,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0358": {
    "yt": "WGtCC7bUkIw",
@@ -2908,7 +2916,7 @@
    "streams": 180955853,
    "daily": 62572,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0359": {
    "yt": "nvUOgIgLqOQ",
@@ -2921,7 +2929,7 @@
    "streams": 331262036,
    "daily": 96190,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0360": {
    "yt": "djHiBp5oRnY",
@@ -2934,7 +2942,7 @@
    "streams": 699164321,
    "daily": 315740,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0361": {
    "yt": "TpCBE68aipo",
@@ -2947,7 +2955,7 @@
    "streams": 473889163,
    "daily": 147460,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0362": {
    "yt": "Ye7FKc1JQe4",
@@ -2960,7 +2968,7 @@
    "streams": 509596326,
    "daily": 255786,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0363": {
    "yt": "Xq3hEMUeBGQ",
@@ -2973,7 +2981,7 @@
    "streams": 106012831,
    "daily": 31626,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0364": {
    "yt": "m3-hY-hlhBg",
@@ -2986,7 +2994,7 @@
    "streams": 474548738,
    "daily": 112789,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0365": {
    "yt": "IYzlVDlE72w",
@@ -2999,7 +3007,7 @@
    "streams": 314164770,
    "daily": 140289,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0366": {
    "yt": "wwJ3gvYW0JI",
@@ -3012,7 +3020,7 @@
    "streams": 203566856,
    "daily": 54599,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0367": {
    "yt": "5SXX-pWzOY8",
@@ -3025,7 +3033,7 @@
    "streams": 382564010,
    "daily": 115504,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0368": {
    "yt": "p3j2NYZ8FKs",
@@ -3038,7 +3046,7 @@
    "streams": 515656283,
    "daily": 337202,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0369": {
    "yt": "G333Is7VPOg",
@@ -3051,7 +3059,7 @@
    "streams": 208268485,
    "daily": 52470,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0370": {
    "yt": "LPn0KFlbqX8",
@@ -3064,7 +3072,7 @@
    "streams": 369115438,
    "daily": 94814,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0371": {
    "yt": "SRvCvsRp5ho",
@@ -3077,7 +3085,7 @@
    "streams": 626676289,
    "daily": 209594,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0372": {
    "yt": "ClLCqZin9HY",
@@ -3090,7 +3098,7 @@
    "streams": 328567276,
    "daily": 80409,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0373": {
    "yt": "e3-5YC_oHjE",
@@ -3103,7 +3111,7 @@
    "streams": 1068949851,
    "daily": 394255,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0374": {
    "yt": "DSlSaGcc0QM",
@@ -3116,7 +3124,7 @@
    "streams": 361443186,
    "daily": 91835,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0375": {
    "yt": "NHvaD1rkIXU",
@@ -3129,7 +3137,7 @@
    "streams": 425903932,
    "daily": 188995,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0376": {
    "yt": "VtM-rHPwN7o",
@@ -3142,7 +3150,7 @@
    "streams": 928531299,
    "daily": 497717,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0377": {
    "yt": "lQuln0tbgDA",
@@ -3155,7 +3163,7 @@
    "streams": 463976858,
    "daily": 119099,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0378": {
    "yt": "TMZi25Pq3T8",
@@ -3177,7 +3185,7 @@
    "streams": 439376667,
    "daily": 115896,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0380": {
    "yt": "GC5E8ie2pdM",
@@ -3190,7 +3198,7 @@
    "streams": 518899961,
    "daily": 340091,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0381": {
    "yt": "9EcjWd-O4jI",
@@ -3203,7 +3211,7 @@
    "streams": 293636583,
    "daily": 177115,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0382": {
    "yt": "u1xrNaTO1bI",
@@ -3216,7 +3224,7 @@
    "streams": 478372545,
    "daily": 143099,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0383": {
    "yt": "TGIjTh_hBZI",
@@ -3229,7 +3237,7 @@
    "streams": 404320926,
    "daily": 104971,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0384": {
    "yt": "1vF84LABHm0",
@@ -3242,7 +3250,7 @@
    "streams": 9114467,
    "daily": 3199,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0385": {
    "yt": "l5Zox5O3jh4",
@@ -3255,7 +3263,7 @@
    "streams": 332459811,
    "daily": 116602,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0386": {
    "yt": "JpOQoLZQUPc",
@@ -3268,7 +3276,7 @@
    "streams": 473983897,
    "daily": 131891,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0387": {
    "yt": "tAGnKpE4NCI",
@@ -3281,7 +3289,7 @@
    "streams": 1798914913,
    "daily": 803724,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0389": {
    "yt": "UOUuVlQC5Y0",
@@ -3291,10 +3299,10 @@
    "artist": "Michael Jackson",
    "length": "3:59",
    "genre": "POP",
-   "streams": 709206125,
-   "daily": 427632,
+   "streams": 709590928,
+   "daily": 384803,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0392": {
    "yt": "FxYw0XPEoKE",
@@ -3307,7 +3315,7 @@
    "streams": 762683266,
    "daily": 380505,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0394": {
    "yt": "GzBNUYuUOKY",
@@ -3320,7 +3328,7 @@
    "streams": 242225359,
    "daily": 89887,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0396": {
    "yt": "RijB8wnJCN0",
@@ -3333,7 +3341,7 @@
    "streams": 536938038,
    "daily": 119126,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0397": {
    "yt": "4vaN01VLYSQ",
@@ -3346,7 +3354,7 @@
    "streams": 363009412,
    "daily": 116736,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0399": {
    "yt": "ClbmWkbocoY",
@@ -3359,7 +3367,7 @@
    "streams": 330461297,
    "daily": 89231,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0400": {
    "yt": "iqu132vTl5Y",
@@ -3372,7 +3380,7 @@
    "streams": 527324202,
    "daily": 340721,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0401": {
    "yt": "Y8HOfcYWZoo",
@@ -3385,7 +3393,7 @@
    "streams": 385442624,
    "daily": 209617,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0402": {
    "yt": "AQLwmsVLoiA",
@@ -3398,7 +3406,7 @@
    "streams": 596010241,
    "daily": 168727,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0403": {
    "yt": "RKGbjJarMeA",
@@ -3411,7 +3419,7 @@
    "streams": 195829463,
    "daily": 72284,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0404": {
    "yt": "KjgWWjkNbhU",
@@ -3424,7 +3432,7 @@
    "streams": 449256449,
    "daily": 114236,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0406": {
    "yt": "PHzOOQfhPFg",
@@ -3437,7 +3445,7 @@
    "streams": 528674363,
    "daily": 242902,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0407": {
    "yt": "LfRNRymrv9k",
@@ -3447,10 +3455,10 @@
    "artist": "Mariah Carey",
    "length": "4:17",
    "genre": "POP",
-   "streams": 558162299,
-   "daily": 199328,
+   "streams": 558348668,
+   "daily": 186369,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0408": {
    "yt": "0hG-2tQtdlE",
@@ -3463,7 +3471,7 @@
    "streams": 451279829,
    "daily": 132952,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0409": {
    "yt": "uB1D9wWxd2w",
@@ -3476,7 +3484,7 @@
    "streams": 751866465,
    "daily": 343473,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0410": {
    "yt": "p2Rch6WvPJE",
@@ -3489,7 +3497,7 @@
    "streams": 431915444,
    "daily": 188278,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0411": {
    "yt": "63-3its8B6k",
@@ -3502,7 +3510,7 @@
    "streams": 454549552,
    "daily": 260711,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0412": {
    "yt": "aScuEoqJ36c",
@@ -3515,7 +3523,7 @@
    "streams": 662340832,
    "daily": 208970,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0413": {
    "yt": "ss142Aix2Bo",
@@ -3528,7 +3536,7 @@
    "streams": 676834170,
    "daily": 182132,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0414": {
    "yt": "WQnAxOQxQIU",
@@ -3541,7 +3549,7 @@
    "streams": 766113926,
    "daily": 283317,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0415": {
    "yt": "fiBLgEx6svA",
@@ -3554,7 +3562,7 @@
    "streams": 224615533,
    "daily": 60322,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0416": {
    "yt": "3JcmQONgXJM",
@@ -3567,7 +3575,7 @@
    "streams": 494052698,
    "daily": 111286,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0417": {
    "yt": "mqFLXayD6e8",
@@ -3580,7 +3588,7 @@
    "streams": 286190011,
    "daily": 81582,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0418": {
    "yt": "dls_cBmUt7Q",
@@ -3593,7 +3601,7 @@
    "streams": 261582015,
    "daily": 82139,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0419": {
    "yt": "WPiEbYSF9kE",
@@ -3603,10 +3611,10 @@
    "artist": "Elvis Crespo",
    "length": "4:28",
    "genre": "WORLD",
-   "streams": 591668993,
-   "daily": 288856,
+   "streams": 591931523,
+   "daily": 262530,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0421": {
    "yt": "0mNUa1m3RUI",
@@ -3619,7 +3627,7 @@
    "streams": 799806696,
    "daily": 157035,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0422": {
    "yt": "DhiIj5LrMR8",
@@ -3632,7 +3640,7 @@
    "streams": 237989482,
    "daily": 245767,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0424": {
    "yt": "vMGR-uFDPxI",
@@ -3645,7 +3653,7 @@
    "streams": 404772488,
    "daily": 112007,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0425": {
    "yt": "nPLV7lGbmT4",
@@ -3658,7 +3666,7 @@
    "streams": 736659296,
    "daily": 433172,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0426": {
    "yt": "cA93StaYDFk",
@@ -3671,7 +3679,7 @@
    "streams": 414371367,
    "daily": 265752,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0427": {
    "yt": "FS6Fnhndo_8",
@@ -3684,7 +3692,7 @@
    "streams": 906320068,
    "daily": 395959,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0428": {
    "yt": "KYgK97aioNA",
@@ -3697,7 +3705,7 @@
    "streams": 227184233,
    "daily": 124362,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0429": {
    "yt": "XWJrPzAUzAs",
@@ -3710,7 +3718,7 @@
    "streams": 847052654,
    "daily": 429408,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0430": {
    "yt": "OqhJ5-MpOh4",
@@ -3723,7 +3731,7 @@
    "streams": 631233340,
    "daily": 239549,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0431": {
    "yt": "VNDFv-Z1S2U",
@@ -3736,7 +3744,7 @@
    "streams": 735318893,
    "daily": 290038,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0432": {
    "yt": "WeYsTmIzjkw",
@@ -3749,7 +3757,7 @@
    "streams": 264883091,
    "daily": 70155,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0433": {
    "yt": "3gAJWGYRHVU",
@@ -3762,7 +3770,7 @@
    "streams": 453535921,
    "daily": 157589,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0434": {
    "yt": "znlFu_lemsU",
@@ -3775,7 +3783,7 @@
    "streams": 1012782178,
    "daily": 761591,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0435": {
    "yt": "mW1dbiD_zDk",
@@ -3788,7 +3796,7 @@
    "streams": 340313501,
    "daily": 85175,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0436": {
    "yt": "8U0U75HdOP4",
@@ -3801,7 +3809,7 @@
    "streams": 518178252,
    "daily": 191134,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0437": {
    "yt": "eAfyFTzZDMM",
@@ -3814,7 +3822,7 @@
    "streams": 402528245,
    "daily": 72769,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0438": {
    "yt": "hiYdlEb7ml4",
@@ -3827,7 +3835,7 @@
    "streams": 804074952,
    "daily": 409975,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0439": {
    "yt": "oPQ3o14ksaM",
@@ -3840,7 +3848,7 @@
    "streams": 868509647,
    "daily": 381397,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0440": {
    "yt": "5anLPw0Efmo",
@@ -3853,7 +3861,7 @@
    "streams": 703678189,
    "daily": 258364,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0441": {
    "yt": "umkixNb1Q1k",
@@ -3863,10 +3871,10 @@
    "artist": "Alan Jackson & Jimmy Buffett",
    "length": "3:50",
    "genre": "COUNTRY",
-   "streams": 442419163,
-   "daily": 133935,
+   "streams": 442532655,
+   "daily": 113492,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0442": {
    "yt": "gA1KeFgMwY0",
@@ -3879,7 +3887,7 @@
    "streams": 515931368,
    "daily": 220482,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0443": {
    "yt": "c-3vPxKdj6o",
@@ -3889,10 +3897,10 @@
    "artist": "Kelly Clarkson",
    "length": "3:56",
    "genre": "POP",
-   "streams": 391908071,
-   "daily": 345903,
+   "streams": 392221164,
+   "daily": 313093,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0444": {
    "yt": "iBHNgV6_znU",
@@ -3905,7 +3913,7 @@
    "streams": 792697875,
    "daily": 277497,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0445": {
    "yt": "oofSnsGkops",
@@ -3918,7 +3926,7 @@
    "streams": 1228191437,
    "daily": 267127,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0446": {
    "yt": "d9rU1dwVGJw",
@@ -3931,7 +3939,7 @@
    "streams": 558931869,
    "daily": 356445,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0447": {
    "yt": "XxwRotc4OR8",
@@ -3944,7 +3952,7 @@
    "streams": 1418971502,
    "daily": 517098,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0448": {
    "yt": "h_L4Rixya64",
@@ -3957,7 +3965,7 @@
    "streams": 844927893,
    "daily": 207877,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0449": {
    "yt": "BHfXhiUgnQ0",
@@ -3970,7 +3978,7 @@
    "streams": 1243272248,
    "daily": 670778,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0450": {
    "yt": "iEe_eraFWWs",
@@ -3983,7 +3991,7 @@
    "streams": 687673884,
    "daily": 338645,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0451": {
    "yt": "Vy0mqXuBMY4",
@@ -3996,7 +4004,7 @@
    "streams": 1206669218,
    "daily": 323652,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0452": {
    "yt": "dW2MmuA1nI4",
@@ -4009,7 +4017,7 @@
    "streams": 1562571546,
    "daily": 771435,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0453": {
    "yt": "Sb5aq5HcS1A",
@@ -4022,7 +4030,7 @@
    "streams": 1137323912,
    "daily": 299521,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0454": {
    "yt": "hUxSboj-FzI",
@@ -4035,7 +4043,7 @@
    "streams": 1405324842,
    "daily": 799906,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0455": {
    "yt": "5T0utQ-XWGY",
@@ -4048,7 +4056,7 @@
    "streams": 627071210,
    "daily": 177940,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0456": {
    "yt": "vbrNKsDU0UM",
@@ -4061,7 +4069,7 @@
    "streams": 1864752528,
    "daily": 827484,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0457": {
    "yt": "O0lf_fE3HwA",
@@ -4074,7 +4082,7 @@
    "streams": 1177547356,
    "daily": 583485,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0458": {
    "yt": "tARtXnk_ahg",
@@ -4087,7 +4095,7 @@
    "streams": 134898881,
    "daily": 46670,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0459": {
    "yt": "ewRjZoRtu0Y",
@@ -4100,7 +4108,7 @@
    "streams": 1107360431,
    "daily": 319254,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0460": {
    "yt": "elueA2rofoo",
@@ -4113,7 +4121,7 @@
    "streams": 1406372563,
    "daily": 819109,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0461": {
    "yt": "nmjdaBaZe8Y",
@@ -4126,7 +4134,7 @@
    "streams": 794642201,
    "daily": 412684,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0462": {
    "yt": "Ic5vxw3eijY",
@@ -4139,7 +4147,7 @@
    "streams": 1205348634,
    "daily": 499830,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0463": {
    "yt": "tAp9BKosZXs",
@@ -4152,7 +4160,7 @@
    "streams": 1397867711,
    "daily": 571422,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0464": {
    "yt": "FJfFZqTlWrQ",
@@ -4165,7 +4173,7 @@
    "streams": 898153870,
    "daily": 243841,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0465": {
    "yt": "aSX6rKnPCws",
@@ -4178,7 +4186,7 @@
    "streams": 769057940,
    "daily": 353271,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0466": {
    "yt": "OSb14XGzkrs",
@@ -4191,7 +4199,7 @@
    "streams": 1275622416,
    "daily": 1036060,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0467": {
    "yt": "gnhXHvRoUd0",
@@ -4204,7 +4212,7 @@
    "streams": 1414546333,
    "daily": 656459,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0468": {
    "yt": "rMqayQ-U74s",
@@ -4217,7 +4225,7 @@
    "streams": 982219817,
    "daily": 440020,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0469": {
    "yt": "Co0tTeuUVhU",
@@ -4230,7 +4238,7 @@
    "streams": 2198778553,
    "daily": 1017571,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0470": {
    "yt": "CcCw1ggftuQ",
@@ -4243,7 +4251,7 @@
    "streams": 1240949130,
    "daily": 846412,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0471": {
    "yt": "E2tMV96xULk",
@@ -4256,7 +4264,7 @@
    "streams": 858150593,
    "daily": 443494,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0472": {
    "yt": "EeE7CfNs7Js",
@@ -4269,7 +4277,7 @@
    "streams": 874067431,
    "daily": 434707,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0473": {
    "yt": "1Ea8Rj2wQ2w",
@@ -4282,7 +4290,7 @@
    "streams": 1266062781,
    "daily": 567881,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0474": {
    "yt": "98WtmW-lfeE",
@@ -4295,7 +4303,7 @@
    "streams": 1299567726,
    "daily": 425136,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0475": {
    "yt": "5OQLaBeiU9M",
@@ -4308,7 +4316,7 @@
    "streams": 2523560726,
    "daily": 970422,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0476": {
    "yt": "3Vzrr64ZrVU",
@@ -4321,7 +4329,7 @@
    "streams": 884524584,
    "daily": 220627,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0477": {
    "yt": "mgActGlheYQ",
@@ -4334,7 +4342,7 @@
    "streams": 2366450904,
    "daily": 841633,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0478": {
    "yt": "Xn676-fLq7I",
@@ -4347,7 +4355,7 @@
    "streams": 933996716,
    "daily": 315976,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0479": {
    "yt": "1leBfFXHWp0",
@@ -4360,7 +4368,7 @@
    "streams": 1732568270,
    "daily": 645730,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0480": {
    "yt": "j1fsEAF3Xo4",
@@ -4373,7 +4381,7 @@
    "streams": 850336976,
    "daily": 143215,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0481": {
    "yt": "27WDAYaVS-s",
@@ -4386,7 +4394,7 @@
    "streams": 1723068786,
    "daily": 604447,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0482": {
    "yt": "9eakEQSBR8o",
@@ -4399,7 +4407,7 @@
    "streams": 1224544757,
    "daily": 375825,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0483": {
    "yt": "uuZE_IRwLNI",
@@ -4412,7 +4420,7 @@
    "streams": 1736982179,
    "daily": 1004349,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0484": {
    "yt": "yyDUC1LUXSU",
@@ -4425,7 +4433,7 @@
    "streams": 1156317828,
    "daily": 327336,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0485": {
    "yt": "5NV6Rdv1a3I",
@@ -4438,7 +4446,7 @@
    "streams": 1483872785,
    "daily": 393478,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0486": {
    "yt": "My2FRPA3Gf8",
@@ -4451,7 +4459,7 @@
    "streams": 1389795130,
    "daily": 539178,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0487": {
    "yt": "jv-pYB0Qw9A",
@@ -4464,7 +4472,7 @@
    "streams": 1870154052,
    "daily": 464140,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0488": {
    "yt": "ImKzSpGXqOE",
@@ -4477,7 +4485,7 @@
    "streams": 1084662480,
    "daily": 438141,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0489": {
    "yt": "5Q7PIOEmB9w",
@@ -4490,7 +4498,7 @@
    "streams": 1281966320,
    "daily": 542476,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0490": {
    "yt": "rXF9ziZ3AU4",
@@ -4503,7 +4511,7 @@
    "streams": 2360031106,
    "daily": 572617,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0491": {
    "yt": "aFgRSNs7PB0",
@@ -4516,7 +4524,7 @@
    "streams": 1799541496,
    "daily": 356160,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0492": {
    "yt": "xo1VInw-SKc",
@@ -4529,7 +4537,7 @@
    "streams": 1093427668,
    "daily": 150469,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0493": {
    "yt": "66TQBtlRKc4",
@@ -4542,7 +4550,7 @@
    "streams": 1984277978,
    "daily": 716496,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0494": {
    "yt": "6GiQIh8CfTE",
@@ -4555,7 +4563,7 @@
    "streams": 805776155,
    "daily": 237671,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0495": {
    "yt": "4nzr03o7AHo",
@@ -4568,7 +4576,7 @@
    "streams": 2283211973,
    "daily": 562083,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0496": {
    "yt": "J1b22l1kFKY",
@@ -4581,7 +4589,7 @@
    "streams": 2250281369,
    "daily": 353123,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0497": {
    "yt": "5GL9JoH4Sws",
@@ -4594,7 +4602,7 @@
    "streams": 1809518956,
    "daily": 327799,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0498": {
    "yt": "sY8aL17tusg",
@@ -4607,7 +4615,7 @@
    "streams": 2565130786,
    "daily": 730992,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0499": {
    "yt": "S-sJp1FfG7Q",
@@ -4620,7 +4628,7 @@
    "streams": 1097339286,
    "daily": 302215,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0500": {
    "yt": "Mdh2p03cRfw",
@@ -4633,7 +4641,7 @@
    "streams": 1048660657,
    "daily": 123288,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0501": {
    "yt": "PEGccV-NOm8",
@@ -4646,7 +4654,7 @@
    "streams": 1058281472,
    "daily": 238419,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0502": {
    "yt": "P00HMxdsVZI",
@@ -4659,7 +4667,7 @@
    "streams": 1122065838,
    "daily": 161917,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0503": {
    "yt": "1aUhAOHqWf8",
@@ -4672,7 +4680,7 @@
    "streams": 1855917990,
    "daily": 311666,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0504": {
    "yt": "xTlNMmZKwpA",
@@ -4685,7 +4693,7 @@
    "streams": 2004980253,
    "daily": 427716,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0505": {
    "yt": "aJOTlE1K90k",
@@ -4698,7 +4706,7 @@
    "streams": 1928387503,
    "daily": 413099,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0506": {
    "yt": "-BjZmE2gtdo",
@@ -4711,7 +4719,7 @@
    "streams": 2168430267,
    "daily": 404449,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0507": {
    "yt": "SlPhMPnQ58k",
@@ -4724,7 +4732,7 @@
    "streams": 2600519376,
    "daily": 539004,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0508": {
    "yt": "wOycfs_VSuk",
@@ -4737,7 +4745,7 @@
    "streams": 1399834224,
    "daily": 655511,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0509": {
    "yt": "eJEKHdvntPI",
@@ -4750,7 +4758,7 @@
    "streams": 487485234,
    "daily": 58043,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0510": {
    "yt": "cii6ruuycQA",
@@ -4763,7 +4771,7 @@
    "streams": 2545630546,
    "daily": 2017310,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0511": {
    "yt": "zHd4rSpZn48",
@@ -4776,7 +4784,7 @@
    "streams": 1246251985,
    "daily": 123970,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0512": {
    "yt": "qvJyWSAzWFI",
@@ -4789,7 +4797,7 @@
    "streams": 648730968,
    "daily": 109068,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0513": {
    "yt": "mNEUkkoUoIA",
@@ -4802,7 +4810,7 @@
    "streams": 2456847966,
    "daily": 594688,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0514": {
    "yt": "AUnzoN7pFE0",
@@ -4815,7 +4823,7 @@
    "streams": 994949935,
    "daily": 144363,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0515": {
    "yt": "61ymOWwOwuk",
@@ -4828,7 +4836,7 @@
    "streams": 1881544771,
    "daily": 585264,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0516": {
    "yt": "zsxjvlr6dv0",
@@ -4841,7 +4849,7 @@
    "streams": 167586058,
    "daily": 28484,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0517": {
    "yt": "Qdjw81ZVEe8",
@@ -4854,7 +4862,7 @@
    "streams": 1584019833,
    "daily": 566397,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0518": {
    "yt": "238Z4YaAr1g",
@@ -4867,7 +4875,7 @@
    "streams": 832577687,
    "daily": 147558,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0519": {
    "yt": "b7kmP1fsGg8",
@@ -4880,7 +4888,7 @@
    "streams": 1286910675,
    "daily": 319482,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0520": {
    "yt": "EEzyrpfrPEI",
@@ -4902,7 +4910,7 @@
    "streams": 176056949,
    "daily": 32727,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0522": {
    "yt": "kMXBJW1PuU8",
@@ -4915,7 +4923,7 @@
    "streams": 225533880,
    "daily": 54222,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0523": {
    "yt": "dO2BKiFpMVc",
@@ -4925,10 +4933,10 @@
    "artist": "The Beach Boys",
    "length": "2:14",
    "genre": "ROCK",
-   "streams": 123302002,
-   "daily": 25241,
+   "streams": 123324346,
+   "daily": 22344,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0524": {
    "yt": "Man4Xw8Xypo",
@@ -4941,7 +4949,7 @@
    "streams": 745185946,
    "daily": 232944,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0525": {
    "yt": "3r_qd2yxIsM",
@@ -4954,7 +4962,7 @@
    "streams": 156685346,
    "daily": 31537,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0526": {
    "yt": "EVcpKjXYa5c",
@@ -4967,7 +4975,7 @@
    "streams": 190772069,
    "daily": 34306,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0527": {
    "yt": "QGKiC2suCHQ",
@@ -4980,7 +4988,7 @@
    "streams": 138136230,
    "daily": 25503,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0528": {
    "yt": "YQzVnFwcR74",
@@ -4993,7 +5001,7 @@
    "streams": 339192624,
    "daily": 128849,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0529": {
    "yt": "yaMNseIe_vI",
@@ -5006,7 +5014,7 @@
    "streams": 209554478,
    "daily": 64171,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0530": {
    "yt": "AxWejrVYcCg",
@@ -5028,7 +5036,7 @@
    "streams": 946491069,
    "daily": 439251,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0532": {
    "yt": "P160_odTwyY",
@@ -5041,7 +5049,7 @@
    "streams": 1982750564,
    "daily": 879018,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0533": {
    "yt": "3jL4S4X97sQ",
@@ -5054,7 +5062,7 @@
    "streams": 1193610972,
    "daily": 554363,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0534": {
    "yt": "ulZQTrV8QlQ",
@@ -5067,7 +5075,7 @@
    "streams": 891686327,
    "daily": 467599,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0535": {
    "yt": "ccenFp_3kq8",
@@ -5080,7 +5088,7 @@
    "streams": 250050374,
    "daily": 91840,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0536": {
    "yt": "vWz9VN40nCA",
@@ -5093,7 +5101,7 @@
    "streams": 137456228,
    "daily": 41583,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0537": {
    "yt": "Yxep-9BQ6Uo",
@@ -5106,7 +5114,7 @@
    "streams": 75794363,
    "daily": 71363,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0538": {
    "yt": "BNirQXe8HOA",
@@ -5119,7 +5127,7 @@
    "streams": 446891543,
    "daily": 166844,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0539": {
    "yt": "G89chAA4l8s",
@@ -5132,7 +5140,7 @@
    "streams": 355224531,
    "daily": 86429,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0540": {
    "yt": "wO0A0XcWy88",
@@ -5145,7 +5153,7 @@
    "streams": 181331354,
    "daily": 106828,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0541": {
    "yt": "tiLWy9zZSRQ",
@@ -5158,7 +5166,7 @@
    "streams": 794553610,
    "daily": 146017,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0542": {
    "yt": "lrpXArn3hII",
@@ -5171,7 +5179,7 @@
    "streams": 876026343,
    "daily": 546869,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0543": {
    "yt": "azdwsXLmrHE",
@@ -5184,7 +5192,7 @@
    "streams": 816231360,
    "daily": 371606,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0544": {
    "yt": "f3KnUxhCo3s",
@@ -5197,7 +5205,7 @@
    "streams": 404776356,
    "daily": 97544,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0545": {
    "yt": "uCGD9dT12C0",
@@ -5210,7 +5218,7 @@
    "streams": 799057258,
    "daily": 441728,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0546": {
    "yt": "PSoOFn3wQV4",
@@ -5223,7 +5231,7 @@
    "streams": 524829618,
    "daily": 174479,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0547": {
    "yt": "Qt2mbGP6vFI",
@@ -5236,7 +5244,7 @@
    "streams": 971707434,
    "daily": 850591,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0548": {
    "yt": "WMT5XzXFhUs",
@@ -5249,7 +5257,7 @@
    "streams": 398753021,
    "daily": 133971,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0549": {
    "yt": "d05tQrhNMkA",
@@ -5262,7 +5270,7 @@
    "streams": 399524376,
    "daily": 165817,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0550": {
    "yt": "cwXMI7zLw0k",
@@ -5275,7 +5283,7 @@
    "streams": 152487773,
    "daily": null,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0551": {
    "yt": "pkcJEvMcnEg",
@@ -5288,7 +5296,7 @@
    "streams": 918883247,
    "daily": 341587,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0552": {
    "yt": "domjqjQ_WRI",
@@ -5301,7 +5309,7 @@
    "streams": 783102281,
    "daily": 318600,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0553": {
    "yt": "OnT58cIJSpw",
@@ -5314,7 +5322,7 @@
    "streams": 580188668,
    "daily": 321147,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0554": {
    "yt": "SiJie3Z7DG8",
@@ -5327,7 +5335,7 @@
    "streams": 674161127,
    "daily": 239913,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0555": {
    "yt": "MBIWFTXQbi4",
@@ -5340,7 +5348,7 @@
    "streams": 410782664,
    "daily": 124780,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0556": {
    "yt": "z5rRZdiu1UE",
@@ -5353,7 +5361,7 @@
    "streams": 566845919,
    "daily": 168295,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0557": {
    "yt": "i8dh9gDzmz8",
@@ -5366,7 +5374,7 @@
    "streams": 862678407,
    "daily": 274866,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0558": {
    "yt": "S8PNXgLhkT0",
@@ -5379,7 +5387,7 @@
    "streams": 319731576,
    "daily": 89410,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0559": {
    "yt": "gO3cFz53vs8",
@@ -5392,7 +5400,7 @@
    "streams": 70526269,
    "daily": 39585,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0560": {
    "yt": "M3mdHmhI3cs",
@@ -5405,7 +5413,7 @@
    "streams": 238291215,
    "daily": 78234,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0561": {
    "yt": "0Uc3ZrmhDN4",
@@ -5418,7 +5426,7 @@
    "streams": 689324043,
    "daily": 148738,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0562": {
    "yt": "9cQlVww0zKo",
@@ -5431,7 +5439,7 @@
    "streams": 243583418,
    "daily": 94243,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0563": {
    "yt": "1uYWYWPc9HU",
@@ -5444,7 +5452,7 @@
    "streams": 940202218,
    "daily": 329652,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0564": {
    "yt": "elBKil5zE2g",
@@ -5457,7 +5465,7 @@
    "streams": 486989993,
    "daily": 172161,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0565": {
    "yt": "x9WO2ieJMYk",
@@ -5470,7 +5478,7 @@
    "streams": 146988876,
    "daily": 69141,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0566": {
    "yt": "ruAi4VBoBSM",
@@ -5483,7 +5491,7 @@
    "streams": 224179423,
    "daily": 43836,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0567": {
    "yt": "QtTR-_Klcq8",
@@ -5496,7 +5504,7 @@
    "streams": 768114244,
    "daily": 299921,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0568": {
    "yt": "eZ2PtEx9-ls",
@@ -5509,7 +5517,7 @@
    "streams": 64797694,
    "daily": 20127,
    "tier": "<100M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0569": {
    "yt": "hAx6mYeC6pY",
@@ -5522,7 +5530,7 @@
    "streams": 963405410,
    "daily": 314995,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0570": {
    "yt": "arZZw8NyPq8",
@@ -5535,7 +5543,7 @@
    "streams": 340164234,
    "daily": 122728,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0571": {
    "yt": "Obim8BYGnOE",
@@ -5548,7 +5556,7 @@
    "streams": 2645034811,
    "daily": 608485,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0572": {
    "yt": "fGx6K90TmCI",
@@ -5561,7 +5569,7 @@
    "streams": 988850018,
    "daily": 261617,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0573": {
    "yt": "MzTLMp-vh9s",
@@ -5574,7 +5582,7 @@
    "streams": 282815830,
    "daily": 46927,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0574": {
    "yt": "MJj1v31FgHw",
@@ -5587,7 +5595,7 @@
    "streams": 442839538,
    "daily": 153295,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0575": {
    "yt": "tlq-Le7V18Q",
@@ -5600,7 +5608,7 @@
    "streams": 363288436,
    "daily": 107040,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0576": {
    "yt": "yur9yD2TgS0",
@@ -5613,7 +5621,7 @@
    "streams": 521106120,
    "daily": 290657,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0577": {
    "yt": "FjVjHkezTIM",
@@ -5626,7 +5634,7 @@
    "streams": 2679316245,
    "daily": 871075,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0578": {
    "yt": "7T2A9V3mEWc",
@@ -5639,7 +5647,7 @@
    "streams": 1228821017,
    "daily": 406450,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0579": {
    "yt": "82dDnv9zeLs",
@@ -5652,7 +5660,7 @@
    "streams": 159097398,
    "daily": 57931,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0580": {
    "yt": "gPDcwjJ8pLg",
@@ -5665,7 +5673,7 @@
    "streams": 759260430,
    "daily": 385870,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0581": {
    "yt": "84sHTvn6xf8",
@@ -5678,7 +5686,7 @@
    "streams": 1004678131,
    "daily": 334725,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0582": {
    "yt": "k4V3Mo61fJM",
@@ -5691,7 +5699,7 @@
    "streams": 2280023161,
    "daily": 574683,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0583": {
    "yt": "2GZwbKnjRyE",
@@ -5704,7 +5712,7 @@
    "streams": 148928595,
    "daily": 62726,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0584": {
    "yt": "MmZexg8sxyk",
@@ -5717,7 +5725,7 @@
    "streams": 1159787868,
    "daily": 301398,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0585": {
    "yt": "aCyGvGEtOwc",
@@ -5730,7 +5738,7 @@
    "streams": 1268045782,
    "daily": 425126,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0586": {
    "yt": "8sgycukafqQ",
@@ -5743,7 +5751,7 @@
    "streams": 1608621177,
    "daily": 839690,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0587": {
    "yt": "z_aC5xPQ2f4",
@@ -5756,7 +5764,7 @@
    "streams": 524395505,
    "daily": 513746,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0588": {
    "yt": "vDHr85LiwUM",
@@ -5769,7 +5777,7 @@
    "streams": 1666174084,
    "daily": 853507,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0589": {
    "yt": "u0n4eMGXAyk",
@@ -5782,7 +5790,7 @@
    "streams": 265651577,
    "daily": 139318,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0590": {
    "yt": "1-pUaogoX5o",
@@ -5792,10 +5800,10 @@
    "artist": "Katy Perry",
    "length": "3:18",
    "genre": "POP",
-   "streams": 130946832,
-   "daily": 37651,
+   "streams": 130980642,
+   "daily": 33810,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0591": {
    "yt": "r00ikilDxW4",
@@ -5808,7 +5816,7 @@
    "streams": 871307514,
    "daily": 320509,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0592": {
    "yt": "WkLMsQHLFtk",
@@ -5821,7 +5829,7 @@
    "streams": 1079860028,
    "daily": 563299,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0593": {
    "yt": "LefQdEMJP1I",
@@ -5834,7 +5842,7 @@
    "streams": 700676763,
    "daily": 516668,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0594": {
    "yt": "rM2PLYnKNfI",
@@ -5843,7 +5851,11 @@
    "title": "We No Speak Americano",
    "artist": "Yolanda Be Cool & DCUP",
    "length": "2:59",
-   "genre": "DANCE"
+   "genre": "DANCE",
+   "streams": 214884545,
+   "daily": 60596,
+   "tier": "100-500M",
+   "streamsAsOf": "2026-12-22"
   },
   "x0595": {
    "yt": "rtOvBOTyX00",
@@ -5856,7 +5868,7 @@
    "streams": 2472713131,
    "daily": 846679,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0596": {
    "yt": "T-sxSd1uwoU",
@@ -5869,7 +5881,7 @@
    "streams": 307365058,
    "daily": 215951,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0597": {
    "yt": "dX3k_QDnzHE",
@@ -5882,7 +5894,7 @@
    "streams": 1626333489,
    "daily": 653168,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0598": {
    "yt": "wyx6JDQCslE",
@@ -5895,7 +5907,7 @@
    "streams": 655607259,
    "daily": 272228,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0599": {
    "yt": "qV0LHCHf-pE",
@@ -5908,7 +5920,7 @@
    "streams": 101416579,
    "daily": 15501,
    "tier": "100-500M",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0600": {
    "yt": "OpQFFLBMEPI",
@@ -5921,7 +5933,7 @@
    "streams": 2285959762,
    "daily": 2400368,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0601": {
    "yt": "tUEqnzSvCr4",
@@ -5934,7 +5946,7 @@
    "streams": 1165110859,
    "daily": 389832,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0602": {
    "yt": "ilLEuwH4hws",
@@ -5947,7 +5959,7 @@
    "streams": 2192329768,
    "daily": 680320,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0603": {
    "yt": "dAuAyA9dBBU",
@@ -5960,7 +5972,7 @@
    "streams": 2147262993,
    "daily": 621083,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0604": {
    "yt": "VPRjCeoBqrI",
@@ -5973,7 +5985,7 @@
    "streams": 2569871181,
    "daily": 992864,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0605": {
    "yt": "2ArN3HfSebw",
@@ -5986,7 +5998,7 @@
    "streams": 610495852,
    "daily": 133892,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0606": {
    "yt": "XmIgg9De9hY",
@@ -5999,7 +6011,7 @@
    "streams": 2588768360,
    "daily": 862295,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0607": {
    "yt": "LHCob76kigA",
@@ -6012,7 +6024,7 @@
    "streams": 2693957165,
    "daily": 782445,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0608": {
    "yt": "60ItHLz5WEA",
@@ -6025,7 +6037,7 @@
    "streams": 2546261138,
    "daily": 785683,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0609": {
    "yt": "tD4HCZe-tew",
@@ -6038,7 +6050,7 @@
    "streams": 2736521015,
    "daily": 1149510,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0610": {
    "yt": "2SUwOgmvzK4",
@@ -6051,7 +6063,7 @@
    "streams": 2723506491,
    "daily": 1113094,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0611": {
    "yt": "SC4xMk98Pdc",
@@ -6064,7 +6076,7 @@
    "streams": 2432595286,
    "daily": 449315,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0612": {
    "yt": "papuvlVeZg8",
@@ -6077,7 +6089,7 @@
    "streams": 2093782218,
    "daily": 642633,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0613": {
    "yt": "Pvcc5yEPpTc",
@@ -6090,7 +6102,7 @@
    "streams": 2859620732,
    "daily": 1125775,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0614": {
    "yt": "9RuCOqofMYo",
@@ -6103,7 +6115,7 @@
    "streams": 2352964915,
    "daily": 602829,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0615": {
    "yt": "wnJ6LuUFpMo",
@@ -6116,7 +6128,7 @@
    "streams": 1916122533,
    "daily": 479725,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0616": {
    "yt": "qN4ooNx77u0",
@@ -6129,7 +6141,7 @@
    "streams": 2621586412,
    "daily": 1914339,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0617": {
    "yt": "dT2owtxkU8k",
@@ -6142,7 +6154,7 @@
    "streams": 3114756574,
    "daily": 1177855,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0618": {
    "yt": "CTFtOOh47oo",
@@ -6155,7 +6167,7 @@
    "streams": 3195998115,
    "daily": 1468057,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0619": {
    "yt": "IHNzOHi8sJs",
@@ -6168,7 +6180,7 @@
    "streams": 907875122,
    "daily": 181321,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0620": {
    "yt": "GX8Hg6kWQYI",
@@ -6181,7 +6193,7 @@
    "streams": 2575957383,
    "daily": 754031,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0621": {
    "yt": "DkeiKbqa02g",
@@ -6194,7 +6206,7 @@
    "streams": 2855823203,
    "daily": 639454,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0622": {
    "yt": "MGYJuETPQEg",
@@ -6207,7 +6219,7 @@
    "streams": 1758054100,
    "daily": 340970,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0623": {
    "yt": "VbvXsRaUTtg",
@@ -6220,7 +6232,7 @@
    "streams": 2667486464,
    "daily": 663561,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0624": {
    "yt": "XsX3ATc3FbA",
@@ -6233,7 +6245,7 @@
    "streams": 1457771574,
    "daily": 284596,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0625": {
    "yt": "TmKh7lAwnBI",
@@ -6246,7 +6258,7 @@
    "streams": 2621061075,
    "daily": 567714,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0626": {
    "yt": "nyRJVkgutDQ",
@@ -6259,7 +6271,7 @@
    "streams": 1553339681,
    "daily": 334802,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0627": {
    "yt": "Dwzk-XZxZ4k",
@@ -6272,7 +6284,7 @@
    "streams": 1812797669,
    "daily": 641139,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0628": {
    "yt": "IOrbP1OqNsg",
@@ -6285,7 +6297,7 @@
    "streams": 2097035943,
    "daily": 453969,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0629": {
    "yt": "2w_nFl_87Sw",
@@ -6298,7 +6310,7 @@
    "streams": 2591481898,
    "daily": 770975,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0630": {
    "yt": "QpKkNIT84GY",
@@ -6311,7 +6323,7 @@
    "streams": 2474003820,
    "daily": 1079180,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0631": {
    "yt": "Qc7_zRjH808",
@@ -6324,7 +6336,7 @@
    "streams": 1046027893,
    "daily": 214116,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0632": {
    "yt": "xaPNR-_Cfn0",
@@ -6337,7 +6349,7 @@
    "streams": 988626798,
    "daily": 318390,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   },
   "x0633": {
    "yt": "8AtiHCDGZ8c",
@@ -6350,7 +6362,7 @@
    "streams": 2426664630,
    "daily": 728001,
    "tier": "1B+",
-   "streamsAsOf": "2026-12-21"
+   "streamsAsOf": "2026-12-22"
   }
  }
 }
