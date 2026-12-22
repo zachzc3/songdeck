@@ -4,7 +4,7 @@
   "count": 963,
   "trial": false,
   "streamsAsOf": "2026-12-21",
-  "streamsRefreshed": "2026-12-21T22:55:46+00:00"
+  "streamsRefreshed": "2026-12-22T00:23:30+00:00"
  },
  "songs": {
   "s001": {
@@ -93,9 +93,9 @@
    "artist": "Bing Crosby",
    "length": "3:23",
    "genre": "OLDIES",
-   "streams": 89425129,
-   "daily": 72069,
-   "tier": "<100M",
+   "streams": 701753706,
+   "daily": 2110330,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s008": {
@@ -132,8 +132,8 @@
    "artist": "Gene Autry",
    "length": "2:53",
    "genre": "OLDIES",
-   "streams": 147695147,
-   "daily": 513925,
+   "streams": 148241066,
+   "daily": 545919,
    "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
@@ -223,9 +223,9 @@
    "artist": "Little Richard",
    "length": "2:28",
    "genre": "OLDIES",
-   "streams": 211019,
-   "daily": null,
-   "tier": "<100M",
+   "streams": 177644152,
+   "daily": 244125,
+   "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
   "s018": {
@@ -236,10 +236,10 @@
    "artist": "Bobby Darin",
    "length": "2:52",
    "genre": "OLDIES",
-   "streams": 322351081,
+   "streams": 332998130,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 110282
   },
   "s019": {
    "yt": "OAVZuSoP8dk",
@@ -379,8 +379,8 @@
    "artist": "Nat King Cole",
    "length": "3:12",
    "genre": "R&B/SOUL",
-   "streams": 112954143,
-   "daily": 25489,
+   "streams": 241457998,
+   "daily": 92802,
    "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
@@ -613,10 +613,10 @@
    "artist": "Bobby Darin",
    "length": "3:05",
    "genre": "POP",
-   "streams": 119835318,
+   "streams": 123259788,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 35918
   },
   "s048": {
    "yt": "E6yGhe2gQxw",
@@ -938,8 +938,8 @@
    "artist": "Creedence Clearwater Revival",
    "length": "2:17",
    "genre": "OLDIES",
-   "streams": 2047912852,
-   "daily": 509330,
+   "streams": 2048337637,
+   "daily": 424785,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -1055,10 +1055,10 @@
    "artist": "Norman Greenbaum",
    "length": "3:59",
    "genre": "ROCK",
-   "streams": 698636177,
+   "streams": 718301000,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 180513
   },
   "s082": {
    "yt": "nrIPxlFzDi0",
@@ -1367,10 +1367,10 @@
    "artist": "Frank Sinatra, Nancy Sinatra",
    "length": "2:39",
    "genre": "OLDIES",
-   "streams": 588520172,
+   "streams": 616779397,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 256215
   },
   "s106": {
    "yt": "nq_TX5ZR0rU",
@@ -1380,9 +1380,9 @@
    "artist": "The Supremes",
    "length": "2:46",
    "genre": "R&B/SOUL",
-   "streams": 2983297,
-   "daily": null,
-   "tier": "<100M",
+   "streams": 590515173,
+   "daily": 84774,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s107": {
@@ -1497,9 +1497,9 @@
    "artist": "David Bowie",
    "length": "4:44",
    "genre": "ROCK",
-   "streams": 3968885,
-   "daily": 780,
-   "tier": "<100M",
+   "streams": 534437804,
+   "daily": 184910,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s116": {
@@ -1601,8 +1601,8 @@
    "artist": "James Brown & The Famous Flames",
    "length": "2:45",
    "genre": "R&B/SOUL",
-   "streams": 425844351,
-   "daily": 112097,
+   "streams": 427389147,
+   "daily": 104070,
    "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
@@ -1822,10 +1822,10 @@
    "artist": "Frank Sinatra",
    "length": "2:37",
    "genre": "OLDIES",
-   "streams": 348915134,
+   "streams": 362746863,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 127617
   },
   "s141": {
    "yt": "5aeWicwy7fA",
@@ -2004,10 +2004,10 @@
    "artist": "BJ Thomas",
    "length": "2:56",
    "genre": "POP",
-   "streams": 153402980,
+   "streams": 154588469,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 65860
   },
   "s155": {
    "yt": "fTTsY-oz6Go",
@@ -2173,10 +2173,10 @@
    "artist": "The Supremes",
    "length": "2:52",
    "genre": "R&B/SOUL",
-   "streams": 152963610,
+   "streams": 155632279,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 22944
   },
   "s168": {
    "yt": "gfW398PdTGM",
@@ -2316,8 +2316,8 @@
    "artist": "James Brown & The Famous Flames",
    "length": "2:45",
    "genre": "R&B/SOUL",
-   "streams": 256930030,
-   "daily": 75159,
+   "streams": 258084177,
+   "daily": 79955,
    "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
@@ -2459,10 +2459,10 @@
    "artist": "Fats Domino",
    "length": "2:21",
    "genre": "OLDIES",
-   "streams": 118146731,
+   "streams": 118539945,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 30247
   },
   "s190": {
    "yt": "fJ9rUzIMcZQ",
@@ -3252,8 +3252,8 @@
    "artist": "John Travolta/Grease",
    "length": "2:49",
    "genre": "POP",
-   "streams": 930090943,
-   "daily": 322783,
+   "streams": 930374001,
+   "daily": 283058,
    "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
@@ -3564,9 +3564,9 @@
    "artist": "Deep Purple",
    "length": "5:40",
    "genre": "ROCK",
-   "streams": 489170,
-   "daily": 239,
-   "tier": "<100M",
+   "streams": 717901576,
+   "daily": 217107,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s275": {
@@ -3681,8 +3681,8 @@
    "artist": "Timbaland, OneRepublic",
    "length": "3:04",
    "genre": "POP",
-   "streams": 1057114074,
-   "daily": 338641,
+   "streams": 1030896773,
+   "daily": 630872,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -3785,10 +3785,10 @@
    "artist": "Paul McCartney & Wings",
    "length": "3:13",
    "genre": "ROCK",
-   "streams": 227229150,
+   "streams": 233700845,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 63334
   },
   "s292": {
    "yt": "bHlbryOTgYM",
@@ -3980,9 +3980,9 @@
    "artist": "The Doors",
    "length": "7:09",
    "genre": "ROCK",
-   "streams": 1952847,
-   "daily": 353,
-   "tier": "<100M",
+   "streams": 568778587,
+   "daily": 167241,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s307": {
@@ -4071,9 +4071,9 @@
    "artist": "Gloria Gaynor",
    "length": "3:14",
    "genre": "R&B/SOUL",
-   "streams": 367171721,
-   "daily": 472434,
-   "tier": "100-500M",
+   "streams": 590328456,
+   "daily": 124159,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s314": {
@@ -4097,9 +4097,9 @@
    "artist": "Olivia Newton-John/Grease",
    "length": "3:05",
    "genre": "POP",
-   "streams": 2305597,
-   "daily": 706,
-   "tier": "<100M",
+   "streams": 539887637,
+   "daily": 247874,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s316": {
@@ -4266,10 +4266,10 @@
    "artist": "Ramones",
    "length": "2:14",
    "genre": "ALTERNATIVE",
-   "streams": 479538469,
+   "streams": 496084321,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 129019
   },
   "s329": {
    "yt": "b0cAWgTPiwM",
@@ -5293,8 +5293,8 @@
    "artist": "Dolly Parton",
    "length": "3:00",
    "genre": "COUNTRY",
-   "streams": 974683765,
-   "daily": 328121,
+   "streams": 974969218,
+   "daily": 285453,
    "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
@@ -5319,9 +5319,9 @@
    "artist": "Genesis",
    "length": "3:28",
    "genre": "POP",
-   "streams": 447345,
-   "daily": 576,
-   "tier": "<100M",
+   "streams": 395892168,
+   "daily": 131467,
+   "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
   "s410": {
@@ -5592,9 +5592,9 @@
    "artist": "A Flock of Seagulls",
    "length": "3:57",
    "genre": "ROCK",
-   "streams": 2889518,
-   "daily": 318,
-   "tier": "<100M",
+   "streams": 235793499,
+   "daily": 107221,
+   "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
   "s431": {
@@ -5800,9 +5800,9 @@
    "artist": "Berlin",
    "length": "4:11",
    "genre": "POP",
-   "streams": 137250131,
-   "daily": 68638,
-   "tier": "100-500M",
+   "streams": 723788697,
+   "daily": 326234,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s447": {
@@ -5813,9 +5813,9 @@
    "artist": "Roxette",
    "length": "5:03",
    "genre": "ROCK",
-   "streams": 9049652,
-   "daily": 2905,
-   "tier": "<100M",
+   "streams": 714131352,
+   "daily": 472301,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s448": {
@@ -5943,10 +5943,10 @@
    "artist": "Bill Medley",
    "length": "4:44",
    "genre": "POP",
-   "streams": 631187093,
+   "streams": 658565235,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 270732
   },
   "s458": {
    "yt": "JWdZEumNRmI",
@@ -5969,9 +5969,9 @@
    "artist": "Bonnie Tyler",
    "length": "4:44",
    "genre": "ROCK",
-   "streams": 131150706,
-   "daily": 195187,
-   "tier": "100-500M",
+   "streams": 653546841,
+   "daily": 304633,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s460": {
@@ -6047,10 +6047,10 @@
    "artist": "Chicago",
    "length": "3:49",
    "genre": "ROCK",
-   "streams": 569565228,
+   "streams": 593554223,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 236206
   },
   "s466": {
    "yt": "ILWSp0m9G2U",
@@ -6086,10 +6086,10 @@
    "artist": "Van Halen",
    "length": "3:32",
    "genre": "ROCK",
-   "streams": 560846089,
+   "streams": 578412527,
    "tier": "500M-1B",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 167024
   },
   "s469": {
    "yt": "zpOULjyy-n8",
@@ -7360,10 +7360,10 @@
    "artist": "Ray Parker Jr.",
    "length": "4:05",
    "genre": "POP",
-   "streams": 464289213,
+   "streams": 499562332,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 125134
   },
   "s567": {
    "yt": "eLXXFVNFKww",
@@ -7555,8 +7555,8 @@
    "artist": "Eminem",
    "length": "4:50",
    "genre": "HIP-HOP",
-   "streams": 3340040642,
-   "daily": 1107885,
+   "streams": 3340968871,
+   "daily": 928229,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -7568,8 +7568,8 @@
    "artist": "Eminem",
    "length": "5:20",
    "genre": "HIP-HOP",
-   "streams": 3109073466,
-   "daily": 950410,
+   "streams": 3109878192,
+   "daily": 804726,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -7997,8 +7997,8 @@
    "artist": "Taylor Swift",
    "length": "3:46",
    "genre": "POP",
-   "streams": 1844290506,
-   "daily": 1504990,
+   "streams": 1845628809,
+   "daily": 1338303,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -8868,8 +8868,8 @@
    "artist": "Kanye West, Pusha T",
    "length": "5:38",
    "genre": "HIP-HOP",
-   "streams": 1326919436,
-   "daily": 689416,
+   "streams": 1330681460,
+   "daily": 728367,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -8946,8 +8946,8 @@
    "artist": "Shakira",
    "length": "3:21",
    "genre": "WORLD",
-   "streams": 1194223950,
-   "daily": 336578,
+   "streams": 1194518585,
+   "daily": 294635,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -8998,8 +8998,8 @@
    "artist": "Taylor Swift",
    "length": "5:52",
    "genre": "POP",
-   "streams": 1092850368,
-   "daily": 329745,
+   "streams": 1093141651,
+   "daily": 291283,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9193,8 +9193,8 @@
    "artist": "The Weeknd",
    "length": "3:35",
    "genre": "R&B/SOUL",
-   "streams": 2431078438,
-   "daily": 1001829,
+   "streams": 2941226942,
+   "daily": 903495,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9206,8 +9206,8 @@
    "artist": "Dua Lipa",
    "length": "3:23",
    "genre": "POP",
-   "streams": 1364008294,
-   "daily": 456118,
+   "streams": 2733433810,
+   "daily": 599389,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9219,8 +9219,8 @@
    "artist": "Drake",
    "length": "3:18",
    "genre": "HIP-HOP",
-   "streams": 3269172935,
-   "daily": 1186624,
+   "streams": 3270232616,
+   "daily": 1059681,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9284,8 +9284,8 @@
    "artist": "Taylor Swift",
    "length": "4:01",
    "genre": "POP",
-   "streams": 2069126056,
-   "daily": 744691,
+   "streams": 2069776842,
+   "daily": 650786,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9336,8 +9336,8 @@
    "artist": "Ariana Grande, Zedd",
    "length": "3:34",
    "genre": "POP",
-   "streams": 1379739521,
-   "daily": 727080,
+   "streams": 1380374599,
+   "daily": 635078,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9349,8 +9349,8 @@
    "artist": "Ariana Grande",
    "length": "2:58",
    "genre": "POP",
-   "streams": 2999925439,
-   "daily": 782209,
+   "streams": 3000651987,
+   "daily": 726548,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9375,8 +9375,8 @@
    "artist": "The Weeknd",
    "length": "3:23",
    "genre": "R&B/SOUL",
-   "streams": 5730475599,
-   "daily": 1407804,
+   "streams": 5731720357,
+   "daily": 1244758,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9414,8 +9414,8 @@
    "artist": "The Weeknd, Daft Punk",
    "length": "3:50",
    "genre": "R&B/SOUL",
-   "streams": 4931691412,
-   "daily": 1759181,
+   "streams": 4933306150,
+   "daily": 1614738,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9440,8 +9440,8 @@
    "artist": "Drake, Wizkid, Kyla",
    "length": "2:54",
    "genre": "HIP-HOP",
-   "streams": 4625684920,
-   "daily": 1775695,
+   "streams": 4627267655,
+   "daily": 1582735,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9453,8 +9453,8 @@
    "artist": "Post Malone, Swae Lee",
    "length": "2:41",
    "genre": "POP",
-   "streams": 4606486657,
-   "daily": 1270355,
+   "streams": 4607638190,
+   "daily": 1151533,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9492,8 +9492,8 @@
    "artist": "The Kid LAROI, Justin Bieber",
    "length": "2:21",
    "genre": "POP",
-   "streams": 4171414244,
-   "daily": 940067,
+   "streams": 4172239971,
+   "daily": 825727,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9713,8 +9713,8 @@
    "artist": "Ed Sheeran",
    "length": "4:19",
    "genre": "POP",
-   "streams": 3652358881,
-   "daily": 1120938,
+   "streams": 3653413685,
+   "daily": 1054804,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9765,8 +9765,8 @@
    "artist": "Taylor Swift",
    "length": "2:59",
    "genre": "POP",
-   "streams": 3563858030,
-   "daily": 728539,
+   "streams": 3564470150,
+   "daily": 612120,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9817,8 +9817,8 @@
    "artist": "Taylor Swift",
    "length": "3:23",
    "genre": "POP",
-   "streams": 2086588892,
-   "daily": 258577,
+   "streams": 2086817510,
+   "daily": 228618,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9843,8 +9843,8 @@
    "artist": "The Weeknd",
    "length": "4:20",
    "genre": "R&B/SOUL",
-   "streams": 1418388468,
-   "daily": 495056,
+   "streams": 3556985116,
+   "daily": 1271632,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -9986,10 +9986,10 @@
    "artist": "Travis Scott, Kendrick Lamar",
    "length": "4:03",
    "genre": "HIP-HOP",
-   "streams": 3220712137,
-   "daily": 1032735,
+   "streams": 3300855959,
+   "daily": 761705,
    "tier": "1B+",
-   "streamsAsOf": "2026-09-13"
+   "streamsAsOf": "2026-12-21"
   },
   "s769": {
    "yt": "qepZ2A0SJ64",
@@ -10246,8 +10246,8 @@
    "artist": "Taylor Swift",
    "length": "3:51",
    "genre": "POP",
-   "streams": 2712436082,
-   "daily": 1154257,
+   "streams": 2713446976,
+   "daily": 1010894,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -10493,8 +10493,8 @@
    "artist": "Taylor Swift",
    "length": "3:48",
    "genre": "POP",
-   "streams": 931968973,
-   "daily": 330597,
+   "streams": 932256700,
+   "daily": 287727,
    "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
@@ -10623,10 +10623,10 @@
    "artist": "Luis Fonsi, Daddy Yankee",
    "length": "3:48",
    "genre": "WORLD",
-   "streams": 2214087608,
-   "daily": 622038,
+   "streams": 2268455119,
+   "daily": 531810,
    "tier": "1B+",
-   "streamsAsOf": "2026-09-13"
+   "streamsAsOf": "2026-12-21"
   },
   "s818": {
    "yt": "xl8thVrlvjI",
@@ -11091,10 +11091,10 @@
    "artist": "Poison",
    "length": "4:19",
    "genre": "METAL",
-   "streams": 435818889,
+   "streams": 450551070,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 141226
   },
   "s854": {
    "yt": "htfKAXxxuvw",
@@ -11377,9 +11377,9 @@
    "artist": "Ellie Goulding",
    "length": "4:13",
    "genre": "POP",
-   "streams": 832791690,
-   "daily": 633348,
-   "tier": "500M-1B",
+   "streams": 1936343053,
+   "daily": 404819,
+   "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
   "s876": {
@@ -11455,8 +11455,8 @@
    "artist": "Lady Gaga, Bradley Cooper",
    "length": "3:36",
    "genre": "POP",
-   "streams": 3240518892,
-   "daily": 683042,
+   "streams": 3241099333,
+   "daily": 580441,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -11494,8 +11494,8 @@
    "artist": "Lord Huron",
    "length": "3:28",
    "genre": "ALTERNATIVE",
-   "streams": 4100787113,
-   "daily": 1751491,
+   "streams": 4102483940,
+   "daily": 1696827,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -11572,8 +11572,8 @@
    "artist": "twenty one pilots",
    "length": "3:15",
    "genre": "ALTERNATIVE",
-   "streams": 2392088897,
-   "daily": 624854,
+   "streams": 2392619497,
+   "daily": 530600,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -11624,8 +11624,8 @@
    "artist": "Olivia Rodrigo",
    "length": "3:44",
    "genre": "ALTERNATIVE",
-   "streams": 680588230,
-   "daily": 1415937,
+   "streams": 681896843,
+   "daily": 1308613,
    "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
@@ -11637,8 +11637,8 @@
    "artist": "Ariana Grande",
    "length": "2:57",
    "genre": "POP",
-   "streams": 1832090437,
-   "daily": 391922,
+   "streams": 1832454805,
+   "daily": 364368,
    "tier": "1B+",
    "streamsAsOf": "2026-12-21"
   },
@@ -11897,9 +11897,9 @@
    "artist": "The B-52's",
    "length": "4:22",
    "genre": "ALTERNATIVE",
-   "streams": 119500,
-   "daily": 35,
-   "tier": "<100M",
+   "streams": 358521325,
+   "daily": 91262,
+   "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
   "s916": {
@@ -12027,8 +12027,8 @@
    "artist": "Snap!",
    "length": "3:41",
    "genre": "DANCE",
-   "streams": 261847784,
-   "daily": 219071,
+   "streams": 335264581,
+   "daily": 137469,
    "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
@@ -12066,9 +12066,9 @@
    "artist": "Seal",
    "length": "4:48",
    "genre": "POP",
-   "streams": 890881,
-   "daily": 711,
-   "tier": "<100M",
+   "streams": 673102609,
+   "daily": 346002,
+   "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },
   "s929": {
@@ -12118,10 +12118,10 @@
    "artist": "Alanis Morissette",
    "length": "4:09",
    "genre": "ALTERNATIVE",
-   "streams": 3864143,
-   "daily": 1258,
-   "tier": "<100M",
-   "streamsAsOf": "2026-09-28"
+   "streams": 367097325,
+   "daily": 184476,
+   "tier": "100-500M",
+   "streamsAsOf": "2026-12-21"
   },
   "s933": {
    "yt": "8iATPHyiBEI",
@@ -12157,10 +12157,10 @@
    "artist": "Brandy & Monica",
    "length": "4:01",
    "genre": "R&B/SOUL",
-   "streams": 450990383,
+   "streams": 487350489,
    "tier": "100-500M",
-   "streamsAsOf": "2026-09-13",
-   "daily": null
+   "streamsAsOf": "2026-12-21",
+   "daily": 379265
   },
   "s936": {
    "yt": "42Q27I-FAwY",
@@ -12417,9 +12417,9 @@
    "artist": "Enya",
    "length": "3:43",
    "genre": "POP",
-   "streams": 338746,
-   "daily": 60,
-   "tier": "<100M",
+   "streams": 315898584,
+   "daily": 131406,
+   "tier": "100-500M",
    "streamsAsOf": "2026-12-21"
   },
   "s956": {
@@ -12508,8 +12508,8 @@
    "artist": "Miley Cyrus",
    "length": "3:48",
    "genre": "COUNTRY",
-   "streams": 946127907,
-   "daily": 296806,
+   "streams": 946391124,
+   "daily": 263217,
    "tier": "500M-1B",
    "streamsAsOf": "2026-12-21"
   },

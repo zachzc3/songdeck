@@ -1,30 +1,53 @@
-name: Refresh Spotify streams
+name: Refresh streams and Billboard
 
+# Every Monday: Spotify stream counts (songs.json, from kworb.net) and Billboard
+# Hot 100 runs (charts.json, from UT Data). The two are independent: if one source
+# is down, the other is still saved, and the run is marked failed so GitHub emails.
+# Run by hand: Actions tab > Refresh streams and Billboard > Run workflow.
 on:
   schedule:
-    - cron: "0 16 * * 1"   # every Monday 16:00 UTC
-  workflow_dispatch: {}     # lets you trigger it manually from the Actions tab
+    - cron: "0 16 * * 1"   # every Monday 16:00 UTC; GitHub often starts it hours late
+  workflow_dispatch: {}
 
 permissions:
   contents: write
 
+concurrency:
+  group: songdeck-data
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
 
+      - name: Refresh Billboard from UT Data
+        run: python -u build/build_charts.py
+
       - name: Refresh streams from kworb
-        run: python build/refresh_streams.py songs.json
+        if: ${{ !cancelled() }}
+        run: python -u build/refresh_streams.py songs.json
+
+      - name: Check the printed cards
+        id: guard
+        if: ${{ !cancelled() }}
+        run: python build/check_deck.py
 
       - name: Commit updated numbers
+        if: ${{ !cancelled() && steps.guard.outcome == 'success' }}
         run: |
           git config user.name "songdeck-bot"
           git config user.email "actions@github.com"
-          git add songs.json build/artist_ids.json
-          git diff --cached --quiet || git commit -m "Weekly Spotify stream refresh"
-          git push
+          git add songs.json charts.json build/artist_ids.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Weekly streams and Billboard refresh"
+          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
+          exit 1

@@ -12,8 +12,9 @@ numbers and writes them back into songs.json:
     streamsAsOf   date of this refresh
   meta.streamsAsOf / meta.streamsRefreshed
 
-The printed cards don't change - they show only the tier. This just keeps the
-number on the player's Stats screen current.
+The printed cards don't change - they show only the tier. This keeps Higher or
+Lower and the number on the answer screen current. A song with no clear match
+keeps its last known number and date.
 
 Usage
 -----
@@ -43,6 +44,7 @@ import urllib.request
 
 UA = "songdeck-refresh/0.1 (personal music-trivia project)"
 KWORB_GLOBAL = "https://kworb.net/spotify/songs.html"
+KWORB_ARTISTS = "https://kworb.net/spotify/artists.html"
 KWORB_ARTIST = "https://kworb.net/spotify/artist/{id}_songs.html"
 CACHE_PATH = os.path.join(os.path.dirname(__file__), "artist_ids.json")
 
@@ -59,6 +61,46 @@ def norm(s):
 
 def toks(s):
     return set(norm(s).split())
+
+
+# Words that mark a different recording from the one on the card.
+VARIANT = re.compile(
+    r"\b(live|demo|remix|instrumental|acoustic|unplugged|karaoke|re-?record\w*|medley|sessions?|take \d+|"
+    r"rockshow|extended|sped up|slowed|a cap+ella|blend|taylor'?s version|spotify sing\w*|club mix|dance mix)\b|12\"", re.I)
+
+
+def variants(raw):
+    """The variant words in a title's brackets or after its " - "."""
+    raw = raw.replace("\u2019", "'")
+    extra = " ".join(re.findall(r"\(.*?\)|\[.*?\]", raw)) + " " + " ".join(raw.split(" - ")[1:])
+    return {m.group(0).lower() for m in VARIANT.finditer(extra)}
+
+
+def squash(s):
+    """norm() that also ignores spaces, and treats Fallin' and Falling alike."""
+    s = re.sub(r"[-/]", " ", str(s))
+    return re.sub(r"ing\b", "in", norm(s)).replace(" ", "")
+
+
+def title_keys(raw):
+    raw = raw.lstrip("* ")
+    return {k for k in (squash(raw), squash(raw.split(" - ")[0])) if k}
+
+
+def primary(artist):
+    """The first act named: "Luis Fonsi, Daddy Yankee" -> "Luis Fonsi"."""
+    return re.split(r",|/|&", artist)[0].strip()
+
+
+def best_match(rows, title):
+    """The main recording of a song: rows is [(title, total, daily)].
+
+    Skips live takes, remixes and so on (unless the card is one), then takes the
+    most played, since the same recording can be listed more than once.
+    """
+    want, kind = squash(title), variants(title)
+    good = [r for r in rows if want in title_keys(r[0]) and variants(r[0]) == kind]
+    return max(good, key=lambda r: r[1])[1:] if good else None
 
 
 def fetch(url, tries=3, timeout=30):
@@ -106,6 +148,14 @@ def tier_of(streams):
 
 
 # ------------------------------------------------ artist -> spotify id
+def ids_from_kworb():
+    """{artist name: id} for the 3,000 most streamed artists (one page)."""
+    out = {}
+    for aid, name in re.findall(r'artist/(\w+)_songs\.html"[^>]*>([^<]*)<', fetch(KWORB_ARTISTS)):
+        out.setdefault(norm(html.unescape(name)), aid)
+    return out
+
+
 def spotify_token(cid, secret):
     data = urllib.parse.urlencode({"grant_type": "client_credentials"}).encode()
     req = urllib.request.Request(
@@ -171,28 +221,42 @@ def main():
 
     # 1) global page
     print("fetching kworb global top-2500 ...")
-    g_pair, g_title = {}, {}
+    by_name, by_title = {}, {}
     for a, ti, total, daily in parse_kworb_table(fetch(KWORB_GLOBAL), with_artist=True):
-        g_pair[(a, norm(ti))] = (total, daily)
-        g_title.setdefault(norm(ti), []).append((a, total, daily))
+        by_name.setdefault(a, []).append((ti, total, daily))
+        by_title.setdefault(norm(ti), {}).setdefault(a, []).append((ti, total, daily))
+    if sum(map(len, by_name.values())) < 1000:
+        sys.exit("kworb's global page came back short; nothing changed.")
+
+    held = []
 
     def apply(sid, total, daily):
+        # All-time counts only go up, so a clear drop means the wrong recording matched.
         s = songs[sid]
+        old = s.get("streams")
+        if isinstance(old, int) and total < old * 0.9:
+            held.append(f'{sid} {s["title"]}: kept {old:,}, source said {total:,}')
+            return False
+        if isinstance(old, int) and total > old * 1.25:
+            print(f'  big change: {sid} {s["title"]}: {old:,} -> {total:,}')
         s["streams"] = total
         s["daily"] = daily
         s["tier"] = tier_of(total)
         s["streamsAsOf"] = today
+        return True
 
     matched, pending = 0, []
     for sid, s in songs.items():
-        na, nt = norm(s.get("artist", "")), norm(s.get("title", ""))
-        hit = g_pair.get((na, nt))
-        if not hit and nt in g_title and len(g_title[nt]) == 1:
-            ka, kt, kd = g_title[nt][0]
-            if toks(s.get("artist", "")) & set(ka.split()):
-                hit = (kt, kd)
-        if hit:
-            apply(sid, *hit)
+        artist, title = s.get("artist", ""), s.get("title", "")
+        hit = best_match(by_name.get(norm(artist)) or by_name.get(norm(primary(artist))) or [], title)
+        if not hit:
+            # spelled differently ("All American Rejects"): fine if only one act has this title
+            acts = by_title.get(norm(title), {})
+            if len(acts) == 1:
+                (name, rows), = acts.items()
+                if toks(artist) & toks(name):
+                    hit = best_match(rows, title)
+        if hit and apply(sid, *hit):
             matched += 1
         else:
             pending.append(sid)
@@ -201,6 +265,11 @@ def main():
     # 2) per-artist pages
     if pending and not args.fast:
         cache = load_cache()
+        try:
+            known = ids_from_kworb()
+        except Exception as e:
+            print(f"  ! kworb artist list failed: {e}")
+            known = {}
         token = None
         if args.spotify_id and args.spotify_secret:
             try:
@@ -215,48 +284,57 @@ def main():
 
         print(f"resolving {len(by_artist)} artists + fetching kworb pages ...")
         for i, (artist, sids) in enumerate(sorted(by_artist.items()), 1):
+            listed = known.get(norm(artist)) or known.get(norm(primary(artist)))
             aid = cache.get(artist, "MISS")
+            if not aid and listed:
+                aid = cache[artist] = listed
+                save_cache(cache)
             if aid == "MISS":
                 try:
-                    aid = (id_via_spotify(artist, token) if token
-                           else id_via_musicbrainz(artist))
+                    aid = listed or (id_via_spotify(artist, token) if token
+                                     else id_via_musicbrainz(artist))
                 except Exception as e:
                     print(f"  ! id lookup failed for {artist}: {e}")
-                    aid = None
+                    time.sleep(args.sleep)
+                    continue  # not cached, so next week tries again
                 cache[artist] = aid
                 save_cache(cache)
                 time.sleep(args.sleep)
             if not aid:
                 continue
-            try:
-                page = fetch(KWORB_ARTIST.format(id=aid))
-            except Exception as e:
-                print(f"  ! kworb page failed for {artist} ({aid}): {e}")
+            # kworb's own id for the name first, then ours; pool both, as an act can have two pages
+            rows = []
+            for try_id in dict.fromkeys(x for x in (listed, aid) if x):
+                try:
+                    page = fetch(KWORB_ARTIST.format(id=try_id))
+                    rows += [r[1:] for r in parse_kworb_table(page, with_artist=False)]
+                except Exception as e:
+                    print(f"  ! kworb page failed for {artist} ({try_id}): {e}")
                 time.sleep(args.sleep)
-                continue
-            atitles = {}
-            for _, ti, total, daily in parse_kworb_table(page, with_artist=False):
-                atitles.setdefault(norm(ti), (total, daily))
             for sid in sids:
-                hit = atitles.get(norm(songs[sid]["title"]))
-                if hit:
-                    apply(sid, *hit)
+                hit = best_match(rows, songs[sid]["title"])
+                if hit and apply(sid, *hit):
                     matched += 1
             if i % 25 == 0:
                 print(f"  {i}/{len(by_artist)} artists")
             time.sleep(args.sleep)
 
-    # 3) write back
-    still = [sid for sid, s in songs.items() if s.get("streams") in (None, "", "PLACEHOLDER")]
+    # 3) write back, unless so little matched that the source must have changed
+    if not args.fast and matched < 0.85 * len(songs):
+        sys.exit(f"only {matched}/{len(songs)} songs matched; songs.json left as it was.")
+    old = [sid for sid, s in songs.items() if s.get("streamsAsOf") != today]
     data.setdefault("meta", {})["streamsAsOf"] = today
     data["meta"]["streamsRefreshed"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     json.dump(data, open(args.songs_json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 
-    print(f"\ndone: {matched}/{len(songs)} songs have a stream count.")
-    if still:
-        print(f"{len(still)} still missing (no kworb data): "
-              + ", ".join(f'{songs[s]["artist"]} - {songs[s]["title"]}' for s in still[:15])
-              + (" ..." if len(still) > 15 else ""))
+    print(f"\ndone: {matched}/{len(songs)} songs refreshed.")
+    if held:
+        print("held back (looked like the wrong recording):\n  " + "\n  ".join(held))
+    if old and not args.fast:
+        print(f"{len(old)} kept their last known number:")
+        for sid in old:
+            s = songs[sid]
+            print(f'  {sid} {s["artist"]} - {s["title"]} ({s.get("streamsAsOf")})')
 
 
 if __name__ == "__main__":

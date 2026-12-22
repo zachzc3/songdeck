@@ -52,8 +52,26 @@ links (say `?s=s001`, `?s=s500` and `?s=s963`) after changing the page.
 `build/check_deck.py` runs on every push (`.github/workflows/check-deck.yml`) and
 fails if songs.json drifts from it: a card added, removed or renumbered, or a
 card's year, title or artist changed. A changed YouTube id only warns, so you
-can swap a dead video. The Monday streams job only touches stream numbers, so it
-always passes. Run it yourself with `python build/check_deck.py`.
+can swap a dead video. The Monday job only touches stream and chart numbers, so it
+always passes, and it runs this check before saving. Run it yourself with `python build/check_deck.py`.
+
+## Weekly numbers (streams and Billboard)
+
+`.github/workflows/refresh-streams.yml` runs on GitHub every Monday, so no computer has
+to be on. Run it any time from the Actions tab: **Refresh streams and Billboard**.
+
+| Numbers | File | Source |
+| --- | --- | --- |
+| Spotify all-time streams | `songs.json` | [kworb.net](https://kworb.net/spotify/) |
+| Billboard Hot 100 peak and weeks | `charts.json` | [UT Data](https://github.com/utdata/rwd-billboard-data) (MIT License) |
+
+- If one source is down, the other is still saved and the run is marked failed.
+- **Streams** use the main recording: live takes, remixes and re-recordings are skipped
+  unless the card is one. If a count drops by more than 10%, the script assumes it found
+  the wrong recording and keeps the old number. A song with no match keeps its last number
+  and its date. If under 85% of songs match, nothing is saved.
+- **Billboard** isn't saved if the file looks incomplete, the newest chart is over four
+  weeks old, or a card's chart history shrank.
 
 ## How it was built (older notes)
 
@@ -316,9 +334,8 @@ your row is sorted by how high each song got on the Billboard Hot 100:
 2. Same peak: more weeks at that peak ranks higher.
 3. Still tied: more weeks on the chart ranks higher. A full tie fits either side.
 
-The numbers are in `charts.json`, built by `build/build_charts.py` from the Hot 100
-data in the `music-through-the-decades` folder of zachzc3.github.io (read only; that
-repo isn't changed). 819 of the 963 cards have a chart run. Songs that never made the
+The numbers are in `charts.json`, built by `build/build_charts.py` from UT Data's weekly
+Hot 100 file and refreshed every Monday (see "Weekly numbers"). 819 of the 963 cards have a chart run. Songs that never made the
 Hot 100, and songs released before it began on 4 Aug 1958, are left out of Billboard
 mode (it won't deal them, and scanning one asks for a different card).
 
