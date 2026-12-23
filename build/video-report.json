@@ -1,11 +1,11 @@
 {
- "checked": "2026-12-16 22:34 UTC",
+ "checked": "2026-12-23 20:32 UTC",
  "country": "US",
- "total": 1341,
+ "total": 1454,
  "cards": 963,
- "bonus": 378,
+ "bonus": 491,
  "counts": {
-  "unverified": 1341
+  "unverified": 1454
  },
  "partial": false,
  "results": [
@@ -13416,6 +13416,1136 @@
    "title": "Classical Gas",
    "artist": "Mason Williams",
    "yt": "EEzyrpfrPEI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0521",
+   "kind": "bonus",
+   "year": 1957,
+   "title": "All Shook Up",
+   "artist": "Elvis Presley",
+   "yt": "23zLefwiii4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0522",
+   "kind": "bonus",
+   "year": 1961,
+   "title": "Jump in the Line",
+   "artist": "Harry Belafonte",
+   "yt": "kMXBJW1PuU8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0523",
+   "kind": "bonus",
+   "year": 1965,
+   "title": "Barbara Ann",
+   "artist": "The Beach Boys",
+   "yt": "dO2BKiFpMVc",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0524",
+   "kind": "bonus",
+   "year": 1968,
+   "title": "Blackbird",
+   "artist": "The Beatles",
+   "yt": "Man4Xw8Xypo",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0525",
+   "kind": "bonus",
+   "year": 1970,
+   "title": "American Woman",
+   "artist": "The Guess Who",
+   "yt": "3r_qd2yxIsM",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0526",
+   "kind": "bonus",
+   "year": 1970,
+   "title": "Joy to the World",
+   "artist": "Three Dog Night",
+   "yt": "EVcpKjXYa5c",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0527",
+   "kind": "bonus",
+   "year": 1973,
+   "title": "Jungle Boogie",
+   "artist": "Kool & The Gang",
+   "yt": "QGKiC2suCHQ",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0528",
+   "kind": "bonus",
+   "year": 1975,
+   "title": "Low Rider",
+   "artist": "War",
+   "yt": "YQzVnFwcR74",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0529",
+   "kind": "bonus",
+   "year": 1975,
+   "title": "Slow Ride",
+   "artist": "Foghat",
+   "yt": "yaMNseIe_vI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0530",
+   "kind": "bonus",
+   "year": 1976,
+   "title": "Gonna Fly Now",
+   "artist": "Bill Conti",
+   "yt": "AxWejrVYcCg",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0531",
+   "kind": "bonus",
+   "year": 1977,
+   "title": "More Than a Woman",
+   "artist": "Bee Gees",
+   "yt": "uQ9_MwZIaoc",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0532",
+   "kind": "bonus",
+   "year": 1977,
+   "title": "The Chain",
+   "artist": "Fleetwood Mac",
+   "yt": "P160_odTwyY",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0533",
+   "kind": "bonus",
+   "year": 1977,
+   "title": "Vienna",
+   "artist": "Billy Joel",
+   "yt": "3jL4S4X97sQ",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0534",
+   "kind": "bonus",
+   "year": 1980,
+   "title": "Lay All Your Love on Me",
+   "artist": "ABBA",
+   "yt": "ulZQTrV8QlQ",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0535",
+   "kind": "bonus",
+   "year": 1981,
+   "title": "I Can't Go for That (No Can Do)",
+   "artist": "Daryl Hall & John Oates",
+   "yt": "ccenFp_3kq8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0536",
+   "kind": "bonus",
+   "year": 1981,
+   "title": "Physical",
+   "artist": "Olivia Newton-John",
+   "yt": "vWz9VN40nCA",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0537",
+   "kind": "bonus",
+   "year": 1982,
+   "title": "Electric Avenue",
+   "artist": "Eddy Grant",
+   "yt": "Yxep-9BQ6Uo",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0538",
+   "kind": "bonus",
+   "year": 1983,
+   "title": "Ain't Nobody",
+   "artist": "Rufus & Chaka Khan",
+   "yt": "BNirQXe8HOA",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0539",
+   "kind": "bonus",
+   "year": 1983,
+   "title": "Blister in the Sun",
+   "artist": "Violent Femmes",
+   "yt": "G89chAA4l8s",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0540",
+   "kind": "bonus",
+   "year": 1983,
+   "title": "Major Tom (Coming Home)",
+   "artist": "Peter Schilling",
+   "yt": "wO0A0XcWy88",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0541",
+   "kind": "bonus",
+   "year": 1984,
+   "title": "I Want to Break Free",
+   "artist": "Queen",
+   "yt": "tiLWy9zZSRQ",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0542",
+   "kind": "bonus",
+   "year": 1984,
+   "title": "I'm on Fire",
+   "artist": "Bruce Springsteen",
+   "yt": "lrpXArn3hII",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0543",
+   "kind": "bonus",
+   "year": 1984,
+   "title": "Radio Ga Ga",
+   "artist": "Queen",
+   "yt": "azdwsXLmrHE",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0544",
+   "kind": "bonus",
+   "year": 1986,
+   "title": "It's Tricky",
+   "artist": "Run-D.M.C.",
+   "yt": "f3KnUxhCo3s",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0545",
+   "kind": "bonus",
+   "year": 1987,
+   "title": "Little Lies",
+   "artist": "Fleetwood Mac",
+   "yt": "uCGD9dT12C0",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0546",
+   "kind": "bonus",
+   "year": 1988,
+   "title": "Eternal Flame",
+   "artist": "The Bangles",
+   "yt": "PSoOFn3wQV4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0547",
+   "kind": "bonus",
+   "year": 1989,
+   "title": "Another Day in Paradise",
+   "artist": "Phil Collins",
+   "yt": "Qt2mbGP6vFI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0548",
+   "kind": "bonus",
+   "year": 1989,
+   "title": "Lambada",
+   "artist": "Kaoma feat. Loalwa Braz",
+   "yt": "WMT5XzXFhUs",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0549",
+   "kind": "bonus",
+   "year": 1991,
+   "title": "Boot Scootin' Boogie",
+   "artist": "Brooks & Dunn",
+   "yt": "d05tQrhNMkA",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0550",
+   "kind": "bonus",
+   "year": 1991,
+   "title": "I'm Too Sexy",
+   "artist": "Right Said Fred",
+   "yt": "cwXMI7zLw0k",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0551",
+   "kind": "bonus",
+   "year": 1991,
+   "title": "Lithium",
+   "artist": "Nirvana",
+   "yt": "pkcJEvMcnEg",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0552",
+   "kind": "bonus",
+   "year": 1991,
+   "title": "The Unforgiven",
+   "artist": "Metallica",
+   "yt": "domjqjQ_WRI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0553",
+   "kind": "bonus",
+   "year": 1993,
+   "title": "The Rhythm of the Night",
+   "artist": "Corona",
+   "yt": "OnT58cIJSpw",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0554",
+   "kind": "bonus",
+   "year": 1994,
+   "title": "Buddy Holly",
+   "artist": "Weezer",
+   "yt": "SiJie3Z7DG8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0555",
+   "kind": "bonus",
+   "year": 1994,
+   "title": "Hakuna Matata",
+   "artist": "Nathan Lane, Ernie Sabella, Jason Weaver & Joseph Williams",
+   "yt": "MBIWFTXQbi4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0556",
+   "kind": "bonus",
+   "year": 1994,
+   "title": "Sabotage",
+   "artist": "Beastie Boys",
+   "yt": "z5rRZdiu1UE",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0557",
+   "kind": "bonus",
+   "year": 1994,
+   "title": "When I Come Around",
+   "artist": "Green Day",
+   "yt": "i8dh9gDzmz8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0558",
+   "kind": "bonus",
+   "year": 1995,
+   "title": "I'll Be There for You",
+   "artist": "The Rembrandts",
+   "yt": "S8PNXgLhkT0",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0559",
+   "kind": "bonus",
+   "year": 1996,
+   "title": "Space Jam",
+   "artist": "Quad City DJ's",
+   "yt": "gO3cFz53vs8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0560",
+   "kind": "bonus",
+   "year": 1996,
+   "title": "Time to Say Goodbye (Con te partirò)",
+   "artist": "Sarah Brightman & Andrea Bocelli",
+   "yt": "M3mdHmhI3cs",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0561",
+   "kind": "bonus",
+   "year": 1996,
+   "title": "What I Got",
+   "artist": "Sublime",
+   "yt": "0Uc3ZrmhDN4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0562",
+   "kind": "bonus",
+   "year": 1997,
+   "title": "Ecuador",
+   "artist": "Sash! feat. Rodriguez",
+   "yt": "9cQlVww0zKo",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0563",
+   "kind": "bonus",
+   "year": 1997,
+   "title": "Karma Police",
+   "artist": "Radiohead",
+   "yt": "1uYWYWPc9HU",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0564",
+   "kind": "bonus",
+   "year": 1998,
+   "title": "I'll Make a Man Out of You",
+   "artist": "Donny Osmond",
+   "yt": "elBKil5zE2g",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0565",
+   "kind": "bonus",
+   "year": 1998,
+   "title": "Mundian To Bach Ke",
+   "artist": "Panjabi MC feat. Labh Janjua",
+   "yt": "x9WO2ieJMYk",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0566",
+   "kind": "bonus",
+   "year": 1998,
+   "title": "Praise You",
+   "artist": "Fatboy Slim",
+   "yt": "ruAi4VBoBSM",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0567",
+   "kind": "bonus",
+   "year": 1998,
+   "title": "Pretty Fly (for a White Guy)",
+   "artist": "The Offspring",
+   "yt": "QtTR-_Klcq8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0568",
+   "kind": "bonus",
+   "year": 1998,
+   "title": "Tunak Tunak Tun",
+   "artist": "Daler Mehndi",
+   "yt": "eZ2PtEx9-ls",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0569",
+   "kind": "bonus",
+   "year": 2001,
+   "title": "Murder on the Dancefloor",
+   "artist": "Sophie Ellis-Bextor",
+   "yt": "hAx6mYeC6pY",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0570",
+   "kind": "bonus",
+   "year": 2002,
+   "title": "The Ketchup Song (Aserejé)",
+   "artist": "Las Ketchup",
+   "yt": "arZZw8NyPq8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0571",
+   "kind": "bonus",
+   "year": 2002,
+   "title": "Till I Collapse",
+   "artist": "Eminem feat. Nate Dogg",
+   "yt": "Obim8BYGnOE",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0572",
+   "kind": "bonus",
+   "year": 2002,
+   "title": "X Gon' Give It to Ya",
+   "artist": "DMX",
+   "yt": "fGx6K90TmCI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0573",
+   "kind": "bonus",
+   "year": 2003,
+   "title": "99 Problems",
+   "artist": "JAY-Z",
+   "yt": "MzTLMp-vh9s",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0574",
+   "kind": "bonus",
+   "year": 2003,
+   "title": "Dragostea din tei",
+   "artist": "O-Zone",
+   "yt": "MJj1v31FgHw",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0575",
+   "kind": "bonus",
+   "year": 2003,
+   "title": "I Believe in a Thing Called Love",
+   "artist": "The Darkness",
+   "yt": "tlq-Le7V18Q",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0576",
+   "kind": "bonus",
+   "year": 2004,
+   "title": "Let's Get It Started",
+   "artist": "The Black Eyed Peas",
+   "yt": "yur9yD2TgS0",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0577",
+   "kind": "bonus",
+   "year": 2004,
+   "title": "Mockingbird",
+   "artist": "Eminem",
+   "yt": "FjVjHkezTIM",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0578",
+   "kind": "bonus",
+   "year": 2004,
+   "title": "My Boo",
+   "artist": "Usher & Alicia Keys",
+   "yt": "7T2A9V3mEWc",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0579",
+   "kind": "bonus",
+   "year": 2004,
+   "title": "Redneck Woman",
+   "artist": "Gretchen Wilson",
+   "yt": "82dDnv9zeLs",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0580",
+   "kind": "bonus",
+   "year": 2005,
+   "title": "Dirty Little Secret",
+   "artist": "The All-American Rejects",
+   "yt": "gPDcwjJ8pLg",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0581",
+   "kind": "bonus",
+   "year": 2005,
+   "title": "Everytime We Touch",
+   "artist": "Cascada",
+   "yt": "84sHTvn6xf8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0582",
+   "kind": "bonus",
+   "year": 2005,
+   "title": "Fix You",
+   "artist": "Coldplay",
+   "yt": "k4V3Mo61fJM",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0583",
+   "kind": "bonus",
+   "year": 2006,
+   "title": "Mas que Nada",
+   "artist": "Sérgio Mendes feat. The Black Eyed Peas",
+   "yt": "2GZwbKnjRyE",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0584",
+   "kind": "bonus",
+   "year": 2007,
+   "title": "Electric Feel",
+   "artist": "MGMT",
+   "yt": "MmZexg8sxyk",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0585",
+   "kind": "bonus",
+   "year": 2007,
+   "title": "Misery Business",
+   "artist": "Paramore",
+   "yt": "aCyGvGEtOwc",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0586",
+   "kind": "bonus",
+   "year": 2007,
+   "title": "What I've Done",
+   "artist": "Linkin Park",
+   "yt": "8sgycukafqQ",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0587",
+   "kind": "bonus",
+   "year": 2008,
+   "title": "Closer",
+   "artist": "Ne-Yo",
+   "yt": "z_aC5xPQ2f4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0588",
+   "kind": "bonus",
+   "year": 2008,
+   "title": "Dog Days Are Over",
+   "artist": "Florence + The Machine",
+   "yt": "vDHr85LiwUM",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0589",
+   "kind": "bonus",
+   "year": 2008,
+   "title": "Let It Rock",
+   "artist": "Kevin Rudolf feat. Lil Wayne",
+   "yt": "u0n4eMGXAyk",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0590",
+   "kind": "bonus",
+   "year": 2008,
+   "title": "Waking Up in Vegas",
+   "artist": "Katy Perry",
+   "yt": "1-pUaogoX5o",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0591",
+   "kind": "bonus",
+   "year": 2009,
+   "title": "21 Guns",
+   "artist": "Green Day",
+   "yt": "r00ikilDxW4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0592",
+   "kind": "bonus",
+   "year": 2009,
+   "title": "Alors on danse",
+   "artist": "Stromae",
+   "yt": "WkLMsQHLFtk",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0593",
+   "kind": "bonus",
+   "year": 2010,
+   "title": "Hey Baby (Drop It to the Floor)",
+   "artist": "Pitbull feat. T-Pain",
+   "yt": "LefQdEMJP1I",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0594",
+   "kind": "bonus",
+   "year": 2010,
+   "title": "We No Speak Americano",
+   "artist": "Yolanda Be Cool & DCUP",
+   "yt": "rM2PLYnKNfI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0595",
+   "kind": "bonus",
+   "year": 2011,
+   "title": "A Thousand Years",
+   "artist": "Christina Perri",
+   "yt": "rtOvBOTyX00",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0596",
+   "kind": "bonus",
+   "year": 2011,
+   "title": "I Wanna Go",
+   "artist": "Britney Spears",
+   "yt": "T-sxSd1uwoU",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0597",
+   "kind": "bonus",
+   "year": 2011,
+   "title": "Midnight City",
+   "artist": "M83",
+   "yt": "dX3k_QDnzHE",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0598",
+   "kind": "bonus",
+   "year": 2011,
+   "title": "Sexy and I Know It",
+   "artist": "LMFAO",
+   "yt": "wyx6JDQCslE",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0599",
+   "kind": "bonus",
+   "year": 2012,
+   "title": "Harlem Shake",
+   "artist": "Baauer",
+   "yt": "qV0LHCHf-pE",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0600",
+   "kind": "bonus",
+   "year": 2012,
+   "title": "Just Give Me a Reason",
+   "artist": "P!nk feat. Nate Ruess",
+   "yt": "OpQFFLBMEPI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0601",
+   "kind": "bonus",
+   "year": 2012,
+   "title": "Whistle",
+   "artist": "Flo Rida",
+   "yt": "tUEqnzSvCr4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0602",
+   "kind": "bonus",
+   "year": 2013,
+   "title": "Pompeii",
+   "artist": "Bastille",
+   "yt": "ilLEuwH4hws",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0603",
+   "kind": "bonus",
+   "year": 2013,
+   "title": "Stolen Dance",
+   "artist": "Milky Chance",
+   "yt": "dAuAyA9dBBU",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0604",
+   "kind": "bonus",
+   "year": 2014,
+   "title": "A Sky Full of Stars",
+   "artist": "Coldplay",
+   "yt": "VPRjCeoBqrI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0605",
+   "kind": "bonus",
+   "year": 2014,
+   "title": "Anaconda",
+   "artist": "Nicki Minaj",
+   "yt": "2ArN3HfSebw",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0606",
+   "kind": "bonus",
+   "year": 2014,
+   "title": "The Nights",
+   "artist": "Avicii",
+   "yt": "XmIgg9De9hY",
+   "status": "unverified",
+   "detail": "player check failed"
+  },
+  {
+   "id": "x0607",
+   "kind": "bonus",
+   "year": 2015,
+   "title": "7 Years",
+   "artist": "Lukas Graham",
+   "yt": "LHCob76kigA",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0608",
+   "kind": "bonus",
+   "year": 2015,
+   "title": "Faded",
+   "artist": "Alan Walker",
+   "yt": "60ItHLz5WEA",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0609",
+   "kind": "bonus",
+   "year": 2015,
+   "title": "Lush Life",
+   "artist": "Zara Larsson",
+   "yt": "tD4HCZe-tew",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0610",
+   "kind": "bonus",
+   "year": 2015,
+   "title": "The Less I Know the Better",
+   "artist": "Tame Impala",
+   "yt": "2SUwOgmvzK4",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0611",
+   "kind": "bonus",
+   "year": 2016,
+   "title": "Congratulations",
+   "artist": "Post Malone feat. Quavo",
+   "yt": "SC4xMk98Pdc",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0612",
+   "kind": "bonus",
+   "year": 2016,
+   "title": "Rockabye",
+   "artist": "Clean Bandit feat. Sean Paul & Anne-Marie",
+   "yt": "papuvlVeZg8",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0613",
+   "kind": "bonus",
+   "year": 2016,
+   "title": "We Don't Talk Anymore",
+   "artist": "Charlie Puth feat. Selena Gomez",
+   "yt": "Pvcc5yEPpTc",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0614",
+   "kind": "bonus",
+   "year": 2017,
+   "title": "Dusk Till Dawn",
+   "artist": "ZAYN feat. Sia",
+   "yt": "9RuCOqofMYo",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0615",
+   "kind": "bonus",
+   "year": 2017,
+   "title": "Mi Gente",
+   "artist": "J Balvin & Willy William",
+   "yt": "wnJ6LuUFpMo",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0616",
+   "kind": "bonus",
+   "year": 2017,
+   "title": "Sign of the Times",
+   "artist": "Harry Styles",
+   "yt": "qN4ooNx77u0",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0617",
+   "kind": "bonus",
+   "year": 2017,
+   "title": "There's Nothing Holdin' Me Back",
+   "artist": "Shawn Mendes",
+   "yt": "dT2owtxkU8k",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0618",
+   "kind": "bonus",
+   "year": 2017,
+   "title": "Unforgettable",
+   "artist": "French Montana feat. Swae Lee",
+   "yt": "CTFtOOh47oo",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0619",
+   "kind": "bonus",
+   "year": 2018,
+   "title": "DDU-DU DDU-DU",
+   "artist": "BLACKPINK",
+   "yt": "IHNzOHi8sJs",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0620",
+   "kind": "bonus",
+   "year": 2018,
+   "title": "Moonlight",
+   "artist": "XXXTENTACION",
+   "yt": "GX8Hg6kWQYI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0621",
+   "kind": "bonus",
+   "year": 2018,
+   "title": "One Kiss",
+   "artist": "Calvin Harris & Dua Lipa",
+   "yt": "DkeiKbqa02g",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0622",
+   "kind": "bonus",
+   "year": 2018,
+   "title": "Psycho",
+   "artist": "Post Malone feat. Ty Dolla $ign",
+   "yt": "MGYJuETPQEg",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0623",
+   "kind": "bonus",
+   "year": 2018,
+   "title": "Without Me",
+   "artist": "Halsey",
+   "yt": "VbvXsRaUTtg",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0624",
+   "kind": "bonus",
+   "year": 2019,
+   "title": "Boy With Luv",
+   "artist": "BTS feat. Halsey",
+   "yt": "XsX3ATc3FbA",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0625",
+   "kind": "bonus",
+   "year": 2020,
+   "title": "DÁKITI",
+   "artist": "Bad Bunny & Jhay Cortez",
+   "yt": "TmKh7lAwnBI",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0626",
+   "kind": "bonus",
+   "year": 2020,
+   "title": "Life Is Good",
+   "artist": "Future feat. Drake",
+   "yt": "nyRJVkgutDQ",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0627",
+   "kind": "bonus",
+   "year": 2020,
+   "title": "telepatía",
+   "artist": "Kali Uchis",
+   "yt": "Dwzk-XZxZ4k",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0628",
+   "kind": "bonus",
+   "year": 2021,
+   "title": "Enemy",
+   "artist": "Imagine Dragons & JID",
+   "yt": "IOrbP1OqNsg",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0629",
+   "kind": "bonus",
+   "year": 2022,
+   "title": "La Bachata",
+   "artist": "Manuel Turizo",
+   "yt": "2w_nFl_87Sw",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0630",
+   "kind": "bonus",
+   "year": 2022,
+   "title": "Tití Me Preguntó",
+   "artist": "Bad Bunny",
+   "yt": "QpKkNIT84GY",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0631",
+   "kind": "bonus",
+   "year": 2023,
+   "title": "Cupid",
+   "artist": "FIFTY FIFTY",
+   "yt": "Qc7_zRjH808",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0632",
+   "kind": "bonus",
+   "year": 2023,
+   "title": "HOT TO GO!",
+   "artist": "Chappell Roan",
+   "yt": "xaPNR-_Cfn0",
+   "status": "unverified",
+   "detail": "This video is unavailable"
+  },
+  {
+   "id": "x0633",
+   "kind": "bonus",
+   "year": 2023,
+   "title": "greedy",
+   "artist": "Tate McRae",
+   "yt": "8AtiHCDGZ8c",
    "status": "unverified",
    "detail": "This video is unavailable"
   }
