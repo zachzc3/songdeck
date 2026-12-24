@@ -579,3 +579,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - **New names.** "Classic" meant three different things: the songs with a card are now **Card songs**, a timeline kept on the table is **Real cards**, and the middle game length is **Standard**. "Buckhouse" is now **More songs**. Older notes on this page use the old names.
 - Only the words on screen changed. The code and saved games still use `classic`, `buckhouse`, `card` and `more`, so games in progress and best scores carry on.
 - The page before this is commit `309c32e`'s `index.html` if it ever needs to go back.
+
+### A clearer home page, and a practice turn (Dec 24, 2026, cache `songdeck-v50`)
+
+- The home page says what the game is, under the logo: "Hear a song. Guess where it fits in time."
+- **Practice turn:** one famous song placed between two others, with a three-step prompt. It ends at the answer, with buttons to the Daily 10, solo and group games.
+- People who haven't played on this phone see it at the top of the home page until they finish it (`tr_tried`). It's always under **How to play Track Record**, which is now three short steps.
+- It's never saved or counted: not in stats, misses, songs discovered or best scores. A game in progress is put back when you leave.
+- The songs are `TRY_ROW` and `TRY_SONGS` in `index.html`. The second and third in `TRY_SONGS` are spares for a video that won't play.
+- The page before this is commit `33565fa`'s `index.html` if it ever needs to go back.
