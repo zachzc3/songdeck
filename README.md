@@ -564,3 +564,11 @@ Three checked options in group setup, for games where songs are placed on the ph
 Group games played on the phone (Track Record, Higher or Lower, Closest year, Human Shazam) no longer use chips or steals. Naming the title or artist scores half a point. This replaces the older notes above about chips in those games. Classic, with the printed cards, still has the choice of Chips or Half points.
 
 A phone game already in progress changes over if nobody has a chip yet; otherwise it finishes with chips. The player boxes now share the width and wrap onto new rows.
+
+### A fairer Daily 10 (Dec 24, 2026, cache `songdeck-v48`)
+
+- **Everyone gets the same timeline.** A missed song now joins the timeline in its right spot, marked ✗. Before, misses were left out, so a wrong answer left fewer gaps and made the next song easier. Only the Daily 10 works this way.
+- **Near misses.** 🟨 is a wrong spot within 3 years (`NEAR_YEARS`). It still doesn't count as right. The score stays out of 10, and the total years off is shown and shared as a tiebreaker. Years off is measured from the edge of the gap you chose.
+- **Peeking is marked.** The peek button says so, and a right answer after peeking counts but shows as 👁️. Before the song starts the video can be shown for free, to skip an ad, and it's covered again when the song plays. The YouTube link is hidden until you finish.
+- The songs, their order and past scores are unchanged. A Daily 10 already under way finishes with the old timeline (`daily.keep` is only on new ones). In `tr_daily`, `marks` can now hold 2 (near miss) and 3 (peeked), and `off` is the years off.
+- The page before this is commit `7ab2a12`'s `index.html` if it ever needs to go back.
