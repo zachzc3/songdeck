@@ -588,3 +588,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - It's never saved or counted: not in stats, misses, songs discovered or best scores. A game in progress is put back when you leave.
 - The songs are `TRY_ROW` and `TRY_SONGS` in `index.html`. The second and third in `TRY_SONGS` are spares for a video that won't play.
 - The page before this is commit `33565fa`'s `index.html` if it ever needs to go back.
+
+### Challenge a friend (Dec 24, 2026, cache `songdeck-v51`)
+
+- After a solo round with a set number of songs, **Challenge a friend with these songs** shares your score and a link. The friend plays the same songs in the same order by the same rules, then sees who won and can send their score back.
+- It works for all four solo games. Race, Time attack, years off limit, practice and the Daily 10 don't have it.
+- Everything is in the link (`?c=`): the rules, your score and the card numbers. No song names and no server. `readChallenge()` checks every part, and a link that's cut off or changed shows a message instead. **The card links (`?s=`) are separate and unchanged.** Links already sent need those card and `x` numbers to keep meaning the same song.
+- An opened link waits on the home page (`tr_invite`) until it's started or turned down. Starting one asks before replacing a saved game.
+- In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
+- The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
