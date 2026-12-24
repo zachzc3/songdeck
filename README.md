@@ -572,3 +572,10 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - **Peeking is marked.** The peek button says so, and a right answer after peeking counts but shows as 👁️. Before the song starts the video can be shown for free, to skip an ad, and it's covered again when the song plays. The YouTube link is hidden until you finish.
 - The songs, their order and past scores are unchanged. A Daily 10 already under way finishes with the old timeline (`daily.keep` is only on new ones). In `tr_daily`, `marks` can now hold 2 (near miss) and 3 (peeked), and `off` is the years off.
 - The page before this is commit `7ab2a12`'s `index.html` if it ever needs to go back.
+
+### Shorter solo setup, and plainer names (Dec 24, 2026, cache `songdeck-v49`)
+
+- **Play solo** shows only the game and the round. Everything else is under **Customise rules**, with the current choices listed on it.
+- **New names.** "Classic" meant three different things: the songs with a card are now **Card songs**, a timeline kept on the table is **Real cards**, and the middle game length is **Standard**. "Buckhouse" is now **More songs**. Older notes on this page use the old names.
+- Only the words on screen changed. The code and saved games still use `classic`, `buckhouse`, `card` and `more`, so games in progress and best scores carry on.
+- The page before this is commit `309c32e`'s `index.html` if it ever needs to go back.

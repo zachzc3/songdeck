@@ -57,6 +57,7 @@
      Safari keeps it ready) and let the page use the space */
   .noytbox #ytbox{left:-200vw;transform:none}
   .noytbox main{padding-top:68px}
+  .noytbox main:has(.soloh){padding-top:58px;gap:10px;justify-content:flex-start}
   main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;
        width:100%;max-width:520px;margin:0 auto;padding:calc(var(--vw) * 9 / 16 + 74px) 24px 24px}
   .pill{align-self:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -231,8 +232,12 @@
   .turnbanner .tstats{margin-top:6px;font-weight:700;font-size:.9rem;opacity:.95}
   .solotiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   .solotiles button.active{border:2px solid var(--accent);background:rgba(224,98,63,.12)}
-  .solotiles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:16px}
-  .solotiles .micon{font-size:28px;line-height:1.1}
+  .solotiles button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 8px;padding:8px 10px;min-height:50px;border-radius:14px;text-align:left}
+  .solotiles .micon{grid-row:span 2}
+  .solotiles .mname:has(+ .mbest:empty){grid-row:span 2}
+  .solotiles .mbest:empty{display:none}
+  .soloh{margin:0;font-size:1.5rem;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+  .solotiles .micon{font-size:22px;line-height:1.1}
   .solotiles .mname{font-weight:800;font-size:.9rem;line-height:1.15}
   .solotiles .mbest{font-size:.75rem;color:var(--muted);font-weight:600}
   .minibar.soloitem{justify-content:flex-start;text-align:left;gap:6px;font-weight:600}
@@ -345,6 +350,7 @@
   summary{cursor:pointer;font-weight:700;padding:11px 3px}
   details{font-size:.93rem;text-align:left}
   details p{margin:6px 0 12px}
+  #custom summary small{display:block;font-weight:600;font-size:.82rem;color:var(--muted)}
   .personal summary{font-size:13px;padding:4px;color:var(--muted)}
   .personal .icons,#custom .fld{margin:10px 0}
   [data-screen=setup] main{padding-inline:12px}
@@ -450,7 +456,7 @@
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
-/* Track Record — games: Track Record (on the phone or with the real cards), Higher or Lower, Closest year, Human Shazam; Classic / Buckhouse is a rule in all of them; years picker; Daily 10; solo rounds (set songs or race to a score; incl. solo Track Record)
+/* Track Record — games: Track Record (on the phone or with the real cards), Higher or Lower, Closest year, Human Shazam; Card songs / More songs is a rule in all of them (saved and named in the code as classic / buckhouse); years picker; Daily 10; solo rounds (set songs or race to a score; incl. solo Track Record)
  *  - Game: setup (players, names, colors, icons, clip length per player,
  *    Classic or Buckhouse, points to win), then turn by turn: whose turn,
  *    scan, play, flip, score. Saved on the phone (sd_game) so a reload resumes.
@@ -498,7 +504,7 @@
   function canMore(m, by){ return BUCKHOUSE && m !== "classic" && !(m === "timeline" && by === "month"); }
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
-  function gameName(){ return isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : modeName(game.mode) + (moreOn(game) ? " · Buckhouse" : ""); }
+  function gameName(){ return isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : modeName(game.mode) + (moreOn(game) ? " · More songs" : ""); }
   // Streams, Closest year, Human Shazam and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
@@ -1407,7 +1413,7 @@
   function updateStatus(){
     if(!DATA) return;
     var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).filter(function(id){ return !rowGame() || rowVal(id); }).length, lim = mixLabel(activeMix());
-    document.getElementById("status").textContent = (inGame() ? gameName() : mode === "buckhouse" ? "Buckhouse" : OWN_KEY_MODES[mode] ? modeName(mode) : "Classic") + " · " + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " more songs" : ""));
+    document.getElementById("status").textContent = (inGame() ? gameName() + " · " : OWN_KEY_MODES[mode] ? modeName(mode) + " · " : "") + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " more songs" : ""));
   }
   function songById(id){
     if(DATA && DATA.songs && DATA.songs[id]) return DATA.songs[id];
@@ -2281,7 +2287,7 @@
     if(isDaily() && !peek && !judge.peeked) return '<button data-vid="1">' + (freePeek() ? "Ad playing? Show video" : SQUARES[3] + " Peek (marks this song)") + '</button>';
     return '<button data-vid="1" class="' + (peek ? "active" : "") + '">' + (peek ? "Cover video" : "&#128065; Peek at video") + "</button>";
   }
-  function moreLine(){ return '<div class="bonus">Buckhouse song · no card</div>'; }
+  function moreLine(){ return '<div class="bonus">This song doesn’t have a card</div>'; }
   function songStageParts(){
     var len = currentLen(), p = [];
     if(note) p.push('<div class="note">' + esc(note) + '</div>');
@@ -2360,7 +2366,7 @@
       '<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>' + statsCard() +
       '<details><summary>How to play Track Record</summary><p>Share one phone. Each team starts a timeline with its first song. Listen to the next song and tap where it fits, oldest to newest. Ties fit on either side.</p>' +
       '<p>Lock in to reveal. A correct placement earns a point and keeps the song. Finish the round when someone hits the target.</p>' +
-      '<p>Playing with printed cards? Choose Classic, scan each card and arrange the cards on your table. Report the result after flipping.</p></details>');
+      '<p>Playing with printed cards? Choose Real cards, scan each card and arrange the cards on your table. Report the result after flipping.</p></details>');
     h.push('<div class="fld"><label>More ways to play</label>' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="modecard" data-newmode="' + m.key + '">' + modeIcon(m.key) +
@@ -2419,14 +2425,14 @@
                                   d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
                                   d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
                                   "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.") + '</div></div>');
-    if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Classic · real cards" }], d.mode) + '</div>');
+    if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Real cards" }], d.mode) + '</div>');
     h.push(pickField(d), mixField(d.mix));
     var flagship = tileOf(d.mode) === "timeline";
     if(flagship){
       var preset = d.target === 5 && d.clip === "30" && d.by === "year" ? "quick" :
         d.target === 10 && d.clip === "60" && d.by === "year" ? "standard" :
         d.target === 15 && d.clip === "15" && d.by === "month" ? "buff" : "";
-      var choices = [{v:"quick",t:"Quick"},{v:"standard",t:"Classic"}];
+      var choices = [{v:"quick",t:"Quick"},{v:"standard",t:"Standard"}];
       if(d.mode === "timeline") choices.push({v:"buff",t:"Music buff"});
       h.push('<div class="fld"><label>Game length</label>' + seg("preset",choices,d.years.kind === "all" ? preset : "") +
         '<div class="sub">' + d.target + ' points · ' + lenByKey(d.clip).label + ' · ' +
@@ -2488,7 +2494,7 @@
   function pickField(d){
     if(!canMore(d.mode, d.by)) return "";
     var n = Object.keys(EXTRAS).filter(draftCanUse).length; if(!n) return "";
-    return '<div class="fld"><label>Songs</label>' + seg("pick", [{ v:"card", t:"Classic" }, { v:"more", t:"Buckhouse" }], d.pick === "more" ? "more" : "card") +
+    return '<div class="fld"><label>Songs</label>' + seg("pick", [{ v:"card", t:"Card songs" }, { v:"more", t:"More songs" }], d.pick === "more" ? "more" : "card") +
       '<div class="sub">' + (d.pick === "more" ? "The card songs plus " + n + " more that don't have a card."
                                                : "Only the songs that have a card.") + '</div></div>';
   }
@@ -2520,8 +2526,17 @@
       (half ? '<div class="sub">' + (sz ? "½ point for the artist, on top of 1 for the song." : "½ point for the title and ½ for the artist, so a song is worth up to 2 points.") + " You tap what you got, so it runs on trust." +
               (rows ? " Your first card is a warm-up: name it for up to 1 extra point." : "") + '</div>' : '') + '</div>';
   }
+  // what the folded-away solo rules are set to
+  function soloRules(d, lim, att){
+    return [d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "Year") : "",
+            d.mode === "closest" && !lim ? "Counts " + tolText(d.tol == null ? 2 : d.tol) : "",
+            moreOn(d) ? "More songs" : "Card songs", mixLabel(d.mix),
+            d.bonus === "half" && !lim && !att ? "Half points" : "",
+            d.mode === "shazam" ? (d.snip || "5") + "s" : att ? "" : lenByKey(d.clip).label,
+            d.years.kind === "all" ? "All years" : freezeYears(d.years).label].filter(Boolean).join(" · ");
+  }
   function renderSoloSetup(d, h){
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Play solo</div></div>';
+    document.getElementById("moderow").innerHTML = '<h1 class="soloh">Play solo</h1>';
     if(d.mode === "classic" || SOLO_MODES.indexOf(tileOf(d.mode)) === -1) d.mode = "timeline";
     var r = d.round || (d.round = { kind: "songs", n: SOLO_OF });
     if((r.kind === "limit" && d.mode !== "closest") || (r.kind === "attack" && !timersFit(d.mode))) r = d.round = { kind: "songs", n: SOLO_OF };
@@ -2530,26 +2545,28 @@
     h.push('<div class="fld"><label>Game</label><div class="solotiles">' + SOLO_MODES.map(function(k){
         var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(lim ? "closest|limit:" + (k === "closest" ? r.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(r.kind, r.n) + (half ? "|half" : ""));
         return '<button data-set="mode" data-v="' + k + '" class="' + (k === tileOf(d.mode) ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
-               '<span class="mbest">' + (b == null ? "&nbsp;" : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(b, r.kind, r.n * (half ? perSong(k) : 1)))) + '</span></button>';
+               '<span class="mbest">' + (b == null ? "" : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(b, r.kind, r.n * (half ? perSong(k) : 1)))) + '</span></button>';
       }).join("") + '</div>' +
            '<div class="sub">' + esc(half && d.mode === "timeline" ? SOLO_DESC.timeline.replace("You start with one song. ", "Your warm-up card starts your row. ") : SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
-    h.push(byField(d));
-    h.push(pickField(d), mixField(d.mix));
-    h.push('<div class="fld"><label>Round</label>' + seg("rkind", (d.mode === "closest" ? [{ v:"limit", t:"Years off limit" }] : []).concat([{ v:"songs", t:"Set number of songs" }, { v:"race", t:"Race to a score" }]).concat(timersFit(d.mode) ? [{ v:"attack", t:"Time attack" }] : []), r.kind) +
+    if(HILO[d.mode]) h.push(byField(d));
+    h.push('<div class="fld"><label>Round</label>' + seg("rkind", (d.mode === "closest" ? [{ v:"limit", t:"Years off limit" }] : []).concat([{ v:"songs", t:"Number of songs" }, { v:"race", t:"Race" }]).concat(timersFit(d.mode) ? [{ v:"attack", t:"Time attack" }] : []), r.kind) +
       (att ? seg("rn", ATTACK_TIMES.map(function(n){ return { v:n, t: minsText(n) }; }), r.n) + '<div class="sub">Place as many songs as you can. The music never stops: tap a gap and the next song starts. Right adds ' + ATTACK_UP + ' seconds, wrong takes ' + ATTACK_DOWN + '. The clock waits while a song loads.</div></div>' :
       (lim ? limitSeg(r.n) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. See how many songs you can last before you go past ' + yearsText(+r.n) + ' off.</div></div>' :
-      seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: n + (r.kind === "race" ? (half ? " points" : " right") : " songs") }; })
+      seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: "" + n }; })
                   .concat([{ v:"custom", t: SOLO_COUNTS.indexOf(+r.n) === -1 ? "Custom: " + r.n : "Custom…" }]),
           SOLO_COUNTS.indexOf(+r.n) === -1 ? "custom" : r.n) +
       '<div class="sub">' + (r.kind === "race" ? "Keep going until you get " + r.n + (half ? " points" : " right") + ". Your score is how many songs it took, so fewer is better."
                                                : "Play " + r.n + " songs, then see your score out of " + most + (half ? " points." : ".")) + '</div></div>')));
+    h.push('<details id="custom"' + (d.custom ? " open" : "") + '><summary>Customise rules<small>' + esc(soloRules(d, lim, att)) + '</small></summary>');
+    if(!HILO[d.mode]) h.push(byField(d));
+    h.push(pickField(d), mixField(d.mix));
     if(!lim && !att) h.push(soloBonusField(d));
     if(d.mode === "closest" && !lim) h.push('<div class="fld"><label>Counts as right</label>' +
       seg("tol", [{ v:0, t:"Exact year" }, { v:1, t:"Within 1" }, { v:2, t:"Within 2" }, { v:3, t:"Within 3" }], d.tol == null ? 2 : d.tol) + '</div>');
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else if(!att) h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
-    h.push(yearsField(d),shuffleField());
+    h.push(yearsField(d),shuffleField(),'</details>');
     document.getElementById("stage").innerHTML = h.join("");
     var b = ['<button class="primary" data-a="go">' + (att ? "Start: " + minsText(+r.n) : lim ? "Start: out past " + yearsText(+r.n) + " off" : r.kind === "race" ? "Start: race to " + r.n + (half ? " points" : " right") : "Start " + r.n + " songs") + '</button>'];
     if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
@@ -3185,8 +3202,8 @@
   function renderFree(){
     var row = document.getElementById("moderow");
     var html = !BUCKHOUSE ? "" : '<div class="modetog">' +
-      '<button data-mode="classic" class="' + (mode !== "buckhouse" ? "active" : "") + '">Classic</button>' +
-      '<button data-mode="buckhouse" class="' + (mode === "buckhouse" ? "active" : "") + '">Buckhouse</button></div>';
+      '<button data-mode="classic" class="' + (mode !== "buckhouse" ? "active" : "") + '">Card songs</button>' +
+      '<button data-mode="buckhouse" class="' + (mode === "buckhouse" ? "active" : "") + '">More songs</button></div>';
     if(mode === "buckhouse"){
       var n = Store.played().ids.length;
       html += '<button class="newgame" data-a="newgame">New game' + (n ? " · " + n + " played" : "") + '</button>';
@@ -3501,6 +3518,11 @@
                    draft.round = { kind: "songs", n: SOLO_OF }; render(); break;
     }
   });
+
+  // Customise rules stays open while you change things in it
+  document.addEventListener("toggle", function(e){
+    if(e.target.id === "custom" && draft && view === "setup") draft.custom = e.target.open;
+  }, true);
 
   // typing: Closest year guesses and the date range dropdowns
   document.addEventListener("input", function(e){
