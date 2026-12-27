@@ -1552,36 +1552,64 @@
       collection[id] = true;
       Store.setJSON("tr_collection",collection);
     }
+    if(!fixedSongs() && !(game && game.practice)) markDealt(id);
     historyIds = [id].concat(historyIds.slice(0,99));
     Store.setJSON("tr_recent",historyIds);
   }
+  // The shuffled deck: songs dealt since the last shuffle, kept across games (tr_deck). A song doesn't come up at random
+  // again until every other song the game can use has. Daily 10, challenges and Practice my misses have their own lists.
+  function dealtIds(){
+    var ids = Store.getJSON("tr_deck", null);
+    return Array.isArray(ids) ? ids : historyIds.slice();   // first time: start from the songs heard lately
+  }
+  function markDealt(id){
+    var ids = dealtIds();
+    if(ids.indexOf(id) < 0) ids.push(id);
+    Store.setJSON("tr_deck", ids);
+  }
+  function undealt(ids){
+    var dealt = {}, inPool = {};
+    dealtIds().forEach(function(id){ dealt[id] = 1; });
+    var left = ids.filter(function(id){ return !dealt[id]; });
+    if(left.length || !ids.length) return left;
+    ids.forEach(function(id){ inPool[id] = 1; });   // all dealt: shuffle just these back in, so other years and song types keep their place
+    Store.setJSON("tr_deck", dealtIds().filter(function(id){ return !inPool[id]; }));
+    return ids;
+  }
+  function deckText(){
+    var all = Object.keys(DATA.songs).concat(Object.keys(EXTRAS)), n = dealtIds().filter(songById).length;
+    return fullNum(n) + " of " + fullNum(all.length) + " songs played since the last shuffle, " + fullNum(all.length - n) + " to go.";
+  }
+  function shuffleKind(){ var k = Store.getRaw("tr_shuffle","random"); return k === "decade" || k === "artist" ? k : "random"; }   // "fresh" was an option before the deck remembered songs
   function chooseSong(ids){
-    var shuffle = Store.getRaw("tr_shuffle","random");
+    var shuffle = shuffleKind();
     function prefer(test){
       var pool = ids.filter(test);
       if(pool.length) ids = pool;
     }
     if(song) prefer(function(id){ return id !== song.id; });
-    if(shuffle === "fresh") prefer(function(id){ return historyIds.indexOf(id) < 0; });
+    ids = undealt(ids);
+    var lately = historyIds.slice(0, Math.min(20, Math.floor(ids.length / 2)));   // right after a shuffle, not the songs just heard
+    prefer(function(id){ return lately.indexOf(id) < 0; });
     if(shuffle === "artist" && historyIds.length){
       var last = songById(historyIds[0]);
       if(last) prefer(function(id){ return songById(id).artist !== last.artist; });
     }
     if(shuffle === "decade"){
-      var counts = {};
-      ids.forEach(function(id){ counts[Math.floor(yearOf(id)/10)] = 0; });
+      var counts = {}, era = function(id){ return Math.max(195, Math.floor(yearOf(id)/10)); };   // everything before 1960 is one group: there are too few songs for a group each
+      ids.forEach(function(id){ counts[era(id)] = 0; });
       historyIds.slice(0,20).forEach(function(id){
-        var d = Math.floor(yearOf(id)/10);
+        var d = era(id);
         if(d in counts) counts[d]++;
       });
       var min = Math.min.apply(null,Object.values(counts));
-      prefer(function(id){ return counts[Math.floor(yearOf(id)/10)] === min; });
+      prefer(function(id){ return counts[era(id)] === min; });
     }
     return ids[Math.floor(Math.random()*ids.length)];
   }
   function shuffleField(){
     return '<div class="fld"><label>Shuffle · random songs only</label>' +
-      seg("shuffle",[{v:"random",t:"Random"},{v:"decade",t:"Balanced decades"},{v:"fresh",t:"Fresh songs"},{v:"artist",t:"Artist variety"}],Store.getRaw("tr_shuffle","random")) + '</div>';
+      seg("shuffle",[{v:"random",t:"Shuffled deck"},{v:"decade",t:"Balanced decades"},{v:"artist",t:"Artist variety"}],shuffleKind()) + '</div>';
   }
   function randomSong(){
     if(!DATA || !DATA.songs) return;
@@ -1602,10 +1630,6 @@
     }
     else {
       ids = songsIn(gameRanges()).filter(function(id){ return !deadIds[id]; });
-      if(!inGame() && moreSongs()){
-        var played = Store.played().ids, rest = ids.filter(function(id){ return played.indexOf(id) === -1; });
-        if(rest.length) ids = rest;
-      }
       if(inGame()){
         var fresh = ids.filter(function(id){ return (game.used || []).indexOf(id) === -1; });
         if(fresh.length) ids = fresh;
@@ -2490,7 +2514,8 @@
       }).join("") + '</div>');
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
-      shuffleField() + '<p>Balanced favours decades heard less in the last 20 picks. Fresh avoids the last 100 picks. Artist variety avoids consecutive repeats when possible.</p>' +
+      shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
+      '<p id="decktext">' + deckText() + '</p><button data-a="reshuffle">Reshuffle deck</button>' +
       '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>' + problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
@@ -3585,7 +3610,10 @@
       case "next": song = null; note = ""; stopTimers(); history.replaceState(null, "", location.pathname); render(); break;
       case "scan": openScanner(); break;
       case "newgame":
-        if(confirm("Start over? Songs already played can come up again.")){ Store.newGame("button"); render(); }
+        if(confirm("Start the count over? Songs you've heard still won't repeat until the deck runs out. To bring them back now, use Reshuffle deck in Preferences.")){ Store.newGame("button"); render(); }
+        break;
+      case "reshuffle":
+        if(confirm("Reshuffle the deck? Songs you've already played can come up again.")){ Store.setJSON("tr_deck", []); document.getElementById("decktext").textContent = "Deck reshuffled. " + deckText(); }
         break;
       case "addplayer":
         readDraftNames();

@@ -597,3 +597,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - An opened link waits on the home page (`tr_invite`) until it's started or turned down. Starting one asks before replacing a saved game.
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
+
+### A shuffled deck that remembers (Dec 27, 2026, cache `songdeck-v52`)
+
+Random songs now work like a real deck: a song doesn't come up again, in any game or Free play, until every other song that game can use has.
+
+- Songs dealt since the last shuffle are kept on the phone in `tr_deck`. The first time, it starts from the last 100 songs heard (`tr_recent`). Scanned cards and card links count too.
+- When a game's songs run out, only those songs are shuffled back in. Playing just the 1980s doesn't reset the rest.
+- **Preferences** shows how many are left and has **Reshuffle deck**. After a shuffle, the last 20 songs heard wait their turn when there are enough others.
+- Balanced decades and Artist variety pick from the songs left in the deck. Balanced treats everything before 1960 as one group. "Fresh songs" is gone, since every option does that now; phones set to it use Shuffled deck.
+- Daily 10, challenge links and Practice my misses keep their own song lists. They don't use or change the deck.
