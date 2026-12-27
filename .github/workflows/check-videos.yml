@@ -2,12 +2,15 @@ name: Check card videos
 
 # Tests every card video (songs.json) and bonus song (extras.json) for whether it
 # plays on the page: removed or private, embedding turned off by the owner,
-# age-restricted, or blocked in the US. Writes build/video-report.md (readable)
+# age-restricted, blocked in the US, or for Music Premium members only. Writes build/video-report.md (readable)
 # and build/video-report.json, and shows the report on the run's summary page.
 #
 # With "suggest" on, it also looks for another upload of the same song for each
 # blocked card and writes proposals to build/video-swaps.csv. Nothing in
 # songs.json changes here; approve swaps and run "Apply video swaps".
+#
+# The run is marked failed (so GitHub can email you) when any song is blocked, or when
+# the check itself stopped working. The last step or the log says which.
 #
 # Run by hand: Actions tab > Check card videos > Run workflow. Also runs weekly.
 on:
@@ -44,6 +47,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Test the checker itself
+        run: python build/test_videocheck.py
       - name: Check every video
         id: check
         env:
@@ -85,3 +90,17 @@ jobs:
           git commit -m "Proposed video swaps"
           for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
           exit 1
+      - name: Fail if any song is blocked
+        if: ${{ success() }}
+        run: |
+          python - <<'PY'
+          import json, sys
+          sys.path.insert(0, "build")
+          from videocheck import BLOCKED, REASONS
+          bad = [r for r in json.load(open("build/video-report.json"))["results"] if r["status"] in BLOCKED]
+          for r in bad:
+              print(f"{r['id']} {r['title']} - {r['artist']}: {REASONS[r['status']]}")
+          if bad:
+              sys.exit(f"{len(bad)} song(s) won't play. Suggested replacements: build/video-swaps.csv")
+          print("Every song looks fine.")
+          PY

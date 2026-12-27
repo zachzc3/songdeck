@@ -33,7 +33,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from videocheck import check_video, REASONS  # noqa: E402
+from videocheck import check_video, BLOCKED, PLAYABLE, REASONS  # noqa: E402
 from build_extras import score, mmss  # noqa: E402  (same search scoring as the bonus songs)
 
 ROOT = os.path.dirname(HERE)
@@ -41,7 +41,6 @@ REPORT_JSON = os.path.join(HERE, "video-report.json")
 SWAPS_CSV = os.path.join(HERE, "video-swaps.csv")
 FIELDS = ["id", "year", "title", "artist", "problem", "old_yt", "new_yt", "new_video_title",
           "new_channel", "new_length", "new_start", "apply"]
-BLOCKED = {"removed", "embed_off", "age", "region", "unplayable"}
 
 
 def load_existing():
@@ -78,7 +77,7 @@ def find_replacement(ydl, title, artist, old_yt, country):
             if e.get("playable_in_embed") is False or (e.get("age_limit") or 0) >= 18:
                 continue
             status, _ = check_video(e["id"], country)
-            if status in ("ok", "unverified"):   # public and embeddable per oEmbed
+            if status in PLAYABLE:
                 return e
             time.sleep(0.5)
     return None
@@ -109,7 +108,7 @@ def main():
     rows = dict(existing)
     done = found = 0
     # flat search results (id, title, channel, duration) are enough to rank;
-    # each candidate is then checked with the same embed check as the report
+    # each candidate is then checked with the same check as the report
     opts = {"quiet": True, "no_warnings": True, "skip_download": True, "extract_flat": "in_playlist",
             "socket_timeout": 20}
     deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None

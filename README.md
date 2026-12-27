@@ -196,11 +196,12 @@ using your own `sd_` keys. Don't reuse `sd_cliplen`, `sd_video`, `sd_mode`,
 
 Some YouTube videos won't play inside another site: the owner turned that off,
 the video was removed or made private, it's age-restricted, or it's blocked in
-the US. The page then can only offer Open in YouTube.
+the US or kept for Music Premium members. The page then can only offer Open in YouTube.
 
 1. **Check:** Actions tab > **Check card videos** > Run workflow. It tests every
    card (and bonus song) and shows the list of blocked ones on the run's summary
-   page. The full list is saved to `build/video-report.md`. It also runs weekly.
+   page. The full list is saved to `build/video-report.md`. It also runs weekly, and
+   the run is marked failed if any song is blocked, so GitHub can email you.
 2. **Suggestions:** with "suggest" ticked (the default) it looks for another
    upload of the same song for each blocked card that does play, and writes them
    to `build/video-swaps.csv`. Nothing is changed yet.
@@ -211,10 +212,12 @@ the US. The page then can only offer Open in YouTube.
    video id changes, and the card guard runs before it commits. Card numbers,
    titles, artists and years never change, so the printed cards keep working.
 
-How sure it is: "removed" and "owner turned off playing on other sites" come from
-YouTube's own embed check and are reliable. From GitHub's servers YouTube's player
-won't say whether a public video is age-restricted or region-blocked, so those
-videos show as *unverified* (public and allowed on other sites) rather than blocked.
+How sure it is: "removed", "owner turned off playing on other sites", "blocked in this
+country" and "Music Premium" are YouTube's own answers and are reliable. A good video
+usually shows as *public, and YouTube reports no block*: YouTube's bot check stops the checker
+from pressing play, so it can't promise the sound works or rule out an age limit.
+Each run tests itself, before and after, on 13 videos known to be blocked and 5 known to be good. If it
+can't tell them apart it fails and saves nothing (until Dec 27, 2026 it missed all 13).
 The replacement search stops after 35 minutes and the next run carries on.
 
 Locally: `python build/check_videos.py`, `python build/suggest_swaps.py` (needs

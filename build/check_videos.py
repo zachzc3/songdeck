@@ -27,12 +27,12 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from videocheck import check_video, REASONS  # noqa: E402
+from videocheck import check_video, self_test, BLOCKED, PLAYABLE, REASONS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORT_JSON = os.path.join(ROOT, "build", "video-report.json")
 REPORT_MD = os.path.join(ROOT, "build", "video-report.md")
-ORDER = ["unverified", "removed", "embed_off", "age", "region", "unplayable", "unknown"]
+ORDER = ["allowed", "unverified", "removed", "embed_off", "age", "region", "premium", "unplayable", "unknown"]
 
 
 def load_songs():
@@ -55,8 +55,11 @@ def write_md(report):
         f"Checked {report['checked']} from {report['country']}: {report['total']} videos "
         f"({report['cards']} cards, {report['bonus']} bonus songs).",
         "",
-        f"- Plays on the page: **{c.get('ok', 0)}**",
+        f"Self-test: {report['selfTest']}.",
+        "",
     ]
+    if c.get("ok"):
+        lines.append(f"- Plays on the page: **{c['ok']}**")
     for k in ORDER:
         if c.get(k):
             lines.append(f"- {REASONS[k][0].upper() + REASONS[k][1:]}: **{c[k]}**")
@@ -64,9 +67,8 @@ def write_md(report):
     unv = c.get("unverified", 0)
     if unv:
         lines += [f"The {unv} *unverified* videos are public and allow playing on other sites, "
-                  "but YouTube's player didn't answer from here, so age limits and region blocks "
-                  "weren't confirmed for them. They're left out of the tables and the swap list.", ""]
-    bad = [r for r in report["results"] if r["status"] not in ("ok", "unverified")]
+                  "but YouTube didn't say whether they're blocked. They're left out of the swap list.", ""]
+    bad = [r for r in report["results"] if r["status"] not in PLAYABLE]
     if not bad:
         lines.append("No video was found blocked.")
     for k in ORDER:
@@ -102,8 +104,14 @@ def main():
     if args.limit:
         items = items[:args.limit]
 
-    results = []
     t0 = time.time()
+    trusted, tested = self_test(args.country)
+    print(f"Self-test: {tested}")
+    if not trusted:
+        print("The check can't tell blocked videos from good ones right now, so nothing was saved. "
+              "YouTube probably changed its answers: see classify() in build/videocheck.py.")
+        sys.exit(2)
+    results = []
 
     def one(item):
         sid, s, kind = item
@@ -116,14 +124,27 @@ def main():
     with cf.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
         for n, r in enumerate(ex.map(one, items), 1):
             results.append(r)
-            if r["status"] not in ("ok", "unverified"):
-                print(f"  {r['id']} {r['title']} - {r['artist']}: {r['status']} {r['detail']}")
+            if r["status"] not in PLAYABLE:
+                print(f"  {r['id']} {r['title']} - {r['artist']}: {r['status']} {r['detail']}", flush=True)
             if n % 100 == 0:
                 print(f"... {n}/{len(items)} checked")
 
     counts = {}
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
+    print(f"\nChecked {len(results)} videos in {time.time() - t0:.0f}s: " +
+          ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    trusted, tested = self_test(args.country)   # again, in case YouTube changed its answers partway
+    print(f"Self-test afterwards: {tested}")
+    if not trusted:
+        print("The check stopped telling blocked videos from good ones partway, so nothing was saved. Try again later.")
+        sys.exit(2)
+    # Too many of either means YouTube was turning the checker away, not that the songs broke.
+    unsure = counts.get("unverified", 0) + counts.get("unknown", 0)
+    blocked = sum(n for k, n in counts.items() if k in BLOCKED)
+    if len(results) >= 50 and (unsure > 0.2 * len(results) or blocked > 0.2 * len(results)):
+        print(f"{unsure} unclear and {blocked} blocked is too many to believe, so nothing was saved. Try again later.")
+        sys.exit(2)
     report = {
         "checked": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "country": args.country,
@@ -131,6 +152,7 @@ def main():
         "cards": sum(1 for r in results if r["kind"] == "card"),
         "bonus": sum(1 for r in results if r["kind"] == "bonus"),
         "counts": counts,
+        "selfTest": tested,
         "partial": bool(args.limit or args.only),
         "results": results,
     }
@@ -138,12 +160,6 @@ def main():
         json.dump(report, f, indent=1, ensure_ascii=False)
         f.write("\n")
     write_md(report)
-    print(f"\nChecked {len(results)} videos in {time.time() - t0:.0f}s: " +
-          ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
-    # If nearly everything came back unknown, YouTube was blocking the checker, not the videos.
-    if results and counts.get("unknown", 0) > 0.5 * len(results):
-        print("Most checks got no clear answer from YouTube; the report isn't reliable this run.")
-        sys.exit(2)
 
 
 if __name__ == "__main__":

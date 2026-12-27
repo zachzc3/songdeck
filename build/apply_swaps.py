@@ -28,7 +28,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from videocheck import check_video, YT_RE  # noqa: E402
+from videocheck import check_video, PLAYABLE, YT_RE  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 SWAPS_CSV = os.path.join(HERE, "video-swaps.csv")
@@ -100,7 +100,7 @@ def main():
             continue
         if not args.no_check:
             status, detail = check_video(new)
-            if status not in ("ok", "unverified"):
+            if status not in PLAYABLE | {"unverified"}:
                 print(f"  {sid}: new video {new} doesn't play on the page ({status} {detail}), skipped")
                 skipped += 1
                 continue
