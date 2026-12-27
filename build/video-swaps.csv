@@ -1,3 +1,16 @@
-id,year,title,artist,problem,old_yt,new_yt,new_video_title,new_channel,new_length,apply
-s181,1968,Voodoo Child,Jimi Hendrix,"removed, private or wrong id",8djegJMBcXs,L7UMubmfbH0,Voodoo Child (Slight Return),Jimi Hendrix,5:14,done
-s295,1979,The Logical Song,Supertramp,"removed, private or wrong id",low6Coqrw9Y,1E5zQcZzJpE,The Logical Song,Supertramp - Topic,4:09,done
+id,year,title,artist,problem,old_yt,new_yt,new_video_title,new_channel,new_length,new_start,apply
+s004,1939,In the Mood,Glenn Miller,blocked in the US,_CI-0E_jses,dVh3ZzVDZik,Glenn Miller - In the Mood (Audio),GlennMillerVEVO,3:38,,done
+s017,1955,Tutti Frutti,Little Richard,blocked in the US,NnIIvWnpaBU,F13JNjpNW6c,Little Richard - Tutti Frutti,Darwinner,2:25,,done
+s020,1959,Put Your Head on My Shoulder,Paul Anka,blocked in the US,kvazBqAlx58,0pLp4oGE4m4,Put Your Head On My Shoulder,Paul Anka - Topic,2:35,,done
+s035,1956,Long Tall Sally,Little Richard,blocked in the US,E68N5E1d0_M,imMjQa27vlc,Long Tall Sally (The Thing),Little Richard - Topic,2:08,,done
+s037,1957,Everyday,Buddy Holly,blocked in the US,EqWwy6BCxxU,SQ0rKFa9ZUU,Everyday,Buddy Holly - Topic,2:10,,done
+s039,1957,Great Balls of Fire,Jerry Lee Lewis,blocked in the US,V_FAqr6rP4w,MMwq_D-DWsU,Jerry Lee Lewis - Great Balls of Fire (Lyric Video),Sun Records,1:52,,done
+s042,1956,Day O (Banana Boat Song),Harry Belafonte,blocked in the US,YO7M0Hx_1D8,N982sQcjsZI,Day-O (The Banana Boat Song),Harry Belafonte - Topic,3:05,3,done
+s132,1958,All I Have to Do Is Dream,Everly Brothers,blocked in the US,ihb56QpQ4ZM,-2d-Ns17V7E,All I Have to Do Is Dream,The Everly Brothers - Topic,2:24,,done
+s181,1968,Voodoo Child,Jimi Hendrix,"removed, private or wrong id",8djegJMBcXs,L7UMubmfbH0,Voodoo Child (Slight Return),Jimi Hendrix,5:14,,done
+s220,1976,Somebody To Love,Queen,blocked in the US,EKpHL483Bzw,h-XI7n59EdA,Somebody To Love,Queen - Topic,4:57,,done
+s295,1979,The Logical Song,Supertramp,"removed, private or wrong id",low6Coqrw9Y,1E5zQcZzJpE,The Logical Song,Supertramp - Topic,4:09,,done
+s346,1980,Another One Bites The Dust,Queen,blocked in the US,1tLYYSofs3U,zSaSomj7pck,Another One Bites The Dust,Queen - Topic,3:35,,done
+s349,1981,Under Pressure,"Queen, David Bowie",blocked in the US,XuY8Ck7-7z8,nbwn21TU4ec,Under Pressure (2017 Remaster),Queen - Topic,4:09,,done
+s726,2016,One Dance,"Drake, Wizkid, Kyla",Music Premium only,5LFB3qdmZBM,FOqKN-ouAUE,One Dance (feat. WizKid & Kyla) - Drake (Official Audio),Drake Media,2:55,,done
+s823,2012,Let Her Go,Passenger,blocked in the US,B3EN7Ewwwvs,fO8IN5W87ws,Let Her Go - Passenger (Audio),Music Lyrics - Passenger,4:14,,done

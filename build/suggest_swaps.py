@@ -6,7 +6,7 @@ another upload of the same song that does, and write it down as a proposal.
 Nothing in songs.json changes here. Proposals go to build/video-swaps.csv:
 
     id, year, title, artist, problem, old_yt, new_yt, new_video_title, new_channel,
-    new_length, apply
+    new_length, new_start (seconds, blank = 0), apply
 
 Look them over (open the new_yt link), then put "yes" in the apply column for the
 swaps you want and run build/apply_swaps.py (or the "Apply video swaps" action).
@@ -40,7 +40,7 @@ ROOT = os.path.dirname(HERE)
 REPORT_JSON = os.path.join(HERE, "video-report.json")
 SWAPS_CSV = os.path.join(HERE, "video-swaps.csv")
 FIELDS = ["id", "year", "title", "artist", "problem", "old_yt", "new_yt", "new_video_title",
-          "new_channel", "new_length", "apply"]
+          "new_channel", "new_length", "new_start", "apply"]
 BLOCKED = {"removed", "embed_off", "age", "region", "unplayable"}
 
 

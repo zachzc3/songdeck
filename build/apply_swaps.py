@@ -4,9 +4,10 @@ Apply the video swaps you approved in build/video-swaps.csv.
 
 Only rows with "yes" in the apply column are used (or every row with a new_yt
 when you pass --all). For each one it re-checks that the new video plays on the
-page, then changes ONLY that song's video id (and sets its start to 0). Card
-number, title, artist and year are never touched, so the printed cards keep
-working and build/check_deck.py still passes. Applied rows are marked "done".
+page, then changes ONLY that song's video id, start time (new_start, in seconds;
+blank means 0) and length (new_length; blank leaves it alone). Card number,
+title, artist and year are never touched, so the printed cards keep working and
+build/check_deck.py still passes. Applied rows are marked "done".
 
 Cards (s001-s963) are changed in songs.json. Bonus songs (x0001...) are changed
 in build/extras.csv, then extras.json is rebuilt.
@@ -21,6 +22,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -32,6 +34,19 @@ ROOT = os.path.dirname(HERE)
 SWAPS_CSV = os.path.join(HERE, "video-swaps.csv")
 SONGS = os.path.join(ROOT, "songs.json")
 EXTRAS_CSV = os.path.join(HERE, "extras.csv")
+
+
+def secs(t):
+    n = 0
+    for part in t.split(":"):
+        n = n * 60 + int(part)
+    return n
+
+
+def played_length(new_length, start, is_card):
+    """songs.json keeps the length after the start time; extras keep the full video length."""
+    left = secs(new_length) - (start if is_card else 0)
+    return f"{left // 60}:{left % 60:02d}"
 
 
 def main():
@@ -66,6 +81,14 @@ def main():
             print(f"  {sid}: no valid new_yt, skipped")
             skipped += 1
             continue
+        start_text = (r.get("new_start") or "").strip() or "0"
+        length = (r.get("new_length") or "").strip()
+        if not start_text.isdigit() or (length and (not re.fullmatch(r"\d+(:\d\d){1,2}", length)
+                                                    or secs(length) <= int(start_text))):
+            print(f"  {sid}: bad new_start or new_length, skipped")
+            skipped += 1
+            continue
+        start = int(start_text)
         target = deck["songs"].get(sid) if sid.startswith("s") else xby.get(sid)
         if target is None:
             print(f"  {sid}: not found, skipped")
@@ -82,7 +105,9 @@ def main():
                 skipped += 1
                 continue
         target["yt"] = new
-        target["start"] = 0 if sid.startswith("s") else "0"
+        target["start"] = start if sid.startswith("s") else str(start)
+        if length:
+            target["length"] = played_length(length, start, sid.startswith("s"))
         r["apply"] = "done"
         applied += 1
         print(f"  {sid} {r['title']}: {r['old_yt']} -> {new}")
