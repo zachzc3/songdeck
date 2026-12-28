@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v109">
+<meta name="build" content="songdeck-v110">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -290,6 +290,18 @@
   .night-winners{text-align:center;background:#ffdc76;color:#221932;padding:1rem;border-radius:20px;overflow-wrap:anywhere}
   .night-winners .band{width:min(45%,10rem);height:auto;vertical-align:middle}
   .night-winners h2{margin:.5rem 0}
+  .night-recap{display:grid;gap:10px;text-align:left}
+  .night-rows{display:grid;gap:6px}
+  .night-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.92rem}
+  .night-row .band{width:2rem;height:2rem;flex:none}
+  .night-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .night-row b{white-space:nowrap}
+  .night-row small{display:block;color:var(--muted);font-weight:500;font-size:.82rem}
+  .night-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .night-stat{padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+  .night-stat span{display:block;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .night-stat b{display:block;font-size:.94rem;margin-top:2px;overflow-wrap:anywhere}
+  .night-actions{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
   @media(prefers-reduced-motion:no-preference){
     .night-winners .band{animation:podiumRise .55s ease-out backwards}
   }
@@ -5430,37 +5442,51 @@
     function top(label, measure, text){
       var best = Math.max.apply(null, ps.map(measure)); if(!(best > 0)) return;
       var who = ps.filter(function(p){ return measure(p) === best; });
-      out.push([label, (who.length > 3 ? who.length + " players" : namesText(who)) + " · " + (text ? text(best, who[0]) : best)]);
+      var title = typeof label === "function" ? label(best) : label;
+      out.push([title, (who.length > 3 ? who.length + " players" : namesText(who)) + " · " + (text ? text(best, who[0]) : best)]);
     }
     if(turns){
-      top("Best accuracy", function(p){ var st = streamStats(p), n = st.right + st.wrong; return n ? st.right / n : 0; }, function(v){ return Math.round(v * 100) + "%"; });
-      top("Best streak", function(p){ return streamStats(p).best; }, function(v){ return v + " in a row"; });
+      top(function(v){ return v >= .6 ? "🎯 Sharp Shooter" : "Best accuracy"; }, function(p){ var st = streamStats(p), n = st.right + st.wrong; return n ? st.right / n : 0; }, function(v){ return Math.round(v * 100) + "%"; });
+      top(function(v){ return v >= 3 ? "🔥 Hot Streak" : "Best streak"; }, function(p){ return streamStats(p).best; }, function(v){ return v + " in a row"; });
     }
     if(game.mode === "closest"){
       var offs = function(p){ return log.filter(function(e){ return e.guesses && typeof e.guesses[p.id] === "number" && songById(e.song); }).map(function(e){ return Math.abs(e.guesses[p.id] - songById(e.song).year); }); };
       var avg = function(p){ var a = offs(p); return a.length ? a.reduce(function(x, y){ return x + y; }, 0) / a.length : Infinity; }, low = Math.min.apply(null, ps.map(avg));
-      if(low < Infinity) out.push(["Sharpest ear", namesText(ps.filter(function(p){ return avg(p) === low; }).slice(0, 3)) + " · " + Math.round(low * 10) / 10 + " years off on average"]);
-      top("Exact years", function(p){ return offs(p).filter(function(v){ return !v; }).length; });
+      if(low < Infinity) out.push(["🎯 Sharpest Ear", namesText(ps.filter(function(p){ return avg(p) === low; }).slice(0, 3)) + " · " + Math.round(low * 10) / 10 + " years off on average"]);
+      top("✨ Bullseye", function(p){ return offs(p).filter(function(v){ return !v; }).length; }, function(v){ return v + (v === 1 ? " exact year" : " exact years"); });
     }
     if(game.mode === "shazam"){
       var fast = log.filter(function(e){ return e.heard && (e.winners || []).length && playerById(e.winners[0]); }).sort(function(a, b){ return a.heard - b.heard; })[0];
-      if(fast) out.push(["Fastest ear", playerById(fast.winners[0]).name + " · " + fast.heard + "s"]);
+      if(fast) out.push(["⚡ Quick Draw", playerById(fast.winners[0]).name + " · " + fast.heard + "s"]);
     }
     var lines = roundLines();
     if(!surviving() && !offGame() && lines.length > 2){      // who led after each round
-      var sum = {}, lead = null, since = "", changes = 0;
+      var sum = {}, lead = null, since = "", changes = 0, trailed = false;
       lines.forEach(function(l){
         ps.forEach(function(p){ sum[p.id] = (sum[p.id] || 0) + (l.d[p.id] || [0])[0]; });
         var hi = Math.max.apply(null, ps.map(function(p){ return sum[p.id]; })), who = ps.filter(function(p){ return sum[p.id] === hi; });
+        if(sum[game.winner] < hi) trailed = true;
         if(who.length > 1) return;
         if(who[0].id !== lead){ if(lead) changes++; lead = who[0].id; since = l.name; }
       });
-      if(lead === game.winner && since !== "Before") out.push(["Took the lead for good", playerById(lead).name + " · " + since]);
+      if(lead === game.winner && since !== "Before"){
+        if(trailed) out.push(["⚡ Comeback Kid", playerById(lead).name + " · took over in " + since]);
+        else out.push(["👑 Wire-to-Wire", playerById(lead).name + " · led from " + since]);
+      }
       if(changes) out.push(["Lead changes", "" + changes]);
     }
-    if(isTimeline()) top("Widest timeline", function(p){ var y = rowOf(p).map(yearOf); return y.length ? Math.max.apply(null, y) - Math.min.apply(null, y) : 0; }, yearsText);
-    top("Titles named", function(p){ return log.filter(function(e){ return e.title === p.id || (e.title === true && e.player === p.id); }).length; });
-    top("Artists named", function(p){ return log.filter(function(e){ return e.artist === p.id || (e.artist === true && e.player === p.id); }).length; });
+    if(isTimeline()) top(function(v){ return v >= 30 ? "⏳ Time Traveler" : "Widest timeline"; }, function(p){ var y = rowOf(p).map(yearOf); return y.length ? Math.max.apply(null, y) - Math.min.apply(null, y) : 0; }, yearsText);
+    var namedCount = function(p){
+      return log.filter(function(e){ return e.title === p.id || (e.title === true && e.player === p.id); }).length +
+             log.filter(function(e){ return e.artist === p.id || (e.artist === true && e.player === p.id); }).length;
+    };
+    var topNamed = Math.max.apply(null, ps.map(namedCount));
+    if(topNamed >= 3){
+      top("🎵 Walking Jukebox", namedCount, function(v){ return v + " titles & artists"; });
+    }else{
+      top("Titles named", function(p){ return log.filter(function(e){ return e.title === p.id || (e.title === true && e.player === p.id); }).length; });
+      top("Artists named", function(p){ return log.filter(function(e){ return e.artist === p.id || (e.artist === true && e.player === p.id); }).length; });
+    }
     if(turns){
       var dec = {}; log.forEach(function(e){ var x = songById(e.song); if(!x || !x.year || e.draw || e.shared) return; var k = Math.floor(x.year / 10) * 10, a = dec[k] = dec[k] || [0, 0]; a[1]++; if(e.year) a[0]++; });
       var ks = Object.keys(dec).filter(function(k){ return dec[k][1] > 2; }).sort(function(a, b){ return dec[a][0] / dec[a][1] - dec[b][0] / dec[b][1]; }), k0 = ks[0];
@@ -5599,10 +5625,22 @@
     var roster = Object.assign({}, previous.roster);
     var wins = Object.assign({}, previous.wins);      // someone who sits a game out keeps their wins
     game.players.forEach(function(p){
-      roster[p.id] = {id:p.id,name:p.name,icon:p.icon};
+      roster[p.id] = {id:p.id,name:p.name,icon:p.icon,color:p.color};
       wins[p.id] = (previous.wins[p.id] || 0) + (winners.includes(p.id) ? 1 : 0);
     });
-    return { games:previous.games + 1, wins:wins, roster:roster };
+    var tracks = playedSongs(), log = game.log || [];
+    var mins = log.length ? Math.max(1, Math.round((log[log.length - 1].at - game.started) / 60000)) : 0;
+    if(mins >= 360) mins = 0;
+    var winNames = winners.map(function(id){ var p = playerById(id); return p ? p.name : ""; }).filter(Boolean);
+    var entry = {
+      no: previous.games + 1,
+      mode: gameName(),
+      winners: winNames,
+      songs: tracks.map(function(s){ return s.id; }),
+      mins: mins
+    };
+    var history = (previous.history || []).concat([entry]);
+    return { games:previous.games + 1, wins:wins, roster:roster, history:history };
   }
   // The night is kept apart from the game, so it lasts when the same people change games. It's worked out again at every save:
   // a fixed score or an undone turn never leaves an extra win behind.
@@ -5621,21 +5659,164 @@
     game.players.forEach(function(p){ roster[p.id] = p; });
     return Object.values(roster).sort(function(a,b){ return (night.wins[b.id] || 0) - (night.wins[a.id] || 0); });
   }
-  function celebrateNight(night){
+  function nightSummary(night){
+    var history = Array.isArray(night.history) ? night.history : [], seen = {}, tracks = [], totalSpins = 0, totalMins = 0, decs = {};
+    history.forEach(function(g){
+      totalMins += g.mins || 0;
+      (g.songs || []).forEach(function(id){
+        totalSpins++;
+        if(!seen[id]){
+          var s = songById(id);
+          if(s){
+            seen[id] = true;
+            var full = Object.assign({ id: id }, s);
+            tracks.push(full);
+            if(full.year){
+              var d = Math.floor(full.year / 10) * 10;
+              decs[d] = (decs[d] || 0) + 1;
+            }
+          }
+        }
+      });
+    });
+    var dated = tracks.filter(function(s){ return s.year; }).sort(function(a,b){ return a.year - b.year; });
+    var topDec = Object.keys(decs).sort(function(a,b){ return decs[b] - decs[a]; })[0];
+    return {
+      history: history, totalSpins: totalSpins, tracks: tracks, totalMins: totalMins,
+      oldest: dated[0] || null, newest: dated.length > 1 ? dated[dated.length - 1] : null,
+      topDec: topDec ? { decade: topDec + "s", count: decs[topDec] } : null
+    };
+  }
+  async function nightImage(night, champs, all, sum){
+    var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+    canvas.width = 1080; canvas.height = 1080;
+    var ink = "#221932", cream = "#fff9ec", gold = "#ffdc76", panel = "#fffdf6";
+    function box(x,y,w,h,r,color){ ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill(); }
+    function label(text,x,y,size,width,color,align){
+      ctx.font = "bold " + size + "px sans-serif";
+      ctx.textAlign = align || "center"; ctx.fillStyle = color || ink;
+      ctx.fillText(text,x,y,width);
+    }
+    var best = (all[0] && night.wins[all[0].id]) || 0;
+    var title = champs.length === 1 ? "GAME NIGHT CHAMPION" : "GAME NIGHT CHAMPIONS";
+    box(0,0,1080,1080,0,cream);
+    box(36,104,1008,872,48,gold);
+    label("TRACK RECORD · GAME NIGHT RECAP",540,74,38,940);
+    label("★ " + title + " ★",540,174,36,920);
+    var shown = champs.slice(0,3);
+    var artwork = await Promise.all(shown.map(async function(p){
+      var img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(musician(p,"win"));
+      await img.decode();
+      return img;
+    }));
+    var artSize = shown.length === 1 ? 250 : shown.length === 2 ? 210 : 175;
+    var artGap = artSize + 18;
+    artwork.forEach(function(img,i){
+      var cx = 540 + (i - (shown.length - 1) / 2) * artGap;
+      ctx.drawImage(img, cx - artSize / 2, 198, artSize, artSize);
+    });
+    label(namesText(champs),540,496,68,920);
+    label(best + (best === 1 ? " win" : " wins") + (champs.length > 1 ? " each" : "") + " in " + night.games + " games",540,552,36,920);
+    // Standings card
+    var rows = all.slice(0,4), rowH = 58, cardY = 588, cardH = rows.length * rowH + 30;
+    box(84,cardY,912,cardH,26,panel);
+    rows.forEach(function(p,i){
+      var ry = cardY + 52 + i * rowH, w = night.wins[p.id] || 0;
+      label((i + 1) + ". " + p.name, 128, ry, 34, 620, ink, "left");
+      label(w + (w === 1 ? " win" : " wins"), 952, ry, 34, 220, ink, "right");
+    });
+    var pills = [night.games + " games"];
+    if(sum.tracks.length) pills.push(songsText(sum.tracks.length));
+    if(sum.totalMins > 0) pills.push(sum.totalMins + " min");
+    if(sum.topDec) pills.push("Top era: " + sum.topDec.decade);
+    label(pills.join(" · "),540,934,32,920);
+    label("zachzc3.github.io/songdeck",540,1040,34,970);
+    return canvas;
+  }
+  async function shareNightRecap(night){
     var all = nightPlayers(night), best = (all[0] && night.wins[all[0].id]) || 0;
     var champs = all.filter(function(p){ return (night.wins[p.id] || 0) === best; });
+    var sum = nightSummary(night);
     var title = champs.length === 1 ? "Game Night champion" : "Game Night champions";
-    openSheet(title, '<div class="night-winners"><b>★ ' + title + ' ★</b><p>' +
+    var lines = [
+      "Track Record · Game Night Recap",
+      "★ " + title + ": " + namesText(champs) + " (" + best + (best === 1 ? " win" : " wins") + (champs.length > 1 ? " each" : "") + " in " + night.games + " games)"
+    ].concat(all.map(function(p,i){ return (i + 1) + ". " + p.name + " — " + (night.wins[p.id] || 0) + ((night.wins[p.id] || 0) === 1 ? " win" : " wins"); }));
+    if(sum.history.length) lines.push("", "Games played:" , sum.history.map(function(g){ return "Game " + g.no + " (" + g.mode + "): " + (g.winners && g.winners.length ? g.winners.join(" & ") : "Finished"); }).join("\n"));
+    var statsLine = [sum.tracks.length ? songsText(sum.tracks.length) : "", sum.totalMins > 0 ? sum.totalMins + " min" : "", sum.topDec ? "Top decade: " + sum.topDec.decade : ""].filter(Boolean).join(" · ");
+    if(statsLine) lines.push("", statsLine);
+    var text = lines.join("\n");
+    var file, sheet = openSheet("Share Game Night recap", '<h2>Share Game Night recap</h2><div class="preview" role="status">Drawing the recap…</div>' +
+      '<button data-k="text">Share text</button><button data-k="back">Back to recap</button>', async function(key){
+      if(key === "back"){ celebrateNight(night, true); return; }
+      if(key === "text"){
+        try{
+          if(navigator.share) await navigator.share({text:text});
+          else { await navigator.clipboard.writeText(text); sheet.querySelector("[data-k=text]").textContent = "Copied!"; }
+        }catch(e){ if(e.name !== "AbortError") prompt("Copy Game Night recap",text); }
+      }else if(key === "image"){
+        try{ await navigator.share({files:[file]}); }
+        catch(e){ if(e.name !== "AbortError") alert("Use Save image to share the recap."); }
+      }
+    });
+    var preview = sheet.querySelector(".preview");
+    try{
+      var canvas = await nightImage(night, champs, all, sum);
+      var blob = await new Promise(function(resolve){ canvas.toBlob(resolve,"image/png"); });
+      if(!blob) throw Error("No image");
+      if(!preview.isConnected) return;
+      var url = URL.createObjectURL(blob);
+      preview.innerHTML = '<img class="share-card" alt="Game Night recap" src="' + url + '"><a class="btn" download="track-record-game-night.png" href="' + url + '">Save image</a>';
+      var cleanup = new MutationObserver(function(){
+        if(!preview.isConnected){ URL.revokeObjectURL(url); cleanup.disconnect(); }
+      });
+      cleanup.observe(sheet,{childList:true});
+      if(navigator.share && navigator.canShare && window.File){
+        file = new File([blob],"track-record-game-night.png",{type:"image/png"});
+        if(navigator.canShare({files:[file]})) preview.querySelector("a").insertAdjacentHTML("beforebegin",'<button class="primary" data-k="image">Share image</button>');
+      }
+    }catch(e){ if(!preview.querySelector("img")) preview.textContent = "Couldn’t draw the recap card. You can still share the text."; }
+  }
+  function celebrateNight(night, quiet){
+    var all = nightPlayers(night), best = (all[0] && night.wins[all[0].id]) || 0;
+    var champs = all.filter(function(p){ return (night.wins[p.id] || 0) === best; });
+    var sum = nightSummary(night);
+    var title = champs.length === 1 ? "Game Night champion" : "Game Night champions";
+    var cards = [];
+    if(sum.tracks.length) cards.push(["Songs heard", songsText(sum.tracks.length)]);
+    if(sum.totalMins > 0) cards.push(["Time played", sum.totalMins + " min"]);
+    if(sum.topDec) cards.push(["Top decade", sum.topDec.decade + " · " + songsText(sum.topDec.count)]);
+    if(sum.oldest) cards.push(["Oldest song", sum.oldest.title + " · " + sum.oldest.year]);
+    if(sum.newest) cards.push(["Newest song", sum.newest.title + " · " + sum.newest.year]);
+    var body = '<div class="night-recap">' +
+      '<div class="night-winners"><b>★ ' + title + ' ★</b><p>' +
       champs.map(function(p){ return musician(p,"win"); }).join("") + '</p><h2>' +
       esc(namesText(champs)) + '</h2>' + best + (best === 1 ? " win" : " wins") +
       (champs.length > 1 ? " each" : "") + " in " + night.games + ' games</div>' +
-      '<p>Your next game starts a new night.</p><button data-k="keep">Keep playing this night</button>',
-      function(){ closeSheet(); toggleNight(); });
-    fanfare();
+      '<div class="night-rows">' + all.map(function(p){
+        var w = night.wins[p.id] || 0;
+        return '<div class="night-row">' + musician(p) + '<span>' + esc(p.name) + '</span><b>' + w + (w === 1 ? " win" : " wins") + '</b></div>';
+      }).join("") + '</div>' +
+      (cards.length ? '<div class="night-stats">' + cards.map(function(c){ return '<div class="night-stat"><span>' + c[0] + '</span><b>' + esc(c[1]) + '</b></div>'; }).join("") + '</div>' : '') +
+      (sum.history.length ? '<details><summary>Game-by-game · ' + sum.history.length + (sum.history.length === 1 ? ' game' : ' games') + '</summary><div class="night-rows">' + sum.history.map(function(g){
+        return '<div class="night-row"><span><b>Game ' + g.no + ' · ' + esc(g.mode) + '</b><small>' + esc(g.winners && g.winners.length ? g.winners.join(" & ") + " won" : "Finished") + (g.songs && g.songs.length ? " · " + songsText(g.songs.length) : "") + '</small></span></div>';
+      }).join("") + '</div></details>' : '') +
+      (sum.tracks.length ? '<details><summary>Tonight’s full playlist · ' + songsText(sum.tracks.length) + '</summary><div class="recap">' + sum.tracks.map(function(s){
+        return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>';
+      }).join("") + '</div></details>' : '') +
+      '<p class="sub" style="margin:0;text-align:center">Your next game starts a new night.</p>' +
+      '<button class="primary" data-k="share">Share Game Night recap</button>' +
+      (game && game.over && game.nightOff ? '<button data-k="keep">Keep playing this night</button>' : '') + '</div>';
+    openSheet("Game Night recap", body, function(key){
+      if(key === "share") shareNightRecap(night);
+      else if(key === "keep"){ closeSheet(); toggleNight(); }
+    });
+    if(!quiet) fanfare();
   }
   function standings(night, playingNow){
     if(game.players.length < 2) return "";
-    if(game.nightOff) return '<div class="night"><div class="night-title">Your next game starts a new night</div><button class="linkbtn" data-a="newnight">Keep tonight’s standings</button></div>';
+    if(game.nightOff) return '<div class="night"><div class="night-title">Your next game starts a new night</div><div class="night-actions"><button class="linkbtn" data-a="nightrecap">View Game Night recap</button><button class="linkbtn" data-a="newnight">Keep tonight’s standings</button></div></div>';
     var players = nightPlayers(night);
     return '<div class="night">' + (playingNow ? '' : '<div class="night-title">Tonight’s standings<small>Game ' + night.games + '</small></div>') + '<section>' +
       players.map(function(p){
@@ -6213,6 +6394,7 @@
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;
       case "newnight": toggleNight(); break;
+      case "nightrecap": celebrateNight(nightScore(), true); break;
       case "gohome": goHome(); break;
       case "solo": if(isTry()) goHome(); startSetup(false); draft.mode = "timeline"; draft.solo = true; draft.bonus = "chips"; draft.tol = 2;
                    draft.round = { kind: "songs", n: SOLO_OF }; render(); break;
