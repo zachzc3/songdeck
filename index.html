@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v113">
+<meta name="build" content="songdeck-v114">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -2843,7 +2843,7 @@
     var c = Object.keys(DATA.songs || {}).length, totalX = Object.keys(EXTRAS).length, x = extrasIn(null).filter(function(id){ return !rowGame() || rowVal(id); }).length, lim = mixLabel(activeMix()), ver = buildTag();
     var prefix = inGame() ? gameName() + " · "
       : view === "setup" && draft ? draftName(draft) + (HILO[draft.mode] ? " · " + HILO[draft.mode] : "") + " · "
-      : view === "free" && OWN_KEY_MODES[mode] ? modeName(mode) + " · "
+      : view === "free" ? "Free play · "
       : "";
     var hub = !inGame() && view !== "setup" && view !== "free";
     document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : hub && totalX ? fullNum(c) + " deck cards + " + fullNum(totalX) + " bonus songs · " + fullNum(c + totalX) + " songs total" : fullNum(c) + " deck cards" + (x ? " + " + x + " bonus songs" : ""));
@@ -3367,14 +3367,14 @@
   // running totals, one line a player, up to the winning score (or the years off limit)
   function roundsChart(lines, f, W, H, animate){
     W = W || 340; H = H || 150;
-    var goal = f ? offLimit() : game.target, L = 26, R = game.over ? 62 : 30, T = 17, B = 18, n = lines.length;
+    var goal = f ? offLimit() : game.target, L = 26, R = game.over ? 66 : 38, T = 17, B = 18, n = lines.length;
     var tot = game.players.map(function(p){ var s = 0; return [0].concat(lines.map(function(l){ return s += (l.d[p.id] || [0, 0, 0])[f]; })); });
     var top = Math.max.apply(null, [goal].concat(tot.map(function(a){ return Math.max.apply(null, a); })));
     var x = function(i){ return L + (W - L - R) * i / n; }, y = function(v){ return T + (H - T - B) * (1 - Math.max(0, v) / top); };
     var ends = game.players.map(function(p, k){ return { k: k, y: y(tot[k][n]) }; }).sort(function(a, b){ return a.y - b.y; });
     var gap = Math.min(15, (H - B - 10) / Math.max(1, ends.length - 1));
     ends.forEach(function(e, i){ if(i && e.y - ends[i - 1].y < gap) e.y = ends[i - 1].y + gap; });
-    for(var last = ends.length - 1, k = last; k >= 0; k--) ends[k].y = Math.min(ends[k].y, k === last ? H - B : ends[k + 1].y - gap);      // too low: only the ones in the way move up
+    for(var last = ends.length - 1, k = last; k >= 0; k--) ends[k].y = Math.min(ends[k].y, k === last ? H - B - 4 : ends[k + 1].y - gap);      // too low: only the ones in the way move up
     var spacing = (W - L - R) / n, step = Math.max(1, Math.ceil(34 / spacing)), short = spacing < 56;
     var h = '<svg class="' + (animate ? 'anim' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (f ? "Years off" : "Points") + ' after each round. The table below has the numbers.">' +
       '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--line)"/>' +
