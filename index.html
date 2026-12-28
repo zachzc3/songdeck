@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v71">
+<meta name="build" content="songdeck-v72">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -943,10 +943,12 @@
       events:{
         onReady:function(){
           apiReady = true;
+          if(Store.getRaw("tr_muted", "")) quiet(false);     // the page was closed in the middle of a head start, and YouTube remembers mute
           if(wantPlay){ wantPlay = false; playClip(); }
-          else if(song) syncVideo();
+          else if(song){ syncVideo(); headStart(); }
         },
         onStateChange:function(e){
+          if(warm && e.data === 1) warmTick();
           if(e.data === 1 || e.data === 3) checkHold(e.data);   // cover the song's video at once, not on the next tick
           if(e.data === YT.PlayerState.ENDED){
             if(inGame() && isAttack() && song){ playClip(); return; }   // the music never stops in Time attack
@@ -954,7 +956,8 @@
             stopTimers(); render();
           }
         },
-        onError:function(e){ onVideoError(e && e.data); }
+        onError:function(e){ if(warm) coolDown(); else onVideoError(e && e.data); },     // Play tries again, and says so if it fails
+        onAutoplayBlocked:function(){ if(warm) coolDown(); }
       }
     });
   };
@@ -1960,8 +1963,52 @@
   function pendingKey(){ return isDaily() ? "tr_pending_daily" : "tr_pending"; }
 
   // ------------------------------------------------------------ playback
+  // Tutorial: the song starts loading, muted, while DJ Z's first line is being read, so the wait (and any ad, which shows as usual)
+  // is under way before Play. It stops at the start of the song and waits. Play then only has to turn it on.
+  var warm = null;       // { id, ready, timer }
+  function quiet(on){
+    try{ if(on) player.mute(); else player.unMute(); }catch(e){}
+    Store.setRaw("tr_muted", on ? "1" : "");
+  }
+  function headStart(){
+    if(!apiReady || view !== "learn" || !learn || !learnPlacing() || learnTurn().played || !song || !song.yt || playing() || wantPlay || warm) return;
+    warm = { id: song.id, ready: false, timer: setInterval(warmTick, 200) };
+    loadedId = song.id; quiet(true);
+    try{ player.loadVideoById({ videoId: song.yt, startSeconds: song.start || 0 }); player.playVideo(); }catch(e){ coolDown(); }
+  }
+  function warmTick(){
+    if(!warm || warm.ready) return;
+    var st = -1, t = 0; try{ st = player.getPlayerState(); t = player.getCurrentTime(); }catch(e){}
+    checkHold(st);
+    if(st !== YT.PlayerState.PLAYING || !(t > 0 || !(song.start > 0))) return;
+    warm.ready = true; clearInterval(warm.timer);
+    try{ player.pauseVideo(); player.seekTo(song.start || 0, true); }catch(e){}
+    quiet(false);
+  }
+  function coolDown(){     // drop the head start: Play loads the song from scratch
+    if(!warm) return;
+    clearInterval(warm.timer); warm = null; loadedId = null; quiet(false);
+    try{ player.pauseVideo(); }catch(e){}
+    if(endHold()) render();
+  }
+  function playWarm(){
+    var ready = warm.ready, id = warm.id;
+    clearInterval(warm.timer); warm = null; quiet(false);
+    startClock();
+    watchdog = setTimeout(slowStart, SLOW_MS);
+    if(ready){
+      try{ player.playVideo(); }catch(e){}
+      setTimeout(function(){     // some phones won't resume it: load it the usual way
+        var st = -1; try{ st = player.getPlayerState(); }catch(e){}
+        if(song && song.id === id && playing() && !songStarted && (st === 2 || st === 5)) playClip();
+      }, 1500);
+    }
+    Store.emit("play", { songId: song.id, cardId: song.cardId, mode: song.mode, player: null });
+    render();
+  }
   function playClip(){
     if(!song || !song.yt) return;
+    if(warm && warm.id === song.id && loadedId === song.id) return playWarm();
     stopTimers();
     vidFail = ""; note = "";
     watchdog = setTimeout(slowStart, SLOW_MS);
@@ -2058,6 +2105,7 @@
     return '<button data-a="rest">&#9654; Play the ' + (loadedId === song.id && songStarted && !songEnded() ? "rest of the" : "whole") + ' song</button>';
   }
   function stopTimers(){
+    if(warm){ clearInterval(warm.timer); warm = null; loadedId = null; quiet(false); }
     paused = false;
     adHold = false; heldFrom = 0;
     wantPlay = false;   // a delayed YouTube callback must not restart a stopped clip
@@ -3284,7 +3332,7 @@
   function learnMode(k){
     stopTimers(); song = null;
     learn.mode = k; learn.step = 1; learn.turns = LEARN[k].songs.map(function(ids){ return { id: ids[0], gap: null, played: false, year: 1990, secs: LEARN_SECS }; });
-    learnSong(); render(); window.scrollTo(0, 0);
+    learnSong(); render(); headStart(); window.scrollTo(0, 0);
   }
   function learnOf(){ return LEARN[learn.mode]; }
   function learnTurns(){ return learn.step <= 2 * learnOf().songs.length; }        // still on a turn, not on the pages after them
@@ -3315,7 +3363,7 @@
   function learnGo(n){
     learn.step = n;
     if(learn.mode === "timeline" && n === learnOf().steps) Store.setRaw("tr_learned", "1");
-    learnSong(); render(); window.scrollTo(0, 0);
+    learnSong(); render(); headStart(); window.scrollTo(0, 0);
     var t = document.getElementById("learnhead"); if(t) t.focus({ preventScroll:true });
   }
   function learnOff(){ return Math.abs(learnTurn().year - songById(learnTurn().id).year); }
@@ -3377,7 +3425,7 @@
       var starting = (playing() || wantPlay) && !songStarted;
       // DJ Z has one spot and one thing to say for each moment: press Play, wait, listen and pick, lock in.
       var slide = k === "closest", quick = k === "shazam", on = playing() || wantPlay;
-      if(!t.played) say = L ? L.hi : n === 1 ? "Hi, I’m DJ Z! <b>Press Play</b> to hear a mystery song." : "You have 3 songs now. <b>Press Play</b> to hear the next one.";
+      if(!t.played && vidFail !== "ad") say = L ? L.hi : n === 1 ? "Hi, I’m DJ Z! <b>Press Play</b> to hear a mystery song." : "You have 3 songs now. <b>Press Play</b> to hear the next one.";
       else if(vidFail === "ad"){ say = "YouTube is playing an ad. <b>Press Skip on the video</b> when you can. The song comes next."; spot = "#ytbox"; }
       else if(note){ say = esc(note); spot = "#ytbox"; }
       else if(starting){ say = "Your song is loading. YouTube may play an ad first."; spot = "#ytbox"; }
