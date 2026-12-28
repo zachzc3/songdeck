@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v63">
+<meta name="build" content="songdeck-v64">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -483,17 +483,26 @@
   @media(max-width:359px){ [data-screen=learn] .gap{font-size:.8rem;padding:0 0 0 10px;white-space:nowrap} }
   /* DJ Z (js/djz.js) */
   #djz{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transition:transform .75s cubic-bezier(.5,-.15,.3,1.15);filter:drop-shadow(0 4px 6px #0004)}
+  #djz .says{position:absolute;left:14px;bottom:calc(100% + 12px);padding:.7em .9em;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--accent);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;line-height:1.35;text-align:left}
+  #djz .says b{font-weight:800}
+  html:not(.djside) [data-screen=learn] .say.his{text-align:left;padding-right:62px;min-height:64px;display:flow-root}
+  #djz .says[hidden]{display:none}
+  #djz .says:after{content:"";position:absolute;left:46px;bottom:-9px;width:14px;height:14px;background:inherit;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  #djz .says.under{bottom:auto;top:calc(100% + 12px)}
+  #djz .says.under:after{bottom:auto;top:-9px;border-width:2px 0 0 2px}
+  /* his bubble says it, so the page's copy is only for screen readers */
+  html.djside [data-screen=learn] .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #djz svg{display:block;overflow:visible}
   #djz .aim{transform-origin:72px 90px;transform:rotate(var(--aim,0deg));transition:transform .3s}
   @media(prefers-reduced-motion:reduce){ #djz, #djz .aim{transition:none} }
   @media(prefers-reduced-motion:no-preference){
-    #djz .bob{animation:djbob 1.1s ease-in-out infinite alternate}
+    #djz .bob{animation:djbob 2s ease-in-out infinite alternate}
     #djz .plate{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
-    #djz .arm{animation:djpoint .55s ease-in-out infinite alternate}
+    #djz .arm{animation:djpoint .8s ease-in-out infinite alternate}
     #djz .tunes text{animation:djtune 1.6s ease-out infinite}
     #djz .tunes text + text{animation-delay:.8s}
     #djz.cheer .bob{animation:djcheer .5s ease-in-out infinite alternate}
-    @keyframes djbob{from{transform:translateY(-3px) rotate(-2deg)}to{transform:translateY(3px) rotate(2deg)}}
+    @keyframes djbob{from{transform:translateY(-1.5px)}to{transform:translateY(1.5px)}}
     @keyframes djpoint{from{transform:translateX(3px)}to{transform:translateX(-6px)}}
     @keyframes djtune{0%{opacity:0;transform:translateY(8px)}35%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
     @keyframes djcheer{from{transform:translateY(4px) rotate(-9deg)}to{transform:translateY(-12px) rotate(9deg)}}
@@ -3001,7 +3010,7 @@
     renderView();
     if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", restButton() + problemButton());
     layoutTv();
-    if(view === "learn" && learn) DJZ.show(learn.guide, learn.cheer); else DJZ.hide();
+    if(view === "learn" && learn) DJZ.show(learn.guide); else DJZ.hide();
   }
   function renderView(){
     updateWake();
@@ -3180,7 +3189,7 @@
     return h.join("") + '<div class="end">▼ newest</div></div>';
   }
   function renderLearn(){
-    var n = learn.step, t = learnTurn(), s = songById(t.id), placing = n === 1 || n === 3, dots = "", body, next;
+    var n = learn.step, t = learnTurn(), s = songById(t.id), placing = n === 1 || n === 3, dots = "", body, next, say = "", spot = "#btns .primary";
     for(var i = 1; i <= LEARN_STEPS; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>';
     document.getElementById("moderow").innerHTML = '<div class="learntop"><div class="steps" role="img" aria-label="Step ' + n + ' of ' + LEARN_STEPS + '">' + dots + '</div><button class="linkbtn" data-a="' + (learn.card && n < LEARN_STEPS ? "learncard" : "gohome") + '">' + (n === LEARN_STEPS ? "Home" : "Skip") + '</button></div>';
     document.getElementById("lenrow").innerHTML = "";
@@ -3188,34 +3197,39 @@
     if(placing){
       if(playing() || wantPlay) t.played = true;
       var starting = (playing() || wantPlay) && !songStarted;
-      body = head(n === 1 ? "Where does this song go?" : "Now try another") + '<p>' +
-        (!t.played ? (n === 1 ? "Hi, I’m <b>DJ Z</b>! Play my mystery song, then pick where it goes on your timeline." : "You have 3 songs now. Play my next one and pick where it fits.") :
-          starting ? "Starting the song…" : "<b>When do you think it came out?</b>") + '</p>' + learnRow(false);
+      // DJ Z has one spot and one thing to say for each moment: press Play, wait, listen and pick, lock in.
+      if(!t.played) say = n === 1 ? "Hi, I’m DJ Z! <b>Press Play</b> to hear a mystery song." : "You have 3 songs now. <b>Press Play</b> to hear the next one.";
+      else if(vidFail === "ad"){ say = "YouTube is playing an ad. <b>Press Skip on the video</b> when you can. The song comes next."; spot = "#ytbox"; }
+      else if(note){ say = esc(note); spot = "#ytbox"; }
+      else if(starting){ say = "Your song is loading. YouTube may play an ad first."; spot = "#ytbox"; }
+      else if(t.gap === null){ say = "Listen. When do you think this song came out? <b>Press your best guess.</b>"; spot = "#learnhead"; }
+      else say = "Good. Now <b>press Lock in</b> to see if you’re right. You can still change your guess.";
+      body = head(n === 1 ? "Where does this song go?" : "Now try another") + '<p class="say' + (spot === "#btns .primary" ? "" : " his") + '">' + say + '</p>' + learnRow(false);
       next = !t.played ? '<button class="primary" data-a="learnplay">▶ Play the song</button>' : t.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
     }else if(n < 5){
       var ok = learnFit();
+      say = n === 4 ? (ok ? "You’ve got it! " : "Good try. ") + "That’s the whole game: listen, place it, flip it." : ok ? "Nice! It stays on your timeline, and the next song has to fit around it." : "No problem. In a game, a miss doesn’t stay on your timeline, but we’ll keep this one.";
       body = head(ok ? "Right spot!" : "Not quite") + '<div class="sresult ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ +1 point" : "✗ No point this time") + '<span class="why">' + esc(s.title) + ' by ' + esc(s.artist) + ' came out in ' + s.year + '</span></div>' + learnRow(true) +
-        '<p>' + (n === 4 ? "That’s the whole game: listen, place it, flip it." : ok ? "It stays on your timeline, and the next song has to fit around it." : "In a game, a miss doesn’t stay on your timeline. We’ll keep this one so you can try another.") + '</p>';
+        '<p class="say">' + say + '</p>';
       next = '<button class="primary" data-a="learnnext">' + (n === 2 ? "Next song" : "How do I win?") + '</button>';
     }else if(n === 5){
       body = head("Get to the target first") + '<div class="points">' +
         '<div><b class="n">+1 point</b><span><b>Right spot</b>A standard game goes to 10.</span></div>' +
         '<div><b class="n">+½ point</b><span><b>Name the title or the artist</b>Half a point each, so one song can be worth 2.</span></div>' +
         '<div><b class="n">Chips</b><span><b>Only with the printed cards</b>You can play for chips instead of half points. ' + CHIPS_PER_POINT + ' chips make a point, or spend ' + STEAL_COST + ' to steal a card someone missed.</span></div></div>';
+      say = "This is how you score. First to the target wins.";
       next = '<button class="primary" data-a="learnnext">Got it</button>';
     }else{
       body = head("You’re ready to play") + '<div class="points">' +
         '<div><b class="n">1 phone</b><span><b>With friends</b>Pass it around. Everyone builds their own timeline.</span></div>' +
         '<div><b class="n">Cards</b><span><b>With the printed deck</b>Pick Real cards in setup, scan a card, and build your timeline on the table.</span></div>' +
         '<div><b class="n">Solo</b><span><b>On your own</b>Play a round, or the Daily 10: the same 10 songs for everyone.</span></div></div>';
+      say = learn.card ? "You’re ready! Go back to your card, or try a practice turn." : "You’re ready! Do a practice turn, or start a game.";
       next = (learn.card ? '<button class="primary" data-a="learncard">Back to my card</button><button data-a="try">Try a practice turn</button>' : '<button class="primary" data-a="try">Try a practice turn</button>') + '<div class="row2"><button data-newmode="timeline">Group game</button><button data-a="solo">Play solo</button></div>';
     }
-    if(note && placing) body += '<div class="note" role="status">' + esc(note) + '</div>';
     document.getElementById("stage").innerHTML = body;
-    // DJ Z shows what to do next: Play, then each gap in turn, then Lock in. After the flip he cheers (or shows where it goes), then on to the button.
-    learn.guide = !placing ? (n < 5 ? [wide.matches ? "#stage .sitem.new,#stage .sitem.ghost" : "#learnhead", "#btns .primary"] : ["#btns .primary"]) :
-      t.played && t.gap === null ? learnIds().concat("end").map(function(x, i){ return '[data-learngap="' + i + '"]'; }) : ["#btns .primary"];
-    learn.cheer = !placing && n < 5 && learnFit();
+    // on a phone he'd cover the video's own buttons, so he stands beside his own line there
+    learn.guide = { side: spot, small: spot === "#btns .primary" ? spot : "#stage .say", say: say, cheer: !placing && n < 5 && learnFit() };
     document.getElementById("btns").innerHTML = next + (vidFail && placing ? '<button data-a="learnswap">Try another song</button>' : '') + (n > 1 ? '<button class="linkbtn" data-a="learnback">Back</button>' : '');
   }
 
