@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v78">
+<meta name="build" content="songdeck-v79">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -353,7 +353,7 @@
   [data-screen=home] .logo.big{font-size:clamp(2.55rem,9vw,3.2rem)}
   [data-screen=home] .logo .tag{display:none}
   .homeline{margin:14px 0 4px;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
-  /* for new players: DJ Z, standing still, points at the words. Purple so it isn't lost next to the orange sleeve */
+  /* for new players: Vinny, standing still, points at the words. Purple so it isn't lost next to the orange sleeve */
   [data-screen=home] #stage .newhere{position:relative;overflow:hidden;display:block;width:100%;min-height:104px;padding:16px 132px 16px 20px;text-align:left;background:#5b34a3;color:#fff;border:0}
   .newhere small{display:block;font-size:.86rem;font-weight:600;line-height:1.3}
   .newhere strong{display:block;font:700 1.65rem/1.15 "Space Grotesk",sans-serif;letter-spacing:-.03em;margin:2px 0 4px}
@@ -514,12 +514,21 @@
   html.learnplace #ytbox{height:96px}
   html:not(.noytbox) [data-screen=learn] main{padding-top:calc(var(--vw) * 9 / 16 + 60px + env(safe-area-inset-top))}
   html.learnplace [data-screen=learn] main{padding-top:calc(156px + env(safe-area-inset-top)) !important}
-  /* the lesson's gaps say what to press, and DJ Z points at them */
+  /* the lesson's gaps say what to press, and Vinny points at them */
   [data-screen=learn] .gap:not(.pick){border:2px solid var(--accent);color:var(--ink);background:var(--card)}
   [data-screen=learn] .gap b{text-decoration:underline;text-underline-offset:3px}
   @media(max-width:899px){ [data-screen=learn] .gap{text-align:left;padding:0 58px 0 14px} }
   @media(max-width:359px){ [data-screen=learn] .gap{font-size:.8rem;padding:0 0 0 10px;white-space:nowrap} }
-  /* DJ Z (js/djz.js) */
+  /* the winner's trophy, with Vinny in a crown pointing at it */
+  .champ{display:flex;align-items:center;justify-content:center;gap:.1em}
+  .champ .dj{width:1.9em;height:1.78em;margin-top:.26em}
+  .champ svg{display:block;overflow:visible}
+  .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30}
+  .confetti i{position:absolute;top:0;display:block}
+  .champ.go > span:first-child{animation:chdrop .7s cubic-bezier(.3,1.5,.5,1) both}
+  .champ.go .dj{animation:djcheer .45s ease-in-out .5s 8 alternate}
+  @keyframes chdrop{from{transform:translateY(-120%) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+  /* Vinny (js/djz.js) */
   #djz{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transition:transform .75s cubic-bezier(.5,-.15,.3,1.15);filter:drop-shadow(0 4px 6px #0004)}
   #djz .says{position:absolute;left:14px;bottom:calc(100% + 12px);padding:.7em .9em;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--accent);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;line-height:1.35;text-align:left}
   #djz .says b{font-weight:800}
@@ -915,6 +924,11 @@
   html.tvover .fit.two > .recap{grid-column:1 / -1}
   html.tvover .recap:empty,html.tvover .fit [hidden]{display:none}
   html.tvover #btns > .side{flex:0 1 auto;font-size:.95rem;padding:.6rem 1rem}
+  html.tvover #btns{flex-wrap:nowrap}
+  html.tvover #btns > button:not(.side):not(.linkbtn){flex:1 1 0;min-width:0}
+  html.tvover #btns > button.primary:not(.side):not(.linkbtn){flex:1.7 1 0}
+  html.tvover #btns > .side{flex:none;white-space:nowrap}
+  html.tvover #btns > .linkbtn{flex:0 1 auto;min-width:7.5rem;padding-block:0;line-height:1.25}
   html.tvover #tvside,html.tvover #tvkeys{display:none}
   html.tvover #btns{width:100%}
   html.tvover #stage .soloitem{font-size:1.1rem;padding:.4rem .5rem}
@@ -1135,20 +1149,19 @@
     return n % 60 ? Math.floor(n / 60) + "m " + (n % 60) + "s" : (n / 60) + " min";
   }
   var CUSTOM_MIN = 5, CUSTOM_MAX = 600;
-  // per-player length choices: Default, the four lengths, Custom (asks for seconds)
-  function playerLenSeg(name, clip){
+  function customLen(n){ return n === 15 || n === 30 || n === 60 ? "" + n : "c" + n; }
+  function isLen(k){ return LENGTHS.some(function(l){ return l.key === k; }) || (/^c\d+$/.test(k || "") && +k.slice(1) >= CUSTOM_MIN && +k.slice(1) <= CUSTOM_MAX); }
+  function lenSeg(name, clip){
     var custom = /^c\d+$/.test(clip || "");
-    var items = [{ v:"", t:"Default" }].concat(LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }));
-    items.push({ v:"custom", t: custom ? "Custom · " + lenByKey(clip).label : "Custom" });
-    return seg(name, items, custom ? "custom" : (clip || ""));
+    return seg(name, LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }).concat([{ v:"custom", t: custom ? "Custom: " + lenByKey(clip).label : "Custom…" }]), custom ? "custom" : clip);
+  }
+  // A player with no length of their own (clip is null) follows the game's length, so that one is lit.
+  function playerLenSeg(name, clip, base){ return lenSeg(name, clip || base); }
+  function askSecs(title, cur, onPick, onCancel){
+    askNumberSheet({ title: title, sub: "Enter seconds (" + CUSTOM_MIN + " to " + CUSTOM_MAX + "). 60 is a minute.", min: CUSTOM_MIN, max: CUSTOM_MAX, value: cur || 45, unit: "seconds" }, onPick, onCancel);
   }
   function askCustomSecs(who, clip, onPick, onCancel){
-    var cur = /^c(\d+)$/.exec(clip || "");
-    askNumberSheet({
-      title: "Song length for " + who,
-      sub: "Enter seconds (" + CUSTOM_MIN + " to " + CUSTOM_MAX + ").",
-      min: CUSTOM_MIN, max: CUSTOM_MAX, value: cur ? +cur[1] : 45, unit: "seconds"
-    }, function(n){ onPick("c" + n); }, onCancel);
+    askSecs("Song length" + (who ? " for " + who : ""), lenByKey(clip).secs, function(n){ onPick(customLen(n)); }, onCancel);
   }
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
   function currentLen(){
@@ -1330,7 +1343,7 @@
   function soloUnit(n){ return !halfPts() ? "right" : n > 0 && n <= 1 ? "point" : "points"; }
   function entryPts(r){ return (r.ok ? 1 : 0) + (r.e.title ? 0.5 : 0) + (r.e.artist ? 0.5 : 0); }
   function soloRight(){ return soloResults().filter(function(r){ return r.ok; }).length; }
-  var SOLO_COUNTS = [5, 10, 20], SOLO_MAX = 100;   // Custom lets you type any round from 1 to 100
+  var SOLO_COUNTS = [5, 10, 20], SOLO_MAX = 100, TARGETS = [5, 8, 10, 15, 20], TARGET_MAX = 50;   // Custom lets you type any round from 1 to 100
   function soloCap(){ return Math.max(100, soloN() * 5); }   // a race stops here whatever happens
   function askRoundN(kind, cur, onPick){
     askNumberSheet({
@@ -1588,15 +1601,18 @@
     }catch(e){ if(e.name !== "AbortError") prompt("Copy your challenge", text); }
   }
   // ---- Timers. Group games where you place songs on the phone can turn on any of three (game.timers):
-  // speed: a right spot locked in within FAST_SECS is worth ½ more. shot: SHOT_SECS to lock in once the music stops.
+  // speed: a right spot locked in within FAST_SECS is worth ½ more. shot: how many seconds to lock in,
+  // counted from when the song starts or, with from "stop", once the music stops (shot true, in older games, is 20 seconds from there).
   // chess: seconds each player has for the whole game (player.bank), then OVER_SECS a song.
   // judge.t is the player's time on this song. It starts when music is first heard and leaves out loading and ads.
   // judge.quiet is the part of it with the clip finished or the music stopped.
-  var FAST_SECS = 10, SHOT_SECS = 20, OVER_SECS = 5, BANKS = [120, 180, 300];
+  var FAST_SECS = 10, SHOTS = [20, 30, 60, 120], OVER_SECS = 5, BANKS = [120, 180, 300];
   var ATTACK_TIMES = [60, 120, 180], ATTACK_UP = 5, ATTACK_DOWN = 10, attackFlash = null;
   var lastTick = 0, lastKept = 0;
   function timersFit(m){ return m === "timeline" || !!HILO[m]; }
-  function newTimers(x){ x = x || {}; return { speed: !!x.speed, shot: !!x.shot, chess: +x.chess || 0 }; }
+  function newTimers(x){ x = x || {}; return { speed: !!x.speed, shot: shotSecs(x), from: x.shot === true || x.from === "stop" ? "stop" : "start", chess: +x.chess || 0 }; }
+  function shotSecs(x){ return x.shot === true ? 20 : Math.max(0, Math.min(CUSTOM_MAX, +x.shot || 0)); }
+  function shotLeft(x){ x = newTimers(x); return x.shot - (x.from === "stop" ? judge.quiet || 0 : judge.t || 0); }
   function anyTimer(){ var x = game && game.timers; return !!x && !!(x.speed || x.shot || x.chess); }
   function timing(){ return anyTimer() && !!song && !!judge && !revealed && !judge.shared && !judge.redo && !isDraw(); }
   function bankOf(p){ return Math.max(0, (+p.bank || 0) - (p === currentPlayer() && judge && !revealed ? judge.t || 0 : 0)); }
@@ -1606,14 +1622,15 @@
   function musicOn(){ try{ return player.getPlayerState() === YT.PlayerState.PLAYING; }catch(e){ return false; } }
   function timerNames(){
     var x = game.timers || {};
-    return [x.speed ? "⚡ +½ if you lock in within " + FAST_SECS + "s" : "", x.shot ? "⏳ " + SHOT_SECS + "s once the music stops" : "", x.chess ? "⏱ your clock is running" : ""].filter(Boolean).join(" · ");
+    return [x.speed ? "⚡ +½ if you lock in within " + FAST_SECS + "s" : "", x.shot ? "⏳ " + secsLabel(shotSecs(x)) + (newTimers(x).from === "stop" ? " once the music stops" : " to lock in") : "", x.chess ? "⏱ your clock is running" : ""].filter(Boolean).join(" · ");
   }
   function showClock(){
     var el = document.getElementById("turnclock"), text = "", cls = "";
     if(inGame() && isAttack()){ var l = Math.max(0, game.left); text = "⏱ " + mmss(Math.ceil(l)); cls = l <= 10 ? "hot" : ""; }
     else if(timing()){
       var x = game.timers, used = judge.t || 0, bank = x.chess ? currentPlayer().bank - used : 1;
-      if(x.shot && judge.quiet && (!x.chess || SHOT_SECS - judge.quiet < bank + OVER_SECS)){ text = "⏳ " + Math.max(0, Math.ceil(SHOT_SECS - judge.quiet)) + "s"; cls = "hot"; }
+      var sl = x.shot ? shotLeft(x) : 0, stop = newTimers(x).from === "stop";
+      if(x.shot && (!stop || judge.quiet) && (stop || sl <= 10 || !x.speed || used >= FAST_SECS) && (!x.chess || sl < bank + OVER_SECS)){ sl = Math.max(0, Math.ceil(sl)); text = "⏳ " + (sl < 60 ? sl + "s" : mmss(sl)); cls = stop || sl <= 10 ? "hot" : ""; }
       else if(x.chess && bank <= 0){ text = "⏱ " + Math.max(0, Math.ceil(OVER_SECS + bank)) + "s"; cls = "hot"; }
       else if(x.speed && used < FAST_SECS){ text = "⚡ " + Math.ceil(FAST_SECS - used) + "s"; cls = "fast"; }
       else if(x.chess){ text = "⏱ " + mmss(Math.ceil(bank)); cls = bank <= 15 ? "hot" : ""; }
@@ -1635,7 +1652,7 @@
           var x = game.timers, start = currentPlayer().bank || 0;
           judge.t = (judge.t || 0) + d;
           if(judge.done || !on) judge.quiet = (judge.quiet || 0) + d;
-          if((x.shot && judge.quiet >= SHOT_SECS) || (x.chess && judge.t >= start + OVER_SECS)) return outOfTime();
+          if((x.shot && shotLeft(x) <= 0) || (x.chess && judge.t >= start + OVER_SECS)) return outOfTime();
         }
       }
       if((isAttack() || timing()) && now - lastKept > 2000){ lastKept = now; if(isAttack()) saveGame(); rememberTurn(); }   // so a reload doesn't give time back
@@ -2199,7 +2216,7 @@
   function pendingKey(){ return isDaily() ? "tr_pending_daily" : "tr_pending"; }
 
   // ------------------------------------------------------------ playback
-  // Tutorial: the song starts loading, muted, while DJ Z's first line is being read, so the wait (and any ad, which shows as usual)
+  // Tutorial: the song starts loading, muted, while Vinny's first line is being read, so the wait (and any ad, which shows as usual)
   // is under way before Play. It stops at the start of the song and waits. Play then only has to turn it on.
   var warm = null;       // { id, ready, timer }
   function quiet(on){
@@ -3146,6 +3163,20 @@
       tone.start(); tone.stop(now+.26);
     }catch(e){}
   }
+  function fanfare(){          // same setting as the chime
+    if(!Store.getJSON("tr_fx",false)) return;
+    try{
+      if(navigator.vibrate) navigator.vibrate([60,50,60,50,160]);
+      fxContext = fxContext || new (window.AudioContext || window.webkitAudioContext)();
+      fxContext.resume().catch(function(){});
+      [[523,0,.14],[659,.15,.14],[784,.3,.14],[1047,.46,.7]].forEach(function(n){
+        var tone = fxContext.createOscillator(), gain = fxContext.createGain(), at = fxContext.currentTime + n[1];
+        tone.type = "triangle"; tone.frequency.value = n[0];
+        gain.gain.setValueAtTime(.09, at); gain.gain.exponentialRampToValueAtTime(.001, at + n[2]);
+        tone.connect(gain); gain.connect(fxContext.destination); tone.start(at); tone.stop(at + n[2]);
+      });
+    }catch(e){}
+  }
   function revealCard(){
     render(); window.scrollTo(0,0);
     var stage = document.getElementById("stage");
@@ -3576,7 +3607,7 @@
     }
     h.push(inviteCard());
     var fresh = newHere() && !Store.getRaw("tr_learned", "");
-    if(fresh) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>DJ Z shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
+    if(fresh) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
     h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
@@ -3605,7 +3636,7 @@
     hilo:     { row: ["s093", "s004"], songs: [["s721", "s664"]], steps: 3 },      // most streams first
     closest:  { row: [], songs: [["s198", "s190"]], steps: 3 },
     shazam:   { row: [], songs: [["s340", "s475"]], steps: 3 }
-  }, LEARN_OFF = 4, LEARN_SECS = 5, learn = null;     // LEARN_OFF: how many years off DJ Z's own guess is in Closest year
+  }, LEARN_OFF = 4, LEARN_SECS = 5, learn = null;     // LEARN_OFF: how many years off Vinny's own guess is in Closest year
   function openLearn(){
     var card = view === "free" && helloOn() ? song.id : null;
     goHome(); deadIds = {};
@@ -3673,7 +3704,7 @@
     }
     return h.join("") + '<div class="end">▼ ' + (hilo ? "fewest streams" : "newest") + '</div></div>';
   }
-  // what DJ Z says and what the page shows, for the games after Track Record
+  // what Vinny says and what the page shows, for the games after Track Record
   var LEARN_SAY = {
     survival: { head: "Don’t miss!", hi: "This is Survival: miss a song and you’re out. <b>Press Play</b> to hear yours.", pick: "Listen. When do you think this song came out? <b>Press your best guess.</b>",
       right: "You’re still in! Every right song stays, so it keeps getting harder.", wrong: "That’s a miss, so you’d be out. This is only practice, so you’re safe with me.",
@@ -3705,9 +3736,9 @@
     if(placing){
       if(playing() || wantPlay) t.played = true;
       var starting = (playing() || wantPlay) && !songStarted;
-      // DJ Z has one spot and one thing to say for each moment: press Play, wait, listen and pick, lock in.
+      // Vinny has one spot and one thing to say for each moment: press Play, wait, listen and pick, lock in.
       var slide = k === "closest", quick = k === "shazam", on = playing() || wantPlay;
-      if(!t.played && vidFail !== "ad") say = L ? L.hi : n === 1 ? "Hi, I’m DJ Z! <b>Press Play</b> to hear a mystery song." : "You have 3 songs now. <b>Press Play</b> to hear the next one.";
+      if(!t.played && vidFail !== "ad") say = L ? L.hi : n === 1 ? "Hi, I’m " + DJZ.name + "! <b>Press Play</b> to hear a mystery song." : "You have 3 songs now. <b>Press Play</b> to hear the next one.";
       else if(vidFail === "ad"){ say = "YouTube is playing an ad. <b>Press Skip on the video</b> when you can. The song comes next."; spot = "#ytbox"; }
       else if(note){ say = esc(note); spot = "#ytbox"; }
       else if(starting){ say = "Your song is loading. YouTube may play an ad first."; spot = "#ytbox"; }
@@ -3724,10 +3755,10 @@
     }else if(turns && L){
       var won = learnFit(), his = s.year + LEARN_OFF;
       say = won ? L.right : L.wrong;
-      body = head(k === "shazam" ? "It was…" : k === "survival" ? (won ? "You’re still in!" : "You’re out!") : k === "closest" ? (learnOff() === LEARN_OFF ? "It’s a tie!" : won ? "You’re closest!" : "DJ Z was closer") : won ? "Right spot!" : "Not quite") +
+      body = head(k === "shazam" ? "It was…" : k === "survival" ? (won ? "You’re still in!" : "You’re out!") : k === "closest" ? (learnOff() === LEARN_OFF ? "It’s a tie!" : won ? "You’re closest!" : DJZ.name + " was closer") : won ? "Right spot!" : "Not quite") +
         '<div class="sresult ' + (won ? "ok" : "bad") + '">' + (k === "shazam" ? esc(s.title) : k === "survival" ? (won ? "✓ Right spot" : "✗ Wrong spot") : won ? "✓ +1 point" : "✗ No point this time") +
         '<span class="why">' + (k === "shazam" ? 'by ' + esc(s.artist) + ', ' + s.year : esc(s.title) + ' by ' + esc(s.artist) + (k === "hilo" ? ' has ' + fmtStreams(streamsOf(t.id)) + ' streams' : ' came out in ' + s.year)) + '</span></div>' +
-        (k === "closest" ? '<div class="versus"><div><b>You</b><strong>' + t.year + '</strong>' + (learnOff() ? learnOff() + (learnOff() === 1 ? " year off" : " years off") : "Exactly right!") + '</div><div><b>DJ Z</b><strong>' + his + '</strong>' + LEARN_OFF + ' years off</div></div>' :
+        (k === "closest" ? '<div class="versus"><div><b>You</b><strong>' + t.year + '</strong>' + (learnOff() ? learnOff() + (learnOff() === 1 ? " year off" : " years off") : "Exactly right!") + '</div><div><b>' + DJZ.name + '</b><strong>' + his + '</strong>' + LEARN_OFF + ' years off</div></div>' :
          k === "shazam" ? '' : learnRow(true)) + '<p class="say">' + say + '</p>';
       if(k === "closest" && learnOff() === LEARN_OFF){ say = "We tied, so we both get the point."; body = body.replace(L.right, say); }
       next = '<button class="primary" data-a="learnnext">How do I win?</button>';
@@ -3782,7 +3813,9 @@
     function box(k, name, text){ return '<label class="rule"><input type="checkbox" data-timer="' + k + '"' + (x[k] ? " checked" : "") + '><span><b>' + name + '</b><br>' + text + '</span></label>'; }
     return '<div class="fld"><label>Timers</label>' +
       (d.survive ? "" : box("speed", "Speed bonus", "Lock in the right spot within " + FAST_SECS + " seconds of the music starting for an extra ½ point.")) +
-      box("shot", "Shot clock", "Once the song is done playing, you have " + SHOT_SECS + " seconds to lock in, or it’s a miss.") +
+      box("shot", "Shot clock", x.shot ? "You have " + secsLabel(x.shot) + (x.from === "stop" ? " once the song is done playing" : " from when the song starts") + " to lock in, or you lose the turn." : "Lock in before time runs out, or you lose the turn.") +
+      (x.shot ? seg("shot", SHOTS.map(function(n){ return { v:n, t: secsLabel(n) }; }).concat([{ v:"custom", t: SHOTS.includes(x.shot) ? "Custom…" : "Custom: " + secsLabel(x.shot) }]), SHOTS.includes(x.shot) ? x.shot : "custom") +
+        seg("shotfrom", [{ v:"start", t:"From when the song starts" }, { v:"stop", t:"Once it stops" }], x.from) : "") +
       box("chess", "Chess clock", "Everyone gets a set amount of time for the whole game. It runs on your turn. Use it up and you get " + OVER_SECS + " seconds a song.") +
       (x.chess ? seg("bank", BANKS.map(function(n){ return { v:n, t: minsText(n) + " each" }; }), x.chess) : "") + '</div>';
   }
@@ -3830,7 +3863,7 @@
     }))) return null;
     if(!Array.isArray(o.players) || o.players.length > MAX_PLAYERS || o.players.length < (o.survive ? 2 : 1) ||
       !o.players.every(function(p){ return p && typeof p.id === "string" && typeof p.name === "string" && COLORS.includes(p.color) && ICONS.includes(p.icon); })) return null;
-    if(!LENGTHS.some(function(l){ return l.key === o.clip; }) || !["3","5","10"].includes(String(o.snip))) return null;
+    if(!isLen(o.clip) || !["3","5","10"].includes(String(o.snip))) return null;
     if(o.limit != null && (!Number.isInteger(o.limit) || o.limit < 1 || o.limit > LIMIT_MAX)) return null;
     if(o.skips != null && !SKIP_CHOICES.includes(o.skips)) return null;
     if(d.solo){
@@ -3838,7 +3871,7 @@
       if(r.kind === "limit" ? o.mode !== "closest" || r.n > LIMIT_MAX :
         r.kind === "attack" ? !timersFit(o.mode) || !ATTACK_TIMES.includes(r.n) :
         !["songs","race"].includes(r.kind) || r.n > SOLO_MAX) return null;
-    }else if(![5,8,10,15,20].includes(o.target)) return null;
+    }else if(!Number.isInteger(o.target) || o.target < 1 || o.target > TARGET_MAX) return null;
     return o;
   }
   function savedSettings(d){
@@ -3911,7 +3944,7 @@
           return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
         }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + cur.h().join("") + '</div></div>');
       b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go">Start</button>');
-      d.guide = { side: "#btns .primary", small: "#stage .say", say: say, leaves: true };      // DJ Z points at Start
+      d.guide = { side: "#btns .primary", small: "#stage .say", say: say, leaves: true };      // Vinny points at Start
     }
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = b.join("");
@@ -3966,16 +3999,16 @@
       } },
       { k:"songs", t:"Songs", s: [d.mode === "shazam" ? (d.snip || "5") + "s" : att ? "" : lenByKey(d.clip).label, d.years.kind === "all" ? "all years" : freezeYears(d.years).label, mixLabel(d.mix)].filter(Boolean).join(", "), h: function(){
         return [d.mode === "shazam" ? fld("Clip length", seg("snip", ["3","5","10"].map(function(x){ return { v:x, t:x + "s" }; }), d.snip || "5") + '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div>') :
-            att ? "" : fld("Song length", seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip)),
+            att ? "" : fld("Song length", lenSeg("clip", d.clip)),
           yearsField(d), mixField(d.mix), pickField(d), shuffleField(),
           !solo && !groupMode(d.mode) ? '<details id="ownlen"' + (d.ownlen || d.players.some(function(p){ return p.clip; }) ? " open" : "") + '><summary>A different length for each player</summary>' + d.players.map(function(p, i){
-            return '<div class="fld"><label>' + esc(p.name || ("Player " + (i + 1))) + '</label>' + playerLenSeg("pclip" + i, p.clip) + '</div>'; }).join("") + '</details>' : ""];
+            return '<div class="fld"><label>' + esc(p.name || ("Player " + (i + 1))) + '</label>' + playerLenSeg("pclip" + i, p.clip, d.clip) + '</div>'; }).join("") + '</details>' : ""];
       } }];
     if(!solo) tabs.push({ k:"win", t:"Win", s: d.survive ? "Last team standing" : yo ? "Fewest years off" : "First to " + d.target, h: function(){
         return [d.mode === "closest" ? fld("How to win", seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points")) : "",
           yo ? fld("You’re out past", limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you’re out. Last one in wins.</div>') : "",
           d.survive ? '<p class="howto">Last team standing wins. With <b>2nd chance</b>, name the title or artist for ½ each. ' + LIFE_HALVES + ' halves earn a ❤️, and a ❤️ saves you from one miss. Turn it on at the top.</p>' : "",
-          !yo && !d.survive ? fld("Points to win", seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
+          !yo && !d.survive ? fld("Points to win", seg("target", TARGETS.map(function(n){ return { v:n, t:"" + n }; }).concat([{ v:"custom", t: TARGETS.includes(d.target) ? "Custom…" : "Custom: " + d.target }]), TARGETS.includes(d.target) ? d.target : "custom") +
             '<div class="sub">' + (groupMode(d.mode) ? "If there’s a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div>') : ""];
       } });
     tabs.push({ k:"bonus", t:"Bonuses", s: [att ? "" : typeof skips === "number" ? skips + (skips === 1 ? " skip" : " skips") : "Any skips", solo ? (halfRound(d) ? "½ points" : "") : extra ? extra + " extra" : "", !solo && timersFit(d.mode) && (t.speed || t.shot || t.chess) ? "timers" : ""].filter(Boolean).join(", ") || "None", h: function(){
@@ -4735,10 +4768,12 @@
       }).join("") + '</details><button data-a="share">Share results</button></div>';
   }
   async function shareRecap(){
-    var table = document.querySelector("#stage .rounds");
+    var table = document.querySelector("#stage .rounds"), guide = document.querySelector("#stage .champ .dj");
+    if(guide) guide.remove();        // his shirt has words on it
     if(table) table.hidden = true;   // the message is the final score, not the whole table
     var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0];
     if(table) table.hidden = false;
+    if(guide) document.querySelector("#stage .champ").appendChild(guide);
     try{
       if(navigator.share) await navigator.share({text:result});
       else { await navigator.clipboard.writeText(result); alert("Results copied."); }
@@ -4752,7 +4787,7 @@
     var og = offGame(), tied = og && game.tied || [];
     var sorted = game.players.slice().sort(function(a, b){ if(surviving()) return (b.id === w.id) - (a.id === w.id) || lives()[b.id].out - lives()[a.id].out || b.points - a.points; if(og) return (tied.indexOf(b.id) !== -1) - (tied.indexOf(a.id) !== -1) || (b.id === w.id) - (a.id === w.id) || isOut(a) - isOut(b) || (b.outAt || 0) - (a.outAt || 0) || offOf(a) - offOf(b); return b.points - a.points || b.chips - a.chips; });
     document.getElementById("stage").innerHTML =
-      '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon">🏆</div>' +
+      '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon champ"><span>🏆</span><span class="dj" aria-hidden="true">' + DJZ.crowned + '</span></div>' +
       '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + (og ? yearsText(offOf(w)) + ' off after ' + songsText(game.log.length) : surviving() ? 'Outlasted everyone in ' + game.round + ' rounds · ' + ptsText(w.points) + ' right' : ptsText(w.points) + ' points in ' + game.round + (game.round === 1 ? ' round' : ' rounds')) + '</div></div>' +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
@@ -4763,6 +4798,26 @@
       '<button class="primary" data-a="rematch">Rematch, same players</button>' +
       '<button data-a="setup">New game setup</button>' +
       (canUndo() ? '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>' : '');
+    party(w);
+  }
+  // Once for each win: the trophy lands, Vinny jumps and paper falls in the winner's colour. Nothing moves for people who ask for less motion.
+  var partied = "";
+  function party(w){
+    var key = game.started + ":" + game.winner; if(partied === key) return;
+    partied = key; fanfare();
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches || !document.body.animate) return;
+    document.querySelector("#stage .champ").classList.add("go");
+    var box = document.createElement("div"), W = window.innerWidth, H = window.innerHeight, cols = [w.color, w.color, "#f2c230", "#e0623f", "#7c4dcc", "#2fc4b2", "#fff6e8"];
+    box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+    for(var i = 0; i < 110; i++){
+      var c = document.createElement("i"), size = 7 + Math.random() * 8, x = Math.random() * W, turn = (Math.random() - .5) * 1400;
+      c.style.cssText = "left:" + x + "px;width:" + size + "px;height:" + size * (i % 3 ? 1.6 : 1) + "px;background:" + cols[i % cols.length] + (i % 3 ? "" : ";border-radius:50%");
+      box.appendChild(c);
+      c.animate([{ transform:"translate(0,-30px)" }, { transform:"translate(" + (Math.random() - .5) * 240 + "px," + (H + 40) + "px) rotate(" + turn + "deg)" }],
+        { duration: 2200 + Math.random() * 2000, delay: Math.random() * 1100, easing:"cubic-bezier(.3,.2,.7,.9)", fill:"both" });
+    }
+    document.documentElement.appendChild(box);
+    setTimeout(function(){ box.remove(); }, 5600);
   }
 
   // ------------------------------------------------------------ render: free play (the old screen)
@@ -4800,7 +4855,7 @@
     row.innerHTML = helloOn() ? helloHtml() : html;
     document.getElementById("lenrow").innerHTML = LENGTHS.map(function(l){
       return '<button data-len="' + l.key + '" class="' + (l.key === clipKey ? "active" : "") + '">' + l.label + "</button>";
-    }).join("") + videoButton();
+    }).join("") + '<button data-len="custom" class="' + (/^c/.test(clipKey) ? "active" : "") + '">' + (/^c/.test(clipKey) ? "Custom: " + lenByKey(clipKey).label : "Custom…") + '</button>' + videoButton();
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
     if(!song){
       stage.innerHTML = '<div class="answer">Free play</div><div class="sub">Pick a random song or open a printed QR code with your phone’s camera.</div>';
@@ -4842,7 +4897,7 @@
         '<div class="stepper"><span class="lbl">Points</span><button data-sc="points" data-d="-1">−</button><span class="v">' + ptsText(p.points) + '</span><button data-sc="points" data-d="1">+</button></div>') +
         (halfPts() || offGame() ? '' : '<div class="stepper"><span class="lbl">Chips</span><button data-sc="chips" data-d="-1">−</button><span class="v">' + p.chips + '</span><button data-sc="chips" data-d="1">+</button></div>') +
         '<div class="fld"><span class="lbl">Song length</span>' +
-          playerLenSeg("eclip", p.clip) + '</div>' +
+          playerLenSeg("eclip", p.clip, game.clip) + '</div>' +
         '<button class="primary" data-a="closesheet">Done</button></div></div>';
     }
     draw();
@@ -4861,11 +4916,11 @@
       if(t.closest("[data-set=eclip]")){
         var ev = t.closest("[data-set]").dataset.v;
         if(ev === "custom"){
-          return askCustomSecs(p.name, p.clip, function(c){
-            p.clip = c; keepInUndo(p, function(q){ q.clip = p.clip; }); saveGame(); openEdit(i);
+          return askCustomSecs(p.name, p.clip || game.clip, function(c){
+            p.clip = c === game.clip ? null : c; keepInUndo(p, function(q){ q.clip = p.clip; }); saveGame(); openEdit(i);
           }, function(){ openEdit(i); });
         }
-        p.clip = ev || null;
+        p.clip = ev === game.clip ? null : ev;
         keepInUndo(p, function(q){ q.clip = p.clip; });
         saveGame(); draw(); return;
       }
@@ -4910,7 +4965,7 @@
   function openMenu(){
     document.getElementById("sheet").innerHTML =
       '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Game menu">' +
-      '<label><input type="checkbox" id="effects"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime &amp; vibrate on correct placements</label>' +
+      '<label><input type="checkbox" id="effects"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime &amp; vibrate on correct placements and wins</label>' +
       '<button data-m="rules">How to play</button>' +
       (canUndo() ? '<button data-m="undo">&#8630; ' + undoLabel() + '</button>' : '') +
       (isDaily() ? '<button data-m="home">Home (your Daily 10 stays saved)</button>' :
@@ -4979,6 +5034,7 @@
       if(!peek && isDaily() && judge && !revealed && !freePeek()) judge.peeked = true;
       peek = !peek; render(); return; }
     var lb = t.closest("button[data-len]");
+    if(lb && lb.dataset.len === "custom") return askCustomSecs("", clipKey, function(c){ clipKey = c; Store.setRaw("sd_cliplen", c); render(); });
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
 
     // setup screen
@@ -5015,6 +5071,10 @@
     if(sb && view === "setup"){
       readDraftNames();
       var k = sb.dataset.set, v = sb.dataset.v;
+      var again = function(){
+        render();
+        var on = document.querySelector('#stage button[data-set="' + k + '"][aria-pressed="true"]'); if(on) on.focus();
+      };
       if(k === "mode"){
         var was = draft.mode;
         pickMode(draft, v);
@@ -5039,29 +5099,28 @@
       else if(k === "table"){ draft.mode = v; if(v === "classic") draft.by = "year"; }
       else if(k === "pick") draft.pick = v;
       else if(k === "by") draft.by = v;
-      else if(k === "clip") draft.clip = v;
-      else if(k === "target") draft.target = +v;
+      else if(k === "clip"){ if(v === "custom") return askCustomSecs("", draft.clip, function(c){ draft.clip = c; again(); }); draft.clip = v; }
+      else if(k === "target"){
+        if(v === "custom") return askNumberSheet({ title: "Points to win", sub: "First to how many? (1 to " + TARGET_MAX + ")", min: 1, max: TARGET_MAX, value: draft.target || 10, unit: "points" }, function(n){ draft.target = n; again(); });
+        draft.target = +v;
+      }
       else if(k === "snip") draft.snip = v;
       else if(k === "tol") draft.tol = +v;
       else if(k === "ykind"){
         draft.years.kind = v;
         if(v === "dates"){ draft.years.from = draft.years.from || "1980-01-01"; draft.years.to = draft.years.to || "1984-12-31"; }
       }
+      else if(k === "shot"){ if(v === "custom") return askSecs("Shot clock", shotSecs(draft.timers), function(n){ draft.timers.shot = n; again(); }); draft.timers.shot = +v; }
+      else if(k === "shotfrom") draft.timers.from = v;
       else if(k.indexOf("pclip") === 0){
         var dp = draft.players[+k.slice(5)];
         if(v === "custom"){
-          return askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip, function(cc){
-            dp.clip = cc; render();
-            var sel = document.querySelector('#stage button[data-set="' + k + '"][aria-pressed="true"]');
-            if(sel) sel.focus();
-          });
+          return askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip || draft.clip, function(c){ dp.clip = c === draft.clip ? null : c; again(); });
         }
-        else dp.clip = v || null;
+        dp.clip = v === draft.clip ? null : v;
       }
       if(k === "mode"){ draft.picked = true; return stepNext(); }
-      render();
-      var selected = document.querySelector('#stage button[data-set="' + k + '"][aria-pressed="true"]');
-      if(selected) selected.focus();
+      again();
       return;
     }
     var cb = t.closest("button[data-color]");
@@ -5254,8 +5313,11 @@
       draft.rules[t.dataset.rule] = t.checked;
     }
     if(t.dataset.timer && draft){
-      draft.timers[t.dataset.timer] = t.dataset.timer === "chess" ? (t.checked ? 180 : 0) : t.checked;
-      if(t.dataset.timer === "chess"){ readDraftNames(); render(); }   // show or hide the minutes
+      draft.timers[t.dataset.timer] = t.dataset.timer === "speed" ? t.checked : !t.checked ? 0 : t.dataset.timer === "chess" ? 180 : 60;
+      if(t.dataset.timer !== "speed"){       // show or hide its times
+        var tk = t.dataset.timer; readDraftNames(); render();
+        var tb2 = document.querySelector('[data-timer="' + tk + '"]'); if(tb2) tb2.focus({ preventScroll:true });
+      }
     }
     if(t.id === "effects") Store.setJSON("tr_fx",t.checked);
     if(t.id === "autoScan") Store.setJSON("tr_auto",t.checked);

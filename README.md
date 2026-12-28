@@ -89,7 +89,7 @@ with the top of this page, the newer one is right. The beta became the main page
 | In-page camera scanner | `js/scanner.js` |
 | QR decoder for iPhone (jsQR 1.4.0, Apache-2.0) | `vendor/jsQR.js` |
 | Save and restore stats | `js/backup.js` |
-| DJ Z, the tutorial's guide | `js/djz.js` |
+| Vinny, the guide (was DJ Z) | `js/djz.js` |
 | **Your local-save layer** | `js/local-save.js` |
 | Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
 | Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
@@ -608,6 +608,14 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - On a computer or TV the last screen no longer scrolls. Winner, scores and highlights are at the left, the chart and rounds (or the songs, in solo and Daily 10) at the right, and Rematch is always in view. Long lists scroll in their own box. Phones are unchanged.
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
+
+### Vinny, custom numbers and a party for the winner (Dec 28, 2026, cache `songdeck-v79`)
+
+- DJ Z is now called **Vinny**. The name is `NAME` in `js/djz.js`, once, for his shirt and every line that says it. The code still says `djz`.
+- **Song length** and **Points to win** (1 to 50) have Custom. A player with no length of their own follows the game's length, and that one is lit, so there's no "Default" (`p.clip` is still null then).
+- **Shot clock**: 20s, 30s, 1 min, 2 min or Custom, from when the song starts (new, and the default) or once it stops. Out of time with no spot tapped is a lost turn; a tapped spot is locked in. `timers.shot` is seconds and `timers.from` is `start` or `stop`. `shot: true` in older games means 20 seconds once the music stops.
+- **Winner**: once for each win, the trophy lands, Vinny jumps in a crown and confetti falls in the winner's colour (`party()`). A fanfare plays if "Chime & vibrate" is on. People who ask for less motion get no movement.
+- On a TV the last screen's buttons stay on one row, with Undo too.
 
 ### DJ Z's new look (Dec 28, 2026, cache `songdeck-v78`)
 

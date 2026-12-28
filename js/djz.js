@@ -1,4 +1,5 @@
-/* DJ Z — the tutorial's guide. A record with a face and headphones, who flies on another record, points at the next thing to press and says what to do.
+/* Vinny, the game's guide (he was called DJ Z before v79, so the code still says djz). To rename him, change NAME.
+ * A record with a face and headphones, who flies on another record, points at the next thing to press and says what to do.
  *
  * DJZ.show({ side, small, say, cheer }): go to one spot and stay there. He only moves when the next step needs him somewhere else.
  *   side: what to stand beside when there's room at the right (computer, TV). He says `say` in a speech bubble there.
@@ -6,19 +7,20 @@
  *          <html> has the class "djside" only when the bubble is up, and the page hides its own copy then.
  *   cheer: jump for joy for a moment.
  * DJZ.hide(): gone.
+ * DJZ.name: his name. DJZ.crowned: his drawing with a crown, for the winner's screen.
  * DJZ.art: his drawing, for the Learn to play button on home. He stands still there.
  *
  * He and his bubble are hidden from screen readers (the page's own copy isn't) and never in the way of a tap.
- * Drawn facing left, pointing left, so he always stands at the right of things. The styles are in index.html under "DJ Z".
+ * Drawn facing left, pointing left, so he always stands at the right of things. The styles are in index.html under "Vinny".
  */
 (function(){
   "use strict";
-  var ROOM = 160, el = null, now = null, timer = null;
+  var NAME = "Vinny", ROOM = 160, el = null, now = null, timer = null;
   var ART = '<svg viewBox="0 0 160 150" width="100%" height="100%">' +
     // the record he flies on
     '<g class="ride"><ellipse cx="94" cy="136" rx="56" ry="12" fill="#17171b"/><ellipse cx="94" cy="133" rx="56" ry="12" fill="#2b2b31"/><ellipse cx="94" cy="133" rx="40" ry="8" fill="none" stroke="#4b4b54"/><ellipse cx="94" cy="133" rx="19" ry="4.5" fill="#e2603c"/></g>' +
     // shirt. The pale edges keep him clear of the dark theme and the purple Learn to play button
-    '<path d="M65 126c0-25 9-38 29-38s31 13 31 38z" fill="#7c4dcc" stroke="#fff6e8" stroke-width="2"/><text x="96" y="115" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="15" fill="#fff">DJ Z</text>' +
+    '<path d="M65 126c0-25 9-38 29-38s31 13 31 38z" fill="#7c4dcc" stroke="#fff6e8" stroke-width="2"/><text x="96" y="115" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#fff">' + NAME.toUpperCase() + '</text>' +
     // his head: a record. Only its shine turns, the face keeps still
     '<circle cx="94" cy="50" r="42" fill="#17171b" stroke="#fff6e8" stroke-width="2"/><g class="plate"><circle cx="94" cy="50" r="41" fill="none"/><path d="M94 50L75 14A41 41 0 0 1 94 9zM94 50L113 86A41 41 0 0 1 94 91z" fill="#fff" opacity=".13"/></g>' +
     '<g fill="none" stroke="#45454f" stroke-width="1.5"><circle cx="94" cy="50" r="36"/><circle cx="94" cy="50" r="31"/></g><circle cx="94" cy="50" r="26" fill="#e2603c"/>' +
@@ -52,7 +54,8 @@
     if(jump){ el.getBoundingClientRect(); el.style.transition = ""; }
   }
   window.DJZ = {
-    art: ART,
+    name: NAME, art: ART,
+    crowned: ART.replace("</svg>", '<path d="M70 4L66-20 81-9 94-26 107-9 122-20 118 4z" fill="#f2c230" stroke="#17171b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#e2603c"><circle cx="94" cy="-5" r="3.5"/><circle cx="80" cy="-3" r="2.5"/><circle cx="108" cy="-3" r="2.5"/></g></svg>'),
     show: function(what){
       if(!el){
         el = document.createElement("div"); el.id = "djz"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div class="bob">' + ART + '</div><div class="says"></div>';
