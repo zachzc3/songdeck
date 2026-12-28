@@ -612,6 +612,10 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### Round scores fit the screen (Dec 28, 2026, cache `songdeck-v90`)
+
+- The scores between rounds no longer scroll, in TV view or Phone view: the chart takes the height that's left (`fillRounds()`), and **All rounds · Fix** opens the full table.
+
 ### Vinny at the button, all twelve in view, and character names (Dec 28, 2026, cache `songdeck-v89`)
 
 - In setup Vinny stands beside **Next** and **Let's Play** and points at them (`hintGuide()`), instead of sitting among the settings. With no room at the side he stands on the button's right end and the page shows his hint (`.hint`).
