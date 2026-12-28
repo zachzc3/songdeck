@@ -54,15 +54,42 @@ window.TrackBand = (function(){
       path("M31 93L36 80H84L89 93Z","#ffc3b7")+dot(43,87,3,ink,0)+dot(77,87,3,ink,0)
   ];
   function expression(i,mood){
-    const happy=mood==="happy"||mood==="win", sad=mood==="sad";
-    const x=i===8?57:i===4?57:60, y=[58,53,45,56,54,49,52,57,58,49,46,56][i];
-    const eye=happy?path("M-7 1Q0-11 7 1","none",4):dot(0,0,7,white,2.5)+dot(1,1,4,ink,0)+dot(2,-1,1.5,white,0);
-    const shades=i===0&&!happy&&!sad;
-    const eyes=shades?path("M-25-6H25L22 4Q13 14 5 5L2-2H-2L-5 5Q-14 14-22 4Z",ink)+path("M-17 2l5-5M10 2l5-5","none",2,white):
-      [-1,1].map(k=>`<g transform="translate(${k*(i===11?17:12)} 0)">${eye}</g>`).join("");
-    const mouth=sad?path("M-8 17Q0 7 8 17","none",4)+path("M-18-8L-8-13M8-13L18-8") :
-      path(happy?"M-12 7Q0 10 12 7Q10 22 0 22Q-10 22-12 7Z":"M-9 10H9Q7 20 0 20Q-7 20-9 10Z",ink,2)+path("M-5 17Q0 13 5 17Q0 21-5 17Z","#ff838d",0);
-    return `<g transform="translate(${x} ${y})">${eyes+mouth}</g>`;
+    const joy=mood==="happy"||mood==="win", sad=mood==="sad";
+    const x=i===8||i===4?57:60, y=[58,53,45,56,54,49,52,57,56,50,46,56][i];
+    const pair=fn=>[-1,1].map(k=>`<g transform="translate(${k*(i===11?17:12)} 0)">${fn(k)}</g>`).join("");
+    function eye(k){
+      if(i===0) return "";
+      if(i===10 && !sad) return path("M0-11L3-4 11-3 5 2 7 10 0 6-7 10-5 2-11-3-3-4Z",gold,2.3);
+      if(joy || (!sad && (i===5 || (i===1 && k===1)))) return path("M-6 2Q0-9 6 2","none",3.8);
+      if(!sad && (i===4 || i===7)){
+        return path("M-8-2H8C8 10-8 10-8-2Z",white,2.4)+dot(i===4?-2:2,1,3.5,ink,0)+path("M-8-2H8");
+      }
+      const r=i===3?(k<0?10:7):i===2||i===9?5:7;
+      const pupil=i===3?k*2:i===11?-3:i===8?2:1;
+      return dot(0,0,r,white,2)+dot(pupil,0,i===3?2.8:4,ink,0)+dot(pupil+1,-1,1.3,white,0);
+    }
+    const glasses=i===0?path("M-25-6H25L22 4Q13 14 5 5L2-2H-2L-5 5Q-14 14-22 4Z",ink)+path("M-17 2l5-5M10 2l5-5","none",2,white):
+      i===2||i===9?pair(()=>i===2?dot(0,0,10,"#effeff"):box(-10,-8,20,16,3,"#e7faff"))+path("M-2 0H2"):"";
+    const brows=sad?path("M-20-9L-8-14M8-14L20-9"):
+      i===2?path("M-20-12Q-16-18-7-14"):
+      i===6?path("M-17-4l-5-4m7 2-3-6M17-4l5-4m-7 2 3-6"):
+      i===9?path("M-21-12L-5-11M5-11L21-12","none",5):
+      i===7?path("M-19-9l13 3m12 0 13-3"):"";
+    const smile=path("M-8 12Q0 20 8 12");
+    const grin=path("M-14 9Q0 12 14 9C12 24-12 24-14 9Z",white,2.5);
+    const sing=path("M-11 9H11Q10 21 0 21Q-10 21-11 9Z",ink,2)+path("M-6 18Q0 12 6 18Q0 22-6 18Z","#ff838d",0);
+    const mouths=[
+      path("M-9 13Q3 18 12 9M10 9l4 1"), sing, path("M-6 14Q0 18 6 13"),
+      path("M-11 10L12 7Q12 21 0 21Q-8 21-11 10Z",ink)+path("M0 14L10 12Q16 24 7 24Q2 24 0 14Z","#ff6685",2),
+      path("M-7 10Q-3 16 9 10"),grin,smile,path("M-8 13L6 12"),grin,smile,sing,
+      path("M-10 11Q3 12 12 7Q6 22-10 11Z",white,2)
+    ];
+    const mouth=sad?path("M-8 18Q0 9 8 18","none",3.5):
+      joy && ![3,5,8].includes(i)?(i===2||i===9?grin:sing):mouths[i];
+    const accent=i===8?path("M0 9C-10 1-14 18-24 7Q-20 23 0 14Q20 23 24 7C14 18 10 1 0 9Z","#71331f",2):
+      i===11?pair(()=>dot(-3,12,1.5,ink,0)+dot(2,10,1.3,ink,0)+dot(4,14,1.4,ink,0)):
+      i===6?pair(k=>path("M"+(k*5-3)+" 10h6","none",4,"#ff696e")):"";
+    return `<g transform="translate(${x} ${y})">${glasses}<g class="eyes">${pair(eye)}</g>${brows+mouth+accent}</g>`;
   }
   function crown(i){
     // Align the brim with each instrument, inside the character's victory tilt.
@@ -71,14 +98,37 @@ window.TrackBand = (function(){
       path("M-21 0L-26-23 -12-13 0-30 12-13 26-23 21 0Z",gold)+
       box(-22,-6,44,8,3,"#ffdf65")+dot(0,-12,4,red,2)+dot(-15,-10,2.5,red,1)+dot(15,-10,2.5,red,1)+"</g>";
   }
+  // Left and right hand height, body lean, left and right shoe angles.
+  const poses=[
+    [37,83,-4,-9,6],[40,66,5,0,-14],[78,51,0,0,0],[30,29,0,22,-22],
+    [83,71,-9,-6,4],[47,46,4,0,-8],[66,86,-5,4,-3],[74,74,3,0,0],
+    [28,84,0,0,8],[75,44,3,-5,0],[29,88,8,-16,-8],[76,49,-5,0,10]
+  ];
+  function glove(x,y){
+    return dot(x,y,8,white)+dot(x+5,y-4,4,white,2);
+  }
   function draw(i,mood){
-    const win=mood==="win", happy=mood==="happy", sad=mood==="sad";
-    const arms=[0,1].map(k=>{
-      const up=win||(happy&&k===1), y=up?31:sad?88:72;
-      return `<g transform="${k?"translate(120 0) scale(-1 1)":""}">${path("M34 65Q10 69 10 "+y,"none",5)+dot(10,y,8,white)+dot(16,y-4,4,white,2)}</g>`;
+    const win=mood==="win", happy=mood==="happy", sad=mood==="sad", idle=!mood;
+    const pose=poses[i], jump=idle&&i===3, folded=idle&&i===7;
+    const arms=folded?"":[0,1].map(k=>{
+      const y=win||happy&&k===1?31:sad?88:pose[k];
+      const tip=i===8&&!k&&!sad, horns=i===0&&!k&&!sad;
+      const x=tip?26:11;
+      const fingers=horns?path("M5 36L3 21Q5 17 8 21L11 31 15 19Q19 17 19 21L18 37Z",white,2.6):
+        i===10&&!k&&!sad?box(7,y-20,7,21,3,white):"";
+      const arm=path("M36 64Q"+(tip?"1 61":"10 67")+" "+x+" "+y,"none",5);
+      return `<g transform="${k?"translate(120 0) scale(-1 1)":""}">${arm+fingers+glove(x,y)}</g>`;
     }).join("");
-    const shoes=path("M48 88L44 107M72 89L78 107","none",6)+box(27,102,24,11,6,ink)+box(71,102,24,11,6,ink)+path("M31 110h16M75 110h16","none",2,white);
-    return `<svg class="band ${mood||""}" viewBox="${win?"0 -24 120 144":"0 0 120 120"}" role="img" aria-label="${names[i]}" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="113" rx="43" ry="5" stroke="none" fill="#26143030"/><g transform="rotate(${win?-8:sad?6:0} 60 65)">${shoes+arms+bodies[i]+expression(i,mood)+(win?crown(i):"")}</g>${win?star(15,13)+star(105,92):""}</svg>`;
+    const crossed=folded?path("M22 71Q32 98 77 83M98 71Q94 93 45 80","none",8)+glove(78,82)+glove(42,80):"";
+    const shoes=[0,1].map(k=>{
+      const x=k?83:39, y=jump?100:107;
+      return path("M"+(k?72:48)+" 88L"+x+" "+y,"none",6)+
+        `<g transform="translate(${x} ${y}) rotate(${pose[k+3]})"><g class="${k?"toe":""}">${box(-12,-5,24,11,6,ink)+path("M-8 3h16","none",2,white)}</g></g>`;
+    }).join("");
+    const body=bodies[i]+expression(i,mood)+crossed+(win?crown(i):"");
+    const tilt=win?-8:sad?6:pose[2];
+    const size=win?"-8 -25 136 147":"-6 -6 132 130";
+    return `<svg class="band ${mood||""}" viewBox="${size}" role="img" aria-label="${names[i]}" style="--phase:${-i*0.73}s;--beat:${1.8+i%4*.23}s" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="114" rx="${jump?31:43}" ry="5" stroke="none" fill="#26143030"/><g transform="translate(0 ${jump?-5:0})">${shoes}<g transform="rotate(${tilt} 60 65)"><g class="sway">${arms+body}</g></g></g>${win?star(15,13)+star(105,92):""}</svg>`;
   }
   return {names,colors,draw};
 })();
