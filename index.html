@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v80">
+<meta name="build" content="songdeck-v81">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -704,7 +704,7 @@
     .roundcard{display:flex;flex-direction:column}
     .roundcard div{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px}
     .roundcard button{min-height:56px}
-    [data-step=main] main{align-self:stretch;width:auto;max-width:none;margin:0 max(214px,calc((100% - 1160px) / 2)) 0 max(22px,calc((100% - 1160px) / 2));gap:12px}
+    [data-step=main] main{align-self:stretch;width:auto;max-width:none;margin:0 max(22px,calc((100% - 1160px) / 2));gap:12px}
     [data-step=main] #stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 24px;align-items:start}
     [data-step=main] #stage > *{grid-column:1 / -1}
     [data-step=main] #stage > .hubwho{grid-column:1}
@@ -947,7 +947,7 @@
   html:not(.djside) [data-screen=setup] .say.tabtip{margin:4px 0 12px;min-height:64px}
   .lens button.active,.roundcard.on,.tabs button.on{background:linear-gradient(#ffe79b,#ffc340);color:#241902;border-color:#ad6220;box-shadow:inset 0 2px #fff9,0 3px #99531e}
   .roundcard.on small,.lens button.active small,.tabs button.on small{color:#51330f}
-  .tabs button.on b:before{content:"▸ "}
+
   :is(.sleeve,.newhere,.duo button,.tiles4 button,.picks button){box-shadow:inset 0 2px #ffffff45,0 3px #25150835}
   @media(max-width:600px){
     [data-screen=home] .logo.big{font-size:2rem;padding:0}
@@ -961,6 +961,70 @@
       :is(.sleeve,.newhere,.duo button,.tiles4 button,.picks button,.tabs button):hover{transform:translateY(-3px)}
     }
     :is(.sleeve,.newhere,.duo button,.tiles4 button,.picks button,.tabs button):active{transform:scale(.97)}
+  }
+  /* Game setup */
+  .host{display:flex;align-items:center;gap:10px;text-align:left}
+  .host .dj{width:76px;flex:none;aspect-ratio:160/150}
+  .host .bubble{position:relative;padding:12px 14px;border:2px solid var(--accent);border-radius:18px;background:var(--card);font-weight:650;line-height:1.3;font-size:.94rem}
+  .host .bubble:after{content:"";position:absolute;right:-7px;top:48%;width:10px;height:10px;transform:rotate(45deg);background:var(--card);border:solid var(--accent);border-width:2px 2px 0 0}
+  @media(max-width:959px){
+    .hubwho:not(.hosting) .host,.hubwho.hosting + .hubset .host{display:none}
+    .hubwho.hosting #looks{order:1}
+    [data-step=main] main{gap:7px;padding-top:calc(52px + env(safe-area-inset-top))}
+    [data-step=main] #moderow{display:none}
+    [data-step=main] .hubhead{gap:6px}
+    [data-step=main] .hubhead button{padding:0 8px}
+    [data-step=main] .hubhead .mobileBack{display:block;min-width:38px;font-size:1.6rem}
+    [data-step=main] #stage{gap:9px}
+    [data-step=main] .hubwho{gap:7px}
+    [data-step=main] #setuphead{font-size:clamp(1.1rem,5.6vw,1.5rem)}
+    [data-step=main] .hubhead button{font-size:.8rem;padding:0 10px}
+    [data-step=main] .host{scroll-margin-bottom:90px}
+  }
+  .mobileBack{display:none}
+  .hubwho h3{margin:0;text-align:left;font-size:1.08rem}
+  .racer .badge{position:absolute;top:5px;left:4px;border-radius:8px;background:var(--ink);color:var(--panel);font-size:11px;padding:2px 5px;font-weight:800;pointer-events:none}
+  .racer .rm{top:0;right:0;background:var(--card);border-radius:50%;width:28px;height:28px;min-height:28px}
+  [data-step=main] .racers:not(.many) .face{width:clamp(52px,16vw,84px);height:auto;aspect-ratio:1;font-size:clamp(28px,9vw,44px)}
+  [data-step=main] .racers.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lens [data-choose="len:quick"]{--tone:#61d59b}
+  .lens [data-choose="len:standard"]{--tone:#ffca48}
+  .lens [data-choose="len:buff"],.lens [data-choose="len:long"]{--tone:#ff8573}
+  .lens [data-choose="custom"]{--tone:#c39aff}
+  [data-step=main] .lens button[data-choose]{border:2px solid var(--tone,var(--line));background:color-mix(in srgb,var(--tone,var(--card)) 14%,var(--card))}
+  [data-step=main] .lens button.active{background:linear-gradient(#fff4,transparent),var(--tone,#ffca48);border-color:#392b20;box-shadow:0 3px #392b20;color:#241902}
+  .lens button.active small{color:#33241f}
+  [data-step=main] .lens.n5{grid-template-columns:1fr 1fr}
+  .lens.n5 [data-a=samelast]{grid-column:1/-1}
+  [data-step=main] .lens button b{display:flex;align-items:center;gap:6px}
+  .lens svg{width:1.1em;height:1.1em;flex:none}
+  [data-step=main] .tabs b{display:flex;justify-content:center;align-items:center;gap:5px}
+
+  [data-step=main] .tabs small{font-size:.73rem}
+  [data-step=main] #btns .primary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 6px;line-height:1.2}
+  [data-step=main] #btns .primary small{font-weight:600;font-size:.82rem}
+  @media(max-width:520px){
+    [data-step=main] .lens button{padding:8px;min-height:66px}
+    [data-step=main] .lens button b{font-size:clamp(.88rem,4vw,1.06rem);gap:4px}
+    [data-step=main] .lens small{font-size:.78rem}
+    [data-step=main] .tabs b{flex-direction:column;gap:1px;font-size:.8rem}
+    [data-step=main] .tabs small{font-size:.67rem;white-space:normal}
+    [data-step=main] .tabs button{padding:5px 1px}
+    .host .dj{width:60px}
+    .host .bubble{font-size:.86rem;padding:8px 10px}
+    [data-step=main] .racer{padding:15px 4px 6px}
+    [data-step=main] .racer input{padding:7px 1px}
+  }
+  @media(min-width:960px){
+    .hubwho .host{display:flex}
+    .hubwho .host .dj{width:clamp(100px,10vw,144px)}
+    .hubwho + .hubset .host{display:none}
+    [data-step=main] .lens.n5{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row}
+    [data-step=main] .lens.n5 [data-a=samelast]{min-height:44px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes joinBounce{40%{transform:translateY(-7px) scale(1.09)}75%{transform:translateY(2px) scale(.99)}}
+    .racer.active .face.join{animation:joinBounce .36s ease-out}
   }
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
@@ -3930,7 +3994,7 @@
   function useLast(){
     var o = lastDraft(draft); if(!o) return;
     Object.assign(draft, savedSettings(o), { mix: newMix(o.mix), timers: newTimers(o.timers) });
-    draft.used = true;
+    draft.used = true; draft.customPreset = null; draft.customSelected = false; draft.playerTip = false; draft.menuTip = "";
     if(draft.step === "main") render(); else goStep("main");
   }
   function sameButton(d){
@@ -3975,6 +4039,22 @@
     if(d.mode === "shazam") return "Name the song before the clip runs out. Try a shorter clip under Songs.";
     return d.mode === "streams" ? "Rank songs by streams. The most played goes first." : "Rank chart peaks. A number one beats a number two!";
   }
+  function hostCard(tip){
+    return '<div class="host" role="status"><div class="bubble">' + esc(tip) + '</div><span class="dj" aria-hidden="true">' + DJZ.art + '</span></div>';
+  }
+  function playSummary(d){
+    var bits = [lengthText(d).replace(" points", "")];
+    if(!d.solo) bits.unshift(d.players.length + (d.players.length === 1 ? " player" : " players"));
+    if(d.solo && d.round.kind === "attack") return bits.join(" · ");
+    var clip = d.mode === "shazam" ? (d.snip || "5") + "s" : lenByKey(d.clip).label;
+    if(!d.solo && !groupMode(d.mode) && d.players.some(function(p){ return p.clip && p.clip !== d.clip; })) bits.push("Individual clips");
+    else bits.push(d.clip === "full" && d.mode !== "shazam" ? "Full songs" : clip + " clips");
+    return bits.join(" · ");
+  }
+  function bouncePlayer(){
+    var face = document.querySelector(".racer.active .face");
+    if(face){ face.classList.add("join"); face.addEventListener("animationend", function(){ face.classList.remove("join"); }, {once:true}); }
+  }
   function renderSetup(){
     var d = draft;
     if(d.solo){
@@ -3997,17 +4077,17 @@
       b.push(free, back);
       d.guide = { side: "#stage .games", small: "#stage .say", say: say, leaves: true };
     }else{
-      say = d.first && !d.solo ? "Set it up how you like, then press Start. Your card goes first." : d.solo ? "Choose a round, then tune the rules and songs below." : "Choose a preset, then pick an icon and colour for each player.";
+      say = d.first && !d.solo ? "Choose your settings, then press Let’s Play. Your card goes first." : d.solo ? "Choose a round, then tune the rules and songs below." : "Pick a colour and instrument for each player. I’ll handle the music!";
       var tabs = setupTabs(d), cur = tabs.filter(function(x){ return x.k === d.tab; })[0] || tabs[0];
       if(d.menuTip) say = d.menuTip;
-      var tip = d.tab ? vinnyTip(d, cur.k) : say;
-      h.push('<div class="hubhead"><h2 id="setuphead" tabindex="-1">' + esc(draftName(d)) + '</h2><button data-edit-step="game">Change game</button></div>' + (d.tab ? "" : '<p class="say his">' + say + '</p>'),
-        d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : playerCards(d),
+      var tip = d.menuTip || (d.tab ? vinnyTip(d, cur.k) : say);
+      h.push('<div class="hubhead"><button class="mobileBack" data-a="stepback" aria-label="Back">‹</button><h2 id="setuphead" tabindex="-1">' + esc(draftName(d)) + '</h2><button data-edit-step="game">Change game</button></div>',
+        d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : playerCards(d, tip),
         '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
-          return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
-        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + (d.tab ? '<p class="say his tabtip" role="status">' + tip + '</p>' : '') + cur.h().join("") + '</div></div>');
-      b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go">Start</button>');
-      d.guide = { side: d.tab ? ".hubset" : ".picks", small: "#stage .say", say: tip, leaves: true };
+          return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + '<span aria-hidden="true">' + ({ songs:"🎵", rules:"📋", win:"🏆", bonus:"⭐" })[x.k] + '</span>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
+        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + hostCard(tip) + cur.h().join("") + '</div></div>');
+      b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go"><span>▶︎ LET’S PLAY!</span><small>' + esc(playSummary(d)) + '</small></button>');
+      d.guide = null;
     }
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = b.join("");
@@ -4021,12 +4101,21 @@
       L = LIMITS.map(function(n){ return ["limit:" + n, n + " years", "Out past " + n + " years off"]; }); on = "limit:" + (d.limit || LIMIT_DEFAULT);
     }else{
       var flag = tileOf(d.mode) === "timeline", month = d.mode === "timeline" && d.by === "month";
-      L = [["len:quick", "Quick", "First to 5" + (flag ? " · 30 seconds a song" : " points")], ["len:standard", "Standard", "First to 10" + (flag ? " · 1 minute a song" : " points")]];
-      if(d.mode === "timeline") L.push(["len:buff", "Music buff", "First to 15 · 15 seconds · month + year"]);
+      L = [["len:quick", "Quick", "First to 5" + (flag ? " · 30s" : " points")], ["len:standard", "Standard", "First to 10" + (flag ? " · 1 min" : " points")]];
+      if(d.mode === "timeline") L.push(["len:buff", "Music buff", "First to 15 · 15s · month + year"]);
       else if(!flag) L.push(["len:long", "Long", "First to 15 points"]);
       on = d.target === 5 && !month && (!flag || d.clip === "30") ? "len:quick" : d.target === 10 && !month && (!flag || d.clip === "60") ? "len:standard" : d.target === 15 && (flag ? month && d.clip === "15" : true) ? "len:" + (flag ? "buff" : "long") : "";
     }
-    return '<div class="picks lens n' + (L.length + (o && draftTile(o) === draftTile(d) ? 1 : 0)) + '">' + L.map(function(x){ return '<button data-choose="' + x[0] + '" aria-pressed="' + (x[0] === on) + '" class="' + (x[0] === on ? "active" : "") + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join("") +
+    var symbols = { "len:quick":"⚡", "len:standard":"💿", "len:buff":"🔥", "len:long":"🔥",
+      custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h5m4 0h11M2 12h12m4 0h4M2 19h4m4 0h12"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="19" r="2"/></svg>' };
+    if(L[0][0].startsWith("len:")){
+      if(!on || d.customSelected){
+        on = "custom";
+        d.customPreset = flag ? {target:d.target, clip:d.clip, by:d.by} : {target:d.target};
+      }
+      L.push(["custom","Custom","Set your own rules"]);
+    }
+    return '<div class="picks lens n' + (L.length + (o && draftTile(o) === draftTile(d) ? 1 : 0)) + '">' + L.map(function(x){ return '<button data-choose="' + x[0] + '" aria-pressed="' + (x[0] === on) + '" class="' + (x[0] === on ? "active" : "") + '"><b>' + (symbols[x[0]] ? '<span aria-hidden="true">' + symbols[x[0]] + '</span>' : '') + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join("") +
       (o && draftTile(o) === draftTile(d) ? '<button data-a="samelast"><b>Last time</b><small>' + esc(o.players.map(function(p, i){ return p.name || "Player " + (i + 1); }).join(", ") + " · " + lengthText(o)) + '</small></button>' : '') + '</div>';
   }
   function roundCards(d){
@@ -4041,13 +4130,13 @@
       }).join("") + (at ? "" : '<button data-choose="round:' + k[0] + ':custom" aria-pressed="' + own + '" aria-label="' + k[1] + ', pick your own number" class="' + (own ? "active" : "") + '">' + (own ? d.round.n + " ✎" : "Other…") + '</button>') + '</div></div>';
     }).join("") + '</div>';
   }
-  function playerCards(d){
+  function playerCards(d, tip){
     var who = d.who = Math.min(d.who || 0, d.players.length - 1);
-    return '<div class="hubwho"><div class="racers' + (d.players.length > 5 ? " many" : "") + '">' + d.players.map(function(p, i){
-      return '<div class="racer' + (i === who ? " active" : "") + '" style="--team:' + p.color + '"><button class="face" data-who="' + i + '" aria-pressed="' + (i === who) + '" aria-label="Change color and icon for ' + esc(p.name || "Player " + (i + 1)) + '">' + p.icon + '</button>' +
+    return '<div class="hubwho' + (!d.tab || d.playerTip ? " hosting" : "") + '"><h3>Choose your players</h3><div class="racers' + (d.players.length > 5 ? " many" : "") + '">' + d.players.map(function(p, i){
+      return '<div class="racer' + (i === who ? " active" : "") + '" style="--team:' + p.color + '"><button class="face" data-who="' + i + '" aria-pressed="' + (i === who) + '" aria-label="Change color and icon for ' + esc(p.name || "Player " + (i + 1)) + '">' + p.icon + '</button><span class="badge" aria-hidden="true">P' + (i+1) + '</span>' +
         '<input data-pname="' + i + '" maxlength="16" autocomplete="off" aria-label="Name of player ' + (i + 1) + '" placeholder="Player ' + (i + 1) + '" value="' + esc(p.name) + '">' +
         (d.players.length > 1 ? '<button class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(p.name || "Player " + (i + 1)) + '">✕</button>' : '') + '</div>';
-    }).join("") + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">+ Add</button>' : '') + '</div><div id="looks">' + looksHtml(d) + '</div></div>';
+    }).join("") + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">+ Add</button>' : '') + '</div><div id="looks">' + looksHtml(d) + '</div>' + hostCard(tip) + '</div>';
   }
   // Every setting, sorted into tabs. s is the few words under the tab's name.
   function setupTabs(d){
@@ -4078,6 +4167,7 @@
         return [att ? '<p class="howto">Time attack has no bonuses or skips. It’s just you and the clock.</p>' : skipField(d), solo ? (lim || att ? "" : soloBonusField(d)) : !yo && !d.survive ? bonusField(d) : "",
           !solo && timersFit(d.mode) ? timersField(d) : "", !solo && d.mode === "timeline" && !d.survive ? optionalRules(d) : ""];
       } });
+    [tabs[0], tabs[1]] = [tabs[1], tabs[0]];   // Songs, Rules, Win, Bonuses
     return tabs;
   }
   function looksHtml(d){
@@ -4111,6 +4201,16 @@
       render();
       var on = document.querySelector('#stage [data-choose="' + v + '"]'); if(on) on.focus({ preventScroll:true });
     };
+    d.playerTip = false;
+    d.customSelected = x[0] === "custom";
+    if(d.customSelected){
+      if(d.customPreset) Object.assign(d, d.customPreset);
+      d.tab = "songs"; d.menuTip = "Set your clip length here, then choose a target under Win.";
+      render();
+      document.querySelector(".tabs").scrollIntoView({block:"center"});
+      document.getElementById("tab-songs").focus({preventScroll:true});
+      return;
+    }
     if(x[0] === "lives") d.chance = x[1] === "1";
     else if(x[0] === "limit") d.limit = +x[1];
     else if(x[0] === "len"){
@@ -5137,28 +5237,30 @@
     var es = t.closest("button[data-edit-step]");
     if(es && view === "setup"){ draft.edit = true; return goStep(es.dataset.editStep); }
     var tb = t.closest("button[data-tab]");
-    if(tb && view === "setup"){ readDraftNames(); draft.menuTip = ""; draft.tab = tb.dataset.tab; render(); if(innerWidth < 900) document.querySelector(".tabs").scrollIntoView({block:"center"}); document.getElementById("tab-" + draft.tab).focus({ preventScroll:true }); return; }
+    if(tb && view === "setup"){ readDraftNames(); draft.playerTip = false; draft.menuTip = ""; draft.tab = tb.dataset.tab; render(); if(innerWidth < 960) document.querySelector(".tabs").scrollIntoView({block:"center"}); document.getElementById("tab-" + draft.tab).focus({ preventScroll:true }); return; }
     var wb = t.closest("button[data-who]");
     if(wb && view === "setup"){
       lookAt(+wb.dataset.who);
-      var guide = draft.guide = Object.assign({}, draft.guide);
-      guide.say = "Player " + (+wb.dataset.who + 1) + ", choose a colour and icon so everyone can spot your turn.";
-      guide.side = "#looks";
-      document.querySelector("#stage .say").textContent = guide.say;
-      DJZ.show(guide);
+      draft.playerTip = true; document.querySelector(".hubwho").classList.add("hosting");
+      draft.menuTip = "Player " + (+wb.dataset.who + 1) + ", choose a colour and instrument so everyone can spot your turn.";
+      document.querySelectorAll(".host .bubble").forEach(function(el){ el.textContent = draft.menuTip; });
+      bouncePlayer();
       return;
     }
     var sb = t.closest("button[data-set]");
     if(sb && view === "setup"){
       readDraftNames();
       var k = sb.dataset.set, v = sb.dataset.v;
+      draft.playerTip = false; draft.menuTip = "";
+      if(["table","score"].includes(k)){ draft.customPreset = null; draft.customSelected = false; }
       var again = function(){
         render();
         var on = document.querySelector('#stage button[data-set="' + k + '"][aria-pressed="true"]'); if(on) on.focus();
       };
       if(k === "mode"){
         var was = draft.mode;
-        draft.menuTip = ""; draft.tab = "";
+        draft.playerTip = false; draft.menuTip = ""; draft.tab = "";
+        draft.customPreset = null; draft.customSelected = false;
         pickMode(draft, v);
         if(draft.solo && !draft.edit && draft.mode === "closest" && was !== "closest") draft.round = { kind: "limit", n: LIMIT_DEFAULT };   // years off is how solo Closest year plays unless you change it
       }
@@ -5216,7 +5318,7 @@
     var ib = t.closest("button[data-icon]");
     if(ib){ readDraftNames(); draft.players[+ib.dataset.icon].icon = ib.dataset.v; render(); return; }
     var rb = t.closest("button[data-rm]");
-    if(rb){ readDraftNames(); draft.players.splice(+rb.dataset.rm, 1); render(); return; }
+    if(rb){ readDraftNames(); draft.playerTip = false; draft.menuTip = ""; draft.players.splice(+rb.dataset.rm, 1); render(); return; }
 
     // game screen
     var jb = t.closest("button[data-j]");
@@ -5283,8 +5385,12 @@
         break;
       case "addplayer":
         readDraftNames();
-        draft.players.push(newPlayer(draft.players.length, draft.players.map(function(p){ return p.color; })));
-        draft.who = draft.players.length - 1; render(); break;
+        var joining = newPlayer(draft.players.length, draft.players.map(function(p){ return p.color; }));
+        joining.icon = ICONS.find(function(icon){ return !draft.players.some(function(p){ return p.icon === icon; }); }) || joining.icon;
+        draft.players.push(joining);
+        draft.playerTip = true; draft.menuTip = "Welcome, Player " + draft.players.length + "! Pick your instrument and colour, then enter your name.";
+        draft.who = draft.players.length - 1; render(); bouncePlayer();
+        document.querySelector(".hubwho .host").scrollIntoView({block:"nearest"}); break;
       case "stepback": stepBack(); break;
       case "samelast": useLast(); break;
       case "go": startGame(); break;
