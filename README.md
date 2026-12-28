@@ -613,7 +613,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
-### Vinny stays in view and UI polish (Dec 28, 2026, cache `songdeck-v94`)
+### Vinny stays in view and UI polish (Dec 28, 2026, cache `songdeck-v95`)
 
 - Vinny and his speech bubble stay clamped inside the right edge on desktop setup screens, and his entrance slides in at target height instead of sweeping across the top-right controls (`js/djz.js`).
 - The Home/hub footer now shows both the card deck and total library (`963 cards · 1,454 songs total`), and the `About Track Record` footer details center cleanly underneath.
