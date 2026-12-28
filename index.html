@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v95">
+<meta name="build" content="songdeck-v96">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -296,7 +296,7 @@
   html.rscores.tv #btns{flex-wrap:nowrap}
   html.rscores.tv #btns > button.primary{flex:1.8 1 auto;min-width:0;white-space:nowrap}
   html.rscores.tv #btns > button:not(.primary):not(.linkbtn){flex:1 1 auto;min-width:0;white-space:nowrap}
-  html.rscores.tv #btns > .linkbtn{flex:0 1 11rem;min-width:6.5rem;font-size:.82rem;padding:.4rem .5rem;line-height:1.2}
+  html.rscores.tv #btns > .linkbtn{flex:0 1 14rem;min-width:6.5rem;font-size:.96rem;font-weight:700;padding:.4rem .5rem;line-height:1.2}
   html.rscores:not(.tv) #stage{padding-block:16px;min-height:0}
   @media(min-width:960px){ html.rscores:not(.tv) main{max-width:900px;padding-bottom:16px} }
   html.rtight .rgain{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:6px}
@@ -477,6 +477,10 @@
   /* home: the spinning hero record, two-up cards and colour tiles */
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .duo .modecard{flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+  .sleeve.returning{min-height:174px}
+  .moregames summary{font-size:1.1rem;min-height:48px}
+  .vinny-note{display:inline-flex;align-items:center;gap:.45em;font-weight:800;vertical-align:middle}
+  .vinny-note svg{width:2.4em;height:2.4em;overflow:visible}
   .tiles4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tiles4 button{position:relative;overflow:hidden;min-height:112px;padding:14px;text-align:left;border:0;color:#211914;display:flex;flex-direction:column;justify-content:flex-end}
   .tiles4 .print{position:absolute;right:-8px;top:-13px;width:78px;transform:rotate(14deg);opacity:.32;pointer-events:none}
@@ -705,6 +709,8 @@
     [data-screen=home] .duo .modecard{flex-direction:row;align-items:center;gap:14px}
     [data-screen=home] .sleeve strong{font-size:42px;line-height:1.15}
     [data-screen=home] .sleeve:after{width:270px;height:270px;top:-24px;left:62%}
+    [data-screen=home] #stage > .sleeve.returning{grid-column:span 8;min-height:228px}
+    [data-screen=home] #stage > .returning + .duo{grid-column:span 4}
     .tiles4{grid-template-columns:repeat(4,1fr);gap:14px}
     .cards{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
     [data-screen=setup] main,[data-screen=stats] main{max-width:1000px}
@@ -793,10 +799,10 @@
   html.tv .board{grid-template-columns:minmax(0,1fr);gap:.55rem;padding:0}
   html.tv .board button{padding:.7rem .8rem;font-size:.9rem;gap:.7rem;border-left:.4rem solid var(--team)}
   html.tv .board.many button{padding:.3rem .6rem;gap:.5rem}
-  html.tv .board.many .sc{font-size:.78rem}
+  html.tv .board.many .sc{font-size:.92rem}
   html.tv .board .avatar{width:2.4rem !important;height:2.4rem !important;font-size:1.3rem !important}
   html.tv .board b{font-size:1.1rem}
-  html.tv .board .sc{font-size:1rem;font-weight:700;color:var(--ink)}
+  html.tv .board .sc{font-size:1.13rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
   html.tv .board button.now{background:var(--team);border-color:var(--team);color:#111}
   html.tv .board button.now .sc{color:#111}
   /* song and answer */
@@ -3857,7 +3863,12 @@
     };
     return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
   }
+  var returningVisitor;
   function renderHome(){
+    if(returningVisitor === undefined){
+      returningVisitor = !!Store.getRaw("tr_home_seen", "");
+      Store.setRaw("tr_home_seen", "1");
+    }
     document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '<p class="homeline">Hear a song. Guess where it fits in time.</p></div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
@@ -3873,14 +3884,15 @@
     }
     h.push(inviteCard());
     var fresh = newHere() && !Store.getRaw("tr_learned", "");
-    if(fresh) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
+    var returning = !fresh || returningVisitor;
+    if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
+    h.push('<button class="sleeve' + (returning ? ' returning' : '') + '" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
-    h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
+    h.push('<details class="moregames"><summary>More ways to play</summary><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
-      }).join("") + '</div></div>');
-    h.push('<div class="cards">' + (fresh ? '' : '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>') + statsCard() + '</div>');
+      }).join("") + '</div></details>');
+    h.push('<div class="cards">' + (returning ? '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>' : '') + statsCard() + '</div>');
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
@@ -4198,6 +4210,9 @@
   // In setup Vinny stands by the big button and points at it. With room at the side he says the hint; on a phone the page shows it (.hint).
   function hintGuide(tip){ return { side: "#btns .primary", small: "#btns .primary", say: esc(tip) }; }
   function pickTip(d){ return "Player " + (d.who + 1) + ", choose your bandmate. Press Next when everyone’s ready!"; }
+  function vinnyNote(message){
+    return '<span class="vinny-note"><span aria-hidden="true">' + DJZ.art + '</span>' + esc(message) + '</span>';
+  }
   function hostCard(tip){
     return '<div class="host" role="status"><div class="bubble">' + esc(tip) + '</div><span class="dj" aria-hidden="true">' + DJZ.art + '</span></div>';
   }
@@ -4910,10 +4925,12 @@
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
       var streakNote = judge.right ? streakText(after.streak) : (before.streak >= 2 ? "Streak ends at " + before.streak : "");
+      if(!isDraw() && !isTry() && judge.right && after.streak === 3 && before.best < 3)
+        streakNote = vinnyNote("Three in a row!");
       if(isDraw()) parts.push('<div class="pill">First card · starts ' + (isSolo() ? "your " : esc(p.name) + "'s ") + (isTimeline() ? "timeline" : "row") + '</div>');
       else parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? (game.wager || surviving() ? "✓ Right spot!" : "✓ Right spot! +1 point") + (judge.fast ? " · ⚡ fast +½" : "") : judge.late && judge.gap === null ? "⏳ Out of time" : isDaily() && gapMiss(rowOf(p), judge.gap, timeVal(song.id)) <= NEAR_YEARS ? "🟨 So close" : "✗ Not quite") +
                  '<span class="why">' + esc(resultWhy()) + '</span>' +
-                 '<span class="tally">' + (streakNote ? esc(streakNote) + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
+                 '<span class="tally">' + (streakNote ? streakNote + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
       if(!isDraw()) parts.push(sideResult());
       if(isTimeline()) parts.push('<div class="stream-big">' + ((byMonth() && monthText(song.id, true)) || song.year || "—") + '</div>');
       else if(isChart()){ var ch = chartOf(song.id) || { peak:"—", atPeak:0, weeks:0 };
