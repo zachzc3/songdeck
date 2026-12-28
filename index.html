@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v107">
+<meta name="build" content="songdeck-v108">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -279,6 +279,18 @@
   @media(max-width:600px){
     .rounds svg .axis{font-size:12px;font-weight:600}
     .rounds svg .final-score{font-size:14px}
+  }
+  .cabinet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.3rem .9rem;text-align:left}
+  .award{display:flex;gap:.7rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line)}
+  .award i{display:grid;place-items:center;width:2.4rem;height:2.4rem;flex:none;border-radius:50%;background:var(--line);color:var(--muted);font-style:normal}
+  .award.earned i{background:#ffcb42;color:#221932;box-shadow:inset 0 0 0 3px #221932,inset 0 0 0 5px #fff4cc}
+  .award small{display:block;color:var(--muted);margin-top:.15rem}
+  .award strong{margin-left:auto;font-size:.85rem;white-space:nowrap}
+  .night-winners{text-align:center;background:#ffdc76;color:#221932;padding:1rem;border-radius:20px;overflow-wrap:anywhere}
+  .night-winners .band{width:min(45%,10rem);height:auto;vertical-align:middle}
+  .night-winners h2{margin:.5rem 0}
+  @media(prefers-reduced-motion:no-preference){
+    .night-winners .band{animation:podiumRise .55s ease-out backwards}
   }
   .night{margin:.75rem 0;padding:.75rem;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left}
   .night .night-title,.night div{display:flex;align-items:center;gap:.5rem}
@@ -2027,7 +2039,7 @@
   function statsCard(){
     var a = placed(), n = missIds().length;
     return (n ? '<button class="modecard" data-a="practice">' + modeIcon("practice") + '<span><span class="mname">Practice my misses</span><span class="mdesc">' + songsText(n) + ' to get right</span></span></button>' : '') +
-      '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' placed right · ' + songsText(a[1]) : 'Fills in as you play solo') + '</span></span></button>';
+      '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats &amp; trophies</span><span class="mdesc">' + (a[1] ? pct(a) + ' placed right · ' + songsText(a[1]) : 'Fills in as you play solo') + '</span></span></button>';
   }
   function practiceButton(main){ var n = missIds().length; return n ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practice">Practice my misses · ' + songsText(n) + '</button>' : ''; }
   // ---- Save and restore stats. js/backup.js makes and checks the text; this is what goes in it, and the two sheets.
@@ -2222,10 +2234,30 @@
     localStorage.removeItem("tr_before"); reloadStats(); render(); window.scrollTo(0, 0);
   }
 
+  // Derive progress from the same totals used by backup, restore and Clear my stats.
+  function trophyCabinet(){
+    var days = dailyResults(), dates = Object.keys(days);
+    var awards = [
+      ["First spin","Place a song correctly",placed()[0],1],
+      ["Time traveler","Place songs correctly in five decades",Object.keys(stats.dec).filter(function(k){ return stats.dec[k][0] > 0; }).length,5],
+      ["On repeat","Finish seven Daily 10 games",dates.length,7],
+      ["Perfect ten","Get all ten right in one Daily 10",dates.reduce(function(best,k){ return Math.max(best,days[k].right); },0),10],
+      ["Chart topper","Get ten Higher or Lower picks right",stats.hilo[0],10],
+      ["Name dropper","Get ten Name That Track picks right",stats.shazam[0],10],
+      ["Century club","Play 100 scored songs",statCount(stats),100]
+    ];
+    var count = awards.filter(function(a){ return a[2] >= a[3]; }).length;
+    return '<details class="cabinet"><summary>🏆 Trophy cabinet · ' + count + ' of ' + awards.length + '</summary>' +
+      '<p>Earn these in solo games and the Daily 10.</p>' + awards.map(function(a){
+        var earned = a[2] >= a[3];
+        return '<div class="award' + (earned ? ' earned' : '') + '"><i aria-hidden="true">★</i><span><b>' + a[0] + '</b><small>' + a[1] +
+          '</small></span><strong>' + (earned ? 'Earned' : a[2] + ' / ' + a[3]) + '</strong></div>';
+      }).join("") + '</details>';
+  }
   function renderStats(){
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Your stats</div></div>';
     document.getElementById("lenrow").innerHTML = "";
-    var a = placed(), h = [], decs = Object.keys(stats.dec).sort(), days = dailyResults(), nos = Object.keys(days), ids = missIds();
+    var a = placed(), h = [trophyCabinet()], decs = Object.keys(stats.dec).sort(), days = dailyResults(), nos = Object.keys(days), ids = missIds();
     function tile(big, small){ return '<div class="tile"><b>' + big + '</b><span>' + small + '</span></div>'; }
     function line(name, val){ return '<div class="srowline"><b>' + name + '</b><span>' + val + '</span></div>'; }
     function of(x){ return x[0] + " of " + x[1] + " · " + pct(x); }
@@ -3124,9 +3156,30 @@
     }
     return "";
   }
+  // In band order: match point, comeback, trailing, leading, hot round, tie, family cheer.
+  var voices = [
+    ["One more riff!", "Back in tune!", "I’ve got this!", "Rocking the lead!", "That’s my jam!", "Guitar duet?", "You rock!"],
+    ["One more… more…", "I’m back… back!", "Wait for the echo!", "Hear that? First!", "Again! Again!", "Snap… snap!", "Great play… play!"],
+    ["Last key!", "Found my key!", "Minor setback.", "Major lead!", "Perfect pitch!", "Same key!", "Let’s harmonize!"],
+    ["Drumroll, please!", "Boom! First!", "Watch me rally.", "Beat that!", "Double time!", "Drum battle?", "Keep that beat!"],
+    ["One last solo!", "A little improv!", "Playing it cool.", "Smooth as ever.", "In the groove!", "Trading solos!", "Nice swing!"],
+    ["Cue the fanfare!", "Ta-da! I’m back!", "Just warming up.", "Toot my own horn?", "Blowing the roof off!", "In unison!", "Bravo, band!"],
+    ["Final movement!", "A grand return!", "A dramatic pause.", "First chair!", "Virtuoso!", "A perfect duet!", "Beautifully played!"],
+    ["One last note.", "Back on top.", "Laying low.", "Low notes. High score.", "Deep groove.", "In sync.", "Solid groove!"],
+    ["One more, y’all!", "Back in the saddle!", "Hold your horses!", "Happy trails!", "Yeehaw!", "Photo finish?", "Mighty fine!"],
+    ["Final level!", "Extra life!", "Still loading…", "High score!", "Combo bonus!", "Co-op mode?", "Team bonus!"],
+    ["Last dance!", "Back on the floor!", "Just a dance break.", "Spotlight’s mine!", "Disco fever!", "Dance-off!", "Everybody dance!"],
+    ["Save my good side.", "Rewind that.", "Totally planned.", "Want a replay?", "Put that on tape.", "Copying me?", "Love this mix!"]
+  ];
+  function banterSetting(){
+    return '<div class="fld"><label>Chart banter</label>' + seg("banter",[
+      {v:"playful",t:"Playful"},{v:"family",t:"Family"},{v:"off",t:"Off"}
+    ],Store.getRaw("tr_banter","playful")) + '<div class="sub">Family keeps the cheers and skips the teasing.</div></div>';
+  }
   var TAUNT_EVERY = 3;
   function chartTaunt(tot, n, goal, f){
-    if(game.over || game.show !== "end" || game.players.length < 2 || f) return null;
+    var style = Store.getRaw("tr_banter","playful");
+    if(style === "off" || game.over || game.show !== "end" || game.players.length < 2 || f) return null;
     var cur = tot.map(function(a){ return a[n]; }), prev = tot.map(function(a){ return a[n - 1] || 0; });
     var best = Math.max.apply(null, cur), least = Math.min.apply(null, cur), prevBest = Math.max.apply(null, prev);
     if(best <= 0) return null;
@@ -3134,24 +3187,25 @@
     var leaders = those(function(k){ return cur[k] === best; }), trailers = those(function(k){ return cur[k] === least; });
     var lead = leaders.length > 1 ? 0 : best - Math.max.apply(null, cur.filter(function(v){ return v !== best; })), leadK = leaders[0];
     var seed = (game.started || 0) % 997 + n;
-    function pick(list, turn){ return list[(turn == null ? seed : turn) % list.length]; }
-    // The big moments always get a line: match point, the first time it's reached, and a new leader.
+    function speak(k, moment){
+      var voice = voices[ICONS.indexOf(game.players[k].icon)] || voices[0];
+      var line = voice[moment];
+      if(style === "family"){
+        var cheers = ["Almost there!", "What a comeback!", "Keep going!", "Great round!", "On a roll!", "So close!"];
+        line = seed % 2 ? voice[6] : cheers[moment];
+      }
+      return {k:k, text:line};
+    }
     if(lead > 0 && goal - best > 0 && goal - best <= 1 && (goal - prevBest > 1 || prev[leadK] < prevBest))
-      return { k: leadK, text: pick(["One more and it’s mine.", "I can already feel the crown.", "Almost trophy time!", "Don’t blink."]) };
-    if(n >= 2 && lead > 0 && prev[leadK] < prevBest)
-      return { k: leadK, text: pick(["Coming through!", "Excuse me, taking first!", "Plot twist!", "Didn’t see me coming?"]) };
-    // Anything else waits for every third round, so nobody hears it all night.
+      return speak(leadK,0);
+    if(n >= 2 && lead > 0 && prev[leadK] < prevBest) return speak(leadK,1);
     if(n % TAUNT_EVERY) return null;
     var turn = Math.floor(seed / TAUNT_EVERY);
-    if(lead >= 2){
-      if(turn % 3 === 0) return { k: pick(trailers, Math.floor(turn / 3)), text: pick(["Just giving you a head start.", "Comeback starts now.", "Wait till my decade comes up."], Math.floor(turn / 3)) };
-      return { k: leadK, text: pick(["How’s the weather down there?", "Need a ladder?", "Enjoying the view back there?", "Wait up? Nah.", "Don’t look down!"], turn) };
-    }
+    if(lead >= 2) return turn % 3 === 0 ? speak(trailers[Math.floor(turn/3) % trailers.length],2) : speak(leadK,3);
     var hot = those(function(k){ return cur[k] - prev[k] >= 2; });
-    if(hot.length) return { k: pick(hot, turn), text: pick(["Can’t miss!", "On fire!", "Too easy."], turn) };
-    if(!lead) return { k: pick(leaders, turn), text: pick(["Neck and neck!", "Too close to call!", "Who blinks first?", "This town’s big enough for us."], turn) };
-    if(lead >= 1) return { k: leadK, text: pick(["Looking good up here.", "Catch me if you can!", "Just warming up."], turn) };
-    return null;
+    if(hot.length) return speak(hot[turn % hot.length],4);
+    if(!lead) return speak(leaders[turn % leaders.length],5);
+    return lead >= 1 ? speak(leadK,3) : null;
   }
   // The nearest empty spot to the one talking, clear of every line and dot. Nothing free: no bubble.
   function tauntSpot(paths, bw, bh, area, at){
@@ -4080,7 +4134,7 @@
     h.push('<div class="cards">' + (returning ? '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>' : '') + statsCard() + '</div>');
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
-      shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
+      banterSetting() + shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
       '<p id="decktext">' + deckText() + '</p><button data-a="reshuffle">Reshuffle deck</button>' +
       '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>' + problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
@@ -5514,11 +5568,13 @@
   function nightScore(){
     var previous = game.night || { games:0, wins:{} };
     var winners = game.tied && game.tied.length ? game.tied : [game.winner];
+    var roster = Object.assign({}, previous.roster);
     var wins = Object.assign({}, previous.wins);      // someone who sits a game out keeps their wins
     game.players.forEach(function(p){
+      roster[p.id] = {id:p.id,name:p.name,icon:p.icon};
       wins[p.id] = (previous.wins[p.id] || 0) + (winners.includes(p.id) ? 1 : 0);
     });
-    return { games:previous.games + 1, wins:wins };
+    return { games:previous.games + 1, wins:wins, roster:roster };
   }
   // The night is kept apart from the game, so it lasts when the same people change games. It's worked out again at every save:
   // a fixed score or an undone turn never leaves an extra win behind.
@@ -5532,15 +5588,32 @@
     if(!n || !n.wins || !(n.games > 0) || !(Date.now() - n.at < NIGHT_HOURS * 3600000)) return undefined;
     return players.filter(function(p){ return typeof n.wins[p.id] === "number"; }).length > 1 ? n : undefined;
   }
-  function standings(night){
+  function nightPlayers(night){
+    var roster = Object.assign({}, night.roster);
+    game.players.forEach(function(p){ roster[p.id] = p; });
+    return Object.values(roster).sort(function(a,b){ return (night.wins[b.id] || 0) - (night.wins[a.id] || 0); });
+  }
+  function celebrateNight(night){
+    var all = nightPlayers(night), best = night.wins[all[0].id];
+    var champs = all.filter(function(p){ return night.wins[p.id] === best; });
+    var title = champs.length === 1 ? "Game Night champion" : "Game Night champions";
+    openSheet(title, '<div class="night-winners"><b>★ ' + title + ' ★</b><p>' +
+      champs.map(function(p){ return musician(p,"win"); }).join("") + '</p><h2>' +
+      esc(namesText(champs)) + '</h2>' + best + (best === 1 ? " win" : " wins") +
+      (champs.length > 1 ? " each" : "") + " in " + night.games + ' games</div>' +
+      '<p>Your next game starts a new night.</p><button data-k="keep">Keep playing this night</button>',
+      function(){ closeSheet(); toggleNight(); });
+    fanfare();
+  }
+  function standings(night, playingNow){
     if(game.players.length < 2) return "";
     if(game.nightOff) return '<div class="night"><div class="night-title">Your next game starts a new night</div><button class="linkbtn" data-a="newnight">Keep tonight’s standings</button></div>';
-    var players = game.players.slice().sort(function(a,b){ return night.wins[b.id] - night.wins[a.id]; });
-    return '<div class="night"><div class="night-title">Tonight’s standings<small>Game ' + night.games + '</small></div><section>' +
+    var players = nightPlayers(night);
+    return '<div class="night"><div class="night-title">Tonight’s standings<small>Game ' + (night.games + (playingNow ? 1 : 0)) + '</small></div><section>' +
       players.map(function(p){
-        var wins = night.wins[p.id];
+        var wins = night.wins[p.id] || 0;
         return '<div>' + musician(p) + '<span>' + esc(p.name) + '</span><b>' + wins + (wins === 1 ? ' win' : ' wins') + '</b></div>';
-      }).join("") + '</section>' + (night.games > 1 ? '<button class="linkbtn" data-a="newnight">Start a new night</button>' : '') + '</div>';
+      }).join("") + '</section>' + (!playingNow && night.games > 1 ? '<button class="linkbtn" data-a="newnight">Finish Game Night</button>' : '') + '</div>';
   }
   function toggleNight(){
     if(!game || !game.over) return;
@@ -5548,6 +5621,7 @@
     document.querySelector("#stage .night").outerHTML = standings(nightScore());
     document.querySelector("#stage .night button").focus({ preventScroll:true });
     if(tvOn()) fitOver();
+    if(game.nightOff) celebrateNight(nightScore());
   }
   function renderWinner(){
     if(isSolo()) return renderSoloScore();
@@ -5767,6 +5841,8 @@
     document.getElementById("sheet").innerHTML =
       '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Game menu">' +
       '<label><input type="checkbox" id="effects"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime &amp; vibrate on correct placements and wins</label>' +
+      (!isSolo() && game.players.length > 1 ? '<details><summary>Tonight’s standings</summary>' +
+        standings(game.night || {games:0,wins:{}},true) + '<p>Wins count after each completed game.</p></details>' : '') +
       '<button data-m="rules">How to play</button>' +
       (canUndo() ? '<button data-m="undo">&#8630; ' + undoLabel() + '</button>' : '') +
       (isDaily() ? '<button data-m="home">Home (your Daily 10 stays saved)</button>' :
@@ -5840,10 +5916,10 @@
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
 
     // setup screen
-    var shuffle = t.closest('[data-set="shuffle"],[data-set="appearance"]');
+    var shuffle = t.closest('[data-set="shuffle"],[data-set="appearance"],[data-set="banter"]');
     if(shuffle){
       if(shuffle.dataset.set === "appearance") window.SongDeckTheme.set(shuffle.dataset.v);
-      else Store.setRaw("tr_shuffle",shuffle.dataset.v);
+      else Store.setRaw(shuffle.dataset.set === "banter" ? "tr_banter" : "tr_shuffle",shuffle.dataset.v);
       shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); button.setAttribute("aria-pressed",button === shuffle); });
       return;
     }
