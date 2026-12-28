@@ -451,8 +451,11 @@ After a right answer the header counts the new song too, so it matches what's sh
 
 ### Fair finishes, undo, and videos that won't play (Dec 15, 2026)
 - Turn games (Track Record, Higher or Lower) finish the round before naming a winner, so everyone gets the
-  same number of turns. A tie at the top plays another round. Closest year and Human Shazam: a tie at the
-  top keeps going until someone leads. Solo and years-off games are unchanged.
+  same number of turns in regulation. In points games, tied leaders at or above the target trigger overtime.
+  After each overtime turn, a lead of at least one full point wins immediately. A half-point lead keeps play going.
+  In the on-screen group timeline, Win also offers Sudden Death. The tied leaders hear one song and must
+  enter distinct years. The closest guess wins, with the earlier guess winning an equal-distance tie.
+  Solo, Survival and years-off games keep their own rules.
 - Undo last turn (group games): on the turn screen, the winner screen and in the menu. Goes back to the flipped
   card so the taps can be fixed; "Change the spot or the song" takes the flip back too. One step, kept in
   `sd_undo`. Scores fixed by hand since then are kept.

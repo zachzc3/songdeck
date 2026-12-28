@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v86">
+<meta name="build" content="songdeck-v87">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1047,6 +1047,10 @@
     .selectHead span{font-size:.78rem}
     [data-step=players] #btns .primary{order:10}
   }
+  .duel{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+  .duel span{display:grid;justify-items:center;max-width:40%;overflow-wrap:anywhere}
+  .duel .band{width:5em;height:5em}
+  .duel strong{color:var(--accent-text);font-size:1.5rem}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -3213,7 +3217,7 @@
     });
     game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, mode: game.mode, guesses: judge.guesses, off: off, tot: tot, winners: [] });
   }
-  // Turn games (a song each): everyone gets the same number of turns, so the winner is only named once the round is over.
+  // Regulation gives everyone equal turns. In overtime each committed score can decide the game.
   function turnGame(){ return !!game && !isSolo() && !groupMode(game.mode); }
   function topPlayers(){
     var top = Math.max.apply(null, game.players.map(function(p){ return p.points; }));
@@ -3224,9 +3228,10 @@
   function finishNote(){
     if(!game || game.over || isSolo() || offGame()) return "";
     if(surviving()) return lifeNote();
+    if(game.overtime) return game.otIntro ? "" : "Overtime · Lead by 1 full point to win immediately.";
     var t = topPlayers(); if(!t.length) return "";
     var tie = t.length > 1, pts = ptsText(t[0].points), who = esc(t.length > 3 ? t.length + " players" : namesText(t));
-    if(!turnGame()) return tie ? "Tied at " + pts + ": " + who + ". Keep going until someone leads." : "";
+    if(!turnGame()) return tie ? "Tied at " + pts + ": " + who + ". A full point ahead wins." : "";
     if(sharedRound() === "sudden") return "Tied at " + pts + ": " + who + ". Sudden death!";
     if(game.turn === 0) return tie ? "Tied at " + pts + ": " + who + ". Everyone plays one more round." : "";
     return (tie ? who + " are tied at " + pts : who + (t[0].points === game.target ? " reached " : " has ") + pts) + ". Finish the round, then the highest score wins.";
@@ -3235,9 +3240,19 @@
     if(isSolo()) return soloDone() ? game.players[0] : null;
     if(offGame()){ var ow = offWinners(); game.tied = ow.length > 1 ? ow.map(function(q){ return q.id; }) : null; return ow[0] || null; }
     if(surviving()){ var all = lives(roundOver), left = game.players.filter(function(p){ return !all[p.id].out; }); return left.length === 1 ? left[0] : null; }
+    // A correction to the regulation scores may remove the tie before play starts.
+    if(game.otIntro && topPlayers().length < 2){ delete game.overtime; delete game.otIntro; }
+    if(game.overtime){
+      var ranked = game.players.slice().sort(function(a,b){ return b.points - a.points; });
+      return ranked[0].points - ranked[1].points >= 1 ? ranked[0] : null;
+    }
     if(turnGame() && !roundOver) return null;
     var top = topPlayers();
-    return top.length === 1 ? top[0] : null;   // a tie plays on
+    if(top.length > 1 && !rule("sudden")){
+      game.overtime = true;
+      game.otIntro = true;
+    }
+    return top.length === 1 ? top[0] : null;
   }
   function rematch(){
     if(game.practice) return startPractice(true);
@@ -3248,6 +3263,7 @@
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(typeof game.skips === "number") p.skips = game.skips; if(offGame()){ p.off = 0; p.outAt = 0; } });
     if(onPhone(game)) game.bonus = "half";
     resetClocks(); attackFlash = null;
+    delete game.overtime; delete game.otIntro;
     game.tied = null; delete game.rounds; delete game.show;
     game.turn = 0; game.round = 1; game.over = false; game.winner = null; game.log = []; game.used = []; game.started = Date.now();
     if(rowGame()) startRows();
@@ -3706,7 +3722,7 @@
     leaveTry(); leaveDaily(); updateStatus();
     view = "home"; closeSheet(); render(); lookForNewer();
   }
-  function goalText(){ return surviving() ? " · last team standing" : offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
+  function goalText(){ return game.overtime ? " · Overtime" : surviving() ? " · last team standing" : offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
   function sleeveArt(key){
     var drawings = {
       survival: '<circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="29"/><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="12"/><circle cx="40" cy="40" r="3"/><path stroke="#da6255" stroke-width="7" d="M30 2l13 12-9 6 10 9"/><path d="M30 2l13 12-9 6 10 9"/>',
@@ -3942,7 +3958,6 @@
   }
   var options = {
     all:["Everyone plays","Every third round, everyone places the same song on their own timeline. One point per correct placement. No bonuses."],
-    sudden:["Sudden death","Tied leaders guess the next song’s year. A sole closest guess earns the winning point. Repeat if tied."],
     predict:["Predict the outcome","Other teams call hit or miss before the flip. Correct calls count in the recap only."],
     exact:["Exact year","Call the release year before locking in for one extra point."],
     double:["Double or nothing","With a point to risk, opt in before drawing. Gain two for a hit or lose one for a miss."],
@@ -4197,10 +4212,17 @@
       hostCard("Player " + (d.who+1) + ", choose your bandmate. Press Next when everyone’s ready!");
   }
   // Every setting, sorted into tabs. s is the few words under the tab's name.
+  function tiebreakField(d){
+    var sudden = d.mode === "timeline" && d.rules && d.rules.sudden;
+    var choices = d.mode === "timeline" ? seg("tiebreak", [{v:"ot",t:"Overtime"}, {v:"sudden",t:"Sudden Death"}], sudden ? "sudden" : "ot") : "";
+    return '<div class="fld"><label>When the leaders tie</label>' + choices + '<div class="sub">' +
+      (sudden ? "Tied leaders hear one song and guess different years. Closest wins. If equally close, the earlier guess wins." :
+        "In overtime, a full point ahead wins immediately. A half-point lead keeps play going.") + '</div></div>';
+  }
   function setupTabs(d){
     var solo = d.solo, lim = solo && d.round.kind === "limit", att = solo && d.round.kind === "attack", yo = !solo && d.mode === "closest" && d.score === "years", t = d.timers || {}, skips = setupSkips(d);
     var fld = function(name, html){ return '<div class="fld"><label>' + name + '</label>' + html + '</div>'; };
-    var extra = d.rules && d.mode === "timeline" && !d.survive && !solo ? Object.keys(d.rules).filter(function(k){ return d.rules[k]; }).length : 0;
+    var extra = d.rules && d.mode === "timeline" && !d.survive && !solo ? Object.keys(d.rules).filter(function(k){ return k !== "sudden" && d.rules[k]; }).length : 0;
     var tabs = [{ k:"rules", t:"Rules", s: d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "By year") : d.mode === "classic" ? "Real cards" : HILO[d.mode] || (lim ? "Years off" : d.mode === "closest" && solo ? "Counts " + tolText(d.tol == null ? 2 : d.tol) : d.mode === "shazam" ? "Name it first" : "Closest year"), h: function(){
         return ['<p class="howto">' + esc(gameText(d)) + '</p>',
           !solo && !d.survive && tileOf(d.mode) === "timeline" ? fld("Keep the timeline", seg("table", [{ v:"timeline", t:"On this screen" }, { v:"classic", t:"With the real cards" }], d.mode)) : "",
@@ -4219,7 +4241,8 @@
           yo ? fld("You’re out past", limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you’re out. Last one in wins.</div>') : "",
           d.survive ? '<p class="howto">Last team standing wins. With <b>2nd chance</b>, name the title or artist for ½ each. ' + LIFE_HALVES + ' halves earn a ❤️, and a ❤️ saves you from one miss. Turn it on at the top.</p>' : "",
           !yo && !d.survive ? fld("Points to win", seg("target", TARGETS.map(function(n){ return { v:n, t:"" + n }; }).concat([{ v:"custom", t: TARGETS.includes(d.target) ? "Custom…" : "Custom: " + d.target }]), TARGETS.includes(d.target) ? d.target : "custom") +
-            '<div class="sub">' + (groupMode(d.mode) ? "If there’s a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div>') : ""];
+            '<div class="sub">' + (groupMode(d.mode) ? "Everyone plays the same song." : "Everyone gets equal turns in regulation.") + '</div>') : "",
+          !yo && !d.survive && d.players.length > 1 ? tiebreakField(d) : ""];
       } });
     tabs.push({ k:"bonus", t:"Bonuses", s: [att ? "" : typeof skips === "number" ? skips + (skips === 1 ? " skip" : " skips") : "Any skips", solo ? (halfRound(d) ? "½ points" : "") : extra ? extra + " extra" : "", !solo && timersFit(d.mode) && (t.speed || t.shot || t.chess) ? "timers" : ""].filter(Boolean).join(", ") || "None", h: function(){
         return [att ? '<p class="howto">Time attack has no bonuses or skips. It’s just you and the clock.</p>' : skipField(d), solo ? (lim || att ? "" : soloBonusField(d)) : !yo && !d.survive ? bonusField(d) : "",
@@ -4424,6 +4447,15 @@
     var fin = song ? "" : finishNote();
     document.getElementById("lenrow").innerHTML = song ? videoButton() : fin ? '<div class="note finish">&#127937; ' + fin + '</div>' : "";
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
+    if(!song && game.otIntro && game.show !== "look"){
+      var leaders = topPlayers();
+      stage.innerHTML = '<div class="answer">Overtime</div>' +
+        (leaders.length > 1 ? '<div class="sub">' + esc(namesText(leaders)) + ' tied at ' + ptsText(leaders[0].points) + '</div>' : '') +
+        hostCard("Keep playing in turn order. The first team to lead by a full point wins immediately, even mid-round. A half-point lead keeps the game going!") +
+        '<b>' + esc(p.name) + (turnGame() ? ' goes first' : ' picks the next song') + '</b>';
+      btns.innerHTML = '<button class="primary" data-a="startot">Start overtime →</button>' + boardHtml();
+      return;
+    }
     if(!song && game.show && !isSolo() && (game.rounds || []).length) return renderRounds(stage, btns);
     if(song && isTimeline() && !isTry() && !surviving()){
       var progress = isSolo() ? (isAttack() ? game.left : soloRace() ? soloScore() : p.turns) / soloN() : p.points / game.target;
@@ -4647,16 +4679,18 @@
       return gapFits(rowOf(playerById(id)),Number(votes[id]),songVal(song));
     });
     function miss(id){ return Math.abs(Number(votes[id])-Number(song.year)); }
-    var best = Math.min.apply(null,teams.map(miss));
-    var closest = teams.filter(function(id){ return miss(id) === best; });
-    return closest.length === 1 ? closest : [];
+    var ordered = teams.slice().sort(function(a,b){ return miss(a) - miss(b) || Number(votes[a]) - Number(votes[b]); });
+    return [ordered[0]];
   }
   function renderShared(kind,stage,btns){
     var sudden = kind === "sudden";
     stage.innerHTML = '<div class="answer">' + (sudden ? "Sudden death" : "Everyone plays") + '</div>' +
-      '<div class="sub">' + (sudden ? 'Tied leaders call a year together. A single closest guess wins.' :
+      '<div class="sub">' + (sudden ? 'Choose different years. Closest wins. If equally close, the earlier guess wins.' :
         'One song for the whole round. Place it on each timeline for one point each.') + '</div>';
     if(!song){
+      if(sudden) stage.innerHTML += '<div class="duel">' + topPlayers().map(function(q){
+        return '<span>' + musician(q) + '<b>' + esc(q.name) + '</b></span>';
+      }).join('<strong>VS</strong>') + '</div>' + hostCard("One song. One guess each. One winner!");
       btns.innerHTML = '<button class="primary" data-a="random">Random song</button>' + boardHtml();
       return;
     }
@@ -4665,7 +4699,7 @@
     if(revealed){
       var wins = sharedResults();
       stage.innerHTML += '<div class="big">' + esc(song.year) + '</div><b>' + esc(song.title) + ' · ' + esc(song.artist) + '</b>';
-      if(sudden && !wins.length) stage.innerHTML += '<b>Still tied · play another song</b>';
+      if(sudden) stage.innerHTML += '<b>' + esc(playerById(wins[0]).name) + ' wins the tiebreaker!</b>';
     }else if(peek || (adHold && !isAttack())) h.push(playButtons()[0]);   // the cover, with its Pause, is off
     judge.teams.forEach(function(id){
       var q = playerById(id), vote = judge.votes[id], row = rowOf(q);
@@ -4683,7 +4717,7 @@
       }
     });
     if(revealed) h.push('<button class="primary" data-a="endturn">Score round</button><button data-a="replay">Replay</button>');
-    else h.push('<button class="primary" data-a="shared">Lock in &amp; reveal</button>' + (skipLimit() ? skipButton(currentPlayer()) : '<button data-a="random">Different song</button>'));
+    else h.push('<button class="primary" data-a="shared">Lock in &amp; reveal</button>' + (sudden ? "" : skipLimit() ? skipButton(currentPlayer()) : '<button data-a="random">Different song</button>'));
     btns.innerHTML = h.join("") + boardHtml();
   }
   function scoreShared(){
@@ -4868,7 +4902,7 @@
       if(lastUp()) return "Finish the round →";
       return "Next: " + esc(game.players.slice(game.turn + 1).filter(function(q){ return !isOut(q); })[0].name) + "'s turn →";
     }
-    if(rule("sudden") || rule("all")) return "Score this turn →";
+    if(game.overtime || rule("sudden") || rule("all")) return "Score this turn →";
     if(game.players.length === 1) return "Score it and next card →";
     var n = game.players[(game.turn + 1) % game.players.length];
     return "Score it · " + esc(n.name) + "'s turn next →";
@@ -5116,8 +5150,8 @@
   function openEdit(i){
     var p = game.players[i];
     var finishEdit = function(){
-      var w = winnerIfAny(game.turn === 0);
-      if(w && !song){ game.over = true; game.winner = w.id; saveGame(); Store.emit("game:end", { winner: w, game: game }); }
+      var w = !song && winnerIfAny(game.turn === 0);
+      if(w){ game.over = true; game.winner = w.id; saveGame(); Store.emit("game:end", { winner: w, game: game }); }
       render();
     };
     function draw(){
@@ -5308,6 +5342,10 @@
       readDraftNames();
       var k = sb.dataset.set, v = sb.dataset.v;
       draft.menuTip = "";
+      if(k === "tiebreak"){
+        draft.rules = Object.assign({},draft.rules,{sudden:v === "sudden"});
+        render(); document.querySelector('[data-set="tiebreak"][aria-pressed=true]').focus({preventScroll:true}); return;
+      }
       if(["table","score"].includes(k)){ draft.customPreset = null; draft.customSelected = false; }
       var again = function(){
         render();
@@ -5464,7 +5502,7 @@
         break;
       case "endturn":
         endTurn(); window.scrollTo(0, 0);
-        if(inGame() && game.mode === "classic" && Store.getJSON("tr_auto",false)) openScanner();
+        if(inGame() && !game.otIntro && game.mode === "classic" && Store.getJSON("tr_auto",false)) openScanner();
         break;
       case "lock": lockIn(); break;
       case "undo": undoTurn(); break;
@@ -5477,6 +5515,9 @@
           var v = judge.votes[id];
           return judge.shared === "sudden" ? !/^[0-9]{4}$/.test(v) : !v;
         })){ alert("Enter a choice for each team."); break; }
+        if(judge.shared === "sudden" && new Set(judge.teams.map(function(id){ return judge.votes[id]; })).size !== judge.teams.length){
+          alert("Each team needs a different year."); break;
+        }
         revealed = true; stopTimers(); clearFail();
         Store.emit("reveal",{songId:song.id,cardId:song.cardId,mode:song.mode,song:song,player:currentPlayer()});
         revealCard(); break;
@@ -5485,6 +5526,10 @@
       case "playlist": openPlaylist(); break;
       case "allrounds": openSheet("Scores by round", '<div class="answer">Scores by round</div><div class="passes">' + roundsHtml() + '</div>', function(){}); break;
       case "rounds": game.show = "look"; saveGame(); render(); window.scrollTo(0, 0); break;
+      case "startot":
+        delete game.otIntro; game.show = ""; saveGame(); render(); window.scrollTo(0,0);
+        if(game.mode === "classic" && Store.getJSON("tr_auto",false)) openScanner();
+        break;
       case "nextround": game.show = ""; saveGame(); render(); window.scrollTo(0, 0); break;
       case "round": openRound(+b.dataset.r); break;
       case "try": startTry(); break;
