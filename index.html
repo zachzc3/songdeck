@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v79">
+<meta name="build" content="songdeck-v80">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -935,11 +935,38 @@
   html.tvover #moderow{justify-content:center}
   .progressTrack{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
   .progressTrack i{display:block;height:100%;background:var(--team)}
+  /* Menu controls */
+  [data-screen=home] #stage .newhere{min-height:74px;padding:10px 92px 10px 18px}
+  .newhere strong{font-size:1.3rem}
+  .newhere .dj{width:80px;height:75px;right:10px}
+  .duo button[data-a=daily]{background:#bcebdc;border-color:#83cbb7}
+  .duo [data-a=daily] :is(.mname,.mdesc,svg),.duo button[data-a=daily]{color:#103e37}
+  .reset{display:block;font-size:.8rem;font-weight:800;margin-top:4px}
+  footer details{border:none;background:none;padding:0;margin:6px auto}
+  footer details summary{display:inline-block;cursor:pointer;text-decoration:underline;font-size:12px}
+  html:not(.djside) [data-screen=setup] .say.tabtip{margin:4px 0 12px;min-height:64px}
+  .lens button.active,.roundcard.on,.tabs button.on{background:linear-gradient(#ffe79b,#ffc340);color:#241902;border-color:#ad6220;box-shadow:inset 0 2px #fff9,0 3px #99531e}
+  .roundcard.on small,.lens button.active small,.tabs button.on small{color:#51330f}
+  .tabs button.on b:before{content:"▸ "}
+  :is(.sleeve,.newhere,.duo button,.tiles4 button,.picks button){box-shadow:inset 0 2px #ffffff45,0 3px #25150835}
+  @media(max-width:600px){
+    [data-screen=home] .logo.big{font-size:2rem;padding:0}
+    .homeline{margin:10px 0 0;font-size:.95rem}
+    [data-screen=home] .duo button{padding:12px;gap:4px}
+    .duo .mdesc{font-size:.85rem}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    :is(.sleeve,.newhere,.duo button,.tiles4 button,.picks button,.tabs button){transition:transform .14s ease}
+    @media(hover:hover){
+      :is(.sleeve,.newhere,.duo button,.tiles4 button,.picks button,.tabs button):hover{transform:translateY(-3px)}
+    }
+    :is(.sleeve,.newhere,.duo button,.tiles4 button,.picks button,.tabs button):active{transform:scale(.97)}
+  }
 </style>
-<meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Human Shazam and a solo mode.">
+<meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Track Record">
-<meta property="og:description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Human Shazam and a solo mode.">
+<meta property="og:description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:url" content="https://zachzc3.github.io/songdeck/">
 <meta property="og:image" content="https://zachzc3.github.io/songdeck/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -961,7 +988,7 @@
   <div id="tvkeys"></div>
 </main>
 <div id="sheet"></div>
-<footer><span id="status">loading&hellip;</span> · <a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></footer>
+<footer><span id="status">loading&hellip;</span><details><summary>About Track Record</summary><span id="version"></span> · <a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details></footer>
 
 <script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
@@ -971,7 +998,7 @@
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
-/* Track Record — games: Track Record (on the phone or with the real cards), Higher or Lower, Closest year, Human Shazam; Card songs / More songs is a rule in all of them (saved and named in the code as classic / buckhouse); years picker; Daily 10; solo rounds (set songs or race to a score; incl. solo Track Record)
+/* Track Record — games: Track Record (on the phone or with the real cards), Higher or Lower, Closest year, Name That Track; Card songs / More songs is a rule in all of them (saved and named in the code as classic / buckhouse); years picker; Daily 10; solo rounds (set songs or race to a score; incl. solo Track Record)
  *  - Game: setup (players, names, colors, icons, clip length per player,
  *    Classic or Buckhouse, points to win), then turn by turn: whose turn,
  *    scan, play, flip, score. Saved on the phone (sd_game) so a reload resumes.
@@ -1000,7 +1027,7 @@
     { key:"survival",  name:"Survival", short:"Miss the year and you’re out", icon:"❤️", desc:"Teams take turns placing songs. Miss the year and you’re out. Last team standing wins." },
     { key:"hilo",      name:"Higher or Lower", short:"More streams, or fewer?", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
     { key:"closest",   name:"Closest year", short:"Everyone guesses at once", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
-    { key:"shazam",    name:"Human Shazam", short:"Name it in seconds", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
+    { key:"shazam",    name:"Name That Track", short:"Name it in seconds", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
   ];
   // Higher or Lower is one tile with two versions. The game itself still runs (and saves) as "streams" or "billboard".
   var HILO = { streams:"Streams", billboard:"Billboard" };
@@ -1023,7 +1050,7 @@
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
   function gameName(){ return isTry() ? "Practice turn" : isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : (game.challenge ? "Challenge · " : "") + (surviving() ? "Survival" : modeName(game.mode)) + (moreOn(game) ? " · More songs" : ""); }
-  // Streams, Closest year, Human Shazam and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
+  // Streams, Closest year, Name That Track and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
   function setMode(m){
@@ -1197,7 +1224,7 @@
   function statLine(p){ var st = streamStats(p); return st.right + " right · " + st.wrong + " wrong · " + streakText(st.streak); }
 
   // ---- Solo: one player. A round is a set number of songs (score out of N) or a race to N right (score = songs it took). Fits the modes the phone can judge:
-  // Streams (row placement), Closest year (within N years counts) and Human Shazam (you say if you named it).
+  // Streams (row placement), Closest year (within N years counts) and Name That Track (you say if you named it).
   var SOLO_OF = 10, SOLO_MODES = ["timeline", "hilo", "closest", "shazam"], BEST_KEY = "sd_solo_best";
   var SOLO_DESC = { timeline: "You start with one song. Place each new song in your row by when it came out, oldest first.",
                     streams: "Place each song in your row by its Spotify streams.",
@@ -1336,7 +1363,7 @@
     });
   }
   // With half points, solo is scored in points: 1 for the song, ½ each for title and artist
-  // (Human Shazam: the title is the song, so 1½ at most). The warm-up card's bonus counts on top.
+  // (Name That Track: the title is the song, so 1½ at most). The warm-up card's bonus counts on top.
   function soloScore(){ return halfPts() ? game.players[0].points : soloRight(); }
   function perSong(m){ return m === "shazam" ? 1.5 : 2; }
   function soloMax(){ return halfPts() ? soloN() * perSong(game.mode) : soloN(); }
@@ -1506,9 +1533,27 @@
   function runText(n){ return n > 1 ? "🔥 " + n + " days in a row" : ""; }
   function dailyCard(){
     var no = dailyNo(), done = dailyResults()[no], g = dailySaved(), on = g && g.daily.no === no && !g.over, run = runText(dailyRun(no));
-    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Song " + (g.players[0].turns + 1) + " of 10 · Carry on" : "Same 10 songs for everyone today. One try.";
-    return '<button class="modecard" data-a="daily">' + modeIcon("daily") + '<span><span class="mname">Daily 10</span><span class="mdesc">' + text + (run ? "<br>" + run : "") + '</span></span></button>';
+    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Song " + (g.players[0].turns + 1) + " of 10 · Carry on" : "Same 10 songs for everyone. One try.";
+    var results = dailyResults(), days = Object.keys(results);
+    var best = days.reduce(function(top, n){ return Math.max(top, results[n].right); }, 0);
+    return '<button class="modecard" data-a="daily">' + modeIcon("daily") +
+      '<span><span class="mname">Daily 10' + (done ? ' ✓' : '') + '</span><span class="mdesc">' +
+      text + (days.length ? '<br>Best ' + best + '/10' : '') + (run ? ' · ' + run : '') +
+      '</span><span class="reset" data-day="' + no + '">' + untilReset(no) + '</span></span></button>';
   }
+  function untilReset(no){
+    var next = new Date(DAILY_FIRST + no * 864e5);
+    var midnight = new Date(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate());
+    var mins = Math.ceil((midnight - Date.now()) / 60000);
+    return "Next in " + Math.floor(mins / 60) + "h " + mins % 60 + "m";
+  }
+  setInterval(function(){
+    var clock = document.querySelector(".reset[data-day]");
+    if(!clock || document.hidden) return;
+    var no = dailyNo();
+    if(no !== +clock.dataset.day) clock.closest("button").outerHTML = dailyCard();
+    else clock.textContent = untilReset(no);
+  }, 15000);
   async function shareDaily(){
     var n = game.daily.no, run = runText(dailyRun(n));
     var text = "Track Record Daily 10 · #" + n + "\n" + squares(dailyMarks()) + " " + soloRight() + "/10 · " + yearsText(dailyOff()) + " off" + (/3/.test(dailyMarks()) ? "\n👁️ = peeked" : "") + (run ? "\n" + run : "") + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
@@ -1957,7 +2002,7 @@
     var more = [];
     if(stats.title[1]) more.push(line("Titles named", of(stats.title)));
     if(stats.artist[1]) more.push(line("Artists named", of(stats.artist)));
-    if(stats.shazam[1]) more.push(line("Human Shazam", of(stats.shazam)));
+    if(stats.shazam[1]) more.push(line("Name That Track", of(stats.shazam)));
     if(stats.hilo[1]) more.push(line("Higher or Lower", of(stats.hilo)));
     if(stats.closest[1]){ var c = Math.round(10 * stats.closest[0] / stats.closest[1]) / 10; more.push(line("Closest year", c + (c === 1 ? " year" : " years") + " off on average · " + songsText(stats.closest[1]))); }
     if(nos.length){
@@ -2319,7 +2364,7 @@
     ringProgress();
     if(len.secs && clipPlayed >= len.secs){ if(judge) judge.done = true; stopTimers(); render(); }
   }
-  // Human Shazam: nobody got it, so play a few more seconds from where it stopped
+  // Name That Track: nobody got it, so play a few more seconds from where it stopped
   function moreClip(){
     if(!song || !judge) return;
     judge.allowed = shazamAllowed() + (+game.snip || 5);
@@ -2419,7 +2464,8 @@
       : view === "setup" && draft ? draftName(draft) + (HILO[draft.mode] ? " · " + HILO[draft.mode] : "") + " · "
       : view === "free" && OWN_KEY_MODES[mode] ? modeName(mode) + " · "
       : "";
-    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " bonus songs" : "")) + (ver ? " · " + ver : "");
+    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " bonus songs" : ""));
+    document.getElementById("version").textContent = ver;
   }
   function songById(id){
     if(DATA && DATA.songs && DATA.songs[id]) return DATA.songs[id];
@@ -2782,7 +2828,7 @@
     saveGame();
   }
   function nextTurn(){ game.turn = (game.turn + 1) % game.players.length; if(game.turn === 0) game.round += 1; }
-  // Lines to show: a round is everyone's turn. When everyone plays every song (Closest year, Human Shazam), each song is a line.
+  // Lines to show: a round is everyone's turn. When everyone plays every song (Closest year, Name That Track), each song is a line.
   function roundLines(){
     var out = [], songs = 0, each = groupMode(game.mode);
     (game.rounds || []).forEach(function(x, i){
@@ -3607,9 +3653,9 @@
     }
     h.push(inviteCard());
     var fresh = newHere() && !Store.getRaw("tr_learned", "");
-    if(fresh) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
+    if(fresh) h.push('<button class="newhere" data-a="learn"><strong>Learn to play</strong><small>' + DJZ.name + ' walks you through a turn.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
@@ -3665,7 +3711,7 @@
     t.id = ids[(ids.indexOf(t.id) + 1) % ids.length];
     learnSong(); playClip();
   }
-  function learnMore(){   // Human Shazam: a few more seconds, from where it stopped
+  function learnMore(){   // Name That Track: a few more seconds, from where it stopped
     learnTurn().secs += LEARN_SECS;
     if(!songStarted || loadedId !== song.id) return playClip();
     paused = false; lastT = null;
@@ -3686,7 +3732,6 @@
     var row = learnIds(), y = learnVal(learnTurn().id);
     return (g === 0 || learnVal(row[g - 1]) <= y) && (g === row.length || y <= learnVal(row[g]));
   }
-  function learnTap(){ return matchMedia("(pointer:coarse)").matches ? "Tap" : "Click"; }
   function learnRow(flipped){
     var row = learnIds(), t = learnTurn(), hilo = learn.mode === "hilo", ys = row.map(show), h = ['<div class="srow"><div class="end">▲ ' + (hilo ? "most streams" : "oldest") + '</div>'];
     function show(id){ return hilo ? fmtStreams(streamsOf(id)) : songById(id).year; }
@@ -3697,7 +3742,7 @@
     for(var i = 0; i <= ys.length; i++){
       var label = i === 0 ? (hilo ? "More than " : "Older than ") + ys[0] : i === ys.length ? (hilo ? "Fewer than " : "Newer than ") + ys[i - 1] :
         "Between " + (hilo ? ys[i] + " and " + ys[i - 1] : ys[i - 1] + " and " + ys[i]);
-      if(!flipped) h.push('<button class="gap' + (t.gap === i ? " pick" : "") + '" aria-pressed="' + (t.gap === i) + '" data-learngap="' + i + '">' + (t.gap === i ? "✓ " + label : label + '? <b>' + learnTap() + ' here</b>') + '</button>');
+      if(!flipped) h.push('<button class="gap' + (t.gap === i ? " pick" : "") + '" aria-pressed="' + (t.gap === i) + '" data-learngap="' + i + '">' + (t.gap === i ? "✓ " + label : label + '? <b>Place here</b>') + '</button>');
       else if(learnFits(i)) h.push('<div class="slot"></div>' + item(t.id, learnFit() ? "new" : "ghost", learnFit() ? "" : "It goes here") + '<div class="slot"></div>');
       else if(t.gap === i) h.push('<div class="yours">✗ You put it here</div>');
       if(i < ys.length) h.push(item(row[i], ""));
@@ -3718,7 +3763,7 @@
       right: "You beat me! Closest guess gets the point.", wrong: "I was closer, so I get the point. Closest guess wins it.",
       win: "Closest guess scores", end: "Everyone plays every song in this one. Want to play?",
       points: [["+1 point", "Closest year", "If it’s a tie, everyone who tied gets the point."], ["+½ point", "Name the title or the artist", "Half a point each."], ["Years off", "Another way to win", "Pick Fewest years off in setup. Your misses add up, and lower is better."]] },
-    shazam: { head: "Name that song!", hi: "This is Human Shazam. You get only <b>" + LEARN_SECS + " seconds</b> of a song. <b>Press Play</b> and get ready to shout.", pick: "What song is it? <b>Shout it out!</b>",
+    shazam: { head: "Name that song!", hi: "This is Name That Track. You get only <b>" + LEARN_SECS + " seconds</b> of a song. <b>Press Play</b> and get ready to shout.", pick: "What song is it? <b>Shout it out!</b>",
       right: "Did you get it? In a game, the first person to name it gets the point.", wrong: "",
       win: "First to name it scores", end: "Best with a loud group. Want to play?",
       points: [["+1 point", "Name the song first", "Shout it out before anyone else."], ["+½ point", "Name the artist", "On top of the point for the song."], ["More", "Nobody knows it?", "Play a few more seconds, as many times as you need."]] }
@@ -3914,6 +3959,22 @@
       d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
       "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.";
   }
+  function vinnyTip(d, tab){
+    if(tab === "songs") return d.round && d.solo && d.round.kind === "attack" ?
+      "The clock keeps running. Pick your favourite years to give yourself an edge." :
+      "Pick your decades and song length. Try a short clip for a tougher round!";
+    if(tab === "win") return d.survive ? "Last team standing wins. Pick 2nd chance above to earn extra lives." :
+      d.mode === "closest" ? "Race for points or count how many years you miss by." :
+      "Set the winning score. Try 5 for a quick game or 15 for a long one.";
+    if(tab === "bonus") return d.solo && d.round.kind === "attack" ? "No skips in Time attack. Make every second count!" :
+      "Stuck on a song? Set how many times you can skip it for a new one.";
+    if(d.survive) return "Keep your timeline in order. One miss costs a life!";
+    if(d.mode === "classic") return "Build your timeline on the table. I’ll play the songs you scan.";
+    if(d.mode === "timeline") return "Sort songs by release year. Want a challenge? Include the month too.";
+    if(d.mode === "closest") return "Guess the release year. The closer you get, the better!";
+    if(d.mode === "shazam") return "Name the song before the clip runs out. Try a shorter clip under Songs.";
+    return d.mode === "streams" ? "Rank songs by streams. The most played goes first." : "Rank chart peaks. A number one beats a number two!";
+  }
   function renderSetup(){
     var d = draft;
     if(d.solo){
@@ -3936,15 +3997,17 @@
       b.push(free, back);
       d.guide = { side: "#stage .games", small: "#stage .say", say: say, leaves: true };
     }else{
-      say = d.first && !d.solo ? "Set it up how you like, then press Start. Your card goes first." : d.solo ? "Pick a round and press Start." : "Pick your look, then press Start.";
+      say = d.first && !d.solo ? "Set it up how you like, then press Start. Your card goes first." : d.solo ? "Choose a round, then tune the rules and songs below." : "Choose a preset, then pick an icon and colour for each player.";
       var tabs = setupTabs(d), cur = tabs.filter(function(x){ return x.k === d.tab; })[0] || tabs[0];
-      h.push('<div class="hubhead"><h2 id="setuphead" tabindex="-1">' + esc(draftName(d)) + '</h2><button data-edit-step="game">Change game</button></div><p class="say his">' + say + '</p>',
+      if(d.menuTip) say = d.menuTip;
+      var tip = d.tab ? vinnyTip(d, cur.k) : say;
+      h.push('<div class="hubhead"><h2 id="setuphead" tabindex="-1">' + esc(draftName(d)) + '</h2><button data-edit-step="game">Change game</button></div>' + (d.tab ? "" : '<p class="say his">' + say + '</p>'),
         d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : playerCards(d),
         '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
           return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
-        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + cur.h().join("") + '</div></div>');
+        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + (d.tab ? '<p class="say his tabtip" role="status">' + tip + '</p>' : '') + cur.h().join("") + '</div></div>');
       b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go">Start</button>');
-      d.guide = { side: "#btns .primary", small: "#stage .say", say: say, leaves: true };      // Vinny points at Start
+      d.guide = { side: d.tab ? ".hubset" : ".picks", small: "#stage .say", say: tip, leaves: true };
     }
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = b.join("");
@@ -4035,6 +4098,16 @@
   function choose(v){
     readDraftNames();
     var x = v.split(":"), d = draft, done = function(){
+      d.tab = "";
+      d.menuTip = x[0] === "round" ? {
+        attack: "Every right answer buys you more time. Keep that clock alive!",
+        race: "Reach your target in as few songs as possible.",
+        songs: "Play the whole set. I’ll tally your score at the end.",
+        limit: "Each year you miss by eats into your budget. Make it last!"
+      }[x[1]] : x[0] === "lives" ? (d.chance ? "Name titles and artists to earn a spare life." : "One miss and you’re out. Last team standing wins!") :
+        x[0] === "limit" ? "Stay within the limit. Every year off adds up." :
+        x[1] === "buff" ? "Only 15 seconds! You’ll need the release month as well as the year." :
+        "First to " + d.target + " points wins. Pick your players or fine-tune the rules below.";
       render();
       var on = document.querySelector('#stage [data-choose="' + v + '"]'); if(on) on.focus({ preventScroll:true });
     };
@@ -4229,7 +4302,7 @@
     h.push(boardHtml());
     btns.innerHTML = h.join("");
   }
-  // ------------------------------------------------------------ render: Closest year and Human Shazam
+  // ------------------------------------------------------------ render: Closest year and Name That Track
   // One player draws a random song and everyone at the table plays it.
   function renderTableGame(p, len, stage, btns){
     var closest = game.mode === "closest";
@@ -5064,9 +5137,17 @@
     var es = t.closest("button[data-edit-step]");
     if(es && view === "setup"){ draft.edit = true; return goStep(es.dataset.editStep); }
     var tb = t.closest("button[data-tab]");
-    if(tb && view === "setup"){ readDraftNames(); draft.tab = tb.dataset.tab; render(); document.getElementById("tab-" + draft.tab).focus({ preventScroll:true }); return; }
+    if(tb && view === "setup"){ readDraftNames(); draft.menuTip = ""; draft.tab = tb.dataset.tab; render(); if(innerWidth < 900) document.querySelector(".tabs").scrollIntoView({block:"center"}); document.getElementById("tab-" + draft.tab).focus({ preventScroll:true }); return; }
     var wb = t.closest("button[data-who]");
-    if(wb && view === "setup") return lookAt(+wb.dataset.who);
+    if(wb && view === "setup"){
+      lookAt(+wb.dataset.who);
+      var guide = draft.guide = Object.assign({}, draft.guide);
+      guide.say = "Player " + (+wb.dataset.who + 1) + ", choose a colour and icon so everyone can spot your turn.";
+      guide.side = "#looks";
+      document.querySelector("#stage .say").textContent = guide.say;
+      DJZ.show(guide);
+      return;
+    }
     var sb = t.closest("button[data-set]");
     if(sb && view === "setup"){
       readDraftNames();
@@ -5077,6 +5158,7 @@
       };
       if(k === "mode"){
         var was = draft.mode;
+        draft.menuTip = ""; draft.tab = "";
         pickMode(draft, v);
         if(draft.solo && !draft.edit && draft.mode === "closest" && was !== "closest") draft.round = { kind: "limit", n: LIMIT_DEFAULT };   // years off is how solo Closest year plays unless you change it
       }
