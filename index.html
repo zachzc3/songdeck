@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v108">
+<meta name="build" content="songdeck-v109">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -286,6 +286,7 @@
   .award.earned i{background:#ffcb42;color:#221932;box-shadow:inset 0 0 0 3px #221932,inset 0 0 0 5px #fff4cc}
   .award small{display:block;color:var(--muted);margin-top:.15rem}
   .award strong{margin-left:auto;font-size:.85rem;white-space:nowrap}
+  .trophy-unlock{display:inline-block;margin-top:4px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);color:#1b0f0b;font-size:.88rem;font-weight:800}
   .night-winners{text-align:center;background:#ffdc76;color:#221932;padding:1rem;border-radius:20px;overflow-wrap:anywhere}
   .night-winners .band{width:min(45%,10rem);height:auto;vertical-align:middle}
   .night-winners h2{margin:.5rem 0}
@@ -331,6 +332,12 @@
   html.rscores:not(.tv) #btns{display:flex;flex-direction:row;gap:10px}
   html.rscores:not(.tv) #btns button{flex:1 1 0;min-width:0;padding-inline:10px}
   html.rscores:not(.tv) #btns .primary{flex-grow:1.4}
+  @media(max-width:520px){
+    html.rscores:not(.tv) #btns{flex-wrap:wrap;gap:8px}
+    html.rscores:not(.tv) #btns button:not(.linkbtn){flex:1 0 auto;white-space:nowrap;padding:13px 12px}
+    html.rscores:not(.tv) #btns .primary{flex-grow:1.3}
+    html.rscores:not(.tv) #btns .linkbtn{flex:1 0 100%;min-height:36px;padding:4px 8px}
+  }
   html.rscores.tv #btns{flex-wrap:nowrap}
   html.rscores.tv #btns > button.primary{flex:1.6 0 auto;white-space:nowrap}
   html.rscores.tv #btns > button:not(.primary):not(.linkbtn){flex:1 0 auto;white-space:nowrap}
@@ -1983,6 +1990,7 @@
     stopTimers(); song = null; judge = null; note = ""; vidFail = ""; attackFlash = null;
     Store.setJSON(pendingKey(), null);
     game.left = 0; game.solo.newBest = saveSoloBest();
+    noteUnlockedTrophies();
     game.over = true; game.winner = game.players[0].id; saveGame();
     Store.emit("game:end", { winner: game.players[0], game: game });
     render(); showClock(); window.scrollTo(0, 0);
@@ -2235,17 +2243,32 @@
   }
 
   // Derive progress from the same totals used by backup, restore and Clear my stats.
-  function trophyCabinet(){
+  function trophyList(){
     var days = dailyResults(), dates = Object.keys(days);
-    var awards = [
+    return [
       ["First spin","Place a song correctly",placed()[0],1],
       ["Time traveler","Place songs correctly in five decades",Object.keys(stats.dec).filter(function(k){ return stats.dec[k][0] > 0; }).length,5],
       ["On repeat","Finish seven Daily 10 games",dates.length,7],
       ["Perfect ten","Get all ten right in one Daily 10",dates.reduce(function(best,k){ return Math.max(best,days[k].right); },0),10],
       ["Chart topper","Get ten Higher or Lower picks right",stats.hilo[0],10],
       ["Name dropper","Get ten Name That Track picks right",stats.shazam[0],10],
+      ["Timekeeper","Score ten Closest year guesses",stats.closest[1],10],
       ["Century club","Play 100 scored songs",statCount(stats),100]
     ];
+  }
+  function earnedTrophies(){
+    return trophyList().filter(function(a){ return a[2] >= a[3]; }).map(function(a){ return a[0]; });
+  }
+  function snapshotTrophies(){
+    if(isSolo() && !game.practice && !isTry() && !game.solo.seenAwards) game.solo.seenAwards = earnedTrophies();
+  }
+  function noteUnlockedTrophies(){
+    if(!isSolo() || game.practice || isTry()) return;
+    var before = game.solo.seenAwards || earnedTrophies();
+    game.solo.unlocked = earnedTrophies().filter(function(name){ return before.indexOf(name) === -1; });
+  }
+  function trophyCabinet(){
+    var awards = trophyList();
     var count = awards.filter(function(a){ return a[2] >= a[3]; }).length;
     return '<details class="cabinet"><summary>🏆 Trophy cabinet · ' + count + ' of ' + awards.length + '</summary>' +
       '<p>Earn these in solo games and the Daily 10.</p>' + awards.map(function(a){
@@ -3480,7 +3503,10 @@
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
 
     }
-    if(song && judge && isSolo() && game.log.length && countSong(game, game.log[game.log.length - 1])) saveStats();
+    if(song && judge && isSolo() && game.log.length){
+      snapshotTrophies();
+      if(countSong(game, game.log[game.log.length - 1])) saveStats();
+    }
     if(song && !rowGame() && (game.used = game.used || []).indexOf(song.cardId) === -1) game.used.push(song.cardId);
     delete game.wager;
     game.players.forEach(applyChipTrade);
@@ -3491,8 +3517,9 @@
     var leader = winnerIfAny(surviving() ? lastUp() : game.turn === game.players.length - 1);
     if(leader){
       Store.setJSON(pendingKey(),null);
-      if(isDaily()) saveDaily();
+      if(isDaily()){ snapshotTrophies(); saveDaily(); }
       else if(isSolo() && !game.practice && !game.challenge) game.solo.newBest = saveSoloBest();
+      noteUnlockedTrophies();
       game.over = true; game.winner = leader.id; saveGame();
       Store.emit("game:end", { winner: leader, game: game });
       render();
@@ -3598,7 +3625,7 @@
     setUndo(null);
     delete game.wager;
     game.players.forEach(function(p){ delete p.challenged; });
-    if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; }
+    if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; delete game.solo.seenAwards; delete game.solo.unlocked; }
     game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(typeof game.skips === "number") p.skips = game.skips; if(offGame()){ p.off = 0; p.outAt = 0; } });
     if(onPhone(game)) game.bonus = "half";
     resetClocks(); attackFlash = null;
@@ -5365,6 +5392,7 @@
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon">' + icon + '</div>' +
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
+      (s.unlocked && s.unlocked.length ? '<div class="trophy-unlock">🏆 New ' + (s.unlocked.length === 1 ? 'trophy' : 'trophies') + ': ' + esc(s.unlocked.join(", ")) + '</div>' : '') +
       (isChallenge() ? '<div class="tsub"><b>' + esc(challengeResult()) + '</b></div>' : '') +
       (isDaily() ? '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' +
         '<div class="tstats">' + yearsText(dailyOff()) + ' off in total</div>' + (squaresKey(dailyMarks()) ? '<div class="tsub">' + squaresKey(dailyMarks()) + '</div>' : '') + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
@@ -5594,8 +5622,8 @@
     return Object.values(roster).sort(function(a,b){ return (night.wins[b.id] || 0) - (night.wins[a.id] || 0); });
   }
   function celebrateNight(night){
-    var all = nightPlayers(night), best = night.wins[all[0].id];
-    var champs = all.filter(function(p){ return night.wins[p.id] === best; });
+    var all = nightPlayers(night), best = (all[0] && night.wins[all[0].id]) || 0;
+    var champs = all.filter(function(p){ return (night.wins[p.id] || 0) === best; });
     var title = champs.length === 1 ? "Game Night champion" : "Game Night champions";
     openSheet(title, '<div class="night-winners"><b>★ ' + title + ' ★</b><p>' +
       champs.map(function(p){ return musician(p,"win"); }).join("") + '</p><h2>' +
@@ -5609,7 +5637,7 @@
     if(game.players.length < 2) return "";
     if(game.nightOff) return '<div class="night"><div class="night-title">Your next game starts a new night</div><button class="linkbtn" data-a="newnight">Keep tonight’s standings</button></div>';
     var players = nightPlayers(night);
-    return '<div class="night"><div class="night-title">Tonight’s standings<small>Game ' + (night.games + (playingNow ? 1 : 0)) + '</small></div><section>' +
+    return '<div class="night">' + (playingNow ? '' : '<div class="night-title">Tonight’s standings<small>Game ' + night.games + '</small></div>') + '<section>' +
       players.map(function(p){
         var wins = night.wins[p.id] || 0;
         return '<div>' + musician(p) + '<span>' + esc(p.name) + '</span><b>' + wins + (wins === 1 ? ' win' : ' wins') + '</b></div>';
@@ -5841,7 +5869,7 @@
     document.getElementById("sheet").innerHTML =
       '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Game menu">' +
       '<label><input type="checkbox" id="effects"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime &amp; vibrate on correct placements and wins</label>' +
-      (!isSolo() && game.players.length > 1 ? '<details><summary>Tonight’s standings</summary>' +
+      (!isSolo() && game.players.length > 1 ? '<details><summary>Tonight’s standings · Game ' + ((game.night && game.night.games || 0) + 1) + '</summary>' +
         standings(game.night || {games:0,wins:{}},true) + '<p>Wins count after each completed game.</p></details>' : '') +
       '<button data-m="rules">How to play</button>' +
       (canUndo() ? '<button data-m="undo">&#8630; ' + undoLabel() + '</button>' : '') +
