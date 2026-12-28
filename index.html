@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v101">
+<meta name="build" content="songdeck-v102">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -275,6 +275,19 @@
   .rounds{text-align:left}
   .rtable th svg{width:28px;height:28px;display:block;margin:0 auto 2px}
   .rounds > svg{display:block;width:100%;height:auto;margin:4px 0 8px}
+  @media(max-width:600px){
+    .rounds svg .axis{font-size:12px;font-weight:600}
+    .rounds svg .final-score{font-size:14px}
+  }
+  .night{margin:.75rem 0;padding:.75rem;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left}
+  .night .night-title,.night div{display:flex;align-items:center;gap:.5rem}
+  .night .night-title{justify-content:space-between;font-weight:800;margin-bottom:.4rem}
+  .night section{display:grid;gap:.35rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+  .night .band{width:2rem;height:2rem;flex:none}
+  .night span{overflow-wrap:anywhere}
+  .night b{margin-left:auto;white-space:nowrap}
+  .night small{font-size:.8rem;color:var(--muted)}
+  .share-card{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:12px}
   .rounds .axis{font-size:10px;fill:var(--muted)}
   .rtable{overflow-x:auto}
   .rtable table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94rem}
@@ -3057,7 +3070,7 @@
   // running totals, one line a player, up to the winning score (or the years off limit)
   function roundsChart(lines, f, W, H){
     W = W || 340; H = H || 150;
-    var goal = f ? offLimit() : game.target, L = 26, R = game.over ? 58 : 30, T = 14, B = 18, n = lines.length;
+    var goal = f ? offLimit() : game.target, L = 26, R = game.over ? 62 : 30, T = 17, B = 18, n = lines.length;
     var tot = game.players.map(function(p){ var s = 0; return [0].concat(lines.map(function(l){ return s += (l.d[p.id] || [0, 0, 0])[f]; })); });
     var top = Math.max.apply(null, [goal].concat(tot.map(function(a){ return Math.max.apply(null, a); })));
     var x = function(i){ return L + (W - L - R) * i / n; }, y = function(v){ return T + (H - T - B) * (1 - Math.max(0, v) / top); };
@@ -3080,7 +3093,7 @@
       h += '<polyline points="' + pts + '" fill="none" stroke="var(--muted)" stroke-width="3.4" stroke-linejoin="round"/><polyline points="' + pts + '" fill="none" stroke="' + p.color + '" stroke-width="2.4" stroke-linejoin="round"/>';
       tot[k].forEach(function(v, i){ if(i && (n <= 15 || i === n)) h += '<circle cx="' + x(i).toFixed(1) + '" cy="' + (y(v) + nudge).toFixed(1) + '" r="4" fill="' + p.color + '" stroke="var(--panel)" stroke-width="1.5"><title>' + esc(p.name) + ' · ' + lines[i - 1].name + ' · ' + ptsText(v) + '</title></circle>'; });
     });
-    ends.forEach(function(e){ h += '<g transform="translate(' + (x(n) + 4) + ' ' + (e.y - 10) + ')">' + musician(game.players[e.k]).replace('<svg ', '<svg width="20" height="20" ') + (game.over ? '<text x="22" y="14" font-size="12" font-weight="800" fill="var(--ink)">' + ptsText(tot[e.k][n]) + '</text>' : '') + '</g>'; });
+    ends.forEach(function(e){ h += '<g transform="translate(' + (x(n) + 4) + ' ' + (e.y - 10) + ')">' + musician(game.players[e.k]).replace('<svg ', '<svg width="20" height="20" ') + (game.over ? '<text class="final-score" x="22" y="14" font-size="12" font-weight="800" fill="var(--ink)">' + ptsText(tot[e.k][n]) + '</text>' : '') + '</g>'; });
     return h + '</svg>';
   }
   // The scores between rounds never scroll the page: the chart takes the height that's left (survival has no chart, so its table keeps the newest rounds that fit).
@@ -3380,6 +3393,8 @@
   }
   function rematch(){
     if(game.practice) return startPractice(true);
+    // Bank only completed games. The current result stays editable until Rematch.
+    if(game.over && !game.solo && game.players.length > 1) game.night = nightScore();
     setUndo(null);
     delete game.wager;
     game.players.forEach(function(p){ delete p.challenged; });
@@ -4379,6 +4394,10 @@
       used.add(p.icon);
       p.color = band.colors[ICONS.indexOf(p.icon)];
     });
+    var last = !d.fromGame && !d.used && !d.recalled && lastDraft(d);
+    var recall = last && last.players.length >= 2 ?
+      '<button class="linkbtn" data-a="recallplayers">Bring back last group · ' +
+      esc(last.players.slice(0,2).map(playerName).join(", ")) + (last.players.length > 2 ? " + " + (last.players.length - 2) : "") + '</button>' : "";
     var slots = d.players.map(function(p,i){
       return '<div class="racer' + (i === d.who ? ' active' : '') + '" style="--team:' + p.color + '">' +
         '<button class="face" data-who="' + i + '" aria-pressed="' + (i === d.who) + '" aria-label="Select player ' + (i+1) + '">' + musician(p) + '</button>' +
@@ -4386,7 +4405,7 @@
         (d.players.length > (d.survive ? 2 : 1) ? '<button class="rm" data-rm="' + i + '" aria-label="Remove player ' + (i+1) + '">✕</button>' : '') + '</div>';
     }).join("");
     return '<div class="selectHead"><h2 id="setuphead" tabindex="-1">Player select</h2><span>' + esc(draftName(d)) + '</span></div>' +
-      '<div class="racers' + (d.players.length > 4 ? ' many' : '') + '">' + slots + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">＋ Add player</button>' : '') + '</div>' +
+      recall + '<div class="racers' + (d.players.length > 4 ? ' many' : '') + '">' + slots + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">＋ Add player</button>' : '') + '</div>' +
       '<div id="roster">' + rosterHtml(d) + '</div>';
   }
   function rosterHtml(d){
@@ -5228,7 +5247,91 @@
         return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>';
       }).join("") + '</details>' + (isSolo() ? '<button data-a="share">Share results</button>' : '') + '</div>';      // a group game has Share beside Rematch
   }
+  // Draw a self-contained scorecard from the same podium, including tied places.
+  async function podiumImage(banner){
+    var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+    canvas.width = 1080; canvas.height = 1080;
+    var ink = "#221932", cream = "#fff9ec";
+    function box(x,y,w,h,r,color){
+      ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill();
+    }
+    function label(text,x,y,size,width,color){
+      ctx.font = "bold " + size + "px sans-serif";
+      ctx.textAlign = "center"; ctx.fillStyle = color || ink;
+      ctx.fillText(text,x,y,width);
+    }
+    box(0,0,1080,1080,0,cream);
+    box(36,110,1008,862,52,banner.style.backgroundColor);
+    label("TRACK RECORD",540,78,48,900);
+    label(banner.querySelector(".winner").textContent,540,230,82,940);
+    label(banner.querySelector(".tsub").textContent,540,296,39,930);
+    var spots = Array.from(banner.querySelectorAll(".spot")), width = Math.min(400,960/spots.length);
+    var artwork = await Promise.all(spots.map(async function(spot){
+      var svg = spot.querySelector("svg");
+      if(!svg) return null;
+      var image = new Image();
+      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+      await image.decode();
+      return image;
+    }));
+    spots.forEach(function(spot,i){
+      var rank = +spot.querySelector("strong").textContent, x = 540 + (i-(spots.length-1)/2)*width;
+      var y = rank === 1 ? 702 : rank === 2 ? 762 : 806;
+      var size = Math.min(width-8,rank === 1 ? 310 : 252);
+      if(artwork[i]) ctx.drawImage(artwork[i],x-size/2,y-size-66,size,size);
+      label(spot.querySelector("b").textContent,x,y-22,40,width-14);
+      box(x-width/2+5,y,width-10,972-y,18,ink);
+      box(x-width/2+11,y+6,width-22,960-y,13,rank === 1 ? "#ffcb42" : rank === 2 ? "#d5dbe6" : "#e0a06a");
+      var radius = Math.min(width*.34,rank === 1 ? 76 : 49);
+      [ink,"#635877",ink,cream].forEach(function(color,j){
+        ctx.beginPath();ctx.arc(x,y+radius+18,radius*[1,.88,.82,.66][j],0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
+      });
+      label(rank,x,y+radius*1.34+18,radius,width-20);
+      label(spot.querySelector("small").textContent,x,942,34,width-30);
+    });
+    label("zachzc3.github.io/songdeck",540,1040,34,970);
+    return canvas;
+  }
+  async function sharePodium(){
+    var banner = document.querySelector("#stage .turnbanner");
+    var text = ["Track Record · " + gameName(), banner.querySelector(".winner").textContent,
+      banner.querySelector(".tsub").textContent].concat(Array.from(document.querySelectorAll("#stage .minibar"),function(el){
+        var row = el.cloneNode(true);
+        row.querySelectorAll("svg").forEach(function(svg){ svg.remove(); });
+        return row.textContent.trim();
+      })).join("\n");
+    var file, sheet = openSheet("Share results", '<h2>Share results</h2><div class="preview" role="status">Drawing the podium…</div>' +
+      '<button data-k="text">Share text</button>', async function(key){
+      if(key === "text"){
+        try{
+          if(navigator.share) await navigator.share({text:text});
+          else { await navigator.clipboard.writeText(text); sheet.querySelector("[data-k=text]").textContent = "Copied!"; }
+        }catch(e){ if(e.name !== "AbortError") prompt("Copy results",text); }
+      }else if(key === "image"){
+        try{ await navigator.share({files:[file]}); }
+        catch(e){ if(e.name !== "AbortError") alert("Use Save image to share the podium."); }
+      }
+    });
+    var preview = sheet.querySelector(".preview");
+    try{
+      var canvas = await podiumImage(banner);
+      var blob = await new Promise(function(resolve){ canvas.toBlob(resolve,"image/png"); });
+      if(!blob) throw Error("No image");
+      if(!preview.isConnected) return;
+      var url = URL.createObjectURL(blob);
+      preview.innerHTML = '<img class="share-card" alt="Final podium" src="' + url + '"><a class="btn" download="track-record.png" href="' + url + '">Save image</a>';
+      var cleanup = new MutationObserver(function(){
+        if(!preview.isConnected){ URL.revokeObjectURL(url); cleanup.disconnect(); }
+      });
+      cleanup.observe(sheet,{childList:true});
+      if(navigator.share && navigator.canShare && window.File){
+        file = new File([blob],"track-record.png",{type:"image/png"});
+        if(navigator.canShare({files:[file]})) preview.querySelector("a").insertAdjacentHTML("beforebegin",'<button class="primary" data-k="image">Share image</button>');
+      }
+    }catch(e){ if(!preview.querySelector("img")) preview.textContent = "Couldn’t draw the podium. You can still share the scores."; }
+  }
   async function shareRecap(){
+    if(!isSolo() && document.querySelector("#stage .podium")) return sharePodium();
     // the message is the final score, not the whole table, the drawings or the buttons
     var skip = document.querySelectorAll("#stage .rounds, #stage .podium, #stage [data-a=rematch], #stage [data-a=share], #stage .vinny-note svg");
     skip.forEach(function(e){ e.style.display = "none"; });
@@ -5249,6 +5352,24 @@
     if(tied.length < 2 && one.length === 5) one.unshift(one.pop());      // keeps the winner in the middle
     return '<div class="podium champ' + (list.length > 3 ? ' crowd' : '') + '" aria-hidden="true">' + one.join("") + '</div>';
   }
+  function nightScore(){
+    var previous = game.night || { games:0, wins:{} };
+    var winners = game.tied && game.tied.length ? game.tied : [game.winner];
+    var wins = Object.create(null);
+    game.players.forEach(function(p){
+      wins[p.id] = (previous.wins[p.id] || 0) + (winners.includes(p.id) ? 1 : 0);
+    });
+    return { games:previous.games + 1, wins:wins };
+  }
+  function standings(night){
+    if(game.players.length < 2) return "";
+    var players = game.players.slice().sort(function(a,b){ return night.wins[b.id] - night.wins[a.id]; });
+    return '<div class="night"><div class="night-title">Tonight’s standings<small>Game ' + night.games + '</small></div><section>' +
+      players.map(function(p){
+        var wins = night.wins[p.id];
+        return '<div>' + musician(p) + '<span>' + esc(p.name) + '</span><b>' + wins + (wins === 1 ? ' win' : ' wins') + '</b></div>';
+      }).join("") + '</section></div>';
+  }
   function renderWinner(){
     if(isSolo()) return renderSoloScore();
     var w = game.players.filter(function(p){ return p.id === game.winner; })[0] || game.players[0];
@@ -5267,13 +5388,21 @@
       surviving() ? "Outlasted everyone in " + game.round + " rounds · " + ptsText(w.points) + " right" :
       (margin > 0 ? "Won by " + ptsText(margin) + (margin <= 1 ? " point" : " points") : ptsText(w.points) + " points") +
       " in " + game.round + (game.round === 1 ? " round" : " rounds") + "!";
-    var reaction = "";
+    var night = nightScore(), reaction = "";
+    function phrase(options){ return options[(night.games - 1) % options.length]; }
     if(margin > 0){
       var lines = roundLines(), last = lines[lines.length - 1];
       function before(p){ return p.points - (last.d[p.id] || [0])[0]; }
       if(lines.length > 1 && last.key !== "start" && sorted.some(function(p){ return before(p) > before(w); }))
-        reaction = "What a comeback!";
-      else if(margin <= 1) reaction = "That was close!";
+        reaction = phrase(["What a comeback!", "You pulled it off at the last second!", "From behind to first place!"]);
+      else if(margin <= 1) reaction = phrase(["That was close!", "Right down to the wire!", "You just edged it!"]);
+    }
+    if(tied.length > 1) reaction = "Share the spotlight! You each get a win.";
+    else if(!reaction && night.games > 1){
+      var lead = Math.max.apply(null, game.players.map(function(p){ return night.wins[p.id]; }));
+      if(night.wins[w.id] === lead && game.players.some(function(p){ return p !== w && night.wins[p.id] === lead; }))
+        reaction = "We’re tied for the night!";
+      else if(night.wins[w.id] === lead && lead === 2) reaction = "That’s two wins for " + w.name + "!";
     }
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + w.color + '">' +
@@ -5281,6 +5410,7 @@
       (tvOn() ? '<button class="primary" data-a="rematch">Rematch, same players</button>' :      // on a TV, Share is in the bottom row
         '<div class="again"><button class="primary" data-a="rematch">Rematch, same players</button><button data-a="share">Share</button></div>') +
       (reaction ? '<div class="result-note">' + vinnyNote(reaction) + '</div>' : '') +
+      standings(night) +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
         return '<div class="minibar' + (i < top ? ' vh' : ' rest') + '">' + place[i] + '. <span class="dot" style="background:' + p.color + '">' + musician(p, "sad") + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
@@ -5300,7 +5430,8 @@
     document.querySelector("#stage .champ").classList.add("go");
     var box = document.createElement("div"), W = window.innerWidth, H = window.innerHeight, cols = [w.color, w.color, "#f2c230", "#e0623f", "#7c4dcc", "#2fc4b2", "#fff6e8"];
     box.className = "confetti"; box.setAttribute("aria-hidden", "true");
-    for(var i = 0; i < 110; i++){
+    var pieces = W < 600 ? 68 : 110;
+    for(var i = 0; i < pieces; i++){
       var c = document.createElement("i"), size = 7 + Math.random() * 8, x = Math.random() * W, turn = (Math.random() - .5) * 1400;
       c.style.cssText = "left:" + x + "px;width:" + size + "px;height:" + size * (i % 3 ? 1.6 : 1) + "px;background:" + cols[i % cols.length] + (i % 3 ? "" : ";border-radius:50%");
       box.appendChild(c);
@@ -5717,6 +5848,13 @@
       case "nextplayers":
         draft.menuTip = ""; goStep("main"); break;
       case "stepback": stepBack(); break;
+      case "recallplayers":
+        var previousGroup = lastDraft(draft);
+        if(previousGroup && previousGroup.players.length >= 2){
+          draft.players = previousGroup.players.map(function(p){ return {id:p.id, icon:p.icon, name:p.name, color:p.color, clip:null}; });
+          draft.recalled = true; draft.who = 0; render();
+        }
+        break;
       case "samelast": useLast(); break;
       case "go": startGame(); break;
       case "freeplay": readDraftNames(); view = "free"; song = null; render(); break;
