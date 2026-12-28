@@ -472,7 +472,7 @@ retried from the same link. Flipping cancels pending playback. Solo races keep s
 Choose **Start a game** for a phone timeline or **Classic · real cards** for the table.
 Only Classic uses the in-app camera. Printed `?s=` links still open directly in Free play.
 Tap the record to play or pause, tap a gap, then lock in. Unfinished turns resume silently.
-Open **Customise rules** for optional group rules (off by default), or **Preferences**
+Open **Ready? → Rules** for optional group rules (off by default), or **Preferences**
 on the home screen for shuffle, appearance, the card collection and screen wake lock.
 The final recap includes a playlist and optional sharing. No server or build step is required.
 
@@ -497,7 +497,7 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
   New Buckhouse songs need a row there too; `check_deck.py` warns if one is missing. Genres and types are judgment calls.
   "Movie & TV" = made for, or made famous by, a movie, show or musical. "Other languages" = a big part isn't in English.
 - The genre shown after a flip now comes from tags.json (no more OLDIES or WORLD). `songs.json` is unchanged.
-- "Songs" and "Song types" moved out of Customise rules, so they're always visible in setup.
+- In current setup, open **Ready? → Rules** for **Song types** and, when enabled, **Songs**.
 - Added x0521 to x0633 from "Track Record - Song Additions v2.xlsx" (all rows left in it except "In set"). 33 use the
   plain audio upload instead of the sheet's video, where the video ran longer or the link was Apple Music. Start times
   for videos with an intro come from [SponsorBlock](https://sponsor.ajay.app/) (CC BY-NC-SA 4.0).
@@ -580,7 +580,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 ### Shorter solo setup, and plainer names (Dec 24, 2026, cache `songdeck-v49`)
 
-- **Play solo** shows only the game and the round. Everything else is under **Customise rules**, with the current choices listed on it.
+- **Play solo** takes you through game and round selection to **Ready?**. Open **Rules** there to change the remaining settings.
 - **New names.** "Classic" meant three different things: the songs with a card are now **Card songs**, a timeline kept on the table is **Real cards**, and the middle game length is **Standard**. "Buckhouse" is now **More songs**. Older notes on this page use the old names.
 - Only the words on screen changed. The code and saved games still use `classic`, `buckhouse`, `card` and `more`, so games in progress and best scores carry on.
 - The page before this is commit `309c32e`'s `index.html` if it ever needs to go back.
@@ -608,6 +608,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - On a computer or TV the last screen no longer scrolls. Winner, scores and highlights are at the left, the chart and rounds (or the songs, in solo and Daily 10) at the right, and Rematch is always in view. Long lists scroll in their own box. Phones are unchanged.
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
+
+### Setup fixes (cache `songdeck-v75`)
+
+- **Same as last time** restores names from the saved game. Invalid presets are skipped.
+- Survival defaults to two skips per team even when you go straight to Start.
+- Changing the solo game from **Ready?** keeps compatible rounds. For an incompatible round, pick a new one before returning to **Ready?**.
+- **Rules** opens with focus on its heading. Use Tab to reach choices and Enter or Space to select them.
 
 ### Setup as menus, one choice a screen (Dec 28, 2026, cache `songdeck-v73`)
 

@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v74">
+<meta name="build" content="songdeck-v75">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1231,11 +1231,11 @@
     if(!song || song.id === was) p.skips++;      // there was no other song to give
     saveGame(); render(); window.scrollTo(0, 0);
   }
+  function setupSkips(d){ return d.survive && d.skips == null ? 2 : d.skips; }
   function skipField(d){
-    var lim = typeof d.skips === "number", none = d.survive ? [] : [{ v:"", t:"No limit" }];
-    if(d.survive && !lim) d.skips = 2;
-    return '<div class="fld"><label>' + (d.solo ? 'Skips' : 'Skips for each team') + '</label>' + seg("skips", none.concat(SKIP_CHOICES.map(function(n){ return { v:n, t:"" + n }; })), typeof d.skips === "number" ? d.skips : "") +
-      '<div class="sub">' + (d.skips === 0 ? "No skipping. You play the song you get." : (typeof d.skips === "number" ? "A skip swaps the song for a different one. " + (d.solo ? "You get " : "Each team gets ") + d.skips + " for the whole game." + (groupMode(d.mode) && !d.solo ? " Whoever’s picking uses theirs." : "") : "Swap a song for a different one as often as you like.")) + ' A song that won’t play never uses one up.</div></div>';
+    var skips = setupSkips(d), none = d.survive ? [] : [{ v:"", t:"No limit" }];
+    return '<div class="fld"><label>' + (d.solo ? 'Skips' : 'Skips for each team') + '</label>' + seg("skips", none.concat(SKIP_CHOICES.map(function(n){ return { v:n, t:"" + n }; })), typeof skips === "number" ? skips : "") +
+      '<div class="sub">' + (skips === 0 ? "No skipping. You play the song you get." : (typeof skips === "number" ? "A skip swaps the song for a different one. " + (d.solo ? "You get " : "Each team gets ") + skips + " for the whole game." + (groupMode(d.mode) && !d.solo ? " Whoever’s picking uses theirs." : "") : "Swap a song for a different one as often as you like.")) + ' A song that won’t play never uses one up.</div></div>';
   }
   function playersIn(){ return game.players.filter(function(p){ return !isOut(p); }); }
   function yearsText(n){ return n + " year" + (n === 1 ? "" : "s"); }
@@ -2503,7 +2503,7 @@
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(survive) game.survive = { chance: !!draft.chance };
     else if(draft.mode === "timeline" && !draft.solo) game.rules = draft.rules || {};
-    if(!(draft.solo && rnd.kind === "attack") && typeof draft.skips === "number"){ game.skips = draft.skips; players.forEach(function(q){ q.skips = game.skips; }); }
+    if(!(draft.solo && rnd.kind === "attack") && typeof setupSkips(draft) === "number"){ game.skips = setupSkips(draft); players.forEach(function(q){ q.skips = game.skips; }); }
     if(draft.mode === "closest" && (draft.solo ? rnd.kind === "limit" : draft.score === "years")){
       game.limit = +(draft.solo ? rnd.n : draft.limit) || LIMIT_DEFAULT; game.bonus = "chips";
       players.forEach(function(q){ q.off = 0; q.outAt = 0; });
@@ -3609,7 +3609,7 @@
   // ------------------------------------------------------------ render: setup
   function seg(name, items, current){
     return '<div class="seg">' + items.map(function(it){
-      return '<button data-set="' + name + '" data-v="' + it.v + '" class="' + (String(it.v) === String(current) ? "active" : "") + '">' + it.t + '</button>';
+      return '<button data-set="' + name + '" data-v="' + it.v + '" aria-pressed="' + (String(it.v) === String(current)) + '" class="' + (String(it.v) === String(current) ? "active" : "") + '">' + it.t + '</button>';
     }).join("") + '</div>';
   }
   var options = {
@@ -3643,7 +3643,6 @@
   var LAST = { solo: "tr_last_solo", group: "tr_last_group" };
   function setupSteps(d){ return (d.entry === "game" || d.entry === "ready" ? ["game"] : []).concat(d.solo ? ["round"] : ["players", "length"], ["ready"]); }
   function goStep(k, back){
-    readDraftNames();
     if(!back) (draft.trail = draft.trail || []).push(draft.step);
     draft.step = k; render(); window.scrollTo(0, 0);
     var st = document.getElementById("stage"), on = st.querySelector(".pick button.active") || document.getElementById("setuphead");
@@ -3652,25 +3651,56 @@
       st.animate([{ transform:"translateX(" + (back ? -36 : 36) + "px)", opacity:.3 }, { transform:"none", opacity:1 }], { duration:200, easing:"ease-out" });
   }
   function stepNext(){
+    readDraftNames();
+    delete draft.previousGame;
     if(draft.edit){ draft.edit = false; draft.trail.pop(); return goStep("ready", true); }
     var all = setupSteps(draft); goStep(all[all.indexOf(draft.step) + 1] || "ready");
   }
   function stepBack(){
+    readDraftNames();
+    if(draft.previousGame){
+      Object.assign(draft, draft.previousGame);
+      delete draft.previousGame;
+    }
     draft.edit = false;
     if(draft.trail && draft.trail.length) goStep(draft.trail.pop(), true); else goHome();
   }
   function enterAt(k){ draft.step = draft.entry = k; draft.trail = []; }
   function lastDraft(d){
     var o = Store.getJSON(d.solo ? LAST.solo : LAST.group, null);
-    return o && o.mode && o.years && Array.isArray(o.players) && (d.solo || o.players.length) && !d.first ? o : null;
+    if(d.first || !o || !!o.solo !== !!d.solo || !["timeline","classic","streams","billboard","closest","shazam"].includes(o.mode)) return null;
+    if(o.survive && (d.solo || o.mode !== "timeline")) return null;
+    if(o.hilo && !["streams","billboard"].includes(o.hilo) || o.table && !["timeline","classic"].includes(o.table)) return null;
+    var y = o.years, m = o.mix, r = o.round;
+    if(!y || !["all","dates","decades"].includes(y.kind) || !Array.isArray(y.decades) || !y.decades.every(Number.isInteger)) return null;
+    if(y.kind === "dates" && ![y.from,y.to].every(function(v){ return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v); })) return null;
+    if(m && (!["all","only","out"].includes(m.kind) || ![m.only,m.out].every(function(list){
+      return Array.isArray(list) && list.every(function(v){ return typeof v === "string"; });
+    }))) return null;
+    if(!Array.isArray(o.players) || o.players.length > MAX_PLAYERS || o.players.length < (o.survive ? 2 : 1) ||
+      !o.players.every(function(p){ return p && typeof p.id === "string" && typeof p.name === "string" && COLORS.includes(p.color) && ICONS.includes(p.icon); })) return null;
+    if(!LENGTHS.some(function(l){ return l.key === o.clip; }) || !["3","5","10"].includes(String(o.snip))) return null;
+    if(o.limit != null && (!Number.isInteger(o.limit) || o.limit < 1 || o.limit > LIMIT_MAX)) return null;
+    if(o.skips != null && !SKIP_CHOICES.includes(o.skips)) return null;
+    if(d.solo){
+      if(o.mode === "classic" || !r || !Number.isInteger(r.n) || r.n < 1) return null;
+      if(r.kind === "limit" ? o.mode !== "closest" || r.n > LIMIT_MAX :
+        r.kind === "attack" ? !timersFit(o.mode) || !ATTACK_TIMES.includes(r.n) :
+        !["songs","race"].includes(r.kind) || r.n > SOLO_MAX) return null;
+    }else if(![5,8,10,15,20].includes(o.target)) return null;
+    return o;
+  }
+  function savedSettings(d){
+    var o = {}; ["mode","hilo","table","survive","chance","pick","bonus","by","timers","clip","target","snip","skips","limit","score","round","tol","years","mix","rules","solo","players"].forEach(function(k){ if(d[k] !== undefined) o[k] = d[k]; });
+    return o;
   }
   function saveLast(d){
-    var o = {}; ["mode","hilo","table","survive","chance","pick","bonus","by","timers","clip","target","snip","skips","limit","score","round","tol","years","mix","rules","solo","players"].forEach(function(k){ if(d[k] !== undefined) o[k] = d[k]; });
+    var o = savedSettings(d);
     Store.setJSON(d.solo ? LAST.solo : LAST.group, o);
   }
   function useLast(){
     var o = lastDraft(draft); if(!o) return;
-    Object.assign(draft, o, { mix: newMix(o.mix), timers: newTimers(o.timers) });
+    Object.assign(draft, savedSettings(o), { mix: newMix(o.mix), timers: newTimers(o.timers) });
     goStep("ready");
   }
   function sameButton(d){
@@ -3779,7 +3809,7 @@
         line("rules", "Rules", esc(d.solo ? soloRules(d, d.round.kind === "limit", d.round.kind === "attack") : groupRules(d)), "Years, song types, song length" + (d.solo ? "" : ", timers") + " and more") + '</div>');
       b.push('<button class="primary" data-a="go">Start</button>');
     }
-    document.getElementById("stage").innerHTML = (d.step === "rules" ? '' : '<h2 id="setuphead" tabindex="-1">' + head + '</h2><p class="say his">' + say + '</p>' + sameButton(d)) + h.join("");
+    document.getElementById("stage").innerHTML = '<h2 id="setuphead" tabindex="-1">' + head + '</h2>' + (d.step === "rules" ? '' : '<p class="say his">' + say + '</p>' + sameButton(d)) + h.join("");
     if(d.step !== "rules" && d.step === d.entry && !d.solo) b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
     if(game && !game.over && (d.step === d.entry || d.step === "ready")) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
     document.getElementById("btns").innerHTML = b.join("");
@@ -4735,7 +4765,7 @@
     if(shuffle){
       if(shuffle.dataset.set === "appearance") window.SongDeckTheme.set(shuffle.dataset.v);
       else Store.setRaw("tr_shuffle",shuffle.dataset.v);
-      shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); });
+      shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); button.setAttribute("aria-pressed",button === shuffle); });
       return;
     }
     var mx = t.closest('button[data-set="mix"],button[data-type]');
@@ -4747,7 +4777,10 @@
         if(ti === -1) types.push(mx.dataset.type); else types.splice(ti, 1);
       } else m.kind = mx.dataset.v;
       if(view === "free"){ Store.setJSON("tr_mix", freeMix); updateStatus(); }
-      render(); return;
+      render();
+      var nextMix = document.querySelector(mx.dataset.type ? 'button[data-type="' + CSS.escape(mx.dataset.type) + '"]' : 'button[data-set="mix"][aria-pressed="true"]');
+      if(nextMix) nextMix.focus();
+      return;
     }
     var ch = t.closest("button[data-choose]");
     if(ch && view === "setup") return choose(ch.dataset.choose);
@@ -4760,8 +4793,14 @@
       readDraftNames();
       var k = sb.dataset.set, v = sb.dataset.v;
       if(k === "mode"){
-        var was = draft.mode; pickMode(draft, v);
-        if(draft.solo && draft.mode === "closest" && was !== "closest") draft.round = { kind: "limit", n: LIMIT_DEFAULT };   // years off is how solo Closest year plays unless you change it
+        var was = draft.mode, previous = { mode:was, round:draft.round, hilo:draft.hilo, table:draft.table };
+        pickMode(draft, v);
+        if(draft.solo && draft.edit && ((draft.round.kind === "limit" && draft.mode !== "closest") ||
+          (draft.round.kind === "attack" && !timersFit(draft.mode)))){
+          draft.previousGame = previous;
+          return goStep("round", true);
+        }
+        if(draft.solo && !draft.edit && draft.mode === "closest" && was !== "closest") draft.round = { kind: "limit", n: LIMIT_DEFAULT };   // years off is how solo Closest year plays unless you change it
       }
       else if(k === "skips") draft.skips = v === "" ? null : +v;
       else if(k === "score") draft.score = v;
@@ -4789,7 +4828,10 @@
         else dp.clip = v || null;
       }
       if(k === "mode"){ draft.picked = true; return stepNext(); }
-      render(); return;
+      render();
+      var selected = document.querySelector('#stage button[data-set="' + k + '"][aria-pressed="true"]');
+      if(selected) selected.focus();
+      return;
     }
     var cb = t.closest("button[data-color]");
     if(cb){
