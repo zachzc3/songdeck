@@ -601,6 +601,14 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### Survival, 2nd chance and skips (Dec 28, 2026, cache `songdeck-v54`)
+
+- **Survival** is a group game: teams take turns placing songs on their own timelines, and a miss puts a team out. The round is always finished first. If every team left misses in the same round, nobody's out. Last team standing wins. It needs two teams or more.
+- It runs and saves as `timeline` with `game.survive` set, so Undo, Fix, timers, years and song types work as in Track Record. Points only count right songs. Optional rules and the speed bonus are off.
+- **2nd chance** (`game.survive.chance`): a title or artist named is ½. 6 halves earn a ❤️, which takes one miss. Naming counts before the miss, so a heart earned on a song can save that same song.
+- Lives aren't stored. `lives()` works them out from `game.rounds` and `game.log`.
+- **Skips** (`game.skips`, `p.skips`): in Track Record on the phone, Survival and Higher or Lower, set how many times each team can swap a song. No limit is the default outside Survival, where it's 2. A song that won't play can still be swapped for free.
+
 ### Ads you can skip, +30s and the rest of the song (Dec 28, 2026, cache `songdeck-v53`)
 
 - **Ads.** When YouTube holds the song back for 4 seconds (2 in Time attack), the video is uncovered in every mode so Skip can be tapped. It's covered again when the song starts, and it doesn't count as a peek. A very slow connection looks the same as an ad, so the song's thumbnail can show then.
