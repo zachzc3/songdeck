@@ -601,6 +601,15 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### A livelier home page and a tutorial (Dec 28, 2026, cache `songdeck-v55`)
+
+- **Home** is shorter: Track Record first, then Daily 10 and Play solo side by side, the spinner, and a colour tile for each other game (`short` in `MODES` is the tile's line). The full descriptions are still in setup.
+- **Spin for a game** lands on one of eight ready-made games (`SPINS`) and opens setup with the years, song types or clip length filled in. Nothing starts until Go. `SPINS` is in the same order as the wheel's colours in the CSS, so keep eight.
+- Setup's title now shows any limit on years or song types, such as "New game · 1980s".
+- **Tutorial** ("Learn to play", then "How to play" once finished): five silent steps on a made-up turn, ending with the practice turn, which plays a real song. It doesn't touch the saved game, stats or deck. `tr_learned` marks it finished. Its three songs are `LEARN_ROW` and `LEARN_SONG`; the clues in step 1 and 2 are written for Take on Me.
+- With reduced motion on, nothing spins and the wheel lands at once.
+- The page before this is commit `a605df7`'s `index.html` if it ever needs to go back.
+
 ### Survival, 2nd chance and skips (Dec 28, 2026, cache `songdeck-v54`)
 
 - **Survival** is a group game: teams take turns placing songs on their own timelines, and a miss puts a team out. The round is always finished first. If every team left misses in the same round, nobody's out. Last team standing wins. It needs two teams or more.

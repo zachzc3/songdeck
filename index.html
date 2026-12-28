@@ -430,6 +430,60 @@
   [data-theme=party] .sleeve{background:linear-gradient(125deg,#ffbd77,#ff7e91)}
   [data-theme=party] .gap.pick{box-shadow:0 0 14px #ff6e8055}
   [data-theme=party] #themebtn [data-t=dark]{opacity:1;background:var(--chip)}
+  /* home: the spinning hero record, two-up cards, colour tiles and the game spinner */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .duo .modecard{flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+  .tiles4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tiles4 button{position:relative;overflow:hidden;min-height:112px;padding:14px;text-align:left;border:0;color:#211914;display:flex;flex-direction:column;justify-content:flex-end}
+  .tiles4 button:after{content:"";position:absolute;width:92px;height:92px;right:-30px;top:-30px;border-radius:50%;background:repeating-radial-gradient(#0000 0 5px,#21191426 6px 7px)}
+  .tiles4 svg{width:26px;margin-bottom:auto}
+  .tiles4 b{font-size:1.08rem;font-weight:800;line-height:1.2;margin-top:8px}
+  .tiles4 small{font-size:.86rem;font-weight:600;line-height:1.3}
+  .t-survival{background:#ed7666}.t-hilo{background:#e2b448}.t-closest{background:#83b4ee}.t-shazam{background:#bd97e2}
+  .spinbox{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .spinbox .say{flex:1;min-width:0;min-height:176px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .spinbox .say b{display:block;font-size:1.15rem;font-weight:800;line-height:1.2}
+  .spinbox .say small{display:block;color:var(--muted);font-size:.9rem;line-height:1.35}
+  .spinbox .say button{padding:10px 14px;min-height:44px}
+  .wheel{position:relative;flex:none;width:132px;height:132px;padding:0;border:0;background:none;border-radius:50%}
+  .wheel:after{content:"";position:absolute;left:50%;top:-5px;margin-left:-8px;border:8px solid #0000;border-top:14px solid var(--ink);border-bottom:0}
+  .wheel .disc{display:block;position:relative;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 4px #171719;
+    background:radial-gradient(circle,#f9edce 4%,#171719 5% 24%,#0000 25%),repeating-radial-gradient(#0000 0 5px,#2119141f 6px 7px),
+      conic-gradient(from -22.5deg,#ed7666 0 45deg,#e2b448 0 90deg,#83b4ee 0 135deg,#bd97e2 0 180deg,#6fc3b8 0 225deg,#f0935f 0 270deg,#a9b85c 0 315deg,#e58ab0 0)}
+  .wheel .disc i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;line-height:26px;font-size:18px;font-style:normal;text-align:center}
+  .wheel:focus-visible,.tiles4 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  @media(prefers-reduced-motion:no-preference){
+    .wheel .disc{transition:transform 2.6s cubic-bezier(.12,.7,.12,1)}
+    [data-screen=home] .sleeve:after{animation:spin 14s linear infinite}
+  }
+  /* tutorial */
+  [data-screen=learn] main{justify-content:flex-start;gap:12px;padding-inline:16px}
+  [data-screen=learn] #lenrow{display:none}
+  [data-screen=learn] .stage{min-height:0;padding:20px 16px;gap:12px}
+  .learntop{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+  .learntop .steps{display:flex;gap:6px;flex:1}
+  .learntop .steps i{flex:1;max-width:48px;height:6px;border-radius:4px;background:var(--line)}
+  .learntop .steps i.on{background:var(--accent)}
+  .stage h2{margin:0;font-size:1.6rem;line-height:1.15;font-weight:850;letter-spacing:-.02em;outline:none}
+  .stage p{margin:0;line-height:1.45}
+  .lesson{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
+  .lesson .record{width:150px;height:150px}
+  .clues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:38px}
+  .clues span{padding:7px 13px;border-radius:999px;background:var(--chip);font-size:.92rem;font-weight:700}
+  .points{display:grid;gap:12px;text-align:left}
+  .points div{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+  .points b.n{display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--accent);color:#1b0f0b;padding:4px;font-size:.86rem;font-weight:800;line-height:1.15;text-align:center}
+  .points span b{display:block}
+  .points span{color:var(--muted);font-size:.93rem;line-height:1.35}
+  .points span b{color:var(--ink);font-size:1rem}
+  @media(prefers-reduced-motion:no-preference){
+    .lesson .record.go{animation:spin 1.8s linear infinite}
+    .clues span{animation:pop .35s both}
+    .clues span:nth-child(2){animation-delay:.5s}.clues span:nth-child(3){animation-delay:1s}
+    [data-screen=learn] .sitem.new,[data-screen=learn] .sitem.ghost{animation:flipin .5s ease-out}
+    @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.85)}}
+    @keyframes flipin{from{opacity:0;transform:perspective(600px) rotateX(-90deg)}}
+  }
   .progressTrack{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
   .progressTrack i{display:block;height:100%;background:var(--team)}
 </style>
@@ -489,10 +543,10 @@
   // Game modes on the home page. Add a new mode here (and teach setSong how to pick for it).
   var MODES = [
     { key:"timeline",  name:"Track Record", icon:"📅", desc:"Each team builds its own timeline, on the phone or with the real cards. Place each song by when it came out." },
-    { key:"survival",  name:"Survival", icon:"❤️", desc:"Teams take turns placing songs. Miss the year and you’re out. Last team standing wins." },
-    { key:"hilo",      name:"Higher or Lower", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
-    { key:"closest",   name:"Closest year", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
-    { key:"shazam",    name:"Human Shazam", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
+    { key:"survival",  name:"Survival", short:"Miss the year and you’re out", icon:"❤️", desc:"Teams take turns placing songs. Miss the year and you’re out. Last team standing wins." },
+    { key:"hilo",      name:"Higher or Lower", short:"More streams, or fewer?", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
+    { key:"closest",   name:"Closest year", short:"Everyone guesses at once", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
+    { key:"shazam",    name:"Human Shazam", short:"Name it in seconds", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
   ];
   // Higher or Lower is one tile with two versions. The game itself still runs (and saves) as "streams" or "billboard".
   var HILO = { streams:"Streams", billboard:"Billboard" };
@@ -2562,6 +2616,7 @@
     if(view === "home") return renderHome();
     if(view === "setup") return renderSetup();
     if(view === "stats") return renderStats();
+    if(view === "learn" && learn) return renderLearn();
     if(view === "invite") return renderInvite();
     if(view === "game" && game){
       if(!game.over) return renderGame();
@@ -2656,18 +2711,17 @@
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
     h.push(inviteCard());
-    if(newHere()) h.push('<button class="modecard newhere" data-a="try">' + modeIcon("try") + '<span><span class="mname">New here? Try one song</span><span class="mdesc">A quick practice turn with a famous song. No score.</span></span></button>');
-    h.push(dailyCard());
+    var fresh = newHere() && !Store.getRaw("tr_learned", "");
+    if(fresh) h.push('<button class="modecard newhere" data-a="learn">' + modeIcon("try") + '<span><span class="mname">New here? Learn to play</span><span class="mdesc">Five quick steps, then try it with a real song.</span></span></button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
-      '<button class="modecard" data-a="solo">' + modeIcon("solo") + 'Play solo</button>' + statsCard() +
-      '<details><summary>How to play Track Record</summary><ol class="how"><li>Play a song. The title stays hidden.</li><li>Tap where it fits on your timeline, oldest to newest.</li><li>Lock it in. A right spot scores a point and the song stays.</li></ol>' +
-      '<button data-a="try">Try a practice turn</button>' +
-      '<p>In a group, pass one phone around. Got the printed cards? Pick Real cards when you set up a game, then scan each card and lay out your timeline on the table.</p></details>');
-    h.push('<div class="fld"><label>More ways to play</label>' +
+      '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
+    h.push(spinBox());
+    h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
-        return '<button class="modecard" data-newmode="' + m.key + '">' + modeIcon(m.key) +
-          '<span><span class="mname">' + esc(m.name) + '</span><span class="mdesc">' + esc(m.desc) + '</span></span></button>';
-      }).join("") + '</div>');
+        return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
+      }).join("") + '</div></div>');
+    if(!fresh) h.push('<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">Five quick steps, then try it with a real song.</span></span></button>');
+    h.push(statsCard());
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
@@ -2675,6 +2729,122 @@
       '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>' + problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
+  }
+
+  // ---- Spin for a game: the wheel on the home page lands on a ready-made game and opens its setup, filled in.
+  // Eight slices, in the order of the wheel's colours in the CSS. Years and song types work the same as picking them by hand.
+  var SPINS = [
+    { icon:"🕺", name:"80s night", desc:"Track Record with only 1980s songs", tile:"timeline", decades:[1980] },
+    { icon:"❤️", name:"Survival showdown", desc:"Miss the year and you’re out", tile:"survival" },
+    { icon:"🎬", name:"Movie night", desc:"Track Record with movie and TV songs", tile:"timeline", only:["movie"] },
+    { icon:"⚡", name:"3-second Shazam", desc:"Tiny clips. First to name it wins", tile:"shazam", snip:"3" },
+    { icon:"📼", name:"90s throwback", desc:"Track Record with only 1990s songs", tile:"timeline", decades:[1990] },
+    { icon:"🎯", name:"Closest year", desc:"Everyone guesses the year at once", tile:"closest" },
+    { icon:"🎸", name:"Rock show", desc:"Track Record with only rock songs", tile:"timeline", only:["Rock"] },
+    { icon:"🎤", name:"Hip-hop and R&B", desc:"Track Record with hip-hop, R&B and soul", tile:"timeline", only:["Hip-Hop", "R&B & Soul"] }
+  ];
+  var spun = -1, spinTurn = 0, spinning = false;
+  function spinSay(){
+    var s = SPINS[spun];
+    if(spinning) return '<span role="status"><b>Spinning…</b></span>';
+    return s ? '<span role="status"><b>' + s.icon + ' ' + esc(s.name) + '</b><small>' + esc(s.desc) + '</small></span><button class="primary" data-a="spinplay">Set it up</button><button class="linkbtn" data-a="spin">Spin again</button>'
+             : '<span role="status"><b>Can’t decide?</b><small>Spin the record and let it pick your game.</small></span><button class="primary" data-a="spin">Spin</button>';
+  }
+  function spinBox(){
+    return '<div class="spinbox"><button class="wheel" data-a="spin" aria-label="Spin for a game"><span class="disc" style="transform:rotate(' + spinTurn + 'deg)" aria-hidden="true">' + SPINS.map(function(s, i){
+      return '<i style="transform:rotate(' + i * 45 + 'deg) translateY(-46px)">' + s.icon + '</i>';
+    }).join("") + '</span></button><div class="say" id="spinsay">' + spinSay() + '</div></div>';
+  }
+  function spin(){
+    if(spinning) return;
+    var next = Math.floor(Math.random() * (SPINS.length - (spun < 0 ? 0 : 1)));
+    if(spun >= 0 && next >= spun) next += 1;   // never the same one twice in a row
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    spinTurn = (Math.floor(spinTurn / 360) + 5) * 360 - next * 45;
+    spinning = true;
+    function say(){ var el = document.getElementById("spinsay"); if(el) el.innerHTML = spinSay(); }
+    var disc = document.querySelector(".wheel .disc"); if(disc) disc.style.transform = "rotate(" + spinTurn + "deg)";
+    say();
+    setTimeout(function(){
+      var had = document.activeElement;
+      spinning = false; spun = next; say();
+      var go = document.querySelector('[data-a="spinplay"]');
+      if(go && (!had || had === document.body)) go.focus({ preventScroll:true });   // the button that was tapped is gone
+    }, still ? 0 : 2650);
+  }
+  function spinPlay(){
+    var s = SPINS[spun]; if(!s) return;
+    startSetup(false); pickMode(draft, s.tile);
+    if(s.decades) draft.years = { kind:"decades", decades: s.decades.slice() };
+    if(s.only) draft.mix = newMix({ kind:"only", only: s.only });
+    if(s.snip) draft.snip = s.snip;
+    render(); window.scrollTo(0, 0);
+  }
+
+  // ------------------------------------------------------------ tutorial
+  // Five silent steps you tap through, on a made-up turn. It never touches the game, stats or deck. It ends by offering the practice turn, which plays a real song.
+  var LEARN_ROW = ["s091", "s475"], LEARN_SONG = "s342", LEARN_STEPS = 5, learn = null;   // Respect, Smells Like Teen Spirit · Take on Me
+  function openLearn(){ goHome(); learn = { step: 1, played: false, gap: null }; view = "learn"; render(); window.scrollTo(0, 0); }
+  function learnGo(n){
+    learn.step = n;
+    if(n === LEARN_STEPS) Store.setRaw("tr_learned", "1");
+    render(); window.scrollTo(0, 0);
+    var t = document.getElementById("learnhead"); if(t) t.focus({ preventScroll:true });
+  }
+  function learnFit(){ return learnFits(learn.gap); }
+  function learnFits(g){
+    var y = +songById(LEARN_SONG).year;
+    return (g === 0 || +songById(LEARN_ROW[g - 1]).year <= y) && (g === LEARN_ROW.length || y <= +songById(LEARN_ROW[g]).year);
+  }
+  function learnRow(flipped){
+    var ys = LEARN_ROW.map(function(id){ return songById(id).year; }), h = ['<div class="srow"><div class="end">▲ oldest</div>'];
+    function item(id, cls, tag){
+      var s = songById(id);
+      return '<div class="sitem ' + cls + '" style="--stripe:' + (id === LEARN_ROW[0] ? "#d45720" : "#a473c9") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(s.title) + '</span><span class="ta">' + esc(s.artist) + '</span></span><span class="sn">' + s.year + '</span></div>';
+    }
+    for(var i = 0; i <= ys.length; i++){
+      var label = i === 0 ? ys[0] + " or earlier" : i === ys.length ? ys[i - 1] + " or later" : "Between " + ys[i - 1] + " and " + ys[i];
+      if(!flipped) h.push('<button class="gap' + (learn.gap === i ? " pick" : "") + '" aria-pressed="' + (learn.gap === i) + '" data-learngap="' + i + '">' + (learn.gap === i ? "✓ " : "") + label + '</button>');
+      else if(learnFits(i)) h.push('<div class="slot"></div>' + item(LEARN_SONG, learnFit() ? "new" : "ghost", learnFit() ? "" : "Right spot · not added") + '<div class="slot"></div>');
+      else if(learn.gap === i) h.push('<div class="yours">✗ You put it here</div>');
+      if(i < ys.length) h.push(item(LEARN_ROW[i], ""));
+    }
+    return h.join("") + '<div class="end">▼ newest</div></div>';
+  }
+  function renderLearn(){
+    var n = learn.step, s = songById(LEARN_SONG), dots = "", body, next;
+    for(var i = 1; i <= LEARN_STEPS; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>';
+    document.getElementById("moderow").innerHTML = '<div class="learntop"><div class="steps" role="img" aria-label="Step ' + n + ' of ' + LEARN_STEPS + '">' + dots + '</div><button class="linkbtn" data-a="gohome">' + (n === LEARN_STEPS ? "Home" : "Skip") + '</button></div>';
+    document.getElementById("lenrow").innerHTML = "";
+    function head(t){ return '<h2 id="learnhead" tabindex="-1">' + t + '</h2>'; }
+    if(n === 1){
+      body = head("Hear a mystery song") + '<p>In a real game a song plays with its title hidden. Here, you get clues instead, no sound needed.</p>' +
+        '<div class="lesson"><span class="record' + (learn.played ? " go" : "") + '" aria-hidden="true"></span><div class="clues" role="status">' +
+        (learn.played ? '<span>🎹 Bright synths</span> <span>🥁 Drum machine</span> <span>🎤 Sky-high chorus</span>' : '') + '</div></div>';
+      next = learn.played ? '<button class="primary" data-a="learnnext">I have a guess</button>' : '<button class="primary" data-a="learnplay">▶ Drop the needle</button>';
+    }else if(n === 2){
+      body = head("Place it in time") + '<p>Bright synths, a drum machine, a sky-high chorus. <b>When did it come out?</b> Tap the gap where it fits.</p>' + learnRow(false);
+      next = learn.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
+    }else if(n === 3){
+      var ok = learnFit();
+      body = head(ok ? "Right spot!" : "Not quite") + '<div class="sresult ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ +1 point" : "✗ No point this time") + '<span class="why">' + esc(s.title) + ' by ' + esc(s.artist) + ' came out in ' + s.year + '</span></div>' + learnRow(true) +
+        '<p>' + (ok ? "The song stays on your timeline, so the gaps get tighter every time you’re right." : "A miss doesn’t join your timeline. A right one stays, and the gaps get tighter.") + '</p>';
+      next = '<button class="primary" data-a="learnnext">How do I win?</button>';
+    }else if(n === 4){
+      body = head("Get to the target first") + '<div class="points">' +
+        '<div><b class="n">+1 point</b><span><b>Right spot</b>A standard game goes to 10.</span></div>' +
+        '<div><b class="n">+1 chip</b><span><b>Name the title or the artist</b>Get both for two chips. ' + CHIPS_PER_POINT + ' chips turn into a point.</span></div>' +
+        '<div><b class="n">' + STEAL_COST + ' chips</b><span><b>Steal it</b>Someone else missed, and you called the right spot? Spend ' + STEAL_COST + ' chips to take the point.</span></div></div>';
+      next = '<button class="primary" data-a="learnnext">Got it</button>';
+    }else{
+      body = head("You’re ready to play") + '<div class="points">' +
+        '<div><b class="n">1 phone</b><span><b>With friends</b>Pass it around. Everyone builds their own timeline.</span></div>' +
+        '<div><b class="n">Cards</b><span><b>With the printed deck</b>Pick Real cards in setup, scan a card, and build your timeline on the table.</span></div>' +
+        '<div><b class="n">Solo</b><span><b>On your own</b>Play a round, or the Daily 10: the same 10 songs for everyone.</span></div></div>';
+      next = '<button class="primary" data-a="try">Try it with a real song</button><div class="row2"><button data-newmode="timeline">Group game</button><button data-a="solo">Play solo</button></div>';
+    }
+    document.getElementById("stage").innerHTML = body;
+    document.getElementById("btns").innerHTML = next + (n > 1 ? '<button class="linkbtn" data-a="learnback">Back</button>' : '');
   }
 
   // ------------------------------------------------------------ render: setup
@@ -2709,7 +2879,7 @@
   }
   function rule(k){ return isTimeline() && !isSolo() && game.rules && game.rules[k]; }
   function renderSetup(){
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">New game</div></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">New game' + limitsText({ years: freezeYears(draft.years), mix: draft.mix }, true) + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var d = draft, h = [];
     if(d.solo) return renderSoloSetup(d, h);
@@ -3629,7 +3799,13 @@
     if(mb){ mode = setMode(mb.dataset.mode); updateStatus(); render(); return; }
     if(t.closest("#homebtn")){ if(!DATA) return; goHome(); return; }
     var nm = t.closest("button[data-newmode]");
-    if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); render(); return; }
+    if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); render(); window.scrollTo(0, 0); return; }
+    var lg = t.closest("button[data-learngap]");
+    if(lg && learn){
+      learn.gap = +lg.dataset.learngap; render();
+      var again = document.querySelector('[data-learngap="' + learn.gap + '"]'); if(again) again.focus({ preventScroll:true });
+      return;
+    }
     var sl = t.closest("button[data-solo]");
     if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.bonus = "chips"; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; render(); return; }
     if(t.closest("button[data-vid]")){
@@ -3822,6 +3998,12 @@
       case "nextround": game.show = ""; saveGame(); render(); window.scrollTo(0, 0); break;
       case "round": openRound(+b.dataset.r); break;
       case "try": startTry(); break;
+      case "spin": spin(); break;
+      case "spinplay": spinPlay(); break;
+      case "learn": openLearn(); break;
+      case "learnplay": learn.played = true; render(); break;
+      case "learnnext": learnGo(learn.step + 1); break;
+      case "learnback": if(learn.step === 3) learn.gap = null; learnGo(learn.step - 1); break;
       case "invite": openInvite(); break;
       case "takeon": startChallenge(); break;
       case "noinvite": dropInvite(); break;
