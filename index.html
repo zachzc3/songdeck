@@ -645,6 +645,7 @@
   }
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
   function currentLen(){
+    if(wholeSong()) return lenByKey("full");
     var p = currentPlayer();
     if(p && game.mode === "shazam"){ var a = shazamAllowed(); return { key:"snip", label: a + "s", secs: a }; }
     if(p && game.mode === "closest") return lenByKey(game.clip);   // everyone hears the same length
@@ -1484,6 +1485,25 @@
     try{ player.seekTo(song.start || 0, true); player.playVideo(); }catch(e){}
     startClock();
     render();
+  }
+  // After the answer: carry on from where the music stopped, with no clip limit
+  var whole = null;          // id of the song being played to the end
+  function wholeSong(){ return !!song && revealed && whole === song.id; }
+  function songEnded(){ try{ return player.getPlayerState() === YT.PlayerState.ENDED; }catch(e){ return false; } }
+  function playRest(){
+    if(!song || !song.yt || !revealed) return;
+    whole = song.id;
+    if(!apiReady || loadedId !== song.id){ playClip(); return; }
+    clearFail(); clearWatchdog(); paused = false;
+    try{ if(songEnded()) player.seekTo(song.start || 0, true); player.playVideo(); }catch(e){}
+    startClock();
+    watchdog = setTimeout(slowStart, SLOW_MS);
+    render();
+  }
+  function restButton(){
+    if(!song.yt || deadIds[song.id]) return "";
+    if(wholeSong() && (playing() || wantPlay)) return document.querySelector('#btns [data-a="stop"]') ? "" : '<button data-a="stop">&#9632; Stop</button>';
+    return '<button data-a="rest">&#9654; Play the ' + (loadedId === song.id && songStarted && !songEnded() ? "rest of the" : "whole") + ' song</button>';
   }
   // Skip a slow intro. The clip's timer only counts music that was heard, so the jump doesn't use any up.
   var SKIP_SECS = 30;
@@ -2424,7 +2444,7 @@
   }
   function render(){
     renderView();
-    if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", problemButton());
+    if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", restButton() + problemButton());
   }
   function renderView(){
     updateWake();
@@ -3622,7 +3642,8 @@
     switch(b.dataset.a){
       case "density": Store.setJSON("tr_compact",!b.closest(".srow").classList.contains("compact")); render(); break;
       case "record": toggleRecord(); break;
-      case "play": case "replay": note = ""; playClip(); break;
+      case "play": case "replay": note = ""; whole = null; playClip(); break;
+      case "rest": playRest(); break;
       case "stop": stopTimers(); clearFail(); render(); break;
       case "restart": note = ""; restartClip(); break;
       case "skip": skipAhead(); break;
