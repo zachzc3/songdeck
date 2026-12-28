@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v65">
+<meta name="build" content="songdeck-v66">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -467,9 +467,23 @@
   [data-screen=learn] #lenrow{display:none}
   [data-screen=learn] .stage{min-height:0;padding:20px 16px;gap:12px}
   .learntop{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
-  .learntop .steps{display:flex;gap:6px;flex:1}
-  .learntop .steps i{flex:1;max-width:48px;height:6px;border-radius:4px;background:var(--line)}
-  .learntop .steps i.on{background:var(--accent)}
+  .steps{display:flex;gap:6px;width:100%;margin-top:4px}
+  .steps i{flex:1;max-width:48px;height:5px;border-radius:4px;background:var(--line)}
+  .steps i.on{background:var(--accent)}
+  .learnmodes{position:relative;display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .learnmodes::-webkit-scrollbar{display:none}
+  .learnmodes button{flex:none;min-height:40px;padding:0 13px;border-radius:999px;font-size:.85rem;white-space:nowrap}
+  .learnmodes [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  .yearpick{display:grid;gap:10px;padding:6px 0}
+  .yearpick output{font-size:3.4rem;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+  .yearpick div{display:flex;align-items:center;gap:10px}
+  .yearpick input{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
+  .yearpick button{flex:none;width:48px;min-height:48px;padding:0;font-size:1.4rem}
+  .bigsecs{font-size:5rem;line-height:1;font-weight:850;color:var(--accent);padding:8px 0}
+  .bigsecs small{display:block;font-size:1rem;color:var(--muted);margin-top:6px}
+  .versus{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .versus div{padding:12px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+  .versus strong{display:block;font-size:2rem;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
   .stage h2{margin:0;font-size:1.6rem;line-height:1.15;font-weight:850;letter-spacing:-.02em;outline:none}
   .stage p{margin:0;line-height:1.45}
   /* the lesson's song: a small player while you place it, so the gaps are on the first screen */
@@ -551,7 +565,7 @@
     [data-screen=setup] #btns > button{flex:1 1 200px}
     [data-screen=setup] #btns > .primary{flex:3 1 340px}
     [data-screen=setup] #btns > .linkbtn{flex:0 1 auto}
-    [data-screen=learn] main{max-width:600px}
+    [data-screen=learn] main{max-width:680px} .learnmodes button{padding:0 11px}
     /* Free play and a scanned card: video at the left, everything else beside it */
     html:not(.noytbox):has([data-screen=free]){--vw:460px}
     html:not(.noytbox) [data-screen=free] #ytbox{left:calc(50% - 490px);top:84px;transform:none}
@@ -908,6 +922,7 @@
   }
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
   function currentLen(){
+    if(view === "learn" && learn.mode === "shazam"){ var ls = learnTurn().secs; return { key:"snip", label: ls + "s", secs: ls }; }
     if(view === "learn") return lenByKey("60");
     if(wholeSong()) return lenByKey("full");
     var p = currentPlayer();
@@ -3118,14 +3133,14 @@
     }
     h.push(inviteCard());
     var fresh = newHere() && !Store.getRaw("tr_learned", "");
-    if(fresh) h.push('<button class="modecard newhere" data-a="learn">' + modeIcon("try") + '<span><span class="mname">New here? Learn to play</span><span class="mdesc">Place two real songs. It’s quick.</span></span></button>');
+    if(fresh) h.push('<button class="modecard newhere" data-a="learn">' + modeIcon("try") + '<span><span class="mname">New here? Learn to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
     h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
       }).join("") + '</div></div>');
-    h.push('<div class="cards">' + (fresh ? '' : '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">Place two real songs. It’s quick.</span></span></button>') + statsCard() + '</div>');
+    h.push('<div class="cards">' + (fresh ? '' : '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>') + statsCard() + '</div>');
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
@@ -3136,78 +3151,152 @@
   }
 
   // ------------------------------------------------------------ tutorial
-  // Two easy turns with real songs (steps 1-2 and 3-4), then how to win and ways to play. Each song plays until you lock in.
+  // One lesson per game, switched with the row at the top. Each turn is two steps: play and answer, then the flip. The last step is how to win.
+  // Track Record has two turns and a page on ways to play; the others have one turn. Each song plays until you lock in.
   // It never touches the game, stats, deck or songs heard.
-  // In the Mood (1939) and Hey Jude (1968) are already there. Blinding Lights goes at the newest end, then Thriller between Hey Jude and Blinding Lights.
+  // Track Record: In the Mood (1939) and Hey Jude (1968) are already there. Blinding Lights goes at the newest end, then Thriller between Hey Jude and Blinding Lights.
   // The second song in each list is only for when the first won't play. It has to go in the same spot.
-  var LEARN_ROW = ["s004", "s093"], LEARN_SONGS = [["s721", "s664"], ["s396", "s340"]], LEARN_STEPS = 6, learn = null;
+  var LEARN = {
+    timeline: { row: ["s004", "s093"], songs: [["s721", "s664"], ["s396", "s340"]], steps: 6 },
+    survival: { row: ["s004", "s093", "s721"], songs: [["s396", "s340"]], steps: 3 },
+    hilo:     { row: ["s093", "s004"], songs: [["s721", "s664"]], steps: 3 },      // most streams first
+    closest:  { row: [], songs: [["s198", "s190"]], steps: 3 },
+    shazam:   { row: [], songs: [["s340", "s475"]], steps: 3 }
+  }, LEARN_OFF = 4, LEARN_SECS = 5, learn = null;     // LEARN_OFF: how many years off DJ Z's own guess is in Closest year
   function openLearn(){
     var card = view === "free" && helloOn() ? song.id : null;
     goHome(); deadIds = {};
-    learn = { step: 1, card: card, turns: LEARN_SONGS.map(function(ids){ return { id: ids[0], gap: null, played: false }; }) };
-    view = "learn"; learnSong(); render(); window.scrollTo(0, 0);
+    learn = { card: card }; view = "learn"; learnMode("timeline");
   }
-  function learnTurn(){ return learn.turns[learn.step > 2 ? 1 : 0]; }
-  function learnIds(){ return learn.step > 2 ? LEARN_ROW.concat(learn.turns[0].id) : LEARN_ROW; }   // the first song stays on, right or wrong, so everyone gets the same second turn
-  // put the turn's song up, face down or flipped. The last two steps have none.
+  function learnMode(k){
+    stopTimers(); song = null;
+    learn.mode = k; learn.step = 1; learn.turns = LEARN[k].songs.map(function(ids){ return { id: ids[0], gap: null, played: false, year: 1990, secs: LEARN_SECS }; });
+    learnSong(); render(); window.scrollTo(0, 0);
+  }
+  function learnOf(){ return LEARN[learn.mode]; }
+  function learnTurns(){ return learn.step <= 2 * learnOf().songs.length; }        // still on a turn, not on the pages after them
+  function learnPlacing(){ return learnTurns() && learn.step % 2 === 1; }
+  function learnTurn(){ return learn.turns[learn.mode === "timeline" && learn.step > 2 ? 1 : 0]; }
+  function learnIds(){ return learnTurn() === learn.turns[0] ? learnOf().row : learnOf().row.concat(learn.turns[0].id); }   // the first song stays on, right or wrong, so everyone gets the same second turn
+  // put the turn's song up, face down or flipped. The pages after the turns have none.
   function learnSong(){
     var id = learnTurn().id;
-    if(learn.step > 4){ stopTimers(); song = null; note = vidFail = ""; }
+    if(!learnTurns()){ stopTimers(); song = null; note = vidFail = ""; }
     else if(!song || song.id !== id){ stopTimers(); note = vidFail = ""; songStarted = false; song = makeSong(id, id, "classic"); }
-    judge = null; peek = false; revealed = learn.step === 2 || learn.step === 4;
+    judge = null; peek = false; revealed = learnTurns() && !learnPlacing();
     if(revealed){ stopTimers(); clearFail(); }   // locking in stops the music, as in a game. Play on the small player hears it again
   }
   function learnSwap(){   // the song won't play
-    var ids = LEARN_SONGS[learn.step > 2 ? 1 : 0], t = learnTurn();
+    var t = learnTurn(), ids = learnOf().songs[learn.turns.indexOf(t)];
     t.id = ids[(ids.indexOf(t.id) + 1) % ids.length];
     learnSong(); playClip();
   }
+  function learnMore(){   // Human Shazam: a few more seconds, from where it stopped
+    learnTurn().secs += LEARN_SECS;
+    if(!songStarted || loadedId !== song.id) return playClip();
+    paused = false; lastT = null;
+    if(!cdTimer) cdTimer = setInterval(tick, 250);
+    try{ player.playVideo(); }catch(e){}
+    render();
+  }
   function learnGo(n){
     learn.step = n;
-    if(n === LEARN_STEPS) Store.setRaw("tr_learned", "1");
+    if(learn.mode === "timeline" && n === learnOf().steps) Store.setRaw("tr_learned", "1");
     learnSong(); render(); window.scrollTo(0, 0);
     var t = document.getElementById("learnhead"); if(t) t.focus({ preventScroll:true });
   }
-  function learnFit(){ return learnFits(learnTurn().gap); }
+  function learnOff(){ return Math.abs(learnTurn().year - songById(learnTurn().id).year); }
+  function learnFit(){ return learn.mode === "closest" ? learnOff() <= LEARN_OFF : learn.mode === "shazam" ? true : learnFits(learnTurn().gap); }
+  function learnVal(id){ return learn.mode === "hilo" ? -streamsOf(id) : +songById(id).year; }   // smallest at the top
   function learnFits(g){
-    var row = learnIds(), y = +songById(learnTurn().id).year;
-    return (g === 0 || +songById(row[g - 1]).year <= y) && (g === row.length || y <= +songById(row[g]).year);
+    var row = learnIds(), y = learnVal(learnTurn().id);
+    return (g === 0 || learnVal(row[g - 1]) <= y) && (g === row.length || y <= learnVal(row[g]));
   }
   function learnTap(){ return matchMedia("(pointer:coarse)").matches ? "Tap" : "Click"; }
   function learnRow(flipped){
-    var row = learnIds(), t = learnTurn(), ys = row.map(function(id){ return songById(id).year; }), h = ['<div class="srow"><div class="end">▲ oldest</div>'];
+    var row = learnIds(), t = learnTurn(), hilo = learn.mode === "hilo", ys = row.map(show), h = ['<div class="srow"><div class="end">▲ ' + (hilo ? "most streams" : "oldest") + '</div>'];
+    function show(id){ return hilo ? fmtStreams(streamsOf(id)) : songById(id).year; }
     function item(id, cls, tag){
       var s = songById(id);
-      return '<div class="sitem ' + cls + '" style="--stripe:' + (["#d45720", "#a473c9", "#2a9d8f"][row.indexOf(id)] || "#d45720") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(s.title) + '</span><span class="ta">' + esc(s.artist) + '</span></span><span class="sn">' + s.year + '</span></div>';
+      return '<div class="sitem ' + cls + '" style="--stripe:' + (["#d45720", "#a473c9", "#2a9d8f"][row.indexOf(id)] || "#d45720") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(s.title) + '</span><span class="ta">' + esc(s.artist) + '</span></span><span class="sn">' + show(id) + '</span></div>';
     }
     for(var i = 0; i <= ys.length; i++){
-      var label = i === 0 ? "Older than " + ys[0] : i === ys.length ? "Newer than " + ys[i - 1] : "Between " + ys[i - 1] + " and " + ys[i];
+      var label = i === 0 ? (hilo ? "More than " : "Older than ") + ys[0] : i === ys.length ? (hilo ? "Fewer than " : "Newer than ") + ys[i - 1] :
+        "Between " + (hilo ? ys[i] + " and " + ys[i - 1] : ys[i - 1] + " and " + ys[i]);
       if(!flipped) h.push('<button class="gap' + (t.gap === i ? " pick" : "") + '" aria-pressed="' + (t.gap === i) + '" data-learngap="' + i + '">' + (t.gap === i ? "✓ " + label : label + '? <b>' + learnTap() + ' here</b>') + '</button>');
       else if(learnFits(i)) h.push('<div class="slot"></div>' + item(t.id, learnFit() ? "new" : "ghost", learnFit() ? "" : "It goes here") + '<div class="slot"></div>');
       else if(t.gap === i) h.push('<div class="yours">✗ You put it here</div>');
       if(i < ys.length) h.push(item(row[i], ""));
     }
-    return h.join("") + '<div class="end">▼ newest</div></div>';
+    return h.join("") + '<div class="end">▼ ' + (hilo ? "fewest streams" : "newest") + '</div></div>';
   }
+  // what DJ Z says and what the page shows, for the games after Track Record
+  var LEARN_SAY = {
+    survival: { head: "Don’t miss!", hi: "This is Survival: miss a song and you’re out. <b>Press Play</b> to hear yours.", pick: "Listen. When do you think this song came out? <b>Press your best guess.</b>",
+      right: "You’re still in! Every right song stays, so it keeps getting harder.", wrong: "That’s a miss, so you’d be out. This is only practice, so you’re safe with me.",
+      win: "Last team standing wins", end: "It takes at least two teams. Want to play?",
+      points: [["In", "Right spot", "You stay in, and the song stays on your timeline."], ["Out", "Wrong spot", "You’re out once everyone has had their turn. If every team misses, nobody’s out."], ["❤️", "Want extra lives?", "Turn on 2nd chance in setup. Name titles and artists to earn a ❤️ that saves you from a miss."]] },
+    hilo: { head: "More streams, or fewer?", hi: "This is Higher or Lower. Forget the year: it’s about <b>Spotify streams</b>. <b>Press Play.</b>", pick: "Listen. How big is this song next to these two? <b>Press your best guess.</b>",
+      right: "Right! The most-streamed songs go at the top.", wrong: "Not this time. The most-streamed songs go at the top.",
+      win: "Get to the target first", end: "Now you know Higher or Lower. Want to play?",
+      points: [["+1 point", "Right spot", "The song stays in your row, so the gaps get tighter."], ["+½ point", "Name the title or the artist", "Half a point each."], ["Charts", "Prefer the Billboard Hot 100?", "Pick it in setup, and place songs by how high they got."]] },
+    closest: { head: "What year is it?", hi: "This is Closest year. Everyone guesses at the same time, and you’re playing me. <b>Press Play.</b>", pick: "Listen, then <b>slide to the year</b> you think it came out. I’ve already got my guess. Then <b>lock in</b>.",
+      right: "You beat me! Closest guess gets the point.", wrong: "I was closer, so I get the point. Closest guess wins it.",
+      win: "Closest guess scores", end: "Everyone plays every song in this one. Want to play?",
+      points: [["+1 point", "Closest year", "If it’s a tie, everyone who tied gets the point."], ["+½ point", "Name the title or the artist", "Half a point each."], ["Years off", "Another way to win", "Pick Fewest years off in setup. Your misses add up, and lower is better."]] },
+    shazam: { head: "Name that song!", hi: "This is Human Shazam. You get only <b>" + LEARN_SECS + " seconds</b> of a song. <b>Press Play</b> and get ready to shout.", pick: "What song is it? <b>Shout it out!</b>",
+      right: "Did you get it? In a game, the first person to name it gets the point.", wrong: "",
+      win: "First to name it scores", end: "Best with a loud group. Want to play?",
+      points: [["+1 point", "Name the song first", "Shout it out before anyone else."], ["+½ point", "Name the artist", "On top of the point for the song."], ["More", "Nobody knows it?", "Play a few more seconds, as many times as you need."]] }
+  };
+  function learnPoints(list){ return '<div class="points">' + list.map(function(x){ return '<div><b class="n">' + x[0] + '</b><span><b>' + x[1] + '</b>' + x[2] + '</span></div>'; }).join("") + '</div>'; }
+  function learnGame(k){ return MODES.filter(function(m){ return m.key === k; })[0]; }
   function renderLearn(){
-    var n = learn.step, t = learnTurn(), s = songById(t.id), placing = n === 1 || n === 3, dots = "", body, next, say = "", spot = "#btns .primary";
-    for(var i = 1; i <= LEARN_STEPS; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>';
-    document.getElementById("moderow").innerHTML = '<div class="learntop"><div class="steps" role="img" aria-label="Step ' + n + ' of ' + LEARN_STEPS + '">' + dots + '</div><button class="linkbtn" data-a="' + (learn.card && n < LEARN_STEPS ? "learncard" : "gohome") + '">' + (n === LEARN_STEPS ? "Home" : "Skip") + '</button></div>';
+    var n = learn.step, t = learnTurn(), s = songById(t.id), placing = learnPlacing(), turns = learnTurns(), steps = learnOf().steps, k = learn.mode, L = LEARN_SAY[k], last = n === steps, dots = "", body, next, say = "", spot = "#btns .primary";
+    for(var i = 1; i <= steps; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>';
+    document.getElementById("moderow").innerHTML = '<div class="learntop"><div class="learnmodes" role="group" aria-label="Which game to learn">' + MODES.map(function(m){
+        return '<button data-learnmode="' + m.key + '" aria-pressed="' + (m.key === k) + '">' + esc(m.name) + '</button>';
+      }).join("") + '</div><button class="linkbtn" data-a="' + (learn.card && !(last && k === "timeline") ? "learncard" : "gohome") + '">' + (last ? (learn.card && k !== "timeline" ? "My card" : "Home") : "Skip") + '</button></div>' +
+      '<div class="steps" role="img" aria-label="Step ' + n + ' of ' + steps + '">' + dots + '</div>';
+    var tabs = document.querySelector(".learnmodes"), tab = tabs.querySelector('[aria-pressed="true"]');
+    tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
     document.getElementById("lenrow").innerHTML = "";
     function head(t){ return '<h2 id="learnhead" tabindex="-1">' + t + '</h2>'; }
     if(placing){
       if(playing() || wantPlay) t.played = true;
       var starting = (playing() || wantPlay) && !songStarted;
       // DJ Z has one spot and one thing to say for each moment: press Play, wait, listen and pick, lock in.
-      if(!t.played) say = n === 1 ? "Hi, I’m DJ Z! <b>Press Play</b> to hear a mystery song." : "You have 3 songs now. <b>Press Play</b> to hear the next one.";
+      var slide = k === "closest", quick = k === "shazam", on = playing() || wantPlay;
+      if(!t.played) say = L ? L.hi : n === 1 ? "Hi, I’m DJ Z! <b>Press Play</b> to hear a mystery song." : "You have 3 songs now. <b>Press Play</b> to hear the next one.";
       else if(vidFail === "ad"){ say = "YouTube is playing an ad. <b>Press Skip on the video</b> when you can. The song comes next."; spot = "#ytbox"; }
       else if(note){ say = esc(note); spot = "#ytbox"; }
       else if(starting){ say = "Your song is loading. YouTube may play an ad first."; spot = "#ytbox"; }
+      else if(quick && !on) say = "Know it? <b>Press Show the song</b> to check. If not, play " + LEARN_SECS + " more seconds.";
+      else if(L && (quick || slide || t.gap === null)){ say = L.pick; spot = "#learnhead"; }
       else if(t.gap === null){ say = "Listen. When do you think this song came out? <b>Press your best guess.</b>"; spot = "#learnhead"; }
       else say = "Good. Now <b>press Lock in</b> to see if you’re right. You can still change your guess.";
-      body = head(n === 1 ? "Where does this song go?" : "Now try another") + '<p class="say' + (spot === "#btns .primary" ? "" : " his") + '">' + say + '</p>' + learnRow(false);
-      next = !t.played ? '<button class="primary" data-a="learnplay">▶ Play the song</button>' : t.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
-    }else if(n < 5){
+      body = head(L ? L.head : n === 1 ? "Where does this song go?" : "Now try another") + '<p class="say' + (spot === "#btns .primary" ? "" : " his") + '">' + say + '</p>' +
+        (slide ? '<div class="yearpick"><output id="learnyear">' + t.year + '</output><div><button data-learnyear="-1" aria-label="One year earlier">−</button><input type="range" min="1940" max="' + new Date().getFullYear() + '" value="' + t.year + '" data-learnslide aria-label="Your year"><button data-learnyear="1" aria-label="One year later">+</button></div></div>' :
+         quick ? '<div class="bigsecs">' + t.secs + '<small>seconds</small></div>' : learnRow(false));
+      next = !t.played ? '<button class="primary" data-a="learnplay">▶ Play ' + (quick ? LEARN_SECS + ' seconds' : 'the song') + '</button>' :
+        quick ? '<button class="primary" data-a="learnnext">Show the song</button>' + (on ? '' : '<button data-a="learnmore">▶ Play ' + LEARN_SECS + ' more seconds</button>') :
+        !slide && t.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
+    }else if(turns && L){
+      var won = learnFit(), his = s.year + LEARN_OFF;
+      say = won ? L.right : L.wrong;
+      body = head(k === "shazam" ? "It was…" : k === "survival" ? (won ? "You’re still in!" : "You’re out!") : k === "closest" ? (learnOff() === LEARN_OFF ? "It’s a tie!" : won ? "You’re closest!" : "DJ Z was closer") : won ? "Right spot!" : "Not quite") +
+        '<div class="sresult ' + (won ? "ok" : "bad") + '">' + (k === "shazam" ? esc(s.title) : k === "survival" ? (won ? "✓ Right spot" : "✗ Wrong spot") : won ? "✓ +1 point" : "✗ No point this time") +
+        '<span class="why">' + (k === "shazam" ? 'by ' + esc(s.artist) + ', ' + s.year : esc(s.title) + ' by ' + esc(s.artist) + (k === "hilo" ? ' has ' + fmtStreams(streamsOf(t.id)) + ' streams' : ' came out in ' + s.year)) + '</span></div>' +
+        (k === "closest" ? '<div class="versus"><div><b>You</b><strong>' + t.year + '</strong>' + (learnOff() ? learnOff() + (learnOff() === 1 ? " year off" : " years off") : "Exactly right!") + '</div><div><b>DJ Z</b><strong>' + his + '</strong>' + LEARN_OFF + ' years off</div></div>' :
+         k === "shazam" ? '' : learnRow(true)) + '<p class="say">' + say + '</p>';
+      if(k === "closest" && learnOff() === LEARN_OFF){ say = "We tied, so we both get the point."; body = body.replace(L.right, say); }
+      next = '<button class="primary" data-a="learnnext">How do I win?</button>';
+    }else if(L){
+      var after = MODES[(MODES.map(function(m){ return m.key; }).indexOf(k) + 1) % MODES.length];
+      say = L.end;
+      body = head(L.win) + learnPoints(L.points);
+      next = '<button class="primary" data-newmode="' + k + '">Play ' + esc(learnGame(k).name) + '</button><button data-learnmode="' + after.key + '">Learn ' + esc(after.name) + '</button>';
+    }else if(turns){
       var ok = learnFit();
       say = n === 4 ? (ok ? "You’ve got it! " : "Good try. ") + "That’s the whole game: listen, place it, flip it." : ok ? "Nice! It stays on your timeline, and the next song has to fit around it." : "No problem. In a game, a miss doesn’t stay on your timeline, but we’ll keep this one.";
       body = head(ok ? "Right spot!" : "Not quite") + '<div class="sresult ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ +1 point" : "✗ No point this time") + '<span class="why">' + esc(s.title) + ' by ' + esc(s.artist) + ' came out in ' + s.year + '</span></div>' + learnRow(true) +
@@ -3226,11 +3315,11 @@
         '<div><b class="n">Cards</b><span><b>With the printed deck</b>Pick Real cards in setup, scan a card, and build your timeline on the table.</span></div>' +
         '<div><b class="n">Solo</b><span><b>On your own</b>Play a round, or the Daily 10: the same 10 songs for everyone.</span></div></div>';
       say = learn.card ? "You’re ready! Go back to your card, or try a practice turn." : "You’re ready! Do a practice turn, or start a game.";
-      next = (learn.card ? '<button class="primary" data-a="learncard">Back to my card</button><button data-a="try">Try a practice turn</button>' : '<button class="primary" data-a="try">Try a practice turn</button>') + '<div class="row2"><button data-newmode="timeline">Group game</button><button data-a="solo">Play solo</button></div>';
+      next = (learn.card ? '<button class="primary" data-a="learncard">Back to my card</button><button data-a="try">Try a practice turn</button>' : '<button class="primary" data-a="try">Try a practice turn</button>') + '<div class="row2"><button data-newmode="timeline">Group game</button><button data-a="solo">Play solo</button></div><button data-learnmode="survival">Learn the other games</button>';
     }
     document.getElementById("stage").innerHTML = body;
     // on a phone he'd cover the video's own buttons, so he stands beside his own line there
-    learn.guide = { side: spot, small: spot === "#btns .primary" ? spot : "#stage .say", say: say, cheer: !placing && n < 5 && learnFit() };
+    learn.guide = { side: spot, small: spot === "#btns .primary" ? spot : "#stage .say", say: say, cheer: turns && !placing && learnFit() };
     document.getElementById("btns").innerHTML = next + (vidFail && placing ? '<button data-a="learnswap">Try another song</button>' : '') + (n > 1 ? '<button class="linkbtn" data-a="learnback">Back</button>' : '');
   }
 
@@ -4210,6 +4299,17 @@
     if(t.closest("#homebtn")){ if(!DATA) return; goHome(); return; }
     var nm = t.closest("button[data-newmode]");
     if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); render(); window.scrollTo(0, 0); return; }
+    var lm = t.closest("button[data-learnmode]");
+    if(lm && learn){
+      learnMode(lm.dataset.learnmode);
+      var tb = document.querySelector('.learnmodes [aria-pressed="true"]'); if(tb) tb.focus({ preventScroll:true });
+      return;
+    }
+    var ly = t.closest("button[data-learnyear]");
+    if(ly && learn){
+      var sl = document.querySelector("[data-learnslide]"); sl.value = +sl.value + +ly.dataset.learnyear;
+      learnTurn().year = +sl.value; document.getElementById("learnyear").textContent = sl.value; return;
+    }
     var lg = t.closest("button[data-learngap]");
     if(lg && learn){
       learnTurn().gap = +lg.dataset.learngap; render();
@@ -4414,8 +4514,9 @@
       case "hellogame": helloGame(); break;
       case "learnplay": playClip(); break;
       case "learnswap": learnSwap(); break;
+      case "learnmore": learnMore(); break;
       case "learnnext": learnGo(learn.step + 1); break;
-      case "learnback": if(learn.step === 2 || learn.step === 4) learnTurn().gap = null; learnGo(learn.step - 1); break;
+      case "learnback": if(learnTurns() && !learnPlacing()) learnTurn().gap = null; learnGo(learn.step - 1); break;
       case "invite": openInvite(); break;
       case "takeon": startChallenge(); break;
       case "noinvite": dropInvite(); break;
@@ -4457,6 +4558,7 @@
       judge.votes[t.dataset.vote] = t.value;
       rememberTurn();
     }
+    if(t.dataset && "learnslide" in t.dataset && learn){ learnTurn().year = +t.value; document.getElementById("learnyear").textContent = t.value; }
     if(t.id === "exact"){
       judge.exact = t.value = t.value.replace(/[^0-9]/g,"").slice(0,4);
       rememberTurn();
