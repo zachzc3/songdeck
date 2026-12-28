@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v103">
+<meta name="build" content="songdeck-v104">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -309,9 +309,9 @@
   html.rscores:not(.tv) #btns button{flex:1 1 0;min-width:0;padding-inline:10px}
   html.rscores:not(.tv) #btns .primary{flex-grow:1.4}
   html.rscores.tv #btns{flex-wrap:nowrap}
-  html.rscores.tv #btns > button.primary{flex:1.8 1 auto;min-width:0;white-space:nowrap}
-  html.rscores.tv #btns > button:not(.primary):not(.linkbtn){flex:1 1 auto;min-width:0;white-space:nowrap}
-  html.rscores.tv #btns > .linkbtn{flex:0 1 14rem;min-width:6.5rem;font-size:.96rem;font-weight:700;padding:.4rem .5rem;line-height:1.2}
+  html.rscores.tv #btns > button.primary{flex:1.6 0 auto;white-space:nowrap}
+  html.rscores.tv #btns > button:not(.primary):not(.linkbtn){flex:1 0 auto;white-space:nowrap}
+  html.rscores.tv #btns > .linkbtn{flex:0 1 14rem;min-width:0;font-size:.96rem;font-weight:700;padding:.4rem .5rem;line-height:1.2}
   html.rscores:not(.tv) #stage{padding-block:16px;min-height:0}
   @media(min-width:960px){ html.rscores:not(.tv) main{max-width:900px;padding-bottom:16px} }
   html.rtight .rgain{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:6px}
@@ -4398,9 +4398,14 @@
       p.color = band.colors[ICONS.indexOf(p.icon)];
     });
     var last = !d.fromGame && !d.used && !d.recalled && lastDraft(d);
-    var recall = last && last.players.length >= 2 ?
+    var keepsNight = last && last.players.length >= 2 && !!carryNight(last.players);
+    var sameLineup = last && last.players.length === d.players.length && last.players.every(function(p, i){
+      return p.icon === d.players[i].icon && (p.name || "") === (d.players[i].name || "");
+    });
+    var recall = last && last.players.length >= 2 && (keepsNight || !sameLineup) ?
       '<button class="linkbtn" data-a="recallplayers">Bring back last group · ' +
-      esc(last.players.slice(0,2).map(playerName).join(", ")) + (last.players.length > 2 ? " + " + (last.players.length - 2) : "") + '</button>' : "";
+      esc(last.players.slice(0,2).map(playerName).join(", ")) + (last.players.length > 2 ? " + " + (last.players.length - 2) : "") +
+      (keepsNight ? " · keeps tonight’s standings" : "") + '</button>' : "";
     var slots = d.players.map(function(p,i){
       return '<div class="racer' + (i === d.who ? ' active' : '') + '" style="--team:' + p.color + '">' +
         '<button class="face" data-who="' + i + '" aria-pressed="' + (i === d.who) + '" aria-label="Select player ' + (i+1) + '">' + musician(p) + '</button>' +

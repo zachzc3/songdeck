@@ -613,6 +613,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### TV button fit and lineup recall cue (Dec 28, 2026, cache `songdeck-v104`)
+
+- On the TV view between-rounds screen, **Start round →** and **All rounds · Fix** no longer shrink below their labels (`flex-shrink: 0`), while **Undo** absorbs any extra squeeze cleanly.
+- On **Player select**, **Bring back last group** now notes when restoring the group keeps tonight's standings, and stays hidden when there's no active night and the slots already match that exact lineup.
+
 ### The night's standings last between games (Dec 28, 2026, cache `songdeck-v103`)
 
 - **Tonight's standings** carry on when at least two of the same players start another game, not just on Rematch. They're saved in `tr_night` and end 12 hours after the last game (`NIGHT_HOURS`). Players are matched by id, so **Bring back last group** keeps the night but typing the names in again doesn't.
