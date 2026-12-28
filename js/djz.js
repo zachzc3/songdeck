@@ -1,5 +1,5 @@
 /* Vinny, the game's guide (he was called DJ Z before v79, so the code still says djz). To rename him, change NAME.
- * A record with a face and headphones, who flies on another record, points at the next thing to press and says what to do.
+ * A record with headphones, sunglasses, a gold chain and legs, drawn like the band in band.js. He points at the next thing to press and says what to do.
  *
  * DJZ.show({ side, small, say, cheer }): go to one spot and stay there. He only moves when the next step needs him somewhere else.
  *   side: what to stand beside when there's room at the right (computer, TV). He says `say` in a speech bubble there.
@@ -16,21 +16,32 @@
 (function(){
   "use strict";
   var NAME = "Vinny", ROOM = 160, el = null, now = null, timer = null;
-  var ART = '<svg viewBox="0 0 160 150" width="100%" height="100%">' +
-    // the record he flies on
-    '<g class="ride"><ellipse cx="94" cy="136" rx="56" ry="12" fill="#17171b"/><ellipse cx="94" cy="133" rx="56" ry="12" fill="#2b2b31"/><ellipse cx="94" cy="133" rx="40" ry="8" fill="none" stroke="#4b4b54"/><ellipse cx="94" cy="133" rx="19" ry="4.5" fill="#e2603c"/></g>' +
-    // shirt. The pale edges keep him clear of the dark theme and the purple Learn to play button
-    '<path d="M65 126c0-25 9-38 29-38s31 13 31 38z" fill="#7c4dcc" stroke="#fff6e8" stroke-width="2"/><text x="96" y="115" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#fff">' + NAME.toUpperCase() + '</text>' +
-    // his head: a record. Only its shine turns, the face keeps still
-    '<circle cx="94" cy="50" r="42" fill="#17171b" stroke="#fff6e8" stroke-width="2"/><g class="plate"><circle cx="94" cy="50" r="41" fill="none"/><path d="M94 50L75 14A41 41 0 0 1 94 9zM94 50L113 86A41 41 0 0 1 94 91z" fill="#fff" opacity=".13"/></g>' +
-    '<g fill="none" stroke="#45454f" stroke-width="1.5"><circle cx="94" cy="50" r="36"/><circle cx="94" cy="50" r="31"/></g><circle cx="94" cy="50" r="26" fill="#e2603c"/>' +
-    '<g class="eyes" fill="#17171b"><ellipse cx="84" cy="46" rx="5" ry="6.5"/><ellipse cx="104" cy="46" rx="5" ry="6.5"/><g fill="#fff"><circle cx="85.5" cy="43.5" r="1.9"/><circle cx="105.5" cy="43.5" r="1.9"/></g></g>' +
-    '<path d="M82 57c5 10 19 10 24 0z" fill="#fff" stroke="#17171b" stroke-width="2" stroke-linejoin="round"/>' +
+  var INK = "#221932", PURPLE = "#7c4dcc", GOLD = "#ffcb42", WHITE = "#fffdf1", PALE = "#fff6e8";
+  function line(d, w, c){ return '<path d="' + d + '" fill="none" stroke="' + (c || INK) + '" stroke-width="' + w + '"/>'; }
+  function shape(d, f, w, c){ return '<path d="' + d + '" fill="' + f + '" stroke="' + (c || INK) + '" stroke-width="' + w + '"/>'; }
+  function disc(x, y, r, f, w, c){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '" stroke="' + (c || INK) + '" stroke-width="' + (w || 0) + '"/>'; }
+  function cup(x, f, w, c){ return '<rect x="' + x + '" y="48" width="17" height="33" rx="8" fill="' + f + '" stroke="' + c + '" stroke-width="' + w + '"/>'; }
+  var LEGS = "M80 108V130M108 108V130", SHOES = "M84 130H70q-9 1-9 9h24zM104 130h14q9 1 9 9h-24z", BACKARM = "M134 88Q154 92 148 108", BAND = "M44 60C42-4 146-4 144 60",
+    ARM = "M66 100Q58 100 48 88", GLOVE = "M44 73c4 0 8 3 8 7v9c0 6-4 9-10 9h-8c-5 0-8-3-8-7l-17-1c-7 0-7-11 0-11l18-1c2-5 7-6 17-5z",
+    STAR = "M94 111l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z";
+  var ART = '<svg viewBox="0 0 160 150" width="100%" height="100%" stroke-linejoin="round" stroke-linecap="round">' +
+    '<ellipse cx="94" cy="143" rx="44" ry="5" fill="' + INK + '" opacity=".18"/>' +
+    // a pale edge all round, to keep him clear of the dark theme and of dark or purple buttons
+    line(LEGS, 11, PALE) + shape(SHOES, PALE, 7.5, PALE) + line(BACKARM, 11, PALE) + disc(146, 112, 8.5, PALE, 7.5, PALE) + disc(94, 64, 49, PALE, 8, PALE) + line(BAND, 17, PALE) + cup(35, PALE, 7.5, PALE) + cup(136, PALE, 7.5, PALE) + shape(STAR, PALE, 6.5, PALE) +
+    // legs, shoes and the arm at his side
+    line(LEGS, 7) + shape(SHOES, PURPLE, 3.5) + line(BACKARM, 7) + disc(146, 112, 8.5, WHITE, 3.5) + disc(140, 108, 4, WHITE, 2.5) +
+    // the record. Only its shine turns, the face keeps still
+    disc(94, 64, 49, "#2a2139", 4) + '<g class="plate"><circle cx="94" cy="64" r="47" fill="none"/><path d="M94 64L72 21A48 48 0 0 1 94 16zM94 64L116 107A48 48 0 0 1 94 112z" fill="#fff" opacity=".16"/></g>' +
+    disc(94, 64, 43.5, "none", 1.8, "#5a4d70") + disc(94, 64, 38, "none", 1.8, "#5a4d70") + disc(94, 64, 32, "#ff6b45", 3) +
+    // sunglasses and a smirk
+    shape("M64 50h60l-3 6q-2 13-13 13-10 0-12-11h-4q-2 11-12 11-11 0-13-13z", INK, 3) + line("M74 55l-3 7M80 55l-3 7M102 55l-3 7", 2.6, "#fff") + line("M81 77q14 9 27-3", 4) +
+    // gold chain
+    line("M62 101Q94 132 126 101", 8) + line("M62 101Q94 132 126 101", 4, GOLD) + shape(STAR, GOLD, 2.5) +
     // headphones
-    '<path d="M50 48C48-7 140-7 138 48" fill="none" stroke="#fff6e8" stroke-width="10"/><path d="M50 48C48-7 140-7 138 48" fill="none" stroke="#7c4dcc" stroke-width="7"/><g fill="#7c4dcc" stroke="#fff6e8" stroke-width="1.5"><rect x="42" y="38" width="15" height="28" rx="7"/><rect x="131" y="38" width="15" height="28" rx="7"/></g><rect x="45.5" y="43" width="4" height="17" rx="2" fill="#b79bf0"/>' +
+    line(BAND, 13) + line(BAND, 7, PURPLE) + cup(35, PURPLE, 3.5, INK) + cup(136, PURPLE, 3.5, INK) + line("M41 56v14", 3.5, "#c5adf7") +
     // the pointing arm and its big glove
-    '<g class="aim"><g class="arm"><path d="M70 90L44 84" stroke="#7c4dcc" stroke-width="12" stroke-linecap="round"/><path d="M46 70c4 0 7 3 7 7v11c0 6-4 9-10 9h-9c-5 0-8-3-8-7l-18-1c-7 0-7-11 0-11l19-1c2-5 8-7 19-7z" fill="#fff" stroke="#17171b" stroke-width="3" stroke-linejoin="round"/><path d="M27 89h10M29 83h9" stroke="#17171b" stroke-width="2" stroke-linecap="round"/></g></g>' +
-    '<g class="tunes" fill="#e2603c" font-family="system-ui,sans-serif" font-weight="800"><text x="143" y="24" font-size="20">♪</text><text x="142" y="92" font-size="17">♫</text></g></svg>';
+    '<g class="aim"><g class="arm">' + shape(GLOVE, PALE, 7.5, PALE) + line(ARM, 7) + shape(GLOVE, WHITE, 3.5) + line("M27 90h9M29 84h8", 2.2) + '</g></g>' +
+    '<g class="tunes" fill="#ff6b45" font-family="system-ui,sans-serif" font-weight="800"><text x="145" y="26" font-size="20">♪</text><text x="16" y="46" font-size="17">♫</text></g></svg>';
 
   function place(jump){
     if(!el || !now) return;
