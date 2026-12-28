@@ -609,6 +609,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### DJ Z's new look (Dec 28, 2026, cache `songdeck-v78`)
+
+- DJ Z is now a record with a face, like the one in the logo, in purple headphones. His drawing is `ART` in `js/djz.js`. Where he stands, what he says and how he points are unchanged.
+- Pale edges keep him clear of the dark theme and of the purple Learn to play button. Only the shine on his record turns, slowly, and it stops for people who ask for less motion.
+
 ### Setup on one page, and an ending that fits (Dec 28, 2026, cache `songdeck-v77`)
 
 - After **Pick a game**, setup is one page: ready-made games at the top (or the rounds, in solo), a character select with colours and icons always open, and every setting in four tabs: **Rules**, **Songs**, **Win** (group only) and **Bonuses** (skips, naming bonus, timers, optional rules). It replaces the players, length, Ready and Rules screens from v73. No setting was removed.
@@ -692,7 +697,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - **Tutorial** ("Learn to play", then "How to play" once finished): two easy turns with real songs, how to win, and ways to play (this version since `songdeck-v60`). In the Mood and Hey Jude are on the timeline. Blinding Lights goes at the newest end, then Thriller goes between Hey Jude and Blinding Lights. Zach chose these so it's obvious, and doesn't want written clues. Each gap says what to press, such as "Older than 1939? Tap here" ("Click" with a mouse).
 - **Other games in the tutorial** (since `songdeck-v66`): the row at the top (all five show at once, as icon tiles on a phone) switches between Track Record, Survival, Higher or Lower, Closest year and Human Shazam. Each of the last four is one turn with a real song, the answer, and how to win. Songs are in `LEARN`, words in `LEARN_SAY`. If a game's rules change, change its words there too. Locking in stops the music.
 - **Head start** (since `songdeck-v72`): each tutorial song starts loading, muted, as soon as its step opens, then waits paused at its start until Play (`headStart()`). An ad still shows, uncovered, so Skip can be pressed. Games don't do this. `tr_muted` makes sure a tab closed mid-load doesn't leave YouTube muted.
-- **DJ Z** (`js/djz.js`) is the tutorial's guide: a DJ in headphones on a flying record. Since `songdeck-v64` he has one spot and one line for each moment (press Play, loading or an ad, listen and pick, lock in, next), and moves only when the next thing to press is somewhere else. Zach didn't want him looping around the choices. On a computer or TV he talks in a speech bubble; on a phone there's no room for one, so the card shows his line. `renderLearn` sets `say` and `spot`. He never blocks a tap.
+- **DJ Z** (`js/djz.js`) is the tutorial's guide: a DJ in headphones on a flying record (a record with a face since `songdeck-v78`). Since `songdeck-v64` he has one spot and one line for each moment (press Play, loading or an ad, listen and pick, lock in, next), and moves only when the next thing to press is somewhere else. Zach didn't want him looping around the choices. On a computer or TV he talks in a speech bubble; on a phone there's no room for one, so the card shows his line. `renderLearn` sets `say` and `spot`. He never blocks a tap.
 - **Learn to play** on home is a big purple button with DJ Z on it since `songdeck-v71`, for people who haven't played or finished the tutorial. After that it's the plain **How to play** card lower down.
 - With reduced motion on, nothing spins.
 - This page first had a "Spin for a game" wheel. Zach didn't like it, so it's gone.
