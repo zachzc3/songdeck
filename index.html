@@ -21,7 +21,7 @@
       var t = (pick === "light" || pick === "dark" || pick === "party") ? pick : (mq && mq.matches ? "light" : "dark");
       document.documentElement.setAttribute("data-theme", t);
       var m = document.querySelector('meta[name="theme-color"]');
-      if(m) m.setAttribute("content", t === "light" ? "#f6f4f0" : t === "party" ? "#170e25" : "#0f1115");
+      if(m) m.setAttribute("content", t === "light" ? "#f7f3eb" : t === "party" ? "#170e25" : "#0f1115");
     }
     window.SongDeckTheme = { apply: apply,
       pick: function(){ try{ return localStorage.getItem("sd_theme") || "auto"; }catch(e){ return "auto"; } },
@@ -31,15 +31,24 @@
   })();
 </script>
 <style>
+  @font-face{font-family:"DM Sans";src:url("./vendor/fonts/dm-sans.woff2");font-weight:100 900;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url("./vendor/fonts/space-grotesk.woff2");font-weight:300 700;font-display:swap}
+  @font-face{font-family:"IBM Plex Mono";src:url("./vendor/fonts/ibm-plex-mono.woff2");font-weight:600;font-display:swap}
+  .logo .lw,.mname,.tiles4 b,.sleeve strong,h1,h2,h3,.homeline{font-family:"Space Grotesk",sans-serif}
+  .logo .tl span,.yr,.yearpick output,.sleeve span,.sc{font-family:"IBM Plex Mono",monospace}
+  [data-screen=setup]{scroll-padding-bottom:90px}
+  [data-screen=setup] .fld{scroll-margin-bottom:90px}
+  [data-screen=home] main:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.045;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.9' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
+
   :root{ --bg:#0f1115; --panel:#1a1d24; --line:#2b2f38; --ink:#f0f1f4; --muted:#9aa1ae; --accent:#e0623f;
          --accent-text:#e0623f; --field:#12141a; --card:#15171d; --chip:#2a2e38; --ring:transparent; color-scheme:dark; }
-  :root[data-theme=light]{ --bg:#f6f4f0; --panel:#ffffff; --line:#ddd8cf; --ink:#16181d; --muted:#5b6270;
+  :root[data-theme=light]{ --bg:#f7f3eb; --panel:#ffffff; --line:#ddd8cf; --ink:#201e1b; --muted:#5b6270;
          --accent-text:#b4451f; --field:#f4f2ee; --card:#fbfaf8; --chip:#ece7df; --ring:rgba(0,0,0,.2); color-scheme:light; }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
   body{
     background:var(--bg);color:var(--ink);
-    font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font:16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     display:flex;flex-direction:column;min-height:100dvh;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
@@ -147,6 +156,7 @@
   #topbar{position:fixed;left:0;right:0;top:0;z-index:5;background:var(--bg);
           padding:env(safe-area-inset-top) 14px 0;height:calc(env(safe-area-inset-top) + 46px);
           display:flex;align-items:center;justify-content:space-between}
+  [data-screen=home] #topbar .brand{display:none}
   #topbar .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
   #topbar .tbleft{display:flex;align-items:center;gap:10px}
   #homebtn{width:38px;height:36px;padding:0;border-radius:999px;font-size:18px;display:flex;align-items:center;justify-content:center}
@@ -338,16 +348,18 @@
   .heard{font-size:.95rem;font-weight:700;color:var(--accent-text)}
   [data-screen=home] main{gap:10px;justify-content:flex-start;padding-inline:16px}
   [data-screen=home] .stage{border:0;background:none;padding:0;gap:10px}
-  [data-screen=home] .logo.big{font-size:2.35rem}
+  [data-screen=home] .logo.big{font-size:clamp(2.55rem,9vw,3.2rem)}
   [data-screen=home] .logo .tag{display:none}
   .homeline{margin:14px 0 4px;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
-  [data-screen=home] .newhere{border:2px solid var(--accent)}
+  [data-screen=home] #stage .newhere{display:inline-flex;align-items:center;justify-self:center;align-self:center;width:auto;gap:6px;min-height:42px;padding:6px 16px;background:var(--panel);border:1px solid var(--line);border-radius:30px;font-size:.94rem}
+  [data-screen=home] .invite{border:2px solid var(--accent)}
+  .newhere svg{width:18px;color:var(--accent-text)}
   .how{margin:0 0 12px;padding-left:22px}
   .tryend{text-align:center;padding:4px 6px}
   [data-screen=home] .modecard{background:var(--panel);padding:12px 16px}
   .modecard svg{width:24px;flex:none;color:var(--accent-text)}
-  .sleeve{position:relative;overflow:hidden;text-align:left;background:#ef7549;color:#211914;border:0;padding:18px 20px;font-size:14px}
-  .sleeve:after,.record{content:"";border-radius:50%;background:radial-gradient(circle,#f9edce 3%,#c44926 4% 20%,#ffb085 21% 22%,transparent 23%),conic-gradient(#171719,#41404480,#18181a,#19191d,#53535888,#19191c),repeating-radial-gradient(#0b0a0b 0 2px,#555 3px 4px)}
+  .sleeve{position:relative;overflow:hidden;text-align:left;background:#ed713e;color:#211914;border:0;padding:18px 20px;font-size:14px}
+  .sleeve:after,.record{content:"";border-radius:50%;background:radial-gradient(circle,#f9edce 3%,#c44926 4% 20%,#ffb085 21% 22%,transparent 23%),conic-gradient(#171719,#65646988,#18181a,#19191d,#79787d88,#19191c),repeating-radial-gradient(#0b0a0b 0 2px,#686868 3px 4px)}
   .sleeve:after{position:absolute;width:188px;height:188px;top:-10px;left:max(215px,70%);transform:rotate(30deg);box-shadow:-5px 8px 14px #51200966}
   .sleeve span{letter-spacing:.18em;font-size:11px}
   .sleeve strong{display:block;font-size:clamp(23px,7vw,31px);letter-spacing:-.04em}
@@ -434,11 +446,17 @@
   .duo .modecard{flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
   .tiles4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tiles4 button{position:relative;overflow:hidden;min-height:112px;padding:14px;text-align:left;border:0;color:#211914;display:flex;flex-direction:column;justify-content:flex-end}
-  .tiles4 button:after{content:"";position:absolute;width:92px;height:92px;right:-30px;top:-30px;border-radius:50%;background:repeating-radial-gradient(#0000 0 5px,#21191426 6px 7px)}
+  .tiles4 .print{position:absolute;right:-8px;top:-13px;width:78px;transform:rotate(14deg);opacity:.32;pointer-events:none}
+  .tiles4 button{color:#150f0b}
+  .tiles4 b,.tiles4 small{position:relative}
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){
+    .tiles4 .print{transition:transform .24s}
+    .tiles4 button:hover .print{transform:rotate(4deg) translateX(-5px)}
+  }
   .tiles4 svg{width:26px;margin-bottom:auto}
   .tiles4 b{font-size:1.08rem;font-weight:800;line-height:1.2;margin-top:8px}
   .tiles4 small{font-size:.86rem;font-weight:600;line-height:1.3}
-  .t-survival{background:#ed7666}.t-hilo{background:#e2b448}.t-closest{background:#83b4ee}.t-shazam{background:#bd97e2}
+  .t-survival{background:#da6255}.t-hilo{background:#e5af3d}.t-closest{background:#6fa4ca}.t-shazam{background:#ab8bcb}
   .tiles4 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   @media(prefers-reduced-motion:no-preference){
     [data-screen=home] .sleeve:after{animation:spin 14s linear infinite}
@@ -540,7 +558,7 @@
     main:has(.hello.pre) #btns > [data-a=play]{display:none}   /* the cover right above has Play on it */
     /* setup is long on a phone: Start stays at the bottom of the screen */
     [data-screen=setup] #btns{display:contents}
-    [data-screen=setup] #btns > [data-a=go]{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;box-shadow:0 6px 18px #0005}
+    [data-screen=setup] #btns > [data-a=go]{position:sticky;bottom:env(safe-area-inset-bottom);z-index:3;box-shadow:0 0 0 6px var(--bg),0 -8px 18px #0002}
   }
   /* ---- Computer and TV: the pages around the games. Two columns from 960px, and everything is enlarged on bigger screens to read from further away. */
   @media(min-width:960px){
@@ -754,7 +772,7 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn" aria-pressed="false">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></span></div>
+<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn" aria-pressed="false">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -1346,7 +1364,7 @@
   function dropInvite(){ Store.setRaw(INVITE_KEY, ""); goHome(); }
   function inviteCard(){
     var c = invite();
-    return !c ? "" : '<button class="modecard newhere" data-a="invite">' + modeIcon("challenge") + '<span><span class="mname">You’ve been challenged</span><span class="mdesc">' + (c.score >= c.max ? "Match " : "Beat ") + scoreOf(c.score, c) + ' on the same ' + songsText(c.n) + '.</span></span></button>';
+    return !c ? "" : '<button class="modecard invite" data-a="invite">' + modeIcon("challenge") + '<span><span class="mname">You’ve been challenged</span><span class="mdesc">' + (c.score >= c.max ? "Match " : "Beat ") + scoreOf(c.score, c) + ' on the same ' + songsText(c.n) + '.</span></span></button>';
   }
   function renderInvite(){
     var c = invite(); if(!c) return goHome();
@@ -3179,6 +3197,15 @@
     view = "home"; closeSheet(); render(); lookForNewer();
   }
   function goalText(){ return surviving() ? " · last team standing" : offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
+  function sleeveArt(key){
+    var drawings = {
+      survival: '<circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="29"/><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="12"/><circle cx="40" cy="40" r="3"/><path stroke="#da6255" stroke-width="7" d="M30 2l13 12-9 6 10 9"/><path d="M30 2l13 12-9 6 10 9"/>',
+      hilo: '<path stroke-width="8" stroke-dasharray="4 2" d="M10 66V44m12 22V30m12 36V38m12 28V20m12 46V8m12 58V25"/>',
+      closest: '<rect x="9" y="13" width="62" height="55" rx="7"/><path d="M9 28h62M24 7v13M56 7v13"/><path stroke-width="8" stroke-dasharray="8 6" d="M22 40h38M22 55h38"/>',
+      shazam: '<rect x="25" y="5" width="30" height="46" rx="15"/><path d="M16 34a24 24 0 0 0 48 0M40 58v14M24 72h32M25 22h10m10 0h10M25 30h10m10 0h10M25 38h10m10 0h10"/>'
+    };
+    return '<svg class="print" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">' + drawings[key] + '</svg>';
+  }
   function modeIcon(key){
     var paths = {
       "try":"M7 4v16l13-8z",
@@ -3211,12 +3238,12 @@
     }
     h.push(inviteCard());
     var fresh = newHere() && !Store.getRaw("tr_learned", "");
-    if(fresh) h.push('<button class="modecard newhere" data-a="learn">' + modeIcon("try") + '<span><span class="mname">New here? Learn to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>');
+    if(fresh) h.push('<button class="newhere" data-a="learn">' + modeIcon("try") + 'Learn to play</button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
     h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
-        return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
+        return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
       }).join("") + '</div></div>');
     h.push('<div class="cards">' + (fresh ? '' : '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>') + statsCard() + '</div>');
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
@@ -3446,7 +3473,6 @@
                                   "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.") + '</div></div>');
     if(d.survive) h.push('<div class="fld"><label>Extra lives</label><label class="rule"><input type="checkbox" id="chance"' + (d.chance ? " checked" : "") + '><span><b>2nd chance</b><br>Name the title or artist for ½ each. ' + LIFE_HALVES + ' halves earn a ❤️, and a ❤️ saves you from one miss.</span></label></div>', skipField(d));
     else if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Real cards" }], d.mode) + '</div>');
-    h.push(pickField(d), mixField(d.mix));
     var flagship = tileOf(d.mode) === "timeline";
     if(flagship){
       var preset = d.target === 5 && d.clip === "30" && d.by === "year" ? "quick" :
@@ -3458,8 +3484,9 @@
         '<div class="sub">' + d.target + ' points · ' + lenByKey(d.clip).label + ' · ' +
         (d.mode === "classic" ? 'Table' : d.by === "month" ? 'Month + year' : 'Year') + ' · ' +
         (d.years.kind === "all" ? "All years" : "Selected years") + '</div></div>');
-      h.push('<details id="custom"' + (d.custom ? " open" : "") + '><summary>Customise rules</summary>');
     }
+    h.push('<details id="custom"' + (d.custom ? " open" : "") + '><summary>Advanced options</summary>');
+    h.push(pickField(d), mixField(d.mix));
     var yo = d.mode === "closest" && d.score === "years";
     if(d.mode === "closest") h.push('<div class="fld"><label>How to win</label>' + seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points") +
       (yo ? '</div><div class="fld"><label>You\'re out past</label>' + limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you\'re out. Last one in wins.</div>' : '') + '</div>');
@@ -3474,7 +3501,7 @@
     if(!d.survive) h.push(skipField(d));
     if(timersFit(d.mode)) h.push(timersField(d));
     if(d.mode === "timeline" && !d.survive) h.push(optionalRules(d));
-    if(flagship) h.push('</details>');
+    h.push('</details>');
     h.push('<div class="fld"><label>' + (tileOf(d.mode) === "timeline" ? "Players or teams" : "Players") + '</label>');
     d.players.forEach(function(p, i){
       var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
