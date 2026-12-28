@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v111">
+<meta name="build" content="songdeck-v112">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -439,6 +439,7 @@
   .homeline{margin:14px 0 4px;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
   /* for new players: Vinny, standing still, points at the words. Purple so it isn't lost next to the orange sleeve */
   [data-screen=home] #stage .newhere{position:relative;overflow:hidden;display:block;width:100%;min-height:104px;padding:16px 132px 16px 20px;text-align:left;background:#5b34a3;color:#fff;border:0}
+  [data-screen=home] #stage .reviewlearn{background:#5b34a3;color:white;border:0;padding:10px 16px;min-height:44px}
   .newhere small{display:block;font-size:.86rem;font-weight:600;line-height:1.3}
   .newhere strong{display:block;font:700 1.65rem/1.15 "Space Grotesk",sans-serif;letter-spacing:-.03em;margin:2px 0 4px}
   .newhere .dj{position:absolute;right:8px;bottom:-4px;width:112px;height:105px;pointer-events:none}
@@ -1060,6 +1061,7 @@
   /* Menu controls */
   .duo button[data-a=daily]{background:#bcebdc;border-color:#83cbb7}
   .duo [data-a=daily] :is(.mname,.mdesc,svg),.duo button[data-a=daily]{color:#103e37}
+  .reset.pending{font-weight:400;color:inherit;font-size:.75rem}
   .reset{display:block;font-size:.8rem;font-weight:800;margin-top:4px}
   footer details{border:none;background:none;padding:0;margin:6px auto;text-align:center;font-size:12px}
   footer details summary{display:inline-block;cursor:pointer;text-decoration:underline;font-size:12px}
@@ -1808,7 +1810,7 @@
     return '<button class="modecard" data-a="daily">' + modeIcon("daily") +
       '<span><span class="mname">Daily 10' + (done ? ' ✓' : '') + '</span><span class="mdesc">' +
       text + (days.length ? '<br>Best ' + best + '/10' : '') + (run ? ' · ' + run : '') +
-      '</span><span class="reset" data-day="' + no + '">' + untilReset(no) + '</span></span></button>';
+      '</span><span class="reset' + (done ? "" : " pending") + '" data-day="' + no + '">' + untilReset(no) + '</span></span></button>';
   }
   function untilReset(no){
     var next = new Date(DAILY_FIRST + no * 864e5);
@@ -2773,7 +2775,7 @@
       : view === "free" && OWN_KEY_MODES[mode] ? modeName(mode) + " · "
       : "";
     var hub = !inGame() && view !== "setup" && view !== "free";
-    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : hub && totalX ? fullNum(c) + " cards · " + fullNum(c + totalX) + " songs total" : c + " cards" + (x ? " + " + x + " bonus songs" : ""));
+    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : hub && totalX ? fullNum(c) + " deck cards + " + fullNum(totalX) + " bonus songs · " + fullNum(c + totalX) + " songs total" : fullNum(c) + " deck cards" + (x ? " + " + x + " bonus songs" : ""));
     document.getElementById("version").textContent = ver;
   }
   function songById(id){
@@ -4162,7 +4164,8 @@
         '<button class="primary" data-a="resume">Resume game</button></div>');
     }
     h.push(inviteCard());
-    var fresh = newHere() && !Store.getRaw("tr_learned", "");
+    var learned = Store.getRaw("tr_learned", "");
+    var fresh = newHere() && !learned;
     var returning = !fresh || returningVisitor;
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<button class="sleeve' + (returning ? ' returning' : '') + '" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
@@ -4171,7 +4174,8 @@
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
       }).join("") + '</div></details>');
-    h.push('<div class="cards">' + (returning ? '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>' : '') + statsCard() + '</div>');
+    if(learned) h.push('<button class="reviewlearn" data-a="learn">How to play →</button>');
+    h.push('<div class="cards">' + (returning && !learned ? '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>' : '') + statsCard() + '</div>');
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
@@ -4197,7 +4201,7 @@
   function openLearn(){
     var card = view === "free" && helloOn() ? song.id : null;
     goHome(); deadIds = {};
-    learn = { card: card }; view = "learn"; learnMode("timeline");
+    learn = { card: card, onboarding: !Store.getRaw("tr_learned", "") && newHere() }; view = "learn"; learnMode("timeline");
   }
   function learnMode(k){
     stopTimers(); song = null;
@@ -4325,9 +4329,9 @@
     var walk = false;
     var n = learn.step, t = learnTurn(), s = songById(t.id), placing = learnPlacing(), turns = learnTurns(), steps = learnOf().steps, k = learn.mode, L = LEARN_SAY[k], last = n === steps, dots = "", body, next, say = "", spot = "#btns .primary";
     for(var i = 1; i <= steps; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>';
-    document.getElementById("moderow").innerHTML = '<div class="learnmodes" role="group" aria-label="Which game to learn">' + MODES.map(function(m){
+    document.getElementById("moderow").innerHTML = (learn.onboarding && k === "timeline" && !last ? '' : '<div class="learnmodes" role="group" aria-label="Which game to learn">' + MODES.map(function(m){
         return '<button class="t-' + m.key + '" data-learnmode="' + m.key + '" aria-pressed="' + (m.key === k) + '">' + modeIcon(m.key) + '<span>' + esc(m.name) + '</span></button>';
-      }).join("") + '</div><div class="learntop"><div class="steps" role="img" aria-label="Step ' + n + ' of ' + steps + '">' + dots + '</div><button class="linkbtn" data-a="' + (learn.card && !(last && k === "timeline") ? "learncard" : "gohome") + '">' + (last ? (learn.card && k !== "timeline" ? "My card" : "Home") : "Skip") + '</button></div>';
+      }).join("") + '</div>') + '<div class="learntop"><div class="steps" role="img" aria-label="Step ' + n + ' of ' + steps + '">' + dots + '</div><button class="linkbtn" data-a="' + (learn.card && !(last && k === "timeline") ? "learncard" : "gohome") + '">' + (last ? (learn.card && k !== "timeline" ? "My card" : "Home") : "Skip") + '</button></div>';
     document.getElementById("lenrow").innerHTML = "";
     function head(t){ return '<h2 id="learnhead" tabindex="-1">' + t + '</h2>'; }
     if(placing){
@@ -4343,10 +4347,12 @@
       else if(L && (quick || slide || t.gap === null)){ say = L.pick; spot = "#learnhead"; }
       else if(t.gap === null){ say = t.retry ? "Not there. <b>Try " + t.retry + "!</b>" : ""; walk = !t.retry; spot = "#learnhead"; }
       else say = "Happy with that spot? <b>Lock it in</b> or pick another one.";
+      var useDeck = !t.played && !vidOpen();
+      if(useDeck && !vidFail) spot = "#ytcover .deck";
       body = head(L ? L.head : n === 1 ? "Where does this song go?" : "Now try another") + '<p aria-live="polite" class="say' + (spot === "#btns .primary" ? "" : " his") + '">' + say + '</p>' +
         (slide ? '<div class="yearpick"><output id="learnyear">' + t.year + '</output><div><button data-learnyear="-1" aria-label="One year earlier">−</button><input type="range" min="1940" max="' + new Date().getFullYear() + '" value="' + t.year + '" data-learnslide aria-label="Your year"><button data-learnyear="1" aria-label="One year later">+</button></div></div>' :
          quick ? '<div class="bigsecs">' + t.secs + '<small>seconds</small></div>' : learnRow(false));
-      next = !t.played ? '<button class="primary" data-a="learnplay">▶ Play ' + (quick ? LEARN_SECS + ' seconds' : 'the song') + '</button>' :
+      next = useDeck ? '' : !t.played ? '<button class="primary" data-a="learnplay">▶ Play ' + (quick ? LEARN_SECS + ' seconds' : 'the song') + '</button>' :
         quick ? '<button class="primary" data-a="learnnext">Show the song</button>' + (on ? '' : '<button data-a="learnmore">▶ Play ' + LEARN_SECS + ' more seconds</button>') :
         !slide && t.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
     }else if(turns && L){
