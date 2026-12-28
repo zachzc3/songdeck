@@ -875,8 +875,8 @@
   }
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
   function currentLen(){
-    if(wholeSong()) return lenByKey("full");
     if(view === "learn") return lenByKey("60");
+    if(wholeSong()) return lenByKey("full");
     var p = currentPlayer();
     if(p && game.mode === "shazam"){ var a = shazamAllowed(); return { key:"snip", label: a + "s", secs: a }; }
     if(p && game.mode === "closest") return lenByKey(game.clip);   // everyone hears the same length
@@ -1889,7 +1889,7 @@
         var unlock = isAttack() && judge && !judge.heard;   // the gaps open once the song is heard
         if(judge) judge.heard = true;
         if(vidFail){ vidFail = ""; note = ""; unlock = true; }
-        if(unlock || isDaily()) render();   // Daily 10: the free look at an ad ends here
+        if(unlock || isDaily() || view === "learn") render();   // Daily 10: the free look at an ad ends here
       }
     } else {
       lastT = null;                                // paused, buffering or an ad: the clock waits
@@ -2765,7 +2765,7 @@
   }
   function syncVideo(){
     var frame = document.querySelector("#ytbox iframe");
-    if(frame) frame.inert = !!song && !revealed && !vidOpen();
+    if(frame) frame.inert = !!song && (!revealed || view === "learn") && !vidOpen();
     if(!apiReady || !song || loadedId === song.id || (!peek && !revealed)) return;
     if(document.documentElement.classList.contains("noytbox")) return;
     try{
@@ -2775,7 +2775,7 @@
   }
   function updateVideoBox(){
     var cover = document.getElementById("ytcover"), shield = document.getElementById("ytshield");
-    var covered = !!song && !revealed && !vidOpen();
+    var covered = !!song && (!revealed || view === "learn") && !vidOpen();   // the tutorial keeps its small player after the flip, so the timeline is in view
     cover.classList.toggle("off", !covered);
     if(covered){
       var p = currentPlayer(), len = currentLen();
@@ -2790,7 +2790,7 @@
       if(playing() || paused) ringProgress();
     }
     document.documentElement.classList.toggle("placing",!!(covered && inGame() && (rowGame() || game.mode === "classic")));
-    document.documentElement.classList.toggle("learnplace", covered && view === "learn" && learn.step === 2);
+    document.documentElement.classList.toggle("learnplace", covered && view === "learn");
     var parked = !song || (inGame() && rowGame() && revealed && !peek && !playing() && !wantPlay);
     document.getElementById("ytbox").inert = parked;
     shield.classList.toggle("off", !(song && !revealed && vidOpen()));
@@ -3084,14 +3084,14 @@
     }
     h.push(inviteCard());
     var fresh = newHere() && !Store.getRaw("tr_learned", "");
-    if(fresh) h.push('<button class="modecard newhere" data-a="learn">' + modeIcon("try") + '<span><span class="mname">New here? Learn to play</span><span class="mdesc">Five quick steps with a real song.</span></span></button>');
+    if(fresh) h.push('<button class="modecard newhere" data-a="learn">' + modeIcon("try") + '<span><span class="mname">New here? Learn to play</span><span class="mdesc">Place two real songs. It’s quick.</span></span></button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
     h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
       }).join("") + '</div></div>');
-    h.push('<div class="cards">' + (fresh ? '' : '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">Five quick steps with a real song.</span></span></button>') + statsCard() + '</div>');
+    h.push('<div class="cards">' + (fresh ? '' : '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">Place two real songs. It’s quick.</span></span></button>') + statsCard() + '</div>');
     h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
@@ -3102,18 +3102,29 @@
   }
 
   // ------------------------------------------------------------ tutorial
-  // Five steps you tap through, on one turn with a real song: it plays from step 1 to the reveal in step 3. It never touches the game, stats, deck or songs heard.
-  var LEARN_ROW = ["s091", "s475"], LEARN_SONGS = ["s342", "s340", "s198"], LEARN_STEPS = 5, learn = null;   // Respect, Smells Like Teen Spirit · Take on Me (then Billie Jean, Dancing Queen if it won't play)
-  function openLearn(){ var card = view === "free" && helloOn() ? song.id : null; goHome(); learn = { step: 1, played: false, gap: null, card: card, id: LEARN_SONGS[0] }; deadIds = {}; view = "learn"; learnSong(); render(); window.scrollTo(0, 0); }
-  // put the lesson's song up, face down or flipped, without stopping it if it's already on. Steps 4 and 5 have none.
+  // Two easy turns with real songs (steps 1-2 and 3-4), then how to win and ways to play. Each song plays from its Play button to its reveal.
+  // It never touches the game, stats, deck or songs heard.
+  // In the Mood (1939) and Hey Jude (1968) are already there. Blinding Lights goes at the newest end, then Thriller between Hey Jude and Blinding Lights.
+  // The second song in each list is only for when the first won't play. It has to go in the same spot.
+  var LEARN_ROW = ["s004", "s093"], LEARN_SONGS = [["s721", "s664"], ["s396", "s340"]], LEARN_STEPS = 6, learn = null;
+  function openLearn(){
+    var card = view === "free" && helloOn() ? song.id : null;
+    goHome(); deadIds = {};
+    learn = { step: 1, card: card, turns: LEARN_SONGS.map(function(ids){ return { id: ids[0], gap: null, played: false }; }) };
+    view = "learn"; learnSong(); render(); window.scrollTo(0, 0);
+  }
+  function learnTurn(){ return learn.turns[learn.step > 2 ? 1 : 0]; }
+  function learnIds(){ return learn.step > 2 ? LEARN_ROW.concat(learn.turns[0].id) : LEARN_ROW; }   // the first song stays on, right or wrong, so everyone gets the same second turn
+  // put the turn's song up, face down or flipped, without stopping it if it's already on. The last two steps have none.
   function learnSong(){
-    if(learn.step > 3){ stopTimers(); song = null; note = vidFail = ""; }
-    else if(!song || song.id !== learn.id){ stopTimers(); note = vidFail = ""; songStarted = false; song = makeSong(learn.id, learn.id, "classic"); }
-    judge = null; peek = false; revealed = learn.step === 3;
+    var id = learnTurn().id;
+    if(learn.step > 4){ stopTimers(); song = null; note = vidFail = ""; }
+    else if(!song || song.id !== id){ stopTimers(); note = vidFail = ""; songStarted = false; song = makeSong(id, id, "classic"); }
+    judge = null; peek = false; revealed = learn.step === 2 || learn.step === 4;
   }
   function learnSwap(){   // the song won't play
-    var i = LEARN_SONGS.indexOf(learn.id);
-    learn.id = LEARN_SONGS[(i + 1) % LEARN_SONGS.length];
+    var ids = LEARN_SONGS[learn.step > 2 ? 1 : 0], t = learnTurn();
+    t.id = ids[(ids.indexOf(t.id) + 1) % ids.length];
     learnSong(); playClip();
   }
   function learnGo(n){
@@ -3122,45 +3133,45 @@
     learnSong(); render(); window.scrollTo(0, 0);
     var t = document.getElementById("learnhead"); if(t) t.focus({ preventScroll:true });
   }
-  function learnFit(){ return learnFits(learn.gap); }
+  function learnFit(){ return learnFits(learnTurn().gap); }
   function learnFits(g){
-    var y = +songById(learn.id).year;
-    return (g === 0 || +songById(LEARN_ROW[g - 1]).year <= y) && (g === LEARN_ROW.length || y <= +songById(LEARN_ROW[g]).year);
+    var row = learnIds(), y = +songById(learnTurn().id).year;
+    return (g === 0 || +songById(row[g - 1]).year <= y) && (g === row.length || y <= +songById(row[g]).year);
   }
   function learnRow(flipped){
-    var ys = LEARN_ROW.map(function(id){ return songById(id).year; }), h = ['<div class="srow"><div class="end">▲ oldest</div>'];
+    var row = learnIds(), t = learnTurn(), ys = row.map(function(id){ return songById(id).year; }), h = ['<div class="srow"><div class="end">▲ oldest</div>'];
     function item(id, cls, tag){
       var s = songById(id);
-      return '<div class="sitem ' + cls + '" style="--stripe:' + (id === LEARN_ROW[0] ? "#d45720" : "#a473c9") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(s.title) + '</span><span class="ta">' + esc(s.artist) + '</span></span><span class="sn">' + s.year + '</span></div>';
+      return '<div class="sitem ' + cls + '" style="--stripe:' + (["#d45720", "#a473c9", "#2a9d8f"][row.indexOf(id)] || "#d45720") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(s.title) + '</span><span class="ta">' + esc(s.artist) + '</span></span><span class="sn">' + s.year + '</span></div>';
     }
     for(var i = 0; i <= ys.length; i++){
       var label = i === 0 ? ys[0] + " or earlier" : i === ys.length ? ys[i - 1] + " or later" : "Between " + ys[i - 1] + " and " + ys[i];
-      if(!flipped) h.push('<button class="gap' + (learn.gap === i ? " pick" : "") + '" aria-pressed="' + (learn.gap === i) + '" data-learngap="' + i + '">' + (learn.gap === i ? "✓ " : "") + label + '</button>');
-      else if(learnFits(i)) h.push('<div class="slot"></div>' + item(learn.id, learnFit() ? "new" : "ghost", learnFit() ? "" : "Right spot · not added") + '<div class="slot"></div>');
-      else if(learn.gap === i) h.push('<div class="yours">✗ You put it here</div>');
-      if(i < ys.length) h.push(item(LEARN_ROW[i], ""));
+      if(!flipped) h.push('<button class="gap' + (t.gap === i ? " pick" : "") + '" aria-pressed="' + (t.gap === i) + '" data-learngap="' + i + '">' + (t.gap === i ? "✓ " : "") + label + '</button>');
+      else if(learnFits(i)) h.push('<div class="slot"></div>' + item(t.id, learnFit() ? "new" : "ghost", learnFit() ? "" : "It goes here") + '<div class="slot"></div>');
+      else if(t.gap === i) h.push('<div class="yours">✗ You put it here</div>');
+      if(i < ys.length) h.push(item(row[i], ""));
     }
     return h.join("") + '<div class="end">▼ newest</div></div>';
   }
   function renderLearn(){
-    var n = learn.step, s = songById(learn.id), dots = "", body, next;
+    var n = learn.step, t = learnTurn(), s = songById(t.id), placing = n === 1 || n === 3, dots = "", body, next;
     for(var i = 1; i <= LEARN_STEPS; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>';
     document.getElementById("moderow").innerHTML = '<div class="learntop"><div class="steps" role="img" aria-label="Step ' + n + ' of ' + LEARN_STEPS + '">' + dots + '</div><button class="linkbtn" data-a="' + (learn.card && n < LEARN_STEPS ? "learncard" : "gohome") + '">' + (n === LEARN_STEPS ? "Home" : "Skip") + '</button></div>';
     document.getElementById("lenrow").innerHTML = "";
     function head(t){ return '<h2 id="learnhead" tabindex="-1">' + t + '</h2>'; }
-    if(n === 1){
-      if(playing() || wantPlay) learn.played = true;
-      body = head("Hear a mystery song") + '<p>' + (learn.played ? "Listen for as long as you like. <b>When do you think it came out?</b>" : "Turn your sound up and press Play. The title stays hidden.") + '</p>';
-      next = learn.played ? '<button class="primary" data-a="learnnext">I have a guess</button>' : '<button class="primary" data-a="learnplay">▶ Play the song</button>';
-    }else if(n === 2){
-      body = head("Place it in time") + '<p>This is your timeline, oldest at the top. <b>Tap the gap where the song fits.</b></p>' + learnRow(false);
-      next = learn.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
-    }else if(n === 3){
+    if(placing){
+      if(playing() || wantPlay) t.played = true;
+      var starting = (playing() || wantPlay) && !songStarted;
+      body = head(n === 1 ? "Where does this song go?" : "Now try another") + '<p>' +
+        (!t.played ? (n === 1 ? "This is your timeline. Play the mystery song, then tap the gap where it fits." : "Your timeline has 3 songs now. Play the next one and tap where it fits.") :
+          starting ? "Starting the song…" : "Is it older or newer than these songs? <b>Tap the gap where it fits.</b>") + '</p>' + learnRow(false);
+      next = !t.played ? '<button class="primary" data-a="learnplay">▶ Play the song</button>' : t.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
+    }else if(n < 5){
       var ok = learnFit();
       body = head(ok ? "Right spot!" : "Not quite") + '<div class="sresult ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ +1 point" : "✗ No point this time") + '<span class="why">' + esc(s.title) + ' by ' + esc(s.artist) + ' came out in ' + s.year + '</span></div>' + learnRow(true) +
-        '<p>' + (ok ? "The song stays on your timeline, so the gaps get tighter every time you’re right." : "A miss doesn’t join your timeline. A right one stays, and the gaps get tighter.") + '</p>';
-      next = '<button class="primary" data-a="learnnext">How do I win?</button>';
-    }else if(n === 4){
+        '<p>' + (n === 4 ? "That’s the whole game: listen, place it, flip it." : ok ? "It stays on your timeline, and the next song has to fit around it." : "In a game, a miss doesn’t stay on your timeline. We’ll keep this one so you can try another.") + '</p>';
+      next = '<button class="primary" data-a="learnnext">' + (n === 2 ? "Next song" : "How do I win?") + '</button>';
+    }else if(n === 5){
       body = head("Get to the target first") + '<div class="points">' +
         '<div><b class="n">+1 point</b><span><b>Right spot</b>A standard game goes to 10.</span></div>' +
         '<div><b class="n">+½ point</b><span><b>Name the title or the artist</b>Half a point each, so one song can be worth 2.</span></div>' +
@@ -3173,9 +3184,9 @@
         '<div><b class="n">Solo</b><span><b>On your own</b>Play a round, or the Daily 10: the same 10 songs for everyone.</span></div></div>';
       next = (learn.card ? '<button class="primary" data-a="learncard">Back to my card</button><button data-a="try">Try a practice turn</button>' : '<button class="primary" data-a="try">Try a practice turn</button>') + '<div class="row2"><button data-newmode="timeline">Group game</button><button data-a="solo">Play solo</button></div>';
     }
-    if(note && n < 3) body += '<div class="note" role="status">' + esc(note) + '</div>';
+    if(note && placing) body += '<div class="note" role="status">' + esc(note) + '</div>';
     document.getElementById("stage").innerHTML = body;
-    document.getElementById("btns").innerHTML = next + (vidFail && n < 3 ? '<button data-a="learnswap">Try another song</button>' : '') + (n > 1 ? '<button class="linkbtn" data-a="learnback">Back</button>' : '');
+    document.getElementById("btns").innerHTML = next + (vidFail && placing ? '<button data-a="learnswap">Try another song</button>' : '') + (n > 1 ? '<button class="linkbtn" data-a="learnback">Back</button>' : '');
   }
 
   // ------------------------------------------------------------ render: setup
@@ -4156,8 +4167,8 @@
     if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); render(); window.scrollTo(0, 0); return; }
     var lg = t.closest("button[data-learngap]");
     if(lg && learn){
-      learn.gap = +lg.dataset.learngap; render();
-      var again = document.querySelector('[data-learngap="' + learn.gap + '"]'); if(again) again.focus({ preventScroll:true });
+      learnTurn().gap = +lg.dataset.learngap; render();
+      var again = document.querySelector('[data-learngap="' + learnTurn().gap + '"]'); if(again) again.focus({ preventScroll:true });
       return;
     }
     var sl = t.closest("button[data-solo]");
@@ -4359,7 +4370,7 @@
       case "learnplay": playClip(); break;
       case "learnswap": learnSwap(); break;
       case "learnnext": learnGo(learn.step + 1); break;
-      case "learnback": if(learn.step === 3) learn.gap = null; learnGo(learn.step - 1); break;
+      case "learnback": if(learn.step === 2 || learn.step === 4) learnTurn().gap = null; learnGo(learn.step - 1); break;
       case "invite": openInvite(); break;
       case "takeon": startChallenge(); break;
       case "noinvite": dropInvite(); break;
