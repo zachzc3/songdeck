@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v64">
+<meta name="build" content="songdeck-v65">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -3136,7 +3136,7 @@
   }
 
   // ------------------------------------------------------------ tutorial
-  // Two easy turns with real songs (steps 1-2 and 3-4), then how to win and ways to play. Each song plays from its Play button to its reveal.
+  // Two easy turns with real songs (steps 1-2 and 3-4), then how to win and ways to play. Each song plays until you lock in.
   // It never touches the game, stats, deck or songs heard.
   // In the Mood (1939) and Hey Jude (1968) are already there. Blinding Lights goes at the newest end, then Thriller between Hey Jude and Blinding Lights.
   // The second song in each list is only for when the first won't play. It has to go in the same spot.
@@ -3149,12 +3149,13 @@
   }
   function learnTurn(){ return learn.turns[learn.step > 2 ? 1 : 0]; }
   function learnIds(){ return learn.step > 2 ? LEARN_ROW.concat(learn.turns[0].id) : LEARN_ROW; }   // the first song stays on, right or wrong, so everyone gets the same second turn
-  // put the turn's song up, face down or flipped, without stopping it if it's already on. The last two steps have none.
+  // put the turn's song up, face down or flipped. The last two steps have none.
   function learnSong(){
     var id = learnTurn().id;
     if(learn.step > 4){ stopTimers(); song = null; note = vidFail = ""; }
     else if(!song || song.id !== id){ stopTimers(); note = vidFail = ""; songStarted = false; song = makeSong(id, id, "classic"); }
     judge = null; peek = false; revealed = learn.step === 2 || learn.step === 4;
+    if(revealed){ stopTimers(); clearFail(); }   // locking in stops the music, as in a game. Play on the small player hears it again
   }
   function learnSwap(){   // the song won't play
     var ids = LEARN_SONGS[learn.step > 2 ? 1 : 0], t = learnTurn();
