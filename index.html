@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v81">
+<meta name="build" content="songdeck-v82">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1026,6 +1026,12 @@
     @keyframes joinBounce{40%{transform:translateY(-7px) scale(1.09)}75%{transform:translateY(2px) scale(.99)}}
     .racer.active .face.join{animation:joinBounce .36s ease-out}
   }
+  .libraries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .libraries button{padding:10px 6px;min-width:0;border:2px solid var(--line);font-size:clamp(.86rem,3.7vw,1rem);line-height:1.2}
+  .libraries button[aria-pressed=true]{background:#ffda78;border-color:#52380e;color:#291c07;box-shadow:0 2px #52380e}
+  .libraries small{display:block;margin-top:4px;font-size:.83rem;font-weight:550}
+  .library .ycount{margin-top:5px;font-variant-numeric:tabular-nums}
+  .library .ycount b{font-size:1.08rem}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -4085,7 +4091,7 @@
         d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : playerCards(d, tip),
         '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
           return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + '<span aria-hidden="true">' + ({ songs:"🎵", rules:"📋", win:"🏆", bonus:"⭐" })[x.k] + '</span>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
-        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + hostCard(tip) + cur.h().join("") + '</div></div>');
+        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + (cur.k === "songs" ? pickField(d) : "") + hostCard(tip) + cur.h().join("") + '</div></div>');
       b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go"><span>▶︎ LET’S PLAY!</span><small>' + esc(playSummary(d)) + '</small></button>');
       d.guide = null;
     }
@@ -4152,7 +4158,7 @@
       { k:"songs", t:"Songs", s: [d.mode === "shazam" ? (d.snip || "5") + "s" : att ? "" : lenByKey(d.clip).label, d.years.kind === "all" ? "all years" : freezeYears(d.years).label, mixLabel(d.mix)].filter(Boolean).join(", "), h: function(){
         return [d.mode === "shazam" ? fld("Clip length", seg("snip", ["3","5","10"].map(function(x){ return { v:x, t:x + "s" }; }), d.snip || "5") + '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div>') :
             att ? "" : fld("Song length", lenSeg("clip", d.clip)),
-          yearsField(d), mixField(d.mix), pickField(d), shuffleField(),
+          yearsField(d), mixField(d.mix), shuffleField(),
           !solo && !groupMode(d.mode) ? '<details id="ownlen"' + (d.ownlen || d.players.some(function(p){ return p.clip; }) ? " open" : "") + '><summary>A different length for each player</summary>' + d.players.map(function(p, i){
             return '<div class="fld"><label>' + esc(p.name || ("Player " + (i + 1))) + '</label>' + playerLenSeg("pclip" + i, p.clip, d.clip) + '</div>'; }).join("") + '</details>' : ""];
       } }];
@@ -4260,11 +4266,25 @@
                                   : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.") + '</div></div>';
   }
   function pickField(d){
-    if(!canMore(d.mode, d.by)) return "";
-    var n = Object.keys(EXTRAS).filter(draftCanUse).length; if(!n) return "";
-    return '<div class="fld"><label>Songs</label>' + seg("pick", [{ v:"card", t:"Card songs" }, { v:"more", t:"More songs" }], d.pick === "more" ? "more" : "card") +
-      '<div class="sub">' + (d.pick === "more" ? "The card songs plus " + n + " more that don't have a card."
-                                               : "Only the songs that have a card.") + '</div></div>';
+    var cards = Object.keys(DATA.songs), extras = Object.keys(EXTRAS);
+    var expanded = canMore(d.mode, d.by) && extras.some(draftCanUse);
+    var note = "";
+    if(draftByMonth()){
+      var missing = cards.length - cards.filter(draftCanUse).length;
+      note = missing + " cards have no confirmed release month. Switch to Year under Rules to include bonus songs.";
+    }else if(d.mode === "classic") note = "Physical play uses printed cards only.";
+    else if(!expanded) note = "No bonus songs available for this mode.";
+    function choice(key, title, size, disabled){
+      var active = key === (expanded && moreOn(d) ? "more" : "card");
+      return '<button data-set="pick" data-v="' + key + '" aria-pressed="' + active + '"' +
+        (disabled ? ' disabled' : '') + '><strong>' + title + '</strong><small>' +
+        (disabled ? "Unavailable" : fullNum(size) + " songs") + '</small></button>';
+    }
+    return '<div class="fld library"><label>Song library</label><div class="libraries" role="group" aria-label="Song library">' +
+      choice("card", "Original Deck", cards.length, false) +
+      choice("more", "Expanded Library", cards.length + extras.length, !expanded) +
+      '</div><div role="status">' + yearsCountHtml(d.years) + '</div>' +
+      (note ? '<div class="sub">' + note + '</div>' : '') + '</div>';
   }
   function mixField(m){
     if(!Object.keys(TAGS).length) return "";
@@ -4308,7 +4328,8 @@
     } else if(y.kind === "dates"){
       h.push('<div class="daterow">' + monthYearPick("from", "From", y.from || "1980-01-01") + monthYearPick("to", "To", y.to || "1984-12-31") + '</div>');
     }
-    h.push(yearsCountHtml(y) + '</div>');
+    if(y.kind === "dates") h.push('<div class="sub">Both months are included. Bonus songs require a full year in range.</div>');
+    h.push('</div>');
     return h.join("");
   }
   function monthYearPick(end, label, d){
@@ -4321,12 +4342,12 @@
   function yearsCountHtml(y){
     if(y.kind === "all") {
       var all = songsIn(null), ys = all.map(yearOf);
-      return '<div class="ycount" id="ycount"><b>' + all.length + '</b> songs' + (all.length ? ', ' + Math.min.apply(null, ys) + ' to ' + Math.max.apply(null, ys) : '') + '</div>';
+      return '<div class="ycount" id="ycount"><b>' + fullNum(all.length) + (all.length === 1 ? ' song' : ' songs') + '</b> available' + (all.length ? ', ' + Math.min.apply(null, ys) + ' to ' + Math.max.apply(null, ys) : '') + '</div>';
     }
     var f = freezeYears(y), n = f.ranges && f.ranges.length ? songsIn(f.ranges).length : 0;
     if(y.kind === "decades" && !f.ranges.length) return '<div class="ycount" id="ycount">Tap one or more decades</div>';
-    return '<div class="ycount' + (n < 15 ? " warn" : "") + '" id="ycount"><b>' + n + '</b> songs · ' + esc(f.label) +
-           (y.kind === "dates" ? '<br>Both months are included. Songs with only a year count as July.' : '') + '</div>';
+    return '<div class="ycount' + (n < 15 ? " warn" : "") + '" id="ycount"><b>' + fullNum(n) +
+      (n === 1 ? ' song' : ' songs') + '</b> available · ' + esc(f.label) + '</div>';
   }
 
   // ------------------------------------------------------------ render: game
