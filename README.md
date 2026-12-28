@@ -89,6 +89,7 @@ with the top of this page, the newer one is right. The beta became the main page
 | In-page camera scanner | `js/scanner.js` |
 | QR decoder for iPhone (jsQR 1.4.0, Apache-2.0) | `vendor/jsQR.js` |
 | Save and restore stats | `js/backup.js` |
+| DJ Z, the tutorial's guide | `js/djz.js` |
 | **Your local-save layer** | `js/local-save.js` |
 | Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
 | Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
@@ -639,7 +640,8 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 - **Home** is shorter: Track Record first, then Daily 10 and Play solo side by side, and a colour tile for each other game (`short` in `MODES` is the tile's line). The full descriptions are still in setup.
 - Setup's title now shows any limit on years or song types, such as "New game · 1980s".
-- **Tutorial** ("Learn to play", then "How to play" once finished): two easy turns with real songs, how to win, and ways to play (this version since `songdeck-v60`). In the Mood and Hey Jude are on the timeline. Blinding Lights goes at the newest end, then Thriller goes between Hey Jude and Blinding Lights. Zach chose these so it's obvious, and doesn't want written clues. Since `songdeck-v61` each gap has an arrow and says what to press, such as "Older than 1939? Tap here" ("Click" with a mouse). It uses the same covered player as a game, and doesn't touch the saved game, stats, deck or songs heard. `tr_learned` marks it finished. Songs are `LEARN_ROW` and `LEARN_SONGS`; the second in each list is a stand-in if the first won't play, and must go in the same spot.
+- **Tutorial** ("Learn to play", then "How to play" once finished): two easy turns with real songs, how to win, and ways to play (this version since `songdeck-v60`). In the Mood and Hey Jude are on the timeline. Blinding Lights goes at the newest end, then Thriller goes between Hey Jude and Blinding Lights. Zach chose these so it's obvious, and doesn't want written clues. Each gap says what to press, such as "Older than 1939? Tap here" ("Click" with a mouse).
+- **DJ Z** (since `songdeck-v62`, `js/djz.js`) is the tutorial's guide: a DJ in headphones who flies on a record and points at Play, then each gap in turn, then Lock in. He cheers when you're right. He stands beside the page on a computer or TV and over the right-hand end of a button on a phone. He never blocks a tap. `learn.guide` in `renderLearn` lists where he goes. With reduced motion on he stays still. It uses the same covered player as a game, and doesn't touch the saved game, stats, deck or songs heard. `tr_learned` marks it finished. Songs are `LEARN_ROW` and `LEARN_SONGS`; the second in each list is a stand-in if the first won't play, and must go in the same spot.
 - With reduced motion on, nothing spins.
 - This page first had a "Spin for a game" wheel. Zach didn't like it, so it's gone.
 - The page before this is commit `a605df7`'s `index.html` if it ever needs to go back.
