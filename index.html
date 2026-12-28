@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v93">
+<meta name="build" content="songdeck-v94">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -204,6 +204,7 @@
   .homerow{justify-content:flex-start}
   #themebtn{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
   #themebtn span{width:32px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
+  html:not([data-theme=light]) #themebtn span{opacity:.68}
   :root[data-theme=light] #themebtn span[data-t=light],
   :root[data-theme=dark] #themebtn span[data-t=dark]{background:var(--chip);opacity:1}
   .linkbtn{min-height:44px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
@@ -292,6 +293,10 @@
   html.rscores:not(.tv) #btns{display:flex;flex-direction:row;gap:10px}
   html.rscores:not(.tv) #btns button{flex:1 1 0;min-width:0;padding-inline:10px}
   html.rscores:not(.tv) #btns .primary{flex-grow:1.4}
+  html.rscores.tv #btns{flex-wrap:nowrap}
+  html.rscores.tv #btns > button.primary{flex:2 1 0;min-width:0}
+  html.rscores.tv #btns > button:not(.primary):not(.linkbtn){flex:1.1 1 0;min-width:0}
+  html.rscores.tv #btns > .linkbtn{flex:0 1 auto;min-width:0;padding-inline:.6rem;line-height:1.25}
   html.rscores:not(.tv) #stage{padding-block:16px;min-height:0}
   @media(min-width:960px){ html.rscores:not(.tv) main{max-width:900px;padding-bottom:16px} }
   html.rtight .rgain{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:6px}
@@ -565,12 +570,12 @@
   .champ.go .s1 .who{animation:chdrop .7s cubic-bezier(.3,1.5,.5,1) both}
   @keyframes chdrop{from{transform:translateY(-120%) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
   /* Vinny (js/djz.js) */
-  #djz{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transition:transform .75s cubic-bezier(.5,-.15,.3,1.15);filter:drop-shadow(0 4px 6px #0004)}
+  #djz{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transition:transform .48s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 4px 6px #0004)}
   #djz .says{position:absolute;left:14px;bottom:calc(100% + 12px);padding:.7em .9em;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--accent);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;line-height:1.35;text-align:left}
   #djz .says b{font-weight:800}
   html:not(.djside) [data-screen=learn] .say.his{text-align:left;padding-right:62px;min-height:64px;display:flow-root}
   #djz .says[hidden]{display:none}
-  #djz .says:after{content:"";position:absolute;left:46px;bottom:-9px;width:14px;height:14px;background:inherit;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  #djz .says:after{content:"";position:absolute;left:var(--tail,46px);bottom:-9px;width:14px;height:14px;background:inherit;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
   #djz .says.under{bottom:auto;top:calc(100% + 12px)}
   #djz .says.under:after{bottom:auto;top:-9px;border-width:2px 0 0 2px}
   /* his bubble says it, so the page's copy is only for screen readers */
@@ -954,7 +959,7 @@
   .duo button[data-a=daily]{background:#bcebdc;border-color:#83cbb7}
   .duo [data-a=daily] :is(.mname,.mdesc,svg),.duo button[data-a=daily]{color:#103e37}
   .reset{display:block;font-size:.8rem;font-weight:800;margin-top:4px}
-  footer details{border:none;background:none;padding:0;margin:6px auto}
+  footer details{border:none;background:none;padding:0;margin:6px auto;text-align:center;font-size:12px}
   footer details summary{display:inline-block;cursor:pointer;text-decoration:underline;font-size:12px}
   html:not(.djside) [data-screen=setup] .say.tabtip{margin:4px 0 12px;min-height:64px}
   .lens button.active,.roundcard.on,.tabs button.on{background:linear-gradient(#ffe79b,#ffc340);color:#241902;border-color:#ad6220;box-shadow:inset 0 2px #fff9,0 3px #99531e}
@@ -1297,11 +1302,13 @@
       events:{
         onReady:function(){
           apiReady = true;
+          maskFrame();
           if(Store.getRaw("tr_muted", "")) quiet(false);     // the page was closed in the middle of a head start, and YouTube remembers mute
           if(wantPlay){ wantPlay = false; playClip(); }
           else if(song){ syncVideo(); headStart(); }
         },
         onStateChange:function(e){
+          maskFrame();
           if(warm && e.data === 1) warmTick();
           if(e.data === 1 || e.data === 3) checkHold(e.data);   // cover the song's video at once, not on the next tick
           if(e.data === YT.PlayerState.ENDED){
@@ -2621,12 +2628,13 @@
   }
   function updateStatus(){
     if(!DATA) return;
-    var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).filter(function(id){ return !rowGame() || rowVal(id); }).length, lim = mixLabel(activeMix()), ver = buildTag();
+    var c = Object.keys(DATA.songs || {}).length, totalX = Object.keys(EXTRAS).length, x = extrasIn(null).filter(function(id){ return !rowGame() || rowVal(id); }).length, lim = mixLabel(activeMix()), ver = buildTag();
     var prefix = inGame() ? gameName() + " · "
       : view === "setup" && draft ? draftName(draft) + (HILO[draft.mode] ? " · " + HILO[draft.mode] : "") + " · "
       : view === "free" && OWN_KEY_MODES[mode] ? modeName(mode) + " · "
       : "";
-    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " bonus songs" : ""));
+    var hub = !inGame() && view !== "setup" && view !== "free";
+    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : hub && totalX ? fullNum(c) + " cards · " + fullNum(c + totalX) + " songs total" : c + " cards" + (x ? " + " + x + " bonus songs" : ""));
     document.getElementById("version").textContent = ver;
   }
   function songById(id){
@@ -3441,9 +3449,17 @@
         tally.animate([{transform:"scale(1)"},{transform:"scale(1.16)"},{transform:"scale(1)"}],{duration:480,delay:280});
     }
   }
-  function syncVideo(){
+  function maskFrame(){
     var frame = document.querySelector("#ytbox iframe");
-    if(frame) frame.inert = !!song && (!revealed || view === "learn") && !vidOpen();
+    if(!frame) return;
+    var hidden = !!song && (!revealed || view === "learn") && !vidOpen();
+    frame.inert = hidden;
+    if(hidden) frame.setAttribute("aria-hidden", "true");
+    else frame.removeAttribute("aria-hidden");
+    if(song && !revealed && frame.title !== "Song player") frame.title = "Song player";
+  }
+  function syncVideo(){
+    maskFrame();
     if(!apiReady || !song || loadedId === song.id || (!peek && !revealed)) return;
     if(document.documentElement.classList.contains("noytbox")) return;
     try{

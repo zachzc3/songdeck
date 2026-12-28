@@ -43,41 +43,56 @@
     '<g class="aim"><g class="arm">' + shape(GLOVE, PALE, 7.5, PALE) + line(ARM, 7) + shape(GLOVE, WHITE, 3.5) + line("M27 90h9M29 84h8", 2.2) + '</g></g>' +
     '<g class="tunes" fill="#ff6b45" font-family="system-ui,sans-serif" font-weight="800"><text x="145" y="26" font-size="20">♪</text><text x="16" y="46" font-size="17">♫</text></g></svg>';
 
-  function place(jump){
+  function place(jump, enter){
     if(!el || !now) return;
     var root = document.documentElement, W = root.clientWidth, H = window.innerHeight, card = document.getElementById("stage").getBoundingClientRect();
     var side = W - card.right >= ROOM; root.classList.toggle("djside", side);
-    var t = document.querySelector(side ? now.side : now.small); if(!t) return;
+    var t = document.querySelector(side ? now.side : now.small);
+    if(!t){ el.style.visibility = "hidden"; return; }
     el.style.visibility = !side && now.leaves && t.getBoundingClientRect().bottom < 70 ? "hidden" : "";     // scrolled away: he goes too, rather than sit on the choices
-    var r = t.getBoundingClientRect(), room = W - Math.max(r.right, card.right) - 12;
-    var w = side ? Math.min(210, room) : W < 360 ? 54 : 68, h = w * 150 / 160;
+    var r = t.getBoundingClientRect(), edge = Math.max(r.right, card.right), room = W - edge - 12;
+    var w = side ? Math.min(210, Math.max(120, room)) : W < 360 ? 54 : 68, h = w * 150 / 160;
     // his finger is a bit over half way down
-    var x = side ? Math.max(r.right, card.right) + 6 : Math.min(r.right + 14, W - 2) - w, y = r.top + r.height / 2 - h * .56;
+    var x = side ? Math.min(edge + 6, W - w - 8) : Math.min(r.right + 14, W - 2) - w, y = r.top + r.height / 2 - h * .56;
     var fit = Math.max(46, Math.min(H - h - 4, y));      // he stays on screen, and tips his arm toward anything lower down
     el.style.setProperty("--aim", (y > fit ? -Math.min(62, Math.atan2(y - fit, w * .5) * 57.3) : 0) + "deg");
-    if(jump) el.style.transition = "none";
-    el.style.width = w + "px"; el.style.height = h + "px"; el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(fit) + "px)";
+    var tx = Math.round(x), ty = Math.round(fit);
+    if(jump || enter) el.style.transition = "none";
+    el.style.width = w + "px"; el.style.height = h + "px";
     var b = el.querySelector(".says"); b.hidden = !side;
     if(side){
-      b.style.width = Math.min(room - 26, 290) + "px"; b.style.fontSize = (W >= 1500 ? 19 : 16) + "px";
+      var bw = Math.min(Math.max(150, W - edge - 24), 290);
+      var bx = Math.min(14, W - tx - bw - 12);
+      b.style.width = bw + "px";
+      b.style.left = bx + "px";
+      b.style.setProperty("--tail", Math.max(18, Math.min(bw - 32, Math.round(w * .38 - bx))) + "px");
+      b.style.fontSize = (W >= 1500 ? 19 : 16) + "px";
       b.classList.toggle("under", fit - b.offsetHeight - 14 < 60);      // no room above his head: below him
     }
+    if(enter){
+      el.style.transform = "translate(" + (W + 24) + "px," + ty + "px)";
+      el.getBoundingClientRect();
+      el.style.transition = "";
+      el.style.transform = "translate(" + tx + "px," + ty + "px)";
+      return;
+    }
+    el.style.transform = "translate(" + tx + "px," + ty + "px)";
     if(jump){ el.getBoundingClientRect(); el.style.transition = ""; }
   }
   window.DJZ = {
     name: NAME, art: ART,
     show: function(what){
-      if(!el){
+      var enter = !el;
+      if(enter){
         el = document.createElement("div"); el.id = "djz"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div class="bob">' + ART + '</div><div class="says"></div>';
         document.documentElement.appendChild(el);   // outside body, which is zoomed on big screens
-        el.style.transition = "none"; el.style.transform = "translate(" + window.innerWidth + "px,-60px)"; el.style.width = "68px"; el.getBoundingClientRect(); el.style.transition = "";
       }
       if(!now || now.say !== what.say){
         el.querySelector(".says").innerHTML = what.say;
         clearTimeout(timer); el.classList.toggle("cheer", !!what.cheer);
         if(what.cheer) timer = setTimeout(function(){ if(el) el.classList.remove("cheer"); }, 1600);
       }
-      now = what; place();
+      now = what; place(false, enter);
     },
     hide: function(){ clearTimeout(timer); now = null; document.documentElement.classList.remove("djside"); if(el){ el.remove(); el = null; } }
   };
