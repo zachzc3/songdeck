@@ -1,16 +1,65 @@
 id,year,title,artist,problem,old_yt,new_yt,new_video_title,new_channel,new_length,new_start,apply
+s001,1939,We'll Meet Again,Vera Lynn,"audit: dialogue, intro or too long",h1xrofiEa4w,oMhMe5a4tcE,We'll Meet Again,Vera Lynn - Topic,3:00,,done
 s004,1939,In the Mood,Glenn Miller,blocked in the US,_CI-0E_jses,dVh3ZzVDZik,Glenn Miller - In the Mood (Audio),GlennMillerVEVO,3:38,,done
+s010,1949,"Rudolph, The Red-Nosed Reindeer",Gene Autry,audit: start time cuts music,7iIlwYWMo7k,xjLTDaCUYuQ,Rudolph the Red-Nosed Reindeer,Gene Autry - Topic,3:07,,done
 s017,1955,Tutti Frutti,Little Richard,blocked in the US,NnIIvWnpaBU,F13JNjpNW6c,Little Richard - Tutti Frutti,Darwinner,2:25,,done
 s020,1959,Put Your Head on My Shoulder,Paul Anka,blocked in the US,kvazBqAlx58,0pLp4oGE4m4,Put Your Head On My Shoulder,Paul Anka - Topic,2:35,,done
 s035,1956,Long Tall Sally,Little Richard,blocked in the US,E68N5E1d0_M,imMjQa27vlc,Long Tall Sally (The Thing),Little Richard - Topic,2:08,,done
 s037,1957,Everyday,Buddy Holly,blocked in the US,EqWwy6BCxxU,SQ0rKFa9ZUU,Everyday,Buddy Holly - Topic,2:10,,done
 s039,1957,Great Balls of Fire,Jerry Lee Lewis,blocked in the US,V_FAqr6rP4w,MMwq_D-DWsU,Jerry Lee Lewis - Great Balls of Fire (Lyric Video),Sun Records,1:52,,done
 s042,1956,Day O (Banana Boat Song),Harry Belafonte,blocked in the US,YO7M0Hx_1D8,N982sQcjsZI,Day-O (The Banana Boat Song),Harry Belafonte - Topic,3:05,3,done
+s082,1965,(I Can't Get No) Satisfaction,The Rolling Stones,"audit: dialogue, intro or too long",nrIPxlFzDi0,MSSxnv1_J2g,(I Can't Get No) Satisfaction (Mono),The Rolling Stones - Topic,3:44,,done
 s132,1958,All I Have to Do Is Dream,Everly Brothers,blocked in the US,ihb56QpQ4ZM,-2d-Ns17V7E,All I Have to Do Is Dream,The Everly Brothers - Topic,2:24,,done
 s181,1968,Voodoo Child,Jimi Hendrix,"removed, private or wrong id",8djegJMBcXs,L7UMubmfbH0,Voodoo Child (Slight Return),Jimi Hendrix,5:14,,done
+s218,1970,Your Song,Elton John,audit: live or wrong version,GlPlfCy1urI,FT3D1Cu6g10,Your Song,Elton John - Topic,4:02,,done
 s220,1976,Somebody To Love,Queen,blocked in the US,EKpHL483Bzw,h-XI7n59EdA,Somebody To Love,Queen - Topic,4:57,,done
+s251,1979,Comfortably Numb,Pink Floyd,"audit: dialogue, intro or too long",_FrOQC-zEog,FkdrfdxXakQ,Pink Floyd - Comfortably Numb (Lyrics),Lost Panda,6:22,,done
 s295,1979,The Logical Song,Supertramp,"removed, private or wrong id",low6Coqrw9Y,1E5zQcZzJpE,The Logical Song,Supertramp - Topic,4:09,,done
 s346,1980,Another One Bites The Dust,Queen,blocked in the US,1tLYYSofs3U,zSaSomj7pck,Another One Bites The Dust,Queen - Topic,3:35,,done
 s349,1981,Under Pressure,"Queen, David Bowie",blocked in the US,XuY8Ck7-7z8,nbwn21TU4ec,Under Pressure (2017 Remaster),Queen - Topic,4:09,,done
+s383,1986,Don't Dream It's Over,Crowded House,"audit: dialogue, intro or too long",J9gKyRmic20,TLLIGimgXSY,Crowded House - Don't Dream It's Over (Lyrics),Cakes & Eclairs,3:56,,done
+s477,1995,Gangsta's Paradise,"Coolio, L.V.","audit: dialogue, intro or too long",fPO76Jlnz6c,-5qqrMu_AZc,Gangsta's Paradise,Coolio - Topic,4:01,,done
+s597,2003,Toxic,Britney Spears,"audit: dialogue, intro or too long",LOZuxwVk7TU,7l1A2gShWZo,Toxic,Britney Spears - Topic,3:20,,done
+s630,2001,Clint Eastwood,Gorillaz,"audit: dialogue, intro or too long",1V_xRb0x9aw,hu-JryC9aC0,[HD] Gorillaz - Clint Eastwood,Gorillaz Official Music,5:42,,done
+s699,2010,Club Can't Handle Me,"Flo Rida, David Guetta","audit: dialogue, intro or too long",SgM3r8xKfGE,88gZ5bw7GU4,Club Can't Handle Me (feat. David Guetta) (From the Step Up 3D Soundtrack),Flo Rida - Topic,3:53,,done
 s726,2016,One Dance,"Drake, Wizkid, Kyla",Music Premium only,5LFB3qdmZBM,FOqKN-ouAUE,One Dance (feat. WizKid & Kyla) - Drake (Official Audio),Drake Media,2:55,,done
+s765,2019,Circles,Post Malone,audit: live or wrong version,9gkRJONZPSA,pQV0WEdT_OE,Post Malone - Circles (Official Audio),Post Malone,3:36,,done
+s783,2005,"Sugar, We're Goin Down",Fall Out Boy,audit: too short,Ufb70h78eO4,cNxtK20qzI8,"Fall Out Boy - Sugar, We're Goin Down (Audio)",songopedia,3:50,,done
 s823,2012,Let Her Go,Passenger,blocked in the US,B3EN7Ewwwvs,fO8IN5W87ws,Let Her Go - Passenger (Audio),Music Lyrics - Passenger,4:14,,done
+s867,2007,Don't Stop The Music,Rihanna,"audit: dialogue, intro or too long",yd8jh9QYfEs,OfWIGJpOih8,Rihanna - Don't Stop The Music (Lyrics),Unique Sound,4:27,,done
+s869,2007,Love Song,Sara Bareilles,"audit: dialogue, intro or too long",qi7Yh16dA0w,gCAKccvoA1o,Sara Bareilles -  Love Song (Lyrics / Lyric Video),21C Lyrics,4:18,,done
+s871,2011,Give Me Everything,"Pitbull, Ne-Yo, Afrojack, Nayer","audit: dialogue, intro or too long",EPo5wWmKEaI,VLGbfEf7o7c,"Pitbull - Give Me Everything (Audio) ft. Ne-Yo, Afrojack, Nayer",PitbullVEVO,4:18,,done
+x0037,1950,Mona Lisa,Nat King Cole,audit: start time cuts music,NIDX18Xl16s,cR7EP6sXWFg,Mona Lisa,Nat King Cole Trio - Topic,3:28,,done
+x0092,1973,Rock the Boat,The Hues Corporation,audit: live or wrong version,iKr9wZpjBqE,KRVnaN29GvM,Rock the Boat (Single Version),The Hughes Corporation - Topic,3:07,,done
+x0099,1974,Killer Queen,Queen,audit: live or wrong version,2ZBtPf7FOoM,qlCpcQToJ4Y,Queen - Killer Queen,SuperQueenFan,3:01,,done
+x0126,1990,Enjoy the Silence,Depeche Mode,"audit: dialogue, intro or too long",aGSKrC7dGcY,8DPAUVmJHss,Enjoy the Silence,Depeche Mode - Topic,4:14,,done
+x0154,2005,Gold Digger,Kanye West feat. Jamie Foxx,"audit: dialogue, intro or too long",6vwNcNOTVzY,uVL4d8P44eM,Gold Digger,Kanye West - Topic,3:28,,done
+x0156,2005,Hung Up,Madonna,audit: start time cuts music,vt1PkRXjKGw,6bynGPiON8g,Hung Up,Madonna - Topic,5:37,,done
+x0183,2009,Best I Ever Had,Drake,"audit: dialogue, intro or too long",KbjaLGsOHaE,Zfp3KfYH0xA,Best I Ever Had,Drake - Topic,4:18,,done
+x0187,2014,Problem,Ariana Grande feat. Iggy Azalea,"audit: dialogue, intro or too long",iS1g8G_njx8,zAbDLXFHz2o,Ariana Grande - Problem (Audio) ft. Iggy Azalea,Ariana Grande,3:13,,done
+x0192,2016,Can't Stop the Feeling!,Justin Timberlake,"audit: dialogue, intro or too long",ru0K8uYEZWw,YxRothF-QE4,CAN'T STOP THE FEELING! (Film Version),Justin Timberlake - Topic,3:58,,done
+x0199,2018,In My Feelings,Drake,"audit: dialogue, intro or too long",DRS_PpOrUZ4,SD1tkI5-3dI,In My Feelings,Drake - Topic,3:38,,done
+x0200,2019,Sucker,Jonas Brothers,"audit: dialogue, intro or too long",CnAmeh0-E-U,tdKmewyZPXE,Jonas Brothers - Sucker (Lyrics),7clouds,3:02,,done
+x0201,2019,The Box,Roddy Ricch,"audit: dialogue, intro or too long",UNZqm3dxd2w,uLHqpjW3aDs,Roddy Ricch - The Box [Official Audio],Roddy Ricch,3:17,,done
+x0242,1958,Run Rudolph Run,Chuck Berry,"audit: dialogue, intro or too long",YiadNVhaGwk,QWr1iHBSf04,08. Run Rudolph Run,Release - Topic,2:41,,done
+x0352,1983,Hello,Lionel Richie,"audit: dialogue, intro or too long",mHONNcZbwDY,jEj35Befk64,Lionel Richie - Hello (Official Audio),Bakos Attila,4:09,,done
+x0369,1986,Papa Don't Preach,Madonna,"audit: dialogue, intro or too long",G333Is7VPOg,6CuZARbr8o4,Papa Don't Preach,Madonna - Topic,4:29,,done
+x0370,1986,True Colors,Cyndi Lauper,"audit: dialogue, intro or too long",LPn0KFlbqX8,ExkmlgRNIhM,True Colors,Cyndi Lauper - Topic,3:48,,done
+x0415,1997,Men in Black,Will Smith,"audit: dialogue, intro or too long",fiBLgEx6svA,n_79rogIuV4,Men In Black - WIll Smith With Lyrics,TheMusicfan1989,3:47,,done
+x0432,2000,Because I Got High,Afroman,audit: live or wrong version,WeYsTmIzjkw,P5rSoAC0q08,Because I Got High,Afroman - Topic,3:18,,done
+x0439,2002,Get Busy,Sean Paul,"audit: dialogue, intro or too long",oPQ3o14ksaM,4JpAGTmtVEg,Get Busy,Sean Paul - Topic,3:31,,done
+x0452,2005,Temperature,Sean Paul,"audit: dialogue, intro or too long",dW2MmuA1nI4,55wZaTkes1c,Temperature,Sean Paul - Topic,3:39,,done
+x0469,2008,Heartless,Kanye West,"audit: dialogue, intro or too long",Co0tTeuUVhU,KXWhkYTWmQ0,Kanye West - Heartless (Lyrics),Dawn tunes,3:30,,done
+x0483,2013,Mirrors,Justin Timberlake,"audit: dialogue, intro or too long",uuZE_IRwLNI,ZFlpVBFSEis,Justin Timberlake - Mirrors (Lyrics),7clouds,4:37,,done
+x0505,2018,Girls Like You,Maroon 5 feat. Cardi B,"audit: dialogue, intro or too long",aJOTlE1K90k,7mk1f7qQu_U,Girls Like You,Maroon 5 - Topic,3:56,,done
+x0510,2021,deja vu,Olivia Rodrigo,"audit: dialogue, intro or too long",cii6ruuycQA,C4hwsb1HPaU,deja vu,Olivia Rodrigo - Topic,3:36,,done
+x0542,1984,I'm on Fire,Bruce Springsteen,"audit: dialogue, intro or too long",lrpXArn3hII,ipZzsy2jc2c,Bruce Springsteen - I'm On Fire (Official Lyric Video),BruceSpringsteenVEVO,2:36,,done
+x0582,2005,Fix You,Coldplay,"audit: dialogue, intro or too long",k4V3Mo61fJM,bzRMneypG04,@coldplay - Fix You (Lyrics),Dan Music,4:56,,done
+x0590,2008,Waking Up in Vegas,Katy Perry,audit: start time cuts music,1-pUaogoX5o,Y50YAb8N2QI,Katy Perry - Waking Up In Vegas (Audio),Katy Perry Thailand,3:18,,done
+x0596,2011,I Wanna Go,Britney Spears,"audit: dialogue, intro or too long",T-sxSd1uwoU,AHpXjp4N3Io,Britney Spears - I Wanna Go (Lyrics),7clouds,3:31,,done
+x0604,2014,A Sky Full of Stars,Coldplay,"audit: dialogue, intro or too long",VPRjCeoBqrI,zp7NtW_hKJI,Coldplay - A Sky Full Of Stars (Official audio),Coldplay,4:35,,done
+x0617,2017,There's Nothing Holdin' Me Back,Shawn Mendes,"audit: dialogue, intro or too long",dT2owtxkU8k,Bt6TmXqRCb4,Shawn Mendes ‒ There's Nothing Holding Me Back (Lyrics),Unique Sound,3:26,,done
+x0618,2017,Unforgettable,French Montana feat. Swae Lee,"audit: dialogue, intro or too long",CTFtOOh47oo,LkvAjalYnWw,Unforgettable,French Montana - Topic,3:54,,done
+x0624,2019,Boy With Luv,BTS feat. Halsey,"audit: dialogue, intro or too long",XsX3ATc3FbA,i4ywHpSXThs,Boy With Luv - BTS (Ft.Halsey) | Lyrics Video,Planet Lyrics,3:53,,done
+x0631,2023,Cupid,FIFTY FIFTY,"audit: dialogue, intro or too long",Qc7_zRjH808,62TrmUvQGjo,FIFTY FIFTY - Cupid (Twin Version) (Lyrics),Creative Chaos,2:56,,done
+x0632,2023,HOT TO GO!,Chappell Roan,"audit: dialogue, intro or too long",xaPNR-_Cfn0,qK_HZVYq9rw,Chappell Roan - HOT TO GO! (Audio),Minimal Sounds,3:05,,done

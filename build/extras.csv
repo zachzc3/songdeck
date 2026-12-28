@@ -2,7 +2,7 @@ id,year,title,artist,genre,confidence,note,yt,start,length
 x0001,1939,Moonlight Serenade,Glenn Miller and His Orchestra,OLDIES,sure,,rjq1aTLjrOE,0,3:25
 x0006,1940,I'll Never Smile Again,Tommy Dorsey and His Orchestra with Frank Sinatra & The Pied Pipers,OLDIES,sure,,pusdvcy-DLw,0,3:10
 x0026,1947,Here Comes Santa Claus,Gene Autry,OLDIES,sure,,U6kRYKvWF1E,0,2:30
-x0037,1950,Mona Lisa,Nat King Cole,OLDIES,sure,,NIDX18Xl16s,16,3:30
+x0037,1950,Mona Lisa,Nat King Cole,OLDIES,sure,,cR7EP6sXWFg,0,3:28
 x0039,1950,Frosty the Snowman,Gene Autry,OLDIES,sure,,_usWBT-1ISo,0,1:55
 x0043,1951,Hey Good Lookin',Hank Williams,COUNTRY,sure,,zbaKVfMIxbk,0,2:55
 x0045,1953,Santa Baby,Eartha Kitt with Henri René and His Orchestra,OLDIES,sure,,Mk_GmhD053E,0,3:28
@@ -25,10 +25,10 @@ x0087,1966,Sunny,Bobby Hebb,R&B/SOUL,sure,,J-5xGXpNt74,0,2:45
 x0088,1971,Maggie May,Rod Stewart,ROCK,sure,,EOl7dh7a-6g,0,5:50
 x0090,1973,Let's Get It On,Marvin Gaye,R&B/SOUL,sure,,PQ1Ll59J3VY,0,4:02
 x0091,1974,Waterloo,ABBA,POP,sure,,Sj_9CiNkkn4,0,2:47
-x0092,1973,Rock the Boat,The Hues Corporation,DANCE,sure,album 1973; single hit 1974,iKr9wZpjBqE,0,3:15
+x0092,1973,Rock the Boat,The Hues Corporation,DANCE,sure,album 1973; single hit 1974,KRVnaN29GvM,0,3:07
 x0094,1974,Annie's Song,John Denver,COUNTRY,sure,,RNOTF-znQyw,0,3:02
 x0095,1974,I Shot the Sheriff,Eric Clapton,ROCK,sure,,L0xLLPJ0bOw,0,4:24
-x0099,1974,Killer Queen,Queen,ROCK,sure,,2ZBtPf7FOoM,0,3:12
+x0099,1974,Killer Queen,Queen,ROCK,sure,,qlCpcQToJ4Y,0,3:01
 x0102,1980,Whip It,Devo,ALTERNATIVE,sure,,j_QLzthSkfM,0,2:47
 x0103,1980,Celebration,Kool & The Gang,R&B/SOUL,sure,,3GwjfUFyY6M,0,4:17
 x0104,1980,Hit Me with Your Best Shot,Pat Benatar,ROCK,sure,,rXs9MXrHxVE,0,2:51
@@ -48,7 +48,7 @@ x0120,1988,Patience,Guns N' Roses,ROCK,sure,"on G N' R Lies, Nov 1988",ErvgV4P6F
 x0123,1990,Vision of Love,Mariah Carey,R&B/SOUL,sure,,qv5xi1hUjg4,0,3:29
 x0124,1990,Poison,Bell Biv DeVoe,R&B/SOUL,sure,,u3ii4BpNVbs,0,4:22
 x0125,1990,Hold On,Wilson Phillips,POP,sure,,uIbXvaE39wM,0,3:40
-x0126,1990,Enjoy the Silence,Depeche Mode,ALTERNATIVE,sure,,aGSKrC7dGcY,0,4:40
+x0126,1990,Enjoy the Silence,Depeche Mode,ALTERNATIVE,sure,,8DPAUVmJHss,0,4:14
 x0127,1991,(Everything I Do) I Do It for You,Bryan Adams,ROCK,sure,,Y0pdQU87dc8,0,6:33
 x0128,1991,Black or White,Michael Jackson,POP,sure,,YP3W-E0OamU,0,3:19
 x0130,1991,Give It Away,Red Hot Chili Peppers,ALTERNATIVE,sure,,Mr_uHJPUlO8,0,4:33
@@ -68,9 +68,9 @@ x0149,2002,Cry Me a River,Justin Timberlake,POP,sure,,DksSPZTZES0,0,4:50
 x0150,2002,Work It,Missy Elliott,HIP-HOP,sure,,cjIvu7e6Wq8,0,4:25
 x0151,2002,Foolish,Ashanti,R&B/SOUL,sure,,6rrNR2YdF8c,0,3:47
 x0152,2002,Sk8er Boi,Avril Lavigne,POP,sure,,YHymfdlGaVU,0,3:25
-x0154,2005,Gold Digger,Kanye West feat. Jamie Foxx,HIP-HOP,sure,,6vwNcNOTVzY,6,3:41
+x0154,2005,Gold Digger,Kanye West feat. Jamie Foxx,HIP-HOP,sure,,uVL4d8P44eM,0,3:28
 x0155,2005,We Belong Together,Mariah Carey,R&B/SOUL,sure,,0habxsuXW4g,0,3:23
-x0156,2005,Hung Up,Madonna,DANCE,sure,,vt1PkRXjKGw,5,5:38
+x0156,2005,Hung Up,Madonna,DANCE,sure,,6bynGPiON8g,0,5:37
 x0157,2005,Don't Cha,The Pussycat Dolls feat. Busta Rhymes,POP,sure,,YNSxNsr4wmA,0,4:36
 x0158,2005,Pon de Replay,Rihanna,POP,sure,,vHIgRoVzrhM,0,3:38
 x0159,2006,SexyBack,Justin Timberlake feat. Timbaland,POP,sure,,Cg6IDiTqIUs,0,3:59
@@ -96,25 +96,25 @@ x0179,2009,TiK ToK,Kesha,POP,sure,,OF04pKp-r9o,0,3:20
 x0180,2009,Boom Boom Pow,The Black Eyed Peas,POP,sure,,4m48GqaOz90,0,3:29
 x0181,2009,Replay,Iyaz,POP,sure,,ZoG5jJ3E8rg,0,3:12
 x0182,2009,Whatcha Say,Jason Derulo,POP,sure,,pBI3lc18k8Q,0,3:43
-x0183,2009,Best I Ever Had,Drake,HIP-HOP,sure,,KbjaLGsOHaE,0,5:30
+x0183,2009,Best I Ever Had,Drake,HIP-HOP,sure,,Zfp3KfYH0xA,0,4:18
 x0184,2009,Uprising,Muse,ROCK,sure,,w8KQmps-Sog,0,4:11
 x0185,2014,All About That Bass,Meghan Trainor,POP,sure,,7PCkvCPvDXk,0,3:10
 x0186,2014,Fancy,Iggy Azalea feat. Charli XCX,HIP-HOP,sure,,O-zpOMYRi0w,0,3:20
-x0187,2014,Problem,Ariana Grande feat. Iggy Azalea,POP,sure,,iS1g8G_njx8,0,3:27
+x0187,2014,Problem,Ariana Grande feat. Iggy Azalea,POP,sure,,zAbDLXFHz2o,0,3:13
 x0188,2014,Trap Queen,Fetty Wap,HIP-HOP,sure,,1AM_VSfudig,0,3:42
 x0189,2014,Animals,Maroon 5,POP,sure,,UBNOY43FJH0,0,3:51
 x0190,2015,Hotline Bling,Drake,HIP-HOP,sure,,zt6aRKpf9T4,0,4:27
 x0191,2015,Can't Feel My Face,The Weeknd,POP,sure,,KEI4qSrkPAs,0,3:38
-x0192,2016,Can't Stop the Feeling!,Justin Timberlake,POP,sure,,ru0K8uYEZWw,0,4:46
+x0192,2016,Can't Stop the Feeling!,Justin Timberlake,POP,sure,,YxRothF-QE4,0,3:58
 x0193,2016,Work,Rihanna feat. Drake,POP,sure,,puxjq3p-fU0,0,3:39
 x0194,2016,Black Beatles,Rae Sremmurd feat. Gucci Mane,HIP-HOP,sure,,b8m9zhNAgKs,0,4:53
 x0195,2016,24K Magic,Bruno Mars,POP,sure,,UqyT8IEBkvY,0,3:47
 x0196,2017,rockstar,Post Malone feat. 21 Savage,HIP-HOP,sure,,yJZY2qKsdPo,0,3:38
 x0197,2017,Feel It Still,Portugal. The Man,ALTERNATIVE,sure,,_WeAbbw8y08,0,2:40
 x0198,2018,"thank u, next",Ariana Grande,POP,sure,,Ulg6tNwDBHo,0,3:25
-x0199,2018,In My Feelings,Drake,HIP-HOP,sure,,DRS_PpOrUZ4,0,7:59
-x0200,2019,Sucker,Jonas Brothers,POP,sure,,CnAmeh0-E-U,0,3:20
-x0201,2019,The Box,Roddy Ricch,HIP-HOP,sure,,UNZqm3dxd2w,0,3:33
+x0199,2018,In My Feelings,Drake,HIP-HOP,sure,,SD1tkI5-3dI,0,3:38
+x0200,2019,Sucker,Jonas Brothers,POP,sure,,tdKmewyZPXE,0,3:02
+x0201,2019,The Box,Roddy Ricch,HIP-HOP,sure,,uLHqpjW3aDs,0,3:17
 x0202,2018,Old Town Road,Lil Nas X,HIP-HOP,sure,"solo version, Dec 2018",9YpvNgCSaCU,0,1:53
 x0203,2020,Dynamite,BTS,POP,sure,,NvK9APEhcdk,0,3:19
 x0204,2020,Rain on Me,Lady Gaga & Ariana Grande,DANCE,sure,,AoAm4om0wTs,0,3:08
@@ -132,7 +132,7 @@ x0237,2025,Opalite,Taylor Swift,POP,sure,,3PJC6uPIekc,0,3:58
 x0238,1937,"Sing, Sing, Sing",Benny Goodman and His Orchestra,OLDIES,sure,,r2S1I_ien6A,13,5:23
 x0240,1957,Peggy Sue,Buddy Holly,OLDIES,sure,,1sWvwBYEzvE,0,2:31
 x0241,1958,Smoke Gets in Your Eyes,The Platters,OLDIES,sure,,ggrmVdOp3XA,0,2:41
-x0242,1958,Run Rudolph Run,Chuck Berry,OLDIES,sure,,YiadNVhaGwk,0,2:57
+x0242,1958,Run Rudolph Run,Chuck Berry,OLDIES,sure,,QWr1iHBSf04,0,2:41
 x0243,1959,Dream Lover,Bobby Darin,OLDIES,sure,,iAEZ9KtkAaI,0,2:31
 x0244,1960,I'm Sorry,Brenda Lee,OLDIES,sure,,6MHbyZn14LM,0,2:42
 x0248,1963,Surfin' Bird,The Trashmen,OLDIES,sure,,DPtn9KzfsGI,0,2:17
@@ -217,7 +217,7 @@ x0347,1982,Wanna Be Startin' Somethin',Michael Jackson,POP,sure,,1XMvPTFzgVU,0,6
 x0348,1983,Separate Ways (Worlds Apart),Journey,ROCK,sure,,LatorN4P9aA,0,4:26
 x0349,1983,Let's Dance,David Bowie,ROCK,sure,,ZoC9_udLNeU,0,4:10
 x0351,1983,Cum On Feel the Noize,Quiet Riot,ROCK,sure,,k1yR17W5OgM,0,4:50
-x0352,1983,Hello,Lionel Richie,POP,sure,,mHONNcZbwDY,0,5:26
+x0352,1983,Hello,Lionel Richie,POP,sure,,jEj35Befk64,0,4:09
 x0353,1984,Somebody's Watching Me,Rockwell,R&B/SOUL,sure,,7YvAYIJSSZY,0,3:36
 x0354,1984,Rock You Like a Hurricane,Scorpions,METAL,sure,,6yP1tcy9a10,0,4:13
 x0355,1984,Against All Odds (Take a Look at Me Now),Phil Collins,ROCK,sure,,wuvtoyVi7vY,0,3:31
@@ -234,8 +234,8 @@ x0365,1985,Greatest Love of All,Whitney Houston,POP,sure,,IYzlVDlE72w,0,4:52
 x0366,1985,Rock Me Amadeus,Falco,POP,sure,,wwJ3gvYW0JI,0,3:24
 x0367,1985,Conga,Miami Sound Machine,WORLD,sure,,5SXX-pWzOY8,0,4:16
 x0368,1985,West End Girls,Pet Shop Boys,POP,sure,,p3j2NYZ8FKs,0,3:54
-x0369,1986,Papa Don't Preach,Madonna,POP,sure,,G333Is7VPOg,0,5:18
-x0370,1986,True Colors,Cyndi Lauper,POP,sure,,LPn0KFlbqX8,0,4:06
+x0369,1986,Papa Don't Preach,Madonna,POP,sure,,6CuZARbr8o4,0,4:29
+x0370,1986,True Colors,Cyndi Lauper,POP,sure,,ExkmlgRNIhM,0,3:48
 x0371,1986,Wanted Dead or Alive,Bon Jovi,ROCK,sure,,SRvCvsRp5ho,0,4:10
 x0372,1986,(You Gotta) Fight for Your Right (To Party!),Beastie Boys,HIP-HOP,sure,,ClLCqZin9HY,0,3:28
 x0373,1987,I Still Haven't Found What I'm Looking For,U2,ROCK,sure,,e3-5YC_oHjE,0,4:35
@@ -273,7 +273,7 @@ x0411,1996,It's All Coming Back to Me Now,Celine Dion,POP,sure,,63-3its8B6k,48,7
 x0412,1996,Pony,Ginuwine,R&B/SOUL,sure,,aScuEoqJ36c,0,4:12
 x0413,1997,Mo Money Mo Problems,The Notorious B.I.G. feat. Puff Daddy & Mase,HIP-HOP,sure,,ss142Aix2Bo,0,4:17
 x0414,1997,Truly Madly Deeply,Savage Garden,POP,sure,,WQnAxOQxQIU,0,4:22
-x0415,1997,Men in Black,Will Smith,HIP-HOP,sure,,fiBLgEx6svA,0,3:52
+x0415,1997,Men in Black,Will Smith,HIP-HOP,sure,,n_79rogIuV4,0,3:47
 x0416,1997,Gettin' Jiggy wit It,Will Smith,HIP-HOP,sure,,3JcmQONgXJM,0,3:50
 x0417,1997,That Don't Impress Me Much,Shania Twain,COUNTRY,sure,,mqFLXayD6e8,0,3:45
 x0418,1998,This Kiss,Faith Hill,COUNTRY,sure,,dls_cBmUt7Q,0,3:14
@@ -288,14 +288,14 @@ x0428,2000,Who Let the Dogs Out,Baha Men,DANCE,sure,,KYgK97aioNA,0,3:18
 x0429,2000,Angel,Shaggy feat. Rayvon,WORLD,sure,,XWJrPzAUzAs,0,3:57
 x0430,2001,Lady Marmalade,"Christina Aguilera, Lil’ Kim, Mýa & P!nk",POP,sure,,OqhJ5-MpOh4,0,4:25
 x0431,2001,Let Me Blow Ya Mind,Eve feat. Gwen Stefani,HIP-HOP,sure,,VNDFv-Z1S2U,0,3:50
-x0432,2000,Because I Got High,Afroman,HIP-HOP,sure,album 2000; single 2001,WeYsTmIzjkw,0,3:17
+x0432,2000,Because I Got High,Afroman,HIP-HOP,sure,album 2000; single 2001,P5rSoAC0q08,0,3:18
 x0433,2001,Hero,Enrique Iglesias,POP,sure,,3gAJWGYRHVU,0,4:10
 x0434,2001,Family Affair,Mary J. Blige,R&B/SOUL,sure,,znlFu_lemsU,0,3:45
 x0435,2001,Get the Party Started,P!nk,POP,sure,,mW1dbiD_zDk,0,3:22
 x0436,2002,Jenny from the Block,Jennifer Lopez feat. Jadakiss & Styles P,POP,sure,,8U0U75HdOP4,0,3:06
 x0437,2002,Beautiful,Christina Aguilera,POP,sure,,eAfyFTzZDMM,0,3:59
 x0438,2002,Get Low,Lil Jon & the East Side Boyz feat. Ying Yang Twins,HIP-HOP,sure,,hiYdlEb7ml4,0,5:35
-x0439,2002,Get Busy,Sean Paul,WORLD,sure,,oPQ3o14ksaM,0,4:25
+x0439,2002,Get Busy,Sean Paul,WORLD,sure,,4JpAGTmtVEg,0,3:31
 x0440,2003,My Immortal,Evanescence,ROCK,sure,,5anLPw0Efmo,0,4:30
 x0441,2003,It's Five O'Clock Somewhere,Alan Jackson & Jimmy Buffett,COUNTRY,sure,,umkixNb1Q1k,0,3:50
 x0442,2003,Milkshake,Kelis,R&B/SOUL,sure,,gA1KeFgMwY0,0,3:03
@@ -308,7 +308,7 @@ x0448,2005,Best of You,Foo Fighters,ROCK,sure,,h_L4Rixya64,0,4:16
 x0449,2005,Pump It,The Black Eyed Peas,HIP-HOP,sure,,BHfXhiUgnQ0,0,3:33
 x0450,2005,My Humps,The Black Eyed Peas,HIP-HOP,sure,,iEe_eraFWWs,0,3:55
 x0451,2005,I Write Sins Not Tragedies,Panic! at the Disco,ROCK,sure,,Vy0mqXuBMY4,0,3:07
-x0452,2005,Temperature,Sean Paul,WORLD,sure,,dW2MmuA1nI4,0,3:37
+x0452,2005,Temperature,Sean Paul,WORLD,sure,,55wZaTkes1c,0,3:39
 x0453,2006,Dani California,Red Hot Chili Peppers,ROCK,sure,,Sb5aq5HcS1A,0,4:48
 x0454,2006,Maneater,Nelly Furtado,POP,sure,,hUxSboj-FzI,0,4:27
 x0455,2006,Fergalicious,Fergie feat. will.i.am,HIP-HOP,sure,,5T0utQ-XWGY,0,3:49
@@ -325,7 +325,7 @@ x0465,2008,Whatever You Like,T.I.,HIP-HOP,sure,,aSX6rKnPCws,0,4:10
 x0466,2008,Paparazzi,Lady Gaga,POP,sure,,OSb14XGzkrs,0,3:27
 x0467,2008,Use Somebody,Kings of Leon,ROCK,sure,,gnhXHvRoUd0,0,3:50
 x0468,2008,Womanizer,Britney Spears,POP,sure,,rMqayQ-U74s,0,3:46
-x0469,2008,Heartless,Kanye West,HIP-HOP,sure,,Co0tTeuUVhU,0,3:41
+x0469,2008,Heartless,Kanye West,HIP-HOP,sure,,KXWhkYTWmQ0,0,3:30
 x0470,2009,Right Round,Flo Rida feat. Kesha,POP,sure,,CcCw1ggftuQ,0,3:27
 x0471,2009,I Know You Want Me (Calle Ocho),Pitbull,DANCE,sure,,E2tMV96xULk,0,4:06
 x0472,2009,Run This Town,Jay-Z feat. Rihanna & Kanye West,HIP-HOP,sure,,EeE7CfNs7Js,0,4:28
@@ -339,7 +339,7 @@ x0479,2012,Starships,Nicki Minaj,HIP-HOP,sure,,1leBfFXHWp0,0,3:31
 x0480,2012,We Are Never Ever Getting Back Together,Taylor Swift,POP,sure,,j1fsEAF3Xo4,0,3:20
 x0481,2012,Thrift Shop,Macklemore & Ryan Lewis feat. Wanz,HIP-HOP,sure,,27WDAYaVS-s,0,3:56
 x0482,2012,I Knew You Were Trouble,Taylor Swift,POP,sure,,9eakEQSBR8o,0,3:44
-x0483,2013,Mirrors,Justin Timberlake,POP,sure,,uuZE_IRwLNI,0,8:20
+x0483,2013,Mirrors,Justin Timberlake,POP,sure,,ZFlpVBFSEis,0,4:37
 x0484,2013,Blurred Lines,Robin Thicke feat. T.I. & Pharrell Williams,POP,sure,,yyDUC1LUXSU,0,4:32
 x0485,2013,Get Lucky,Daft Punk feat. Pharrell Williams & Nile Rodgers,DANCE,sure,,5NV6Rdv1a3I,0,4:09
 x0486,2013,Wrecking Ball,Miley Cyrus,POP,sure,,My2FRPA3Gf8,0,3:41
@@ -361,12 +361,12 @@ x0501,2017,Bodak Yellow,Cardi B,HIP-HOP,sure,,PEGccV-NOm8,0,3:54
 x0502,2017,Truth Hurts,Lizzo,POP,sure,,P00HMxdsVZI,0,3:02
 x0503,2018,The Middle,"Zedd, Maren Morris & Grey",DANCE,sure,,1aUhAOHqWf8,0,3:05
 x0504,2018,I Like It,"Cardi B, Bad Bunny & J Balvin",HIP-HOP,sure,,xTlNMmZKwpA,0,4:17
-x0505,2018,Girls Like You,Maroon 5 feat. Cardi B,POP,sure,,aJOTlE1K90k,0,4:31
+x0505,2018,Girls Like You,Maroon 5 feat. Cardi B,POP,sure,,7mk1f7qQu_U,0,3:56
 x0506,2019,Lover,Taylor Swift,POP,sure,,-BjZmE2gtdo,0,3:58
 x0507,2019,Memories,Maroon 5,POP,sure,,SlPhMPnQ58k,0,3:15
 x0508,2020,Pink Pony Club,Chappell Roan,POP,sure,,wOycfs_VSuk,0,4:18
 x0509,2020,Savage,Megan Thee Stallion,HIP-HOP,sure,,eJEKHdvntPI,0,2:36
-x0510,2021,deja vu,Olivia Rodrigo,ALTERNATIVE,sure,,cii6ruuycQA,0,3:51
+x0510,2021,deja vu,Olivia Rodrigo,ALTERNATIVE,sure,,C4hwsb1HPaU,0,3:36
 x0511,2021,THATS WHAT I WANT,Lil Nas X,HIP-HOP,sure,,zHd4rSpZn48,0,2:24
 x0512,2021,We Don't Talk About Bruno,"Carolina Gaitán, Mauro Castillo, Adassa, Rhenzy Feliz, Diane Guerrero, Stephanie Beatriz & Encanto Cast",POP,sure,,qvJyWSAzWFI,0,3:34
 x0513,2022,I Ain't Worried,OneRepublic,ROCK,sure,,mNEUkkoUoIA,0,2:34
@@ -398,7 +398,7 @@ x0538,1983,Ain't Nobody,Rufus & Chaka Khan,R&B/SOUL,sure,,BNirQXe8HOA,0,3:21
 x0539,1983,Blister in the Sun,Violent Femmes,ALTERNATIVE,sure,,G89chAA4l8s,0,2:26
 x0540,1983,Major Tom (Coming Home),Peter Schilling,ALTERNATIVE,sure,,wO0A0XcWy88,0,4:06
 x0541,1984,I Want to Break Free,Queen,ROCK,sure,,tiLWy9zZSRQ,0,3:19
-x0542,1984,I'm on Fire,Bruce Springsteen,ROCK,sure,,lrpXArn3hII,70,3:31
+x0542,1984,I'm on Fire,Bruce Springsteen,ROCK,sure,,ipZzsy2jc2c,0,2:36
 x0543,1984,Radio Ga Ga,Queen,ROCK,sure,,azdwsXLmrHE,6,5:53
 x0544,1986,It's Tricky,Run-D.M.C.,HIP-HOP,sure,,f3KnUxhCo3s,0,3:03
 x0545,1987,Little Lies,Fleetwood Mac,ROCK,sure,,uCGD9dT12C0,0,3:39
@@ -438,7 +438,7 @@ x0578,2004,My Boo,Usher & Alicia Keys,R&B/SOUL,sure,,7T2A9V3mEWc,0,3:37
 x0579,2004,Redneck Woman,Gretchen Wilson,COUNTRY,sure,,82dDnv9zeLs,0,3:32
 x0580,2005,Dirty Little Secret,The All-American Rejects,ALTERNATIVE,sure,,gPDcwjJ8pLg,0,3:13
 x0581,2005,Everytime We Touch,Cascada,DANCE,sure,,84sHTvn6xf8,0,3:17
-x0582,2005,Fix You,Coldplay,ALTERNATIVE,sure,,k4V3Mo61fJM,11,4:54
+x0582,2005,Fix You,Coldplay,ALTERNATIVE,sure,,bzRMneypG04,0,4:56
 x0583,2006,Mas que Nada,Sérgio Mendes feat. The Black Eyed Peas,WORLD,sure,,2GZwbKnjRyE,0,4:23
 x0584,2007,Electric Feel,MGMT,ALTERNATIVE,sure,,MmZexg8sxyk,0,3:48
 x0585,2007,Misery Business,Paramore,ALTERNATIVE,sure,,aCyGvGEtOwc,0,3:19
@@ -446,13 +446,13 @@ x0586,2007,What I've Done,Linkin Park,ALTERNATIVE,sure,,8sgycukafqQ,0,3:27
 x0587,2008,Closer,Ne-Yo,R&B/SOUL,sure,,z_aC5xPQ2f4,0,3:55
 x0588,2008,Dog Days Are Over,Florence + The Machine,ALTERNATIVE,sure,,vDHr85LiwUM,0,4:11
 x0589,2008,Let It Rock,Kevin Rudolf feat. Lil Wayne,HIP-HOP,sure,,u0n4eMGXAyk,0,3:53
-x0590,2008,Waking Up in Vegas,Katy Perry,POP,sure,,1-pUaogoX5o,7,3:18
+x0590,2008,Waking Up in Vegas,Katy Perry,POP,sure,,Y50YAb8N2QI,0,3:18
 x0591,2009,21 Guns,Green Day,ALTERNATIVE,sure,,r00ikilDxW4,1,5:26
 x0592,2009,Alors on danse,Stromae,POP,sure,,WkLMsQHLFtk,0,3:34
 x0593,2010,Hey Baby (Drop It to the Floor),Pitbull feat. T-Pain,POP,sure,,LefQdEMJP1I,0,3:25
 x0594,2010,We No Speak Americano,Yolanda Be Cool & DCUP,DANCE,sure,,rM2PLYnKNfI,0,2:59
 x0595,2011,A Thousand Years,Christina Perri,POP,sure,,rtOvBOTyX00,0,4:48
-x0596,2011,I Wanna Go,Britney Spears,POP,sure,,T-sxSd1uwoU,37,4:33
+x0596,2011,I Wanna Go,Britney Spears,POP,sure,,AHpXjp4N3Io,0,3:31
 x0597,2011,Midnight City,M83,DANCE,sure,,dX3k_QDnzHE,0,4:03
 x0598,2011,Sexy and I Know It,LMFAO,DANCE,sure,,wyx6JDQCslE,0,3:24
 x0599,2012,Harlem Shake,Baauer,DANCE,sure,,qV0LHCHf-pE,0,3:16
@@ -460,7 +460,7 @@ x0600,2012,Just Give Me a Reason,P!nk feat. Nate Ruess,POP,sure,,OpQFFLBMEPI,0,4
 x0601,2012,Whistle,Flo Rida,POP,sure,,tUEqnzSvCr4,0,3:45
 x0602,2013,Pompeii,Bastille,ALTERNATIVE,sure,,ilLEuwH4hws,0,3:34
 x0603,2013,Stolen Dance,Milky Chance,ALTERNATIVE,sure,,dAuAyA9dBBU,0,4:44
-x0604,2014,A Sky Full of Stars,Coldplay,ALTERNATIVE,sure,,VPRjCeoBqrI,3,4:14
+x0604,2014,A Sky Full of Stars,Coldplay,ALTERNATIVE,sure,,zp7NtW_hKJI,0,4:35
 x0605,2014,Anaconda,Nicki Minaj,HIP-HOP,sure,,2ArN3HfSebw,0,4:20
 x0606,2014,The Nights,Avicii,DANCE,sure,,XmIgg9De9hY,0,2:56
 x0607,2015,7 Years,Lukas Graham,POP,sure,,LHCob76kigA,2,3:59
@@ -473,20 +473,20 @@ x0613,2016,We Don't Talk Anymore,Charlie Puth feat. Selena Gomez,POP,sure,,Pvcc5
 x0614,2017,Dusk Till Dawn,ZAYN feat. Sia,POP,sure,,9RuCOqofMYo,0,3:57
 x0615,2017,Mi Gente,J Balvin & Willy William,WORLD,sure,,wnJ6LuUFpMo,0,3:06
 x0616,2017,Sign of the Times,Harry Styles,POP,sure,,qN4ooNx77u0,0,5:41
-x0617,2017,There's Nothing Holdin' Me Back,Shawn Mendes,POP,sure,,dT2owtxkU8k,26,3:57
-x0618,2017,Unforgettable,French Montana feat. Swae Lee,HIP-HOP,sure,,CTFtOOh47oo,22,4:47
+x0617,2017,There's Nothing Holdin' Me Back,Shawn Mendes,POP,sure,,Bt6TmXqRCb4,0,3:26
+x0618,2017,Unforgettable,French Montana feat. Swae Lee,HIP-HOP,sure,,LkvAjalYnWw,0,3:54
 x0619,2018,DDU-DU DDU-DU,BLACKPINK,POP,sure,,IHNzOHi8sJs,1,3:35
 x0620,2018,Moonlight,XXXTENTACION,HIP-HOP,sure,,GX8Hg6kWQYI,0,2:17
 x0621,2018,One Kiss,Calvin Harris & Dua Lipa,DANCE,sure,,DkeiKbqa02g,8,3:43
 x0622,2018,Psycho,Post Malone feat. Ty Dolla $ign,HIP-HOP,sure,,MGYJuETPQEg,0,3:41
 x0623,2018,Without Me,Halsey,POP,sure,,VbvXsRaUTtg,0,3:22
-x0624,2019,Boy With Luv,BTS feat. Halsey,POP,sure,,XsX3ATc3FbA,17,4:13
+x0624,2019,Boy With Luv,BTS feat. Halsey,POP,sure,,i4ywHpSXThs,0,3:53
 x0625,2020,DÁKITI,Bad Bunny & Jhay Cortez,WORLD,sure,,TmKh7lAwnBI,0,3:34
 x0626,2020,Life Is Good,Future feat. Drake,HIP-HOP,sure,,nyRJVkgutDQ,0,3:58
 x0627,2020,telepatía,Kali Uchis,WORLD,sure,,Dwzk-XZxZ4k,0,2:40
 x0628,2021,Enemy,Imagine Dragons & JID,ALTERNATIVE,sure,,IOrbP1OqNsg,0,2:53
 x0629,2022,La Bachata,Manuel Turizo,WORLD,sure,,2w_nFl_87Sw,0,2:43
 x0630,2022,Tití Me Preguntó,Bad Bunny,WORLD,sure,,QpKkNIT84GY,10,4:04
-x0631,2023,Cupid,FIFTY FIFTY,POP,sure,,Qc7_zRjH808,3,3:23
-x0632,2023,HOT TO GO!,Chappell Roan,POP,sure,,xaPNR-_Cfn0,26,3:32
+x0631,2023,Cupid,FIFTY FIFTY,POP,sure,,62TrmUvQGjo,0,2:56
+x0632,2023,HOT TO GO!,Chappell Roan,POP,sure,,qK_HZVYq9rw,0,3:05
 x0633,2023,greedy,Tate McRae,POP,sure,,8AtiHCDGZ8c,0,2:13
