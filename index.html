@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v88">
+<meta name="build" content="songdeck-v89">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -688,7 +688,7 @@
     .roundcard{display:flex;flex-direction:column}
     .roundcard div{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px}
     .roundcard button{min-height:56px}
-    [data-step=main] main{align-self:stretch;width:auto;max-width:none;margin:0 max(22px,calc((100% - 1160px) / 2));gap:12px}
+    [data-step=main] main{align-self:stretch;width:auto;max-width:none;margin:0 max(214px,calc((100% - 1160px) / 2)) 0 max(22px,calc((100% - 1160px) / 2));gap:12px}
     [data-step=main] #stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 24px;align-items:start}
     [data-step=main] #stage > *{grid-column:1 / -1}
     [data-step=main] #setuphead{text-align:left}
@@ -913,9 +913,6 @@
   .progressTrack{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
   .progressTrack i{display:block;height:100%;background:var(--team)}
   /* Menu controls */
-  [data-screen=home] #stage .newhere{min-height:74px;padding:10px 92px 10px 18px}
-  .newhere strong{font-size:1.3rem}
-  .newhere .dj{width:80px;height:75px;right:10px}
   .duo button[data-a=daily]{background:#bcebdc;border-color:#83cbb7}
   .duo [data-a=daily] :is(.mname,.mdesc,svg),.duo button[data-a=daily]{color:#103e37}
   .reset{display:block;font-size:.8rem;font-weight:800;margin-top:4px}
@@ -953,7 +950,6 @@
     [data-step=main] #stage{gap:9px}
     [data-step=main] #setuphead{font-size:clamp(1.1rem,5.6vw,1.5rem)}
     [data-step=main] .hubhead button{font-size:.8rem;padding:0 10px}
-    [data-step=main] .host{scroll-margin-bottom:90px}
   }
   .mobileBack{display:none}
   .racer .badge{position:absolute;top:5px;left:4px;border-radius:8px;background:var(--ink);color:var(--panel);font-size:11px;padding:2px 5px;font-weight:800;pointer-events:none}
@@ -1038,9 +1034,11 @@
   .instrument:disabled{opacity:1;filter:saturate(.65);cursor:default}
   .instrument[aria-pressed=true]{border-color:#21162a;box-shadow:inset 0 0 0 3px #ffe46f,0 4px #21162a}
   .instrument .badge{position:absolute;top:3px;left:3px;background:#21162a;color:white;font-size:.72rem;padding:2px 5px;border-radius:8px}
-  #roster .host{justify-content:center;margin-top:16px}
+  .say.hint{margin:0;color:var(--muted);font-weight:600;font-size:.94rem;line-height:1.35;text-align:left}
+  #roster .hint{margin-top:12px}
+  html.djside [data-screen=setup] .hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html:not(.djside) [data-screen=setup]:is([data-step=main],[data-step=players]) #btns .primary{padding-inline:12px 62px}
   .lineup{justify-self:start;padding:6px 12px;font-size:.95rem;background:var(--card);border-radius:14px}
-  [data-step=main] .host{justify-content:center}
   @media(max-width:700px){
     [data-step=players] #stage{padding:12px 10px;gap:12px}
     [data-step=players] .racers{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1052,6 +1050,22 @@
     .instrument .badge{font-size:.6rem}
     .selectHead span{font-size:.78rem}
     [data-step=players] #btns .primary{order:10}
+  }
+  @media(min-width:960px){
+    [data-step=players] main{align-self:stretch;width:auto;max-width:none;margin:0 max(214px,calc((100% - 1000px) / 2)) 0 max(22px,calc((100% - 1000px) / 2));gap:8px}
+    [data-step=players] .setuptop{margin-block:-10px -4px}
+    [data-step=players] #stage{gap:10px;padding:14px 18px}
+    [data-step=players] #btns{padding:8px 0}
+    [data-step=players] .racers{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    [data-step=players] .racer{flex-direction:row;padding:8px 32px 8px 34px;gap:12px;min-height:72px}
+    [data-step=players] .racer.add{padding:8px}
+    [data-step=players] .racer .face{width:52px;height:52px;flex:none}
+    [data-step=players] .racers.many{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+    [data-step=players] .many .racer{flex-direction:column;padding:8px 5px 5px;gap:5px}
+    [data-step=players] .many .racer .face{width:40px;height:40px}
+    [data-step=players] .many .racer input{padding:3px 2px;font-size:.88rem}
+    .instrument{padding:7px 2px 5px}
+    .instrument span[aria-hidden]{max-width:92px}
   }
   .duel{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
   .duel span{display:grid;justify-items:center;max-width:40%;overflow-wrap:anywhere}
@@ -1117,6 +1131,13 @@
   var ICONS  = ["🎸","🎤","🎹","🥁","🎷","🎺","🎻","🎧","🪕","📻","💿","🎼"];
   // Keep the original storage keys for saved lineups and game history.
   var band = window.TrackBand;
+  // A player who types no name goes by their character's
+  function playerName(p, i){
+    var n = ICONS.indexOf(p.icon);
+    return (p.name || "").trim() || (n < 0 ? "Player " + (i + 1) : band.names[n]);
+  }
+  // Back in setup, a name nobody typed is blank again, so it follows a change of character
+  function typedName(p){ return p.name === band.names[ICONS.indexOf(p.icon)] || /^Player \d$/.test(p.name) ? "" : p.name; }
   function musician(p, mood){
     var n = ICONS.indexOf(p.icon);
     return n < 0 ? "" : band.draw(n, mood);
@@ -2763,7 +2784,7 @@
                 survive: surviving(), chance: secondChance(), skips: game.skips, limit: offLimit() || LIMIT_DEFAULT, score: offGame() && !game.solo ? "years" : "points",
                 round: game.solo ? { kind: game.solo.kind || "songs", n: +(game.solo.of || SOLO_OF) } : null,
                 years: game.years ? { kind: game.years.kind, decades: game.years.decades.slice(), from: game.years.from, to: game.years.to } : { kind:"all", decades:[] }, mix: newMix(game.mix),
-                players: game.players.map(function(p){ return { id:p.id, name:p.name, color:p.color, icon:p.icon, clip:p.clip }; }) };
+                players: game.players.map(function(p){ return { id:p.id, name:typedName(p), color:p.color, icon:p.icon, clip:p.clip }; }) };
     }else{
       draft = { mode: OWN_KEY_MODES[mode] ? mode : "timeline", pick: "card", timers: newTimers(Store.getJSON("tr_timers", null)), bonus: Store.getRaw("tr_bonus", "chips"), by: "year", clip: "60", target: 10, snip: "5", years: { kind:"all", decades:[] }, mix: newMix(), players: [] };   // everyone starts at 1 min
       draft.players.push(newPlayer(0, []));
@@ -2798,7 +2819,7 @@
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
-      return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
+      return { id: p.id, name: playerName(p, i), color: p.color, icon: p.icon,
                clip: p.clip, points: 0, chips: 0, turns: 0 };
     });
     game = { started: Date.now(), mode: draft.mode, pick: draft.pick || "card", bonus: draft.bonus === "half" ? "half" : "chips", by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs, mix: mix,
@@ -3770,9 +3791,9 @@
     }
     h.push(inviteCard());
     var fresh = newHere() && !Store.getRaw("tr_learned", "");
+    if(fresh) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
-    if(fresh) h.push('<button class="newhere" data-a="learn"><strong>Learn to play</strong><small>' + DJZ.name + ' walks you through a turn.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
@@ -4052,7 +4073,7 @@
   }
   function sameButton(d){
     var o = d.step === "game" && !d.edit && lastDraft(d); if(!o) return "";
-    return '<button class="same" data-a="samelast"><b>Same as last time</b><small>' + esc([draftName(o), o.solo ? "" : o.players.map(function(p, i){ return p.name || "Player " + (i + 1); }).join(", "), lengthText(o)].filter(Boolean).join(" · ")) + '</small></button>';
+    return '<button class="same" data-a="samelast"><b>Same as last time</b><small>' + esc([draftName(o), o.solo ? "" : o.players.map(function(p, i){ return playerName(p, i); }).join(", "), lengthText(o)].filter(Boolean).join(" · ")) + '</small></button>';
   }
   function draftName(d){ return MODES.filter(function(m){ return m.key === draftTile(d); })[0].name; }
   function halfRound(d){ var k = d.round && d.round.kind; return d.bonus === "half" && k !== "limit" && k !== "attack"; }
@@ -4092,6 +4113,9 @@
     if(d.mode === "shazam") return "Name the song before the clip runs out. Try a shorter clip under Songs.";
     return d.mode === "streams" ? "Rank songs by streams. The most played goes first." : "Rank chart peaks. A number one beats a number two!";
   }
+  // In setup Vinny stands by the big button and points at it. With room at the side he says the hint; on a phone the page shows it (.hint).
+  function hintGuide(tip){ return { side: "#btns .primary", small: "#btns .primary", say: esc(tip) }; }
+  function pickTip(d){ return "Player " + (d.who + 1) + ", choose your bandmate. Press Next when everyone’s ready!"; }
   function hostCard(tip){
     return '<div class="host" role="status"><div class="bubble">' + esc(tip) + '</div><span class="dj" aria-hidden="true">' + DJZ.art + '</span></div>';
   }
@@ -4130,8 +4154,8 @@
       b.push(free, back);
       d.guide = { side: "#stage .games", small: "#stage .say", say: say, leaves: true };
     }else if(d.step === "players"){
-      d.guide = null;
       h.push(playerCards(d));
+      d.guide = hintGuide(pickTip(d));
       b.push(back, free, '<button class="primary" data-a="nextplayers">Next →</button>');
     }else{
       say = d.first && !d.solo ? "Choose your settings, then press Let’s Play. Your card goes first." : d.solo ? "Choose a round, then tune the rules and songs below." : "Choose a preset or set your own rules. I’ll handle the music!";
@@ -4142,9 +4166,9 @@
         d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : '<button class="lineup" data-a="stepback">' + d.players.map(function(p){ return musician(p); }).join(" ") + ' · Edit players</button>' ,
         '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
           return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + '<span aria-hidden="true">' + ({ songs:"🎵", rules:"📋", win:"🏆", bonus:"⭐" })[x.k] + '</span>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
-        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + (cur.k === "songs" ? pickField(d) : "") + hostCard(tip) + cur.h().join("") + '</div></div>');
+        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + '<p class="say hint" role="status">' + esc(tip) + '</p>' + (cur.k === "songs" ? pickField(d) : "") + cur.h().join("") + '</div></div>');
       b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go"><span>▶︎ LET’S PLAY!</span><small>' + esc(playSummary(d)) + '</small></button>');
-      d.guide = null;
+      d.guide = hintGuide(tip);
     }
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = b.join("");
@@ -4173,7 +4197,7 @@
       L.push(["custom","Custom","Set your own rules"]);
     }
     return '<div class="picks lens n' + (L.length + (o && draftTile(o) === draftTile(d) ? 1 : 0)) + '">' + L.map(function(x){ return '<button data-choose="' + x[0] + '" aria-pressed="' + (x[0] === on) + '" class="' + (x[0] === on ? "active" : "") + '"><b>' + (symbols[x[0]] ? '<span aria-hidden="true">' + symbols[x[0]] + '</span>' : '') + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join("") +
-      (o && draftTile(o) === draftTile(d) ? '<button data-a="samelast"><b>Last time</b><small>' + esc(o.players.map(function(p, i){ return p.name || "Player " + (i + 1); }).join(", ") + " · " + lengthText(o)) + '</small></button>' : '') + '</div>';
+      (o && draftTile(o) === draftTile(d) ? '<button data-a="samelast"><b>Last time</b><small>' + esc(o.players.map(function(p, i){ return playerName(p, i); }).join(", ") + " · " + lengthText(o)) + '</small></button>' : '') + '</div>';
   }
   function roundCards(d){
     var kinds = (d.mode === "closest" ? [["limit", "Years off limit", "Guess 1984 for a 1980 song and you add 4. Last as long as you can.", LIMITS, " years"]] : []).concat(
@@ -4199,11 +4223,11 @@
     var slots = d.players.map(function(p,i){
       return '<div class="racer' + (i === d.who ? ' active' : '') + '" style="--team:' + p.color + '">' +
         '<button class="face" data-who="' + i + '" aria-pressed="' + (i === d.who) + '" aria-label="Select player ' + (i+1) + '">' + musician(p) + '</button>' +
-        '<span class="badge">P' + (i+1) + '</span><input data-pname="' + i + '" maxlength="16" placeholder="Player ' + (i+1) + '" aria-label="Player ' + (i+1) + ' name" value="' + esc(p.name) + '">' +
+        '<span class="badge">P' + (i+1) + '</span><input data-pname="' + i + '" maxlength="16" placeholder="' + esc(playerName({ icon: p.icon }, i)) + '" aria-label="Player ' + (i+1) + ' name" value="' + esc(p.name) + '">' +
         (d.players.length > (d.survive ? 2 : 1) ? '<button class="rm" data-rm="' + i + '" aria-label="Remove player ' + (i+1) + '">✕</button>' : '') + '</div>';
     }).join("");
     return '<div class="selectHead"><h2 id="setuphead" tabindex="-1">Player select</h2><span>' + esc(draftName(d)) + '</span></div>' +
-      '<div class="racers">' + slots + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">＋ Add player</button>' : '') + '</div>' +
+      '<div class="racers' + (d.players.length > 4 ? ' many' : '') + '">' + slots + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">＋ Add player</button>' : '') + '</div>' +
       '<div id="roster">' + rosterHtml(d) + '</div>';
   }
   function rosterHtml(d){
@@ -4214,8 +4238,7 @@
       return '<button class="instrument" style="--tone:' + band.colors[n] + '" data-icon="' + n + '" aria-pressed="' + (owner === d.who) + '"' +
         (owner >= 0 && owner !== d.who ? ' disabled' : '') + '>' + tag + '<span aria-hidden="true">' + band.draw(n) + '</span><b>' + names[n] + '</b></button>';
     }).join("");
-    return '<div class="instruments">' + tiles + '</div>' +
-      hostCard("Player " + (d.who+1) + ", choose your bandmate. Press Next when everyone’s ready!");
+    return '<div class="instruments">' + tiles + '</div><p class="say hint" role="status">' + esc(pickTip(d)) + '</p>';
   }
   // Every setting, sorted into tabs. s is the few words under the tab's name.
   function tiebreakField(d){
@@ -4240,7 +4263,7 @@
             att ? "" : fld("Song length", lenSeg("clip", d.clip)),
           yearsField(d), mixField(d.mix), shuffleField(),
           !solo && !groupMode(d.mode) ? '<details id="ownlen"' + (d.ownlen || d.players.some(function(p){ return p.clip; }) ? " open" : "") + '><summary>A different length for each player</summary>' + d.players.map(function(p, i){
-            return '<div class="fld"><label>' + esc(p.name || ("Player " + (i + 1))) + '</label>' + playerLenSeg("pclip" + i, p.clip, d.clip) + '</div>'; }).join("") + '</details>' : ""];
+            return '<div class="fld"><label>' + esc(playerName(p, i)) + '</label>' + playerLenSeg("pclip" + i, p.clip, d.clip) + '</div>'; }).join("") + '</details>' : ""];
       } }];
     if(!solo) tabs.push({ k:"win", t:"Win", s: d.survive ? "Last team standing" : yo ? "Fewest years off" : "First to " + d.target, h: function(){
         return [d.mode === "closest" ? fld("How to win", seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points")) : "",
@@ -4262,6 +4285,7 @@
     draft.who = i;
     document.querySelectorAll(".racer .face").forEach(function(f){ var on = +f.dataset.who === i; f.setAttribute("aria-pressed", on); f.parentNode.classList.toggle("active", on); });
     document.getElementById("roster").innerHTML = rosterHtml(draft);
+    draft.guide = hintGuide(pickTip(draft)); DJZ.show(draft.guide);
   }
   function choose(v){
     readDraftNames();
@@ -5399,7 +5423,7 @@
       else if(k.indexOf("pclip") === 0){
         var dp = draft.players[+k.slice(5)];
         if(v === "custom"){
-          return askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip || draft.clip, function(c){ dp.clip = c === draft.clip ? null : c; again(); });
+          return askCustomSecs(playerName(dp, +k.slice(5)), dp.clip || draft.clip, function(c){ dp.clip = c === draft.clip ? null : c; again(); });
         }
         dp.clip = v === draft.clip ? null : v;
       }

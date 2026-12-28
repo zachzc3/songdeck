@@ -612,6 +612,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### Vinny at the button, all twelve in view, and character names (Dec 28, 2026, cache `songdeck-v89`)
+
+- In setup Vinny stands beside **Next** and **Let's Play** and points at them (`hintGuide()`), instead of sitting among the settings. With no room at the side he stands on the button's right end and the page shows his hint (`.hint`).
+- On a computer all twelve characters fit above Next, with up to eight players.
+- **Learn to play** is big and first on home again for people who haven't played or finished the tutorial.
+- A player who types no name goes by their character's: "Riff wins!" (`playerName()`). Back in setup that name is blank again (`typedName()`), so it follows a change of character.
+
 ### Vinny, custom numbers and a party for the winner (Dec 28, 2026, cache `songdeck-v79`)
 
 - DJ Z is now called **Vinny**. The name is `NAME` in `js/djz.js`, once, for his shirt and every line that says it. The code still says `djz`.
