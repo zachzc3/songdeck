@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v110">
+<meta name="build" content="songdeck-v111">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -299,6 +299,7 @@
   .night-row small{display:block;color:var(--muted);font-weight:500;font-size:.82rem}
   .night-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .night-stat{padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+  .night-stat:last-child:nth-child(odd){grid-column:1 / -1}
   .night-stat span{display:block;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .night-stat b{display:block;font-size:.94rem;margin-top:2px;overflow-wrap:anywhere}
   .night-actions{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
@@ -5706,7 +5707,7 @@
     var shown = champs.slice(0,3);
     var artwork = await Promise.all(shown.map(async function(p){
       var img = new Image();
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(musician(p,"win"));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(musician(p,"win").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
       await img.decode();
       return img;
     }));
