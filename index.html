@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v112">
+<meta name="build" content="songdeck-v113">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1216,6 +1216,27 @@
   .duel span{display:grid;justify-items:center;max-width:40%;overflow-wrap:anywhere}
   .duel .band{width:5em;height:5em}
   .duel strong{color:var(--accent-text);font-size:1.5rem}
+  [data-screen=home] #homebtn,body:not([data-screen=home]) #prefsbtn,[data-screen=home] #stage #prefs:not([open]){display:none}
+  #topbar #prefsbtn{width:36px;height:36px;padding:0;border-radius:50%;font-size:21px}
+  #prefs{scroll-margin-top:80px}
+  .week{display:flex;gap:4px;align-items:end;text-align:center;margin:12px auto;max-width:420px;font-size:.8rem}
+  .week span{flex:1}
+  .week i{display:block;margin:4px auto;background:var(--accent);width:68%;border-radius:6px 6px 2px 2px}
+  .sitem.new,.grow.bull{box-shadow:0 0 0 2px #32a66a,0 0 18px #32a66a66}
+  .grow.bull{background:#35b77320;border-radius:12px}
+  .rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:12px;margin:16px 0}
+  .rack span{text-align:center;font-size:.85rem}
+  .rack i{display:block;width:60px;height:60px;border-radius:50%;margin:0 auto 5px;background:radial-gradient(circle,var(--card) 4%,#ef7549 5% 25%,transparent 26%),repeating-radial-gradient(circle,transparent 0 3px,#9992 3px 4px),conic-gradient(#24222b var(--fill),#92879638 0)}
+  .picktools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .picktools button{flex:1;width:auto;font-size:.89rem;padding:9px}
+  .picktools [aria-pressed=true]{background:#5b34a3;color:white}
+  @media(prefers-reduced-motion:no-preference){
+    .grow.bull,.champ.go .spot{animation:riseDeck .5s ease-out backwards}
+    .champ.go .s1{animation-delay:.25s}
+    .band.sad{animation:slump .55s ease-out}
+    @keyframes riseDeck{from{transform:translateY(18px) scale(.92);opacity:.2}70%{transform:translateY(-4px)}}
+    @keyframes slump{50%{transform:translateY(4px) rotate(10deg)}}
+  }
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1229,7 +1250,7 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
+<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-controls="prefs">⚙</button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -1283,9 +1304,15 @@
   }
   // Back in setup, a name nobody typed is blank again, so it follows a change of character
   function typedName(p){ return p.name === band.names[ICONS.indexOf(p.icon)] || /^Player \d$/.test(p.name) ? "" : p.name; }
+  function costume(){
+    var choice = Store.getRaw("tr_costume","");
+    if(!choice) return "";
+    var d = discoveries();
+    return (choice === "scarf" && d.artists >= 25 || choice === "bow" && d.vintage >= 10) ? choice : "";
+  }
   function musician(p, mood){
     var n = ICONS.indexOf(p.icon);
-    return n < 0 ? "" : band.draw(n, mood);
+    return n < 0 ? "" : band.draw(n, mood, costume());
   }
   // Chip rules: a chip for the title, a chip for the artist, 7 chips trade for a point,
   // 3 chips to steal a card. Points = cards placed right on the timeline.
@@ -1801,7 +1828,19 @@
   function squaresKey(marks){
     return [/2/.test(marks) ? "🟨 within " + yearsText(NEAR_YEARS) : "", /3/.test(marks) ? "👁️ right, but peeked" : ""].filter(Boolean).join(" · ");
   }
-  function runText(n){ return n > 1 ? "🔥 " + n + " days in a row" : ""; }
+  function runText(n){ return n === 1 ? "🔥 1 day streak" : n > 1 ? "🔥 " + n + " days in a row" : ""; }
+  function dailyWeek(no){
+    var all = dailyResults(), today = all[no], best = -1, bars = "";
+    Object.keys(all).forEach(function(k){ if(+k < no) best = Math.max(best,all[k].right); });
+    var note = !today ? "" : best < 0 ? "First result" : today.right > best ? "New personal best!" :
+      today.right === best ? "Matched your best!" : (best - today.right) + " short of your best (" + best + "/10)";
+    for(var i=no-6;i<=no;i++){
+      var score = all[i], day = new Date(DAILY_FIRST + (i-1)*86400000);
+      bars += '<span>' + (score ? Number(score.right) : "–") + '<i style="height:' + (score ? 4 + 6 * score.right : 0) + 'px"></i>' +
+        day.toLocaleDateString("en",{weekday:"short",timeZone:"UTC"}) + '</span>';
+    }
+    return '<div class="fld"><label>Daily 10 · Last seven days</label><div class="week">' + bars + '</div><b>' + note + '</b></div>';
+  }
   function dailyCard(){
     var no = dailyNo(), done = dailyResults()[no], g = dailySaved(), on = g && g.daily.no === no && !g.over, run = runText(dailyRun(no));
     var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Song " + (g.players[0].turns + 1) + " of 10 · Carry on" : "Same 10 songs for everyone. One try.";
@@ -1809,7 +1848,7 @@
     var best = days.reduce(function(top, n){ return Math.max(top, results[n].right); }, 0);
     return '<button class="modecard" data-a="daily">' + modeIcon("daily") +
       '<span><span class="mname">Daily 10' + (done ? ' ✓' : '') + '</span><span class="mdesc">' +
-      text + (days.length ? '<br>Best ' + best + '/10' : '') + (run ? ' · ' + run : '') +
+      text + (days.length ? '<br>Best ' + best + '/10' : '') + (run ? '<br><strong>' + run + '</strong>' : '') +
       '</span><span class="reset' + (done ? "" : " pending") + '" data-day="' + no + '">' + untilReset(no) + '</span></span></button>';
   }
   function untilReset(no){
@@ -2229,6 +2268,7 @@
   }
   function reloadStats(){
     stats = Store.getJSON(STATS_KEY, null) || newStats(); misses = Store.getJSON(MISS_KEY, {}) || {};
+    shelfCache = null;
     collection = Store.getJSON("tr_collection", {}) || {}; historyIds = Store.getJSON("tr_recent", []) || [];
   }
   function restoreFrom(d){
@@ -2258,9 +2298,39 @@
   }
 
   // Derive progress from the same totals used by backup, restore and Clear my stats.
+  var shelfCache;
+  function discoveries(){
+    if(shelfCache) return shelfCache;
+    var artists = new Set(), vintage = 0, eras = {}, count = 0;
+    Object.keys(DATA && DATA.songs || {}).concat(Object.keys(EXTRAS || {})).forEach(function(id){
+      var track = songById(id);
+      if(!track) return;
+      var era = Math.floor(track.year / 10)*10;
+      var row = eras[era] || (eras[era] = [0,0]);
+      row[1]++;
+      if(!collection[id]) return;
+      count++; row[0]++;
+      artists.add(track.artist);
+      if(track.year < 1970) vintage++;
+    });
+    return shelfCache = {artists:artists.size,vintage:vintage,eras:eras,count:count};
+  }
+  function recordShelf(){
+    var d = discoveries();
+    return '<details class="cabinet"><summary>Record collection · ' + fullNum(d.count) + ' songs</summary><p>' + d.artists +
+      ' artists discovered · ' + d.vintage + ' tracks before 1970</p><div class="rack">' +
+      Object.keys(d.eras).map(function(k){
+        var pair = d.eras[k];
+        return '<span><i style="--fill:' + 100*pair[0]/pair[1] + '%"></i><b>' + esc(k) + 's</b><br>' + pair.join(" / ") + '</span>';
+      }).join("") + '</div></details>';
+  }
   function trophyList(){
+    var library = discoveries();
     var days = dailyResults(), dates = Object.keys(days);
     return [
+      ["Talent scout","Discover 25 artists · unlock red scarves",library.artists,25],
+      ["Golden oldies","Discover 10 pre-1970 songs · unlock gold bow ties",library.vintage,10],
+      ["Festival headliner","Discover 100 artists",library.artists,100],
       ["First spin","Place a song correctly",placed()[0],1],
       ["Time traveler","Place songs correctly in five decades",Object.keys(stats.dec).filter(function(k){ return stats.dec[k][0] > 0; }).length,5],
       ["On repeat","Finish seven Daily 10 games",dates.length,7],
@@ -2286,7 +2356,7 @@
     var awards = trophyList();
     var count = awards.filter(function(a){ return a[2] >= a[3]; }).length;
     return '<details class="cabinet"><summary>🏆 Trophy cabinet · ' + count + ' of ' + awards.length + '</summary>' +
-      '<p>Earn these in solo games and the Daily 10.</p>' + awards.map(function(a){
+      '<p>Discover songs in any mode and earn scoring trophies in solo games and Daily 10.</p>' + awards.map(function(a){
         var earned = a[2] >= a[3];
         return '<div class="award' + (earned ? ' earned' : '') + '"><i aria-hidden="true">★</i><span><b>' + a[0] + '</b><small>' + a[1] +
           '</small></span><strong>' + (earned ? 'Earned' : a[2] + ' / ' + a[3]) + '</strong></div>';
@@ -2295,7 +2365,7 @@
   function renderStats(){
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Your stats</div></div>';
     document.getElementById("lenrow").innerHTML = "";
-    var a = placed(), h = [trophyCabinet()], decs = Object.keys(stats.dec).sort(), days = dailyResults(), nos = Object.keys(days), ids = missIds();
+    var a = placed(), h = [recordShelf(),trophyCabinet()], decs = Object.keys(stats.dec).sort(), days = dailyResults(), nos = Object.keys(days), ids = missIds();
     function tile(big, small){ return '<div class="tile"><b>' + big + '</b><span>' + small + '</span></div>'; }
     function line(name, val){ return '<div class="srowline"><b>' + name + '</b><span>' + val + '</span></div>'; }
     function of(x){ return x[0] + " of " + x[1] + " · " + pct(x); }
@@ -2314,6 +2384,7 @@
     if(stats.closest[1]){ var c = Math.round(10 * stats.closest[0] / stats.closest[1]) / 10; more.push(line("Closest year", c + (c === 1 ? " year" : " years") + " off on average · " + songsText(stats.closest[1]))); }
     if(nos.length){
       var sum = nos.reduce(function(n, k){ return n + days[k].right; }, 0), top = Math.max.apply(null, nos.map(function(k){ return days[k].right; })), run = dailyRun(dailyNo());
+      h.push(dailyWeek(dailyNo()));
       more.push(line("Daily 10", "average " + Math.round(10 * sum / nos.length) / 10 + " · best " + top + " · " + nos.length + (nos.length === 1 ? " day" : " days") + (run > 1 ? " · 🔥 " + run + " in a row" : "")));
     }
     if(more.length) h.push('<div class="fld"><label>More</label><div>' + more.join("") + '</div></div>');
@@ -2803,6 +2874,7 @@
   function discover(id){
     if(!songById(id) || isTry()) return;
     if(!collection[id]){
+      shelfCache = null;
       collection[id] = true;
       Store.setJSON("tr_collection",collection);
     }
@@ -3001,6 +3073,14 @@
     if(!okReplace && game && !game.over){
       return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ startGame(true, true); });
     }
+    if(!draft.solo){
+      var favorites = Store.getJSON("tr_favorites",[]) || [];
+      draft.players.forEach(function(p){
+        var key = p.name.trim().toLowerCase();
+        if(key) favorites = [[key,p.icon]].concat(favorites.filter(function(pair){ return pair[0] !== key; })).slice(0,64);
+      });
+      Store.setJSON("tr_favorites",favorites);
+    }
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
@@ -3042,6 +3122,25 @@
     if(isAttack()) game.left = soloN();
     game.players.forEach(function(p){ if(game.timers && game.timers.chess) p.bank = game.timers.chess; else delete p.bank; });
   }
+  document.addEventListener("change", function(e){
+    if(view !== "setup" || !e.target.matches("input[data-pname]")) return;
+    var key = e.target.value.trim().toLowerCase(), p = draft.players[+e.target.dataset.pname];
+    var saved = (Store.getJSON("tr_favorites",[]) || []).find(function(pair){ return pair[0] === key; });
+    if(!p || !saved || !ICONS.includes(saved[1]) || draft.players.some(function(q){return q.icon === saved[1];})) return;
+    readDraftNames();
+    p.icon = saved[1]; p.color = band.colors[ICONS.indexOf(p.icon)];
+    var slot = e.target.closest(".racer");
+    slot.style.setProperty("--team",p.color);
+    slot.querySelector(".face").innerHTML = musician(p);
+    document.querySelectorAll("#roster [data-icon]").forEach(function(button){
+      var owner = draft.players.findIndex(function(q){return q.icon === ICONS[+button.dataset.icon];});
+      button.disabled = owner >= 0 && owner !== draft.who;
+      button.setAttribute("aria-pressed",String(owner === draft.who));
+      var badge = button.querySelector(".badge");
+      if(badge) badge.remove();
+      if(owner >= 0) button.insertAdjacentHTML("afterbegin",'<span class="badge">P' + (owner+1) + '</span>');
+    });
+  });
   function readDraftNames(){
     if(!draft) return;
     var inputs = document.querySelectorAll("input[data-pname]");
@@ -3721,7 +3820,17 @@
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && stage.animate){
       stage.animate([{transform:"perspective(550px) rotateY(-74deg)",opacity:.35},{transform:"none",opacity:1}],{duration:290,easing:"ease-out"});
       var item = document.querySelector(".sitem.new,.sitem.ghost");
+      if(item && item.classList.contains("ghost")){
+        item.animate([{outline:"4px solid #ef7549",transform:"scale(.96)"},{outline:"0 solid transparent",transform:"none"}],{delay:430,duration:950});
+        if(item.getBoundingClientRect().top > innerHeight-80) item.scrollIntoView({block:"center",behavior:"smooth"});
+      }
       if(item) item.animate([{transform:"translateX(-30px)",opacity:0},{transform:"none",opacity:1}],{delay:160,duration:260,fill:"backwards"});
+    }
+    var exact = stage.querySelector(".grow.bull");
+    if(exact){
+      celebrate();
+      if(!matchMedia("(prefers-reduced-motion: reduce)").matches && exact.animate)
+        exact.animate([{transform:"scale(1)"},{transform:"scale(1.045)",background:"#ffcd5880"},{transform:"scale(1)"}],{delay:500,duration:550,iterations:2});
     }
     if(judge && judge.right){
       celebrate();
@@ -4036,6 +4145,7 @@
     else if(e.key === "Enter" && idle && !e.repeat && n && judge && judge.gap !== null){ e.preventDefault(); lockIn(); }
   });
   function render(){
+    shelfCache = null;
     setTv();
     renderView();
     updateStatus();
@@ -4144,6 +4254,13 @@
     return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
   }
   var LEARN_VISITS = 3, returningVisitor;     // Learn to play stays big for this many visits, or until they finish it or play
+  document.getElementById("prefsbtn").onclick = function(){
+    var prefs = document.getElementById("prefs");
+    if(!prefs) return;
+    prefs.open = !prefs.open;
+    if(prefs.open){ prefs.querySelector("summary").focus(); prefs.scrollIntoView({block:"start"}); }
+    else window.scrollTo(0,0);
+  };
   function renderHome(){
     if(returningVisitor === undefined){
       var visits = +Store.getRaw("tr_home_seen", "") || 0;
@@ -4174,10 +4291,10 @@
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
       }).join("") + '</div></details>');
-    if(learned) h.push('<button class="reviewlearn" data-a="learn">How to play →</button>');
     h.push('<div class="cards">' + (returning && !learned ? '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>' : '') + statsCard() + '</div>');
-    h.push('<details><summary>Preferences · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
-      '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
+    if(learned) h.push('<button class="reviewlearn" data-a="learn">How to play →</button>');
+    h.push('<details id="prefs"><summary>Settings · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
+      '<label><input type="checkbox" id="homefx"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime and vibrate on correct guesses</label><div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
       '<p id="decktext">' + deckText() + '</p><button data-a="reshuffle">Reshuffle deck</button>' +
       '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>' + problemsHome());
@@ -4543,6 +4660,15 @@
   function hostCard(tip){
     return '<div class="host" role="status"><div class="bubble">' + esc(tip) + '</div><span class="dj" aria-hidden="true">' + DJZ.art + '</span></div>';
   }
+  function estimate(d){
+    var q = d.round, shared = groupMode(d.mode);
+    if(d.solo && q && q.kind === "attack") return "";
+    var turns = d.solo ? (q ? q.n : SOLO_OF) : d.target * (shared ? 1 : d.players.length);
+    if(d.survive || (d.solo && q && q.kind === "limit") || (!d.solo && d.mode === "closest" && d.score === "years")) return " · Variable length";
+    var seconds = d.mode === "shazam" ? +d.snip : lenByKey(d.clip).secs || 180;
+    var minutes = turns * (Math.min(seconds,45) + (shared ? 6*d.players.length : 15))/60;
+    return " · ~" + Math.max(1,Math.round(minutes)) + " min";
+  }
   function playSummary(d){
     var bits = [lengthText(d).replace(" points", "")];
     if(!d.solo) bits.unshift(d.players.length + (d.players.length === 1 ? " player" : " players"));
@@ -4579,6 +4705,18 @@
       d.guide = { side: "#stage .games", small: "#stage .say", say: say, leaves: true };
     }else if(d.step === "players"){
       h.push(playerCards(d));
+      var lib = discoveries(), suit = costume();
+      h.push('<div class="picktools"><button data-a="surprise">Random character</button>' +
+        (!groupMode(d.mode) && d.players.length > 1 ? '<button data-a="starter">Random starter</button>' : '') +
+        (d.mode === "timeline" && !d.survive && !d.first && !d.fromGame && !d.used && !(d.trail || []).length ?
+          '<button data-a="quickstart">Quick Play · First to 5 · 30s</button>' : '') + '</div>');
+      if(lib.artists >= 25 || lib.vintage >= 10){
+        h.push('<div class="picktools" role="group" aria-label="Band outfits">' +
+          [["","Original"],["scarf","Red scarves"],["bow","Gold bow ties"]].filter(function(x){
+            return !x[0] || (x[0] === "scarf" ? lib.artists >= 25 : lib.vintage >= 10);
+          }).map(function(x){ return '<button data-a="outfit" data-suit="' + x[0] + '" aria-pressed="' + (suit === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>');
+      }
+      h.push('<div id="roster">' + rosterHtml(d) + '</div>');
       d.guide = hintGuide(pickTip(d));
       b.push(back, free, '<button class="primary" data-a="nextplayers">Next →</button>');
     }else{
@@ -4591,7 +4729,7 @@
         '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
           return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + '<span aria-hidden="true">' + ({ songs:"🎵", rules:"📋", win:"🏆", bonus:"⭐" })[x.k] + '</span>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
         }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + '<p class="say hint" role="status">' + esc(tip) + '</p>' + (cur.k === "songs" ? pickField(d) : "") + cur.h().join("") + '</div></div>');
-      b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go"><span>▶︎ LET’S PLAY!</span><small>' + esc(playSummary(d)) + '</small></button>');
+      b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go"><span>▶︎ LET’S PLAY!</span><small>' + esc(playSummary(d) + estimate(d)) + '</small></button>');
       d.guide = hintGuide(tip);
     }
     document.getElementById("stage").innerHTML = h.join("");
@@ -4660,8 +4798,7 @@
         (d.players.length > (d.survive ? 2 : 1) ? '<button class="rm" data-rm="' + i + '" aria-label="Remove player ' + (i+1) + '">✕</button>' : '') + '</div>';
     }).join("");
     return '<div class="selectHead"><h2 id="setuphead" tabindex="-1">Player select</h2><span>' + esc(draftName(d)) + '</span></div>' +
-      recall + '<div class="racers' + (d.players.length > 4 ? ' many' : '') + '">' + slots + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">＋ Add player</button>' : '') + '</div>' +
-      '<div id="roster">' + rosterHtml(d) + '</div>';
+      recall + '<div class="racers' + (d.players.length > 4 ? ' many' : '') + '">' + slots + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">＋ Add player</button>' : '') + '</div>';
   }
   function rosterHtml(d){
     var names = band.names;
@@ -4669,7 +4806,7 @@
       var owner = d.players.findIndex(function(p){ return p.icon === icon; });
       var tag = owner < 0 ? "" : '<span class="badge">P' + (owner+1) + '</span>';
       return '<button class="instrument" style="--tone:' + band.colors[n] + '" data-icon="' + n + '" aria-pressed="' + (owner === d.who) + '"' +
-        (owner >= 0 && owner !== d.who ? ' disabled' : '') + '>' + tag + '<span aria-hidden="true">' + band.draw(n) + '</span><b>' + names[n] + '</b></button>';
+        (owner >= 0 && owner !== d.who ? ' disabled' : '') + '>' + tag + '<span aria-hidden="true">' + band.draw(n,"",costume()) + '</span><b>' + names[n] + '</b></button>';
     }).join("");
     return '<div class="instruments">' + tiles + '</div><p class="say hint" role="status">' + esc(pickTip(d)) + '</p>';
   }
@@ -5033,7 +5170,7 @@
     } else lbl = rows.length && rows[0].d === 0 ? "Spot on! Nothing added" : "Years off this song, added to each total";
     return '<div class="guesses"><div class="lbl">' + lbl + '</div>' + rows.map(function(r){
       var t = offOf(r.p) + r.d, out = t > lim;
-      return '<div class="grow' + (out ? " out" : r.d === 0 ? " win" : "") + '">' + avatar(r.p, 32, out ? "sad" : r.d === 0 ? "happy" : "") + '<span class="gname">' + esc(r.p.name) + '</span>' +
+      return '<div class="grow' + (out ? " out" : r.d === 0 ? " win bull" : "") + '">' + avatar(r.p, 32, out ? "sad" : r.d === 0 ? "happy" : "") + '<span class="gname">' + esc(r.p.name) + '</span>' +
         '<span class="gres">' + r.g + '</span><span class="goff">+' + r.d + ' → ' + t + '/' + lim + (out ? ' · OUT' : '') + '</span></div>';
     }).join("") + '</div>';
   }
@@ -5048,9 +5185,9 @@
     return '<div class="guesses"><div class="lbl">' + lbl + '</div>' +
       rows.map(function(r){
         var win = winners.indexOf(r.p.id) !== -1;
-        return '<div class="grow' + (win ? " win" : "") + '">' + avatar(r.p, 32, win ? "happy" : "sad") + '<span class="gname">' + (win ? "★ " : "") + esc(r.p.name) + '</span>' +
+        return '<div class="grow' + (r.d === 0 ? " win bull" : win ? " win" : "") + '">' + avatar(r.p, 32, win ? "happy" : "sad") + '<span class="gname">' + (win ? "★ " : "") + esc(r.p.name) + '</span>' +
           '<span class="gres">' + (r.g == null ? "—" : r.g) + '</span>' +
-          '<span class="goff">' + (r.d === null ? "no guess" : r.d === 0 ? "spot on" : r.d + " off") + (win ? " · +1" : "") + '</span></div>';
+          '<span class="goff">' + (r.d === null ? "no guess" : r.d === 0 ? "🎯 Exact!" : r.d + " off") + (win ? " · +1" : "") + '</span></div>';
       }).join("") + '</div>';
   }
   function pickRow(key, label){
@@ -5413,7 +5550,7 @@
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
       (s.unlocked && s.unlocked.length ? '<div class="trophy-unlock">🏆 New ' + (s.unlocked.length === 1 ? 'trophy' : 'trophies') + ': ' + esc(s.unlocked.join(", ")) + '</div>' : '') +
       (isChallenge() ? '<div class="tsub"><b>' + esc(challengeResult()) + '</b></div>' : '') +
-      (isDaily() ? '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' +
+      (isDaily() ? dailyWeek(game.daily.no) + '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' +
         '<div class="tstats">' + yearsText(dailyOff()) + ' off in total</div>' + (squaresKey(dailyMarks()) ? '<div class="tsub">' + squaresKey(dailyMarks()) + '</div>' : '') + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
       (isAttack() ? '<div class="tstats">' + songsText(of) + ' placed</div>' : '') +
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
@@ -6309,6 +6446,21 @@
       case "reshuffle":
         if(confirm("Reshuffle the deck? Songs you've already played can come up again.")){ Store.setJSON("tr_deck", []); document.getElementById("decktext").textContent = "Deck reshuffled. " + deckText(); }
         break;
+      case "quickstart":
+        draft.target = 5; draft.clip = "30"; draft.timers = newTimers({});
+        startGame(); break;
+      case "starter":
+        readDraftNames();
+        var offset = Math.floor(Math.random()*draft.players.length);
+        draft.players = draft.players.slice(offset).concat(draft.players.slice(0,offset));
+        draft.who = 0; render(); bouncePlayer(); break;
+      case "surprise":
+        readDraftNames();
+        var available = ICONS.filter(function(ic){ return !draft.players.some(function(p){ return p.icon === ic; }); });
+        if(available.length) draft.players[draft.who].icon = available[Math.floor(Math.random()*available.length)];
+        render(); bouncePlayer(); break;
+      case "outfit":
+        readDraftNames(); Store.setRaw("tr_costume",b.dataset.suit); render(); break;
       case "addplayer":
         readDraftNames();
         var joining = newPlayer(draft.players.length, draft.players.map(function(p){ return p.color; }));
@@ -6450,7 +6602,7 @@
         var tb2 = document.querySelector('[data-timer="' + tk + '"]'); if(tb2) tb2.focus({ preventScroll:true });
       }
     }
-    if(t.id === "effects") Store.setJSON("tr_fx",t.checked);
+    if(t.id === "effects" || t.id === "homefx") Store.setJSON("tr_fx",t.checked);
     if(t.id === "autoScan") Store.setJSON("tr_auto",t.checked);
     if(t.dataset && t.dataset.yd && draft && view === "setup"){
       var yd = t.dataset.yd, part = function(x){ return document.querySelector('select[data-yd="' + yd + '"][data-part="' + x + '"]').value; };

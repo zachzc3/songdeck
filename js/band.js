@@ -110,11 +110,11 @@ window.TrackBand = (function(){
   function glove(x,y){
     return dot(x,y,8,white)+dot(x+5,y-4,4,white,2);
   }
-  function draw(i,mood){
+  function draw(i,mood,outfit){
     const win=mood==="win", happy=mood==="happy", sad=mood==="sad", idle=!mood;
     const pose=poses[i], jump=idle&&i===3, folded=idle&&i===7;
     const arms=folded?"":[0,1].map(k=>{
-      const y=win||happy&&k===1?31:sad?88:pose[k];
+      const y=win?18+(i*7+k*13)%23:happy&&k===1?21+i*2:sad?79+(i*3+k*5)%15:pose[k];
       const tip=i===8&&!k&&!sad, horns=i===0&&!k&&!sad;
       const x=tip?26:11;
       const fingers=horns?path("M5 36L3 21Q5 17 8 21L11 31 15 19Q19 17 19 21L18 37Z",white,2.6):
@@ -128,8 +128,10 @@ window.TrackBand = (function(){
       return path("M"+(k?72:48)+" 88L"+x+" "+y,"none",6)+
         `<g transform="translate(${x} ${y}) rotate(${pose[k+3]})"><g class="${k?"toe":""}">${box(-12,-5,24,11,6,ink)+path("M-8 3h16","none",2,white)}</g></g>`;
     }).join("");
-    const body=bodies[i]+expression(i,mood)+crossed+(win?crown(i):"");
-    const tilt=win?-8:sad?6:pose[2];
+    const costume=outfit==="bow"?path("M60 81L44 73V90L60 84L76 90V73Z",gold):
+      outfit==="scarf"?path("M36 76Q60 85 84 76L82 85L73 87L84 100L72 103L62 88Q48 89 38 85Z",red):"";
+    const body=bodies[i]+expression(i,mood)+costume+crossed+(win?crown(i):"");
+    const tilt=win?(i%2?1:-1)*(5+i):sad?4+i:pose[2];
     const size=win?"-8 -25 136 147":"-6 -6 132 130";
     return `<svg class="band ${mood||""}" viewBox="${size}" role="img" aria-label="${names[i]}" style="--phase:${-i*0.73}s;--beat:${1.8+i%4*.23}s" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="114" rx="${jump?31:43}" ry="5" stroke="none" fill="#26143030"/><g transform="translate(0 ${jump?-5:0})">${shoes}<g transform="rotate(${tilt} 60 65)"><g class="sway">${arms+body}</g></g></g>${win?star(15,13)+star(105,92):""}</svg>`;
   }
