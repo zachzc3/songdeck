@@ -22,8 +22,11 @@ out = {"meta": {"built": datetime.date.today().isoformat(), "count": len(dates),
 # keep the hand-made lists: noMonth (month in doubt, skipped by the Month + year timeline) and playMonth (most likely month)
 if os.path.exists("dates.json"):
     old = json.load(open("dates.json", encoding="utf-8"))
+    # The printed-card CSV does not contain bonus tracks.
+    out["dates"].update({k: v for k, v in old.get("dates", {}).items() if k.startswith("x")})
+    out["meta"]["count"] = len(out["dates"])
     for key in ("noMonth", "playMonth"):
         if old.get(key):
             out[key] = old[key]
 json.dump(out, open("dates.json", "w"), indent=0, ensure_ascii=False)
-print(len(dates), "dates written")
+print(len(out["dates"]), "dates written")

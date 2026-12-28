@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v82">
+<meta name="build" content="songdeck-v83">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1113,11 +1113,11 @@
   function modeName(m){ if(HILO[m]) return "Higher or Lower · " + HILO[m]; if(m === "classic") return "Track Record · Real cards"; for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Track Record"; }
   // Which songs are in play: "card" (Classic, the songs with a card) or "more" (Buckhouse, those plus the
   // songs in extras.json, which have no card and only come up with Random). A card always plays its own song.
-  // Extras have no month or card, so they sit out where a song needs one. In Higher or Lower, only those with streams or a chart peak play.
+  // Extras can join Month + year once their release month is in dates.json. In Higher or Lower, only those with streams or a chart peak play.
   // false hides the choice everywhere, so every game plays only card songs.
   var BUCKHOUSE = true;
-  function canMore(m, by){ return BUCKHOUSE && m !== "classic" && !(m === "timeline" && by === "month"); }
-  function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode, g.by); }
+  function canMore(m){ return BUCKHOUSE && m !== "classic"; }
+  function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
   function gameName(){ return isTry() ? "Practice turn" : isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : (game.challenge ? "Challenge · " : "") + (surviving() ? "Survival" : modeName(game.mode)) + (moreOn(game) ? " · More songs" : ""); }
   // Streams, Closest year, Name That Track and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
@@ -2207,11 +2207,14 @@
     if(!DATA || !DATA.songs) return [];
     return Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && inRanges(id, ranges) && draftCanUse(id) && mixOk(id); });
   }
-  // the Buckhouse songs in these years. They only have a year, so the whole year has to be inside the range.
-  function extrasIn(ranges){
-    if(!moreSongs()) return [];
+  // Year-only extras need the entire year in range. Dated extras use their release month.
+  function extrasIn(ranges, preview){
+    if(!preview && !moreSongs()) return [];
+    var requireMonth = inGame() && byMonth();
     return Object.keys(EXTRAS).filter(function(id){
       var s = EXTRAS[id]; if(DATA.songs[id] || !s.yt || !s.year || deadIds[id] || !draftCanUse(id) || !mixOk(id)) return false;
+      if(monthVal(id)) return inRanges(id, ranges);
+      if(requireMonth) return false;
       return !ranges || !ranges.length || ranges.some(function(r){ return s.year + "-01-01" >= r.from && s.year + "-12-31" <= r.to; });
     });
   }
@@ -2259,7 +2262,7 @@
   function byMonth(){ return isTimeline() && game.by === "month"; }
   function monthVal(id){
     var d = dateOf(id), y = yearOf(id);
-    return y && !NO_MONTH[id] && d.length >= 7 && +d.slice(0, 4) === y ? y * 12 + (+d.slice(5, 7) - 1) : 0;
+    return y && !NO_MONTH[id] && /^\d{4}-(0[1-9]|1[0-2])(?:-\d{2})?$/.test(d) && +d.slice(0, 4) === y ? y * 12 + (+d.slice(5, 7) - 1) : 0;
   }
   function monthText(id, full){ var v = monthVal(id); return v ? (full ? MONTHS : MON)[v % 12] + " " + Math.floor(v / 12) : ""; }
   function timeVal(id){ return byMonth() ? monthVal(id) : yearOf(id); }
@@ -4266,19 +4269,17 @@
                                   : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.") + '</div></div>';
   }
   function pickField(d){
-    var cards = Object.keys(DATA.songs), extras = Object.keys(EXTRAS);
-    var expanded = canMore(d.mode, d.by) && extras.some(draftCanUse);
-    var note = "";
-    if(draftByMonth()){
-      var missing = cards.length - cards.filter(draftCanUse).length;
-      note = missing + " cards have no confirmed release month. Switch to Year under Rules to include bonus songs.";
-    }else if(d.mode === "classic") note = "Physical play uses printed cards only.";
-    else if(!expanded) note = "No bonus songs available for this mode.";
+    var ranges = freezeYears(d.years).ranges;
+    var empty = d.years.kind !== "all" && !ranges.length;
+    var cards = empty ? [] : cardsIn(ranges);
+    var extras = empty ? [] : extrasIn(ranges, true);
+    var expanded = canMore(d.mode) && (draftByMonth() || Object.keys(EXTRAS).some(draftCanUse));
+    var note = d.mode === "classic" ? "Physical play uses printed cards only." : "";
     function choice(key, title, size, disabled){
       var active = key === (expanded && moreOn(d) ? "more" : "card");
       return '<button data-set="pick" data-v="' + key + '" aria-pressed="' + active + '"' +
         (disabled ? ' disabled' : '') + '><strong>' + title + '</strong><small>' +
-        (disabled ? "Unavailable" : fullNum(size) + " songs") + '</small></button>';
+        (disabled ? "Unavailable" : fullNum(size) + (size === 1 ? " song" : " songs")) + '</small></button>';
     }
     return '<div class="fld library"><label>Song library</label><div class="libraries" role="group" aria-label="Song library">' +
       choice("card", "Original Deck", cards.length, false) +
@@ -4328,7 +4329,7 @@
     } else if(y.kind === "dates"){
       h.push('<div class="daterow">' + monthYearPick("from", "From", y.from || "1980-01-01") + monthYearPick("to", "To", y.to || "1984-12-31") + '</div>');
     }
-    if(y.kind === "dates") h.push('<div class="sub">Both months are included. Bonus songs require a full year in range.</div>');
+    if(y.kind === "dates") h.push('<div class="sub">Both months are included. Bonus songs without a month require a full year in range.</div>');
     h.push('</div>');
     return h.join("");
   }
