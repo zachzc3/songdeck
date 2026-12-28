@@ -635,6 +635,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 - Group games fill the window when it's 960 pixels wide or more (a TV, laptop or landscape tablet): scoreboard at the left, song and answer on top, and the timeline running left to right. Solo games and the other pages have wide layouts too (see Phone, computer and TV).
 - On that wide timeline each song is just its year (or streams, or chart peak) since `songdeck-v67`. Click one to see its title and artist. The song just flipped works the same way, since its name is in big letters above. Phones still list every song.
+- The answer and the timeline fit on one screen since `songdeck-v68`. `fitTv()` shrinks the year cards in two steps, only when the page is taller than the window.
 - The top bar gets **Full screen** and **Phone view / TV view**. The choice is kept on the device in `tr_tv`.
 - Keys: Space plays or pauses, the left and right arrows pick a spot, Enter locks it in.
 - It's the same game underneath. The normal screen is drawn first, then `layoutTv()` moves its pieces, so a new button in a game shows up here too. All the styles start with `html.tv`, sized in rem from the window.
