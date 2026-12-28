@@ -603,6 +603,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### The winner screen fits a TV (Dec 28, 2026, cache `songdeck-v74`)
+
+- On a computer or TV the last screen no longer scrolls. Winner, scores and highlights are at the left, the chart and rounds (or the songs, in solo and Daily 10) at the right, and Rematch is always in view. Long lists scroll in their own box. Phones are unchanged.
+- `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
+- With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
+
 ### Setup as menus, one choice a screen (Dec 28, 2026, cache `songdeck-v73`)
 
 - Setup used to be one long page. Now it's a few screens with one question each. Solo: **Pick a game**, **Pick your round**, **Ready?** Group: **Pick a game**, **Who's playing?**, **Pick a length** (extra lives in Survival), **Ready?** A tap picks and moves on.

@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v73">
+<meta name="build" content="songdeck-v74">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -666,7 +666,7 @@
     .lens{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
     .lens button{min-height:150px}
     .racers{grid-template-columns:repeat(4,1fr)}
-    .rounds{grid-template-columns:repeat(3,1fr)}
+    .pick.rounds{grid-template-columns:repeat(3,1fr)}
     .roundcard{display:flex;flex-direction:column}
     .roundcard div{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px}
     .roundcard button{min-height:56px}
@@ -699,6 +699,10 @@
   html.tv #moderow{grid-area:mode;justify-content:flex-start;flex-wrap:nowrap}
   html.tv #lenrow{grid-area:mode;justify-self:end;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
   html.tv #lenrow .progressTrack{display:none}
+  html.tv #lenrow{pointer-events:none}
+  html.tv #lenrow > *{pointer-events:auto}
+  html.tv #lenrow:has(.finish){max-width:52%}     /* clear of Menu */
+  html.tv #lenrow .finish{font-size:.85rem;line-height:1.2;text-align:right;pointer-events:none}
   html.tv #lenrow button,html.tv .newgame{font-size:.85rem;padding:.5rem 1rem;flex:none}
   html.tv .moderow .pill{font-size:.8rem;white-space:nowrap}
   html.tv #tvside{grid-area:side;display:block}
@@ -840,8 +844,38 @@
   html.tv #btns > .tryend{flex:1 1 100%}
   html.tv #tvkeys{grid-area:keys;display:block;align-self:end;text-align:center;font-size:.8rem;color:var(--muted)}
   html.tv .sheet .inner{max-width:34rem}
-  html.tvover main{display:flex;max-width:52rem;padding-top:70px}
-  html.tvover #stage{width:100%}
+  html.tvover main{display:flex;flex-direction:column;max-width:88rem;margin:0 auto;width:100%;height:100dvh;min-height:0;padding-top:58px;gap:.7rem}
+  html.tvover #moderow,html.tvover #btns{flex:none}
+  html.tvover #moderow .titlewrap > :not(.pill){display:none}
+  html.tvover #lenrow{display:none}
+  html.tvover #stage{width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:row;align-items:stretch;gap:1.2rem;text-align:left}
+  html.tvover .overl,html.tvover .overr{display:flex;flex-direction:column;gap:.7rem;min-width:0;min-height:0}
+  html.tvover .overl{flex:1 1 0;overflow-y:auto}
+  html.tvover .overr{flex:1.25 1 0}
+  html.tvover .overlist{flex:1 1 0;min-height:0;overflow-y:auto}
+  html.tvover .overl > *,html.tvover .overr > .recap{flex:none}
+  html.tvover .overr > .recap{max-height:55%;overflow-y:auto;margin:0}
+  html.tvover .overlist .soloitem{width:100%}
+  html.tvover .overl .turnbanner{padding:1rem;gap:.2rem}
+  html.tvover .overl .turnbanner .ticon{font-size:3rem}
+  html.tvover .overl .turnbanner .winner{font-size:2.5rem}
+  html.tvover #stage .overl .minibar{justify-content:flex-start;font-size:1.3rem;gap:.6rem}
+  html.tvover #stage .overl .minibar .dot{width:2.1rem;height:2.1rem;font-size:1.25rem}
+  html.tvover #stage .overl.many{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:.45rem .8rem}
+  html.tvover .overl.many > :not(.minibar){grid-column:1 / -1}
+  html.tvover #stage .overl.many .minibar{font-size:1rem;gap:.45rem}
+  html.tvover #stage .overl.many .minibar .dot{width:1.7rem;height:1.7rem;font-size:1rem}
+  html.tvover .overl.solo .turnbanner{flex:1 0 auto;justify-content:center}
+  html.tvover .overl.solo .turnbanner .ticon{font-size:4.5rem}
+  html.tvover .overl.solo .turnbanner .winner{font-size:3rem}
+  html.tvover .rounds svg{max-height:34vh}
+  html.tvover .rtable th{overflow-wrap:break-word;font-size:.78rem}
+  html.tvover .rtable td{padding:.3rem .3rem}
+  html.tvover .rtable button{min-height:2rem;padding:.2rem .8rem}
+  html.tvover .overl .recap{margin:0}
+  html.tvover .overl .recap .highlight{display:flex;justify-content:space-between;gap:1rem;padding:.4rem .2rem;text-align:right}
+  html.tvover .overl .recap .highlight span{flex:none;font-size:.9rem}
+  html.tvover .recap summary{padding:.35rem .2rem}
   html.tvover #tvside,html.tvover #tvkeys{display:none}
   html.tvover #btns{width:100%}
   html.tvover #stage .soloitem{font-size:1.1rem;padding:.4rem .5rem}
@@ -2898,7 +2932,7 @@
     if(!game || game.over || isSolo() || offGame()) return "";
     if(surviving()) return lifeNote();
     var t = topPlayers(); if(!t.length) return "";
-    var tie = t.length > 1, pts = ptsText(t[0].points), who = esc(namesText(t));
+    var tie = t.length > 1, pts = ptsText(t[0].points), who = esc(t.length > 3 ? t.length + " players" : namesText(t));
     if(!turnGame()) return tie ? "Tied at " + pts + ": " + who + ". Keep going until someone leads." : "";
     if(sharedRound() === "sudden") return "Tied at " + pts + ": " + who + ". Sudden death!";
     if(game.turn === 0) return tie ? "Tied at " + pts + ": " + who + ". Everyone plays one more round." : "";
@@ -3191,10 +3225,21 @@
   }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(DATA) fitTv(); });
   addEventListener("resize", fitTv);
+  // The final screen fits without scrolling: who won at the left, the rounds (or the songs, in solo) at the right. A long list scrolls in its own box.
+  // The order is kept, since Share reads the words on the stage.
+  function layoutOver(stage){
+    var l = document.createElement("div"), r = document.createElement("div"), list = document.createElement("div"), solo = isSolo();
+    l.className = "overl" + (solo ? " solo" : game.players.length > 4 ? " many" : ""); r.className = "overr"; list.className = "overlist"; r.appendChild(list);
+    Array.prototype.slice.call(stage.children).forEach(function(e){
+      (e.matches(".rounds,.soloitem") ? list : solo && e.matches(".recap") ? r : l).appendChild(e);
+    });
+    stage.appendChild(l); if(list.children.length) stage.appendChild(r);
+  }
   function layoutTv(){
     var side = document.getElementById("tvside"), row = document.getElementById("tvline"), keys = document.getElementById("tvkeys"), stage = document.getElementById("stage"), btns = document.getElementById("btns");
     side.innerHTML = row.innerHTML = keys.innerHTML = "";
-    if(!tvOn() || game.over) return;
+    if(!tvOn()) return;
+    if(game.over){ fitTv(); layoutOver(stage); return; }     // fitTv clears the last turn's zoom
     document.querySelectorAll("#btns > .board, #stage > .board").forEach(function(b){ b.remove(); });
     side.innerHTML = boardHtml();
     if(side.firstChild) side.firstChild.classList.toggle("many", game.players.length > 5);
@@ -4466,7 +4511,7 @@
       var best = Math.max.apply(null,game.players.map(measure));
       if(!best) return;
       var leaders = game.players.filter(function(p){ return measure(p) === best; });
-      html += '<div class="highlight"><span>' + label + '</span><b>' + esc(namesText(leaders)) + ' · ' + best + unit + '</b></div>';
+      html += '<div class="highlight"><span>' + label + '</span><b>' + esc(leaders.length > 3 ? leaders.length + ' players' : namesText(leaders)) + ' · ' + best + unit + '</b></div>';
     }
     if(!isSolo()){
       if(rowGame() || game.mode === "classic") highlight("Best streak",function(p){ return streamStats(p).best; },"");
@@ -4507,7 +4552,7 @@
     var sorted = game.players.slice().sort(function(a, b){ if(surviving()) return (b.id === w.id) - (a.id === w.id) || lives()[b.id].out - lives()[a.id].out || b.points - a.points; if(og) return (tied.indexOf(b.id) !== -1) - (tied.indexOf(a.id) !== -1) || (b.id === w.id) - (a.id === w.id) || isOut(a) - isOut(b) || (b.outAt || 0) - (a.outAt || 0) || offOf(a) - offOf(b); return b.points - a.points || b.chips - a.chips; });
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon">🏆</div>' +
-      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + (og ? yearsText(offOf(w)) + ' off after ' + songsText(game.log.length) : surviving() ? 'Outlasted everyone in ' + game.round + ' rounds · ' + ptsText(w.points) + ' right' : ptsText(w.points) + ' points in ' + game.round + ' rounds') + '</div></div>' +
+      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + (og ? yearsText(offOf(w)) + ' off after ' + songsText(game.log.length) : surviving() ? 'Outlasted everyone in ' + game.round + ' rounds · ' + ptsText(w.points) + ' right' : ptsText(w.points) + ' points in ' + game.round + (game.round === 1 ? ' round' : ' rounds')) + '</div></div>' +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
         return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
