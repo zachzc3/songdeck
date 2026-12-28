@@ -603,6 +603,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### Pages update themselves (Dec 28, 2026, cache `songdeck-v63`)
+
+- For every change to the page, raise the version in two places: `CACHE` in `sw.js` and `<meta name="build">` in `index.html`. `build/check_deck.py` fails if they differ.
+- A tab left open looks for a new version when you come back to it or go home, and switches on the home screen only, so a turn is never cut off. Loading the page always asks for the newest one.
+
 ### Save and restore stats (Dec 28, 2026, cache `songdeck-v58`)
 
 - **Your stats** has **Save a backup** (a file, or a code to copy) and **Restore a backup**. The file and the code are the same text. Nothing is sent to a server.

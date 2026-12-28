@@ -2,6 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="songdeck-v63">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -3074,7 +3075,7 @@
   function goHome(){
     stopTimers(); song = null; note = ""; draft = null; peek = false;
     leaveTry(); leaveDaily(); updateStatus();
-    view = "home"; closeSheet(); render();
+    view = "home"; closeSheet(); render(); lookForNewer();
   }
   function goalText(){ return surviving() ? " · last team standing" : offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
   function modeIcon(key){
@@ -4478,6 +4479,26 @@
     }
   });
 
+  // ---- Updates. A tab left open looks for a newer page when you come back to it and when you go home, and switches to it on the home screen only,
+  // so a turn or the tutorial is never cut off. The build in the <meta> at the top must match CACHE in sw.js (build/check_deck.py checks).
+  var swReg = null, lookedAt = Date.now(), newer = false;
+  function useNewer(){ if(newer && view === "home" && !document.getElementById("sheet").innerHTML){ try{ sessionStorage.setItem("tr_updated", "1"); }catch(e){} location.replace(location.pathname); } }
+  function lookForNewer(){
+    useNewer();
+    if(!swReg || newer || document.hidden || Date.now() - lookedAt < 60000) return;
+    lookedAt = Date.now(); swReg.update().catch(function(){});
+  }
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function(reg){ swReg = reg; }).catch(function(){});
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      fetch("./", { cache:"no-cache" }).then(function(res){ return res.ok ? res.text() : ""; }).then(function(t){
+        var m = /<meta name="build" content="([^"]+)"/.exec(t);
+        if(m && m[1] !== document.querySelector('meta[name="build"]').content){ newer = true; useNewer(); }
+      }).catch(function(){});
+    });
+    document.addEventListener("visibilitychange", lookForNewer);
+  }
+
   // Start: a card in the address (?s=) goes straight to free play with that card;
   // otherwise resume a saved game, or open the home page.
   loadData().then(function(){
@@ -4490,6 +4511,9 @@
     }
     startStats();
     if(q) return openCard(q);
+    var updated = false;   // the page just switched to a newer version from the home screen: stay there, even with a game to resume
+    try{ updated = !!sessionStorage.getItem("tr_updated"); sessionStorage.removeItem("tr_updated"); }catch(e){}
+    if(updated) return goHome();
     var c = new URLSearchParams(location.search).get("c");   // a challenge from a friend
     if(c){
       history.replaceState(null, "", location.pathname);
@@ -4502,7 +4526,6 @@
     else goHome();
   });
 })();
-  if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }
 </script>
 </body>
 </html>

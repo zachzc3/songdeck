@@ -148,6 +148,13 @@ def main():
     for i in sorted(set(tags) - set(songs) - set(ex)):
         errors.append(f"tags.json has {i}, which isn't a song")
 
+    # ---- open tabs update themselves only if the page and sw.js name the same build
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    page = re.search(r'<meta name="build" content="([^"]+)"', open(os.path.join(root, "index.html"), encoding="utf-8").read())
+    cache = re.search(r'const CACHE = "([^"]+)"', open(os.path.join(root, "sw.js"), encoding="utf-8").read())
+    if not page or not cache or page.group(1) != cache.group(1):
+        errors.append("the build in index.html's <meta> and CACHE in sw.js must be the same")
+
     for w in warnings:
         print("warning:", w)
     for e in errors:

@@ -1,10 +1,10 @@
 /* Track Record (Song Deck) service worker — makes the page + data work with no signal.
- * Bump CACHE when you change the page so old copies are cleared.
+ * Bump CACHE, and the build in index.html's <meta> to match, when you change the page. That clears old copies and tells open tabs to update.
  * Same-origin requests are network-first: phones get the newest page whenever
  * they're online, and the cached copy is the fallback when there's no signal.
  * Note: audio still streams from YouTube and needs a connection to play.
  */
-const CACHE = "songdeck-v62";
+const CACHE = "songdeck-v63";
 const SHELL = [
   "./", "./index.html", "./manifest.webmanifest",
   "./js/store.js", "./js/scanner.js", "./js/local-save.js", "./js/backup.js", "./js/djz.js", "./vendor/jsQR.js",
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (e) => {
 
   // network-first, cache as the offline fallback
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" })   // GitHub lets browsers keep a page for 10 minutes: always ask if there's a newer one
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
