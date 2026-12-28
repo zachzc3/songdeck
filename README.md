@@ -609,6 +609,15 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### Setup on one page, and an ending that fits (Dec 28, 2026, cache `songdeck-v77`)
+
+- After **Pick a game**, setup is one page: ready-made games at the top (or the rounds, in solo), a character select with colours and icons always open, and every setting in four tabs: **Rules**, **Songs**, **Win** (group only) and **Bonuses** (skips, naming bonus, timers, optional rules). It replaces the players, length, Ready and Rules screens from v73. No setting was removed.
+- `setupTabs()` holds the settings and the few words under each tab. `presetCards()`, `roundCards()` and `playerCards()` draw the rest. Steps are now just `game` and `main`. Coming from a running game, Back returns to it.
+- DJ Z points at the thing to press: the games, then Start.
+- On a computer or TV the last screen has no scrolling at all: `fitOver()` sizes each side to its room. The rounds table (with Fix), playlist and Share are buttons.
+- `endStats()` makes the highlights: accuracy, streak, lead for good, lead changes, widest timeline, titles and artists named, toughest decade, oldest and newest song, time played, and for Closest year and Human Shazam the sharpest and fastest ear. A TV shows the first eight, a phone all of them.
+- The menus' `.pick` class is now `.picks`. It clashed with `.gap.pick` and pushed "Between 1977 and 1996" to the top of its box.
+
 ### Dialogs, footer, accessibility and mobile polish (cache `songdeck-v76`)
 
 - Footer stays in sync with the current screen and setup mode, clarifies bonus songs, and shows the active build version (`v76`).

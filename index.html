@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v76">
+<meta name="build" content="songdeck-v77">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -576,8 +576,8 @@
   .same{display:block;width:100%;text-align:left;padding:12px 16px;border:2px solid var(--accent)}
   .same b,.same small{display:block}
   .same small{color:var(--muted);font-weight:500}
-  .pick{display:grid;gap:10px}
-  .pick button:focus-visible,.ready:focus-visible,.racer button:focus-visible,.setuptop button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+  .picks{display:grid;gap:10px}
+  .picks button:focus-visible,.racer button:focus-visible,.setuptop button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
   .games{grid-template-columns:1fr 1fr}
   .games button{position:relative;overflow:hidden;min-height:116px;padding:14px;text-align:left;border:0;color:#150f0b;display:flex;flex-direction:column;justify-content:flex-end}
   .games .t-timeline{background:#ed713e}
@@ -609,16 +609,36 @@
   #looks .swatches,#looks .icons{justify-content:center;gap:8px}
   #looks .swatches button{width:38px;height:38px}
   #looks .icons button{width:44px;height:44px;font-size:23px}
-  .readys{display:grid;gap:8px}
-  .ready{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:12px 16px}
-  .ready > *{grid-column:1;min-width:0}
-  .ready small{color:var(--muted);font-weight:600}
-  .ready b{font-size:1.12rem;line-height:1.35}
-  .ready > span{color:var(--muted);font-size:.9rem;font-weight:500;line-height:1.35}
-  .ready i{grid-column:2;grid-row:1 / span 3;align-self:center;font-style:normal;color:var(--accent-text)}
-  .ready .who{display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0}
+  .hubhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  html:not(.djside) [data-screen=setup][data-step=main] #setuphead{padding-right:0}
+  .hubhead button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;font-size:.88rem}
+  .lens button.active{box-shadow:none}
+  [data-step=main] .lens{grid-template-columns:repeat(3,1fr);gap:8px}
+  [data-step=main] .lens.n2,[data-step=main] .lens.n4{grid-template-columns:1fr 1fr}
+  [data-step=main] .lens button{min-height:72px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+  [data-step=main] .lens b{font-size:1.12rem}
+  [data-step=main] .lens small{font-size:.84rem;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+  .hubwho,.hubset{display:grid;gap:10px;align-content:start;min-width:0}
+  [data-step=main] .racers{grid-template-columns:repeat(3,1fr);gap:8px}
+  [data-step=main] .racers.many{grid-template-columns:repeat(4,1fr)}
+  .racer .face{transition:transform .15s}
+  .racer.active .face{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--team);transform:scale(1.04)}
+  [data-step=main] .racer .rm{right:0;top:0}
+  .racers.many .racer{padding:8px 5px 5px}
+  .racers.many .racer .face{width:44px;height:44px;font-size:24px}
+  .racers.many .racer input{padding:6px 3px;font-size:.84rem}
+  .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:var(--field);border:1px solid var(--line)}
+  .tabs button{min-width:0;min-height:44px;padding:6px 4px;border:0;border-radius:12px;background:none;color:var(--muted);line-height:1.2}
+  .tabs b{display:block;font-size:.95rem}
+  .tabs small{display:block;font-size:.74rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs .on{background:var(--accent);color:#1b0f0b}
+  .tabpanel{display:grid;gap:14px;align-content:start;padding:4px 2px}
+  .tabpanel .howto{margin:0;color:var(--muted);font-size:.94rem;line-height:1.4}
+  .tabpanel .rule{font-size:.9rem;line-height:1.35}
+  .tabpanel summary{cursor:pointer;padding:8px 0;font-weight:650}
+  .tabpanel details .fld{margin-top:10px}
   html.djside [data-screen=setup] .say.his{display:none}
-  html:not(.djside) [data-screen=setup]:not([data-step=rules]) #setuphead{text-align:left;padding-right:72px}
+  html:not(.djside) [data-screen=setup] #setuphead{text-align:left;padding-right:72px}
   html:not(.djside) [data-screen=setup] .say.his{text-align:left;margin:-6px 0 0;padding-right:72px;min-height:44px}
   @media(max-width:959px){
     [data-screen=setup] main{gap:12px;padding-bottom:32px}
@@ -631,11 +651,10 @@
     #looks{padding:10px 4px}
     #looks .swatches,#looks .icons{gap:6px}
     #looks .swatches button{width:34px;height:34px}
-    .ready{padding:9px 14px}
-    .ready > span{font-size:.84rem;line-height:1.3}
   }
   @media(max-width:480px){
-    #looks .swatches{display:grid;grid-template-columns:repeat(4,34px);justify-content:center;gap:8px 14px}
+    #looks .swatches{display:grid;grid-template-columns:repeat(8,minmax(0,34px));justify-content:center;gap:6px}
+    #looks .swatches button{width:auto;height:auto;aspect-ratio:1}
   }
   /* ---- Computer and TV: the pages around the games. Two columns from 960px, and everything is enlarged on bigger screens to read from further away. */
   @media(min-width:960px){
@@ -662,21 +681,38 @@
     [data-screen=setup] #btns > button{flex:1 1 200px}
     [data-screen=setup] #btns > .primary{flex:3 1 340px}
     [data-screen=setup] #btns > .linkbtn{flex:0 1 auto}
-    [data-screen=setup]:not([data-step=rules]) main{max-width:min(820px,max(640px,calc(100vw - 540px)))}
-    [data-screen=setup]:not([data-step=rules]) #stage{padding:16px 20px;gap:10px}
-    [data-screen=setup]:not([data-step=rules]) #stage{display:flex;columns:auto}
-    [data-screen=setup]:not([data-step=rules]) #stage > *{margin-bottom:0}
+    [data-screen=setup] main{max-width:min(820px,max(640px,calc(100vw - 540px)))}
+    [data-screen=setup] #stage{padding:16px 20px;gap:10px}
+    [data-screen=setup] #stage{display:flex;columns:auto}
+    [data-screen=setup] #stage > *{margin-bottom:0}
     .games.five{grid-template-columns:repeat(4,1fr)}
     .games button{min-height:150px}
     .games.five button{min-height:132px}
     .lens{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
     .lens button{min-height:150px}
     .racers{grid-template-columns:repeat(4,1fr)}
-    .pick.rounds{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .picks.rounds{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
     .roundcard{display:flex;flex-direction:column}
     .roundcard div{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px}
     .roundcard button{min-height:56px}
-    [data-screen=setup]:not([data-step=rules]) .ready{padding:9px 16px}
+    [data-step=main] main{align-self:stretch;width:auto;max-width:none;margin:0 max(214px,calc((100% - 1160px) / 2)) 0 max(22px,calc((100% - 1160px) / 2));gap:12px}
+    [data-step=main] #stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 24px;align-items:start}
+    [data-step=main] #stage > *{grid-column:1 / -1}
+    [data-step=main] #stage > .hubwho{grid-column:1}
+    [data-step=main] #stage > .hubwho + .hubset{grid-column:2}
+    [data-step=main] #setuphead{text-align:left}
+    [data-step=main] .lens,[data-step=main] .lens.n2,[data-step=main] .lens.n4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+    [data-step=main] .roundcard div{grid-auto-flow:column;grid-template-columns:none;padding-top:8px}
+    [data-step=main] .roundcard button{min-height:46px}
+    [data-step=main] .tabpanel{min-height:120px;gap:12px}
+    [data-step=main] .hubwho + .hubset .tabpanel{min-height:200px}
+    [data-step=main] .setuptop{margin-block:-6px}
+    [data-step=main] #looks{padding:10px 6px}
+    [data-step=main] #looks .swatches,[data-step=main] #looks .icons{gap:6px}
+    [data-step=main] #looks .swatches button{width:34px;height:34px}
+    [data-step=main] #looks .icons button{width:40px;height:40px}
+    [data-step=main] #btns{padding:8px 0}
+    [data-step=main] #btns > .primary{order:9}
     [data-screen=learn] main{max-width:680px}
     .learnmodes{display:flex;justify-content:space-between}
     .learnmodes button{flex:none;min-height:40px;padding:0 13px;justify-content:center;border-radius:999px;font-size:.85rem;white-space:nowrap}
@@ -855,33 +891,30 @@
   html.tvover #moderow .titlewrap > :not(.pill){display:none}
   html.tvover #lenrow{display:none}
   html.tvover #stage{width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:row;align-items:stretch;gap:1.2rem;text-align:left}
-  html.tvover .overl,html.tvover .overr{display:flex;flex-direction:column;gap:.7rem;min-width:0;min-height:0}
-  html.tvover .overl{flex:1 1 0;overflow-y:auto}
-  html.tvover .overr{flex:1.25 1 0}
-  html.tvover .overlist{flex:1 1 0;min-height:0;overflow-y:auto}
-  html.tvover .overl > *,html.tvover .overr > .recap{flex:none}
-  html.tvover .overr > .recap{max-height:55%;overflow-y:auto;margin:0}
-  html.tvover .overlist .soloitem{width:100%}
-  html.tvover .overl .turnbanner{padding:1rem;gap:.2rem}
-  html.tvover .overl .turnbanner .ticon{font-size:3rem}
-  html.tvover .overl .turnbanner .winner{font-size:2.5rem}
-  html.tvover #stage .overl .minibar{justify-content:flex-start;font-size:1.3rem;gap:.6rem}
+  html.tvover .overl,html.tvover .overr{min-width:0;min-height:0;overflow:hidden}
+  html.tvover .overl{flex:1 1 0}
+  html.tvover .overr{flex:1.35 1 0}
+  html.tvover .overr.empty{display:none}
+  html.tvover .fit{display:flex;flex-direction:column;gap:.6rem}
+  html.tvover .fit > *{flex:none;margin:0}
+  html.tvover .overl .turnbanner{padding:1.1rem;gap:.2rem}
+  html.tvover .overl .turnbanner .ticon{font-size:3.4rem}
+  html.tvover .overl .turnbanner .winner{font-size:2.6rem}
+  html.tvover #stage .overl .minibar{justify-content:flex-start;font-size:1.35rem;gap:.6rem;padding:.35rem .5rem;border-radius:12px;background:var(--field)}
   html.tvover #stage .overl .minibar .dot{width:2.1rem;height:2.1rem;font-size:1.25rem}
-  html.tvover #stage .overl.many{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:.45rem .8rem}
-  html.tvover .overl.many > :not(.minibar){grid-column:1 / -1}
-  html.tvover #stage .overl.many .minibar{font-size:1rem;gap:.45rem}
-  html.tvover #stage .overl.many .minibar .dot{width:1.7rem;height:1.7rem;font-size:1rem}
-  html.tvover .overl.solo .turnbanner{flex:1 0 auto;justify-content:center}
-  html.tvover .overl.solo .turnbanner .ticon{font-size:4.5rem}
-  html.tvover .overl.solo .turnbanner .winner{font-size:3rem}
-  html.tvover .rounds svg{max-height:34vh}
-  html.tvover .rtable th{overflow-wrap:break-word;font-size:.78rem}
-  html.tvover .rtable td{padding:.3rem .3rem}
-  html.tvover .rtable button{min-height:2rem;padding:.2rem .8rem}
-  html.tvover .overl .recap{margin:0}
-  html.tvover .overl .recap .highlight{display:flex;justify-content:space-between;gap:1rem;padding:.4rem .2rem;text-align:right}
-  html.tvover .overl .recap .highlight span{flex:none;font-size:.9rem}
-  html.tvover .recap summary{padding:.35rem .2rem}
+  html.tvover .overl .many{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+  html.tvover .overl .many .turnbanner{grid-column:1 / -1}
+  html.tvover #stage .overl .many .minibar{font-size:1rem;gap:.4rem}
+  html.tvover #stage .overl .many .minibar .dot{width:1.7rem;height:1.7rem;font-size:1rem}
+  html.tvover .overl.solo .turnbanner{padding:3rem 1.1rem}
+  html.tvover .rounds svg{max-height:12rem;margin:0}
+  html.tvover .recap{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  html.tvover .recap .highlight{border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+  html.tvover .recap .highlight:nth-child(n+9){display:none}
+  html.tvover .fit.two{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .6rem}
+  html.tvover .fit.two > .recap{grid-column:1 / -1}
+  html.tvover .recap:empty,html.tvover .fit [hidden]{display:none}
+  html.tvover #btns > .side{flex:0 1 auto;font-size:.95rem;padding:.6rem 1rem}
   html.tvover #tvside,html.tvover #tvkeys{display:none}
   html.tvover #btns{width:100%}
   html.tvover #stage .soloitem{font-size:1.1rem;padding:.4rem .5rem}
@@ -2569,7 +2602,8 @@
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
     if(fromGame && game) draft.rules = Object.assign({},game.rules);
-    enterAt(fromGame && game ? "ready" : "game");
+    draft.fromGame = !!(fromGame && game);
+    enterAt(draft.fromGame ? "main" : "game");
     view = "setup";
     render();
   }
@@ -3313,7 +3347,8 @@
   function fitTv(){
     var d = document.documentElement, c = d.classList, row = document.querySelector("#tvline .srow"), x;
     c.remove("tight1", "tight2", "grown"); d.style.removeProperty("--z"); d.style.removeProperty("--g");
-    if(!tvOn() || game.over) return;
+    if(!tvOn()) return;
+    if(game.over) return fitOver();
     function fits(){ return d.scrollHeight <= innerHeight + 1 && d.scrollWidth <= innerWidth + 1; }
     function lines(){
       var tops = {}; row.querySelectorAll(".yr,.gap,.yours,.end").forEach(function(e){ tops[Math.round(e.offsetTop)] = 1; });
@@ -3333,21 +3368,34 @@
   }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(DATA) fitTv(); });
   addEventListener("resize", fitTv);
-  // The final screen fits without scrolling: who won at the left, the rounds (or the songs, in solo) at the right. A long list scrolls in its own box.
-  // The order is kept, since Share reads the words on the stage.
-  function layoutOver(stage){
-    var l = document.createElement("div"), r = document.createElement("div"), list = document.createElement("div"), solo = isSolo();
-    l.className = "overl" + (solo ? " solo" : game.players.length > 4 ? " many" : ""); r.className = "overr"; list.className = "overlist"; r.appendChild(list);
-    Array.prototype.slice.call(stage.children).forEach(function(e){
-      (e.matches(".rounds,.soloitem") ? list : solo && e.matches(".recap") ? r : l).appendChild(e);
+  // The final screen never scrolls: who won at the left, the chart and stats (or the songs, in solo) at the right. Each side is sized to its room.
+  // The rounds table and the playlist open from buttons. The order is kept, since Share reads the words on the stage.
+  function layoutOver(stage, btns){
+    var l = document.createElement("div"), r = document.createElement("div"), li = document.createElement("div"), ri = document.createElement("div"), solo = isSolo(), n = game.players.length;
+    l.className = "overl" + (solo ? " solo" : ""); r.className = "overr"; li.className = "fit" + (n > 4 ? " many" : ""); ri.className = "fit";
+    l.appendChild(li); r.appendChild(ri);
+    Array.prototype.slice.call(stage.children).forEach(function(e){ (e.matches(".turnbanner") || (e.matches(".minibar") && !e.matches(".soloitem")) ? li : ri).appendChild(e); });
+    var songs = ri.querySelectorAll(".soloitem").length; if(songs > 10) ri.classList.add("two");
+    var table = ri.querySelector(".rtable"); if(table) table.remove();
+    if(!ri.textContent.trim() && !ri.querySelector("svg")) r.className += " empty";
+    stage.appendChild(l); stage.appendChild(r);
+    if(!isDaily()) btns.insertAdjacentHTML("beforeend", (table ? '<button class="side" data-a="allrounds">Scores by round</button>' : '') + '<button class="side" data-a="playlist">Playlist</button><button class="side" data-a="share">Share results</button>');
+    fitOver();
+  }
+  function fitOver(){
+    document.querySelectorAll("#stage .fit").forEach(function(box){
+      var room = box.parentNode.clientHeight, z, items = box.querySelectorAll(".soloitem, .highlight");
+      items.forEach(function(e){ e.hidden = false; });
+      function fits(){ return box.getBoundingClientRect().height <= room + 1 && box.scrollWidth <= box.clientWidth + 1; }
+      for(z = 130; z >= 55; z -= 5){ box.style.zoom = z / 100; if(fits()) return; }
+      for(z = items.length - 1; z > 0 && !fits(); z--) items[z].hidden = true;      // a 100-song round: the rest are in Playlist
     });
-    stage.appendChild(l); if(list.children.length) stage.appendChild(r);
   }
   function layoutTv(){
     var side = document.getElementById("tvside"), row = document.getElementById("tvline"), keys = document.getElementById("tvkeys"), stage = document.getElementById("stage"), btns = document.getElementById("btns");
     side.innerHTML = row.innerHTML = keys.innerHTML = "";
     if(!tvOn()) return;
-    if(game.over){ fitTv(); layoutOver(stage); return; }     // fitTv clears the last turn's zoom
+    if(game.over){ fitTv(); layoutOver(stage, btns); return; }     // fitTv clears the last turn's zoom
     document.querySelectorAll("#btns > .board, #stage > .board").forEach(function(b){ b.remove(); });
     side.innerHTML = boardHtml();
     if(side.firstChild) side.firstChild.classList.toggle("many", game.players.length > 5);
@@ -3746,33 +3794,27 @@
       }).join("") + '</div>';
   }
   function rule(k){ return isTimeline() && !isSolo() && game.rules && game.rules[k]; }
-  // ---- Setup, one choice a screen. Solo: game, round, ready. Group: game, players, length, ready. A tap on a tile picks it and moves on.
-  // Everything else is on the "rules" screen, opened from ready. draft.trail is the way Back; draft.edit means "return to ready after this".
-  // Coming from a game's tile on home, the game is already picked, so that screen is left out.
+  // ---- Setup: pick a game, then one page with everything. Ready-made games are at the top, then the players, then the settings in tabs
+  // (Rules, Songs, Win, Bonuses). Coming from a game's tile on home, the game is already picked. draft.trail is the way Back.
   var LAST = { solo: "tr_last_solo", group: "tr_last_group" };
-  function setupSteps(d){ return (d.entry === "game" || d.entry === "ready" ? ["game"] : []).concat(d.solo ? ["round"] : ["players", "length"], ["ready"]); }
   function goStep(k, back){
+    readDraftNames();
     if(!back) (draft.trail = draft.trail || []).push(draft.step);
     draft.step = k; render(); window.scrollTo(0, 0);
-    var st = document.getElementById("stage"), on = st.querySelector(".pick button.active") || document.getElementById("setuphead");
+    var st = document.getElementById("stage"), on = k === "game" && st.querySelector(".picks button.active") || document.getElementById("setuphead");
     if(on) on.focus({ preventScroll:true });
     if(st.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
       st.animate([{ transform:"translateX(" + (back ? -36 : 36) + "px)", opacity:.3 }, { transform:"none", opacity:1 }], { duration:200, easing:"ease-out" });
   }
-  function stepNext(){
-    readDraftNames();
-    delete draft.previousGame;
-    if(draft.edit){ draft.edit = false; draft.trail.pop(); return goStep("ready", true); }
-    var all = setupSteps(draft); goStep(all[all.indexOf(draft.step) + 1] || "ready");
+  function stepNext(){     // a game was picked
+    if(draft.edit){ draft.edit = false; draft.trail.pop(); return goStep("main", true); }
+    goStep("main");
   }
   function stepBack(){
-    readDraftNames();
-    if(draft.previousGame){
-      Object.assign(draft, draft.previousGame);
-      delete draft.previousGame;
-    }
     draft.edit = false;
-    if(draft.trail && draft.trail.length) goStep(draft.trail.pop(), true); else goHome();
+    if(draft.trail && draft.trail.length) return goStep(draft.trail.pop(), true);
+    if(draft.fromGame && game && !game.over) return resumeGame();
+    goHome();
   }
   function enterAt(k){ draft.step = draft.entry = k; draft.trail = []; }
   function lastDraft(d){
@@ -3810,10 +3852,11 @@
   function useLast(){
     var o = lastDraft(draft); if(!o) return;
     Object.assign(draft, savedSettings(o), { mix: newMix(o.mix), timers: newTimers(o.timers) });
-    goStep("ready");
+    draft.used = true;
+    if(draft.step === "main") render(); else goStep("main");
   }
   function sameButton(d){
-    var o = d.step === d.entry && d.step !== "ready" && lastDraft(d); if(!o) return "";
+    var o = d.step === "game" && !d.edit && lastDraft(d); if(!o) return "";
     return '<button class="same" data-a="samelast"><b>Same as last time</b><small>' + esc([draftName(o), o.solo ? "" : o.players.map(function(p, i){ return p.name || "Player " + (i + 1); }).join(", "), lengthText(o)].filter(Boolean).join(" · ")) + '</small></button>';
   }
   function draftName(d){ return MODES.filter(function(m){ return m.key === draftTile(d); })[0].name; }
@@ -3826,12 +3869,6 @@
     if(d.survive) return "Last team standing" + (d.chance ? ", with 2nd chance" : "");
     if(d.mode === "closest" && d.score === "years") return "Out past " + yearsText(d.limit || LIMIT_DEFAULT) + " off";
     return "First to " + d.target + " points";
-  }
-  function groupRules(d){
-    var t = d.timers || {}, timed = timersFit(d.mode) && (t.speed || t.shot || t.chess), extra = d.mode === "timeline" && !d.survive && d.rules ? Object.keys(d.rules).filter(function(k){ return d.rules[k]; }).length : 0;
-    return [d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "Year") : HILO[d.mode] || "", moreOn(d) ? "More songs" : "Card songs", mixLabel(d.mix),
-            d.mode === "shazam" ? (d.snip || "5") + "s" : lenByKey(d.clip).label, d.years.kind === "all" ? "All years" : freezeYears(d.years).label,
-            timed ? "Timers on" : "", extra ? extra + " extra rule" + (extra === 1 ? "" : "s") : ""].filter(Boolean).join(" · ");
   }
   function gameText(d){
     if(d.solo) return (halfRound(d) && d.mode === "timeline" ? SOLO_DESC.timeline.replace("You start with one song. ", "Your warm-up card starts your row. ") : SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "");
@@ -3851,78 +3888,101 @@
       if(!d.round || (d.round.kind === "limit" && d.mode !== "closest") || (d.round.kind === "attack" && !timersFit(d.mode))) d.round = { kind: "songs", n: SOLO_OF };
     }else if(!groupModes().some(function(m){ return m.key === tileOf(d.mode); })) d.mode = "timeline";
     if(!d.step) enterAt("game");
-    var all = setupSteps(d), at = all.indexOf(d.step), dots = all.map(function(k, i){ return '<i class="' + (i <= at ? "on" : "") + '"></i>'; }).join("");
     document.getElementById("moderow").innerHTML = '<div class="setuptop"><button data-a="stepback">‹ Back</button>' +
-      (at < 0 || d.edit ? '' : '<div class="steps" role="img" aria-label="Step ' + (at + 1) + ' of ' + all.length + '">' + dots + '</div>') +
       '<span class="pill">' + (d.solo ? "Play solo" : "New game") + (d.first && !d.solo ? ' · Your card goes first' : '') + '</span></div>';
     document.getElementById("lenrow").innerHTML = "";
-    var h = [], b = [], say = "", head = "";
-    if(d.step === "rules"){ if(d.solo) soloRulesScreen(d, h); else groupRulesScreen(d, h); head = "Change the rules"; b.push('<button class="primary" data-a="stepnext">Done</button>'); }
-    else if(d.step === "game"){
-      head = "Pick a game"; say = d.solo ? "Just you and me. What are we playing?" : "What are we playing? I’ll handle the music.";
-      h.push('<div class="pick games' + (d.solo ? "" : " five") + '">' + (d.solo ? SOLO_MODES.map(learnGame) : groupModes()).map(function(m){
+    var h = [], b = [], say, back = game && !game.over ? '<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>' : "",
+        free = d.solo ? "" : '<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>';
+    if(d.step === "game"){
+      say = d.solo ? "Just you and me. What are we playing?" : "What are we playing? I’ll handle the music.";
+      h.push('<h2 id="setuphead" tabindex="-1">Pick a game</h2><p class="say his">' + say + '</p>', sameButton(d), '<div class="picks games' + (d.solo ? "" : " five") + '">' + (d.solo ? SOLO_MODES.map(learnGame) : groupModes()).map(function(m){
         var k = m.key, best = d.solo ? soloBest(d.round.kind === "limit" ? "closest|limit:" + (k === "closest" ? d.round.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(d.round.kind, d.round.n) + (halfRound(d) ? "|half" : "")) : null;
         return '<button data-set="mode" data-v="' + k + '" class="t-' + k + (k === draftTile(d) && (d.edit || d.trail.length || d.picked) ? " active" : "") + '">' + modeIcon(k) + (k === "timeline" ? '<i class="record"></i>' : sleeveArt(k)) + '<b>' + esc(m.name) + '</b><small>' +
           (best == null ? esc(d.solo && k === "closest" ? "Guess the year" : m.short || "Listen. Place it. Flip it.") : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(best, d.round.kind, d.round.n * (halfRound(d) ? perSong(k) : 1)))) + '</small></button>';
       }).join("") + '</div>');
+      b.push(free, back);
+      d.guide = { side: "#stage .games", small: "#stage .say", say: say, leaves: true };
+    }else{
+      say = d.first && !d.solo ? "Set it up how you like, then press Start. Your card goes first." : d.solo ? "Pick a round and press Start." : "Pick your look, then press Start.";
+      var tabs = setupTabs(d), cur = tabs.filter(function(x){ return x.k === d.tab; })[0] || tabs[0];
+      h.push('<div class="hubhead"><h2 id="setuphead" tabindex="-1">' + esc(draftName(d)) + '</h2><button data-edit-step="game">Change game</button></div><p class="say his">' + say + '</p>',
+        d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : playerCards(d),
+        '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
+          return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
+        }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + cur.h().join("") + '</div></div>');
+      b.push(back, d.entry === "main" && !d.fromGame ? free : "", '<button class="primary" data-a="go">Start</button>');
+      d.guide = { side: "#btns .primary", small: "#stage .say", say: say, leaves: true };      // DJ Z points at Start
     }
-    else if(d.step === "players"){
-      head = "Who’s playing?"; say = "Type your names. Tap a player to change their color and icon.";
-      var who = d.who = Math.min(d.who || 0, d.players.length - 1);
-      h.push('<div class="racers">' + d.players.map(function(p, i){
-        return '<div class="racer' + (i === who ? " active" : "") + '" style="--team:' + p.color + '"><button class="face" data-who="' + i + '" aria-pressed="' + (i === who) + '" aria-label="Change color and icon for ' + esc(p.name || "Player " + (i + 1)) + '">' + p.icon + '</button>' +
-          '<input data-pname="' + i + '" maxlength="16" autocomplete="off" aria-label="Name of player ' + (i + 1) + '" placeholder="Player ' + (i + 1) + '" value="' + esc(p.name) + '">' +
-          (d.players.length > 1 ? '<button class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(p.name || "Player " + (i + 1)) + '">✕</button>' : '') + '</div>';
-      }).join("") + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">+ Add player</button>' : '') + '</div><div id="looks">' + looksHtml(d) + '</div>');
-      b.push('<button class="primary" data-a="stepnext">' + (d.edit ? "Done" : "Next") + '</button>');
-    }
-    else if(d.step === "length"){
-      var L = [], on = "";
-      if(d.survive){
-        head = "Any extra lives?"; say = "One miss and you’re out. Want a way to save yourself?";
-        L = [["lives:0", "One miss, you’re out", "No second chances."], ["lives:1", "2nd chance", "Name the title or artist for ½ each. " + LIFE_HALVES + " halves earn a ❤️, and a ❤️ saves you from one miss."]]; on = "lives:" + (d.chance ? 1 : 0);
-      }else if(d.mode === "closest" && d.score === "years"){
-        head = "How far off can you go?"; say = "Your misses add up. Go past the limit and you’re out.";
-        L = LIMITS.map(function(n){ return ["limit:" + n, n + " years", "Out past " + n + " years off."]; }).concat([["limit:custom", LIMITS.indexOf(+(d.limit || LIMIT_DEFAULT)) === -1 ? "Custom: " + d.limit : "Custom…", "Pick your own limit."]]); on = "limit:" + (LIMITS.indexOf(+(d.limit || LIMIT_DEFAULT)) === -1 ? "custom" : d.limit || LIMIT_DEFAULT);
-      }else{
-        var flag = tileOf(d.mode) === "timeline", month = d.mode === "timeline" && d.by === "month";
-        head = "Pick a length"; say = "First to the target wins.";
-        L = [["len:quick", "Quick", "First to 5" + (flag ? " · 30 seconds a song" : " points")], ["len:standard", "Standard", "First to 10" + (flag ? " · 1 minute a song" : " points")]];
-        if(d.mode === "timeline") L.push(["len:buff", "Music buff", "First to 15 · 15 seconds a song · place by month and year"]);
-        else if(!flag) L.push(["len:long", "Long", "First to 15 points"]);
-        on = d.target === 5 && !month && (!flag || d.clip === "30") ? "len:quick" : d.target === 10 && !month && (!flag || d.clip === "60") ? "len:standard" : d.target === 15 && (flag ? month && d.clip === "15" : true) ? "len:" + (flag ? "buff" : "long") : "";
-        if(flag) h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On this screen" }, { v:"classic", t:"With the real cards" }], d.mode) + '</div>');
-        if(HILO[d.mode]) h.push(byField(d));
-      }
-      h.push('<div class="pick lens">' + L.map(function(x){ return '<button data-choose="' + x[0] + '" class="' + (x[0] === on ? "active" : "") + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join("") + '</div>');
-    }
-    else if(d.step === "round"){
-      head = "Pick your round"; say = "One tap and you’re set.";
-      if(HILO[d.mode]) h.push(byField(d));
-      var kinds = (d.mode === "closest" ? [["limit", "Years off limit", "Guess 1984 for a 1980 song and you add 4. Last as long as you can.", LIMITS, " years"]] : []).concat(
-        [["songs", "Number of songs", "Play them all, then see your score.", SOLO_COUNTS, ""], ["race", "Race", "Keep going until you get this many right. Fewer songs is better.", SOLO_COUNTS, ""]],
-        timersFit(d.mode) ? [["attack", "Time attack", "The music never stops. Right adds " + ATTACK_UP + " seconds, wrong takes " + ATTACK_DOWN + ".", ATTACK_TIMES, ""]] : []);
-      h.push('<div class="pick rounds">' + kinds.map(function(k){
-        var mine = d.round.kind === k[0], own = mine && k[3].indexOf(+d.round.n) === -1;
-        return '<div class="roundcard' + (mine ? " on" : "") + '"><b>' + k[1] + '</b><small>' + k[2] + '</small><div>' + k[3].map(function(n){
-          return '<button data-choose="round:' + k[0] + ':' + n + '" class="' + (mine && +d.round.n === n ? "active" : "") + '" aria-label="' + k[1] + ', ' + (k[0] === "attack" ? minsText(n) : n + k[4]) + '">' + (k[0] === "attack" ? minsText(n) : n) + '</button>';
-        }).join("") + (k[0] === "attack" ? "" : '<button data-choose="round:' + k[0] + ':custom" aria-label="' + k[1] + ', pick your own number" class="' + (own ? "active" : "") + '">' + (own ? d.round.n + " ✎" : "Other…") + '</button>') + '</div></div>';
-      }).join("") + '</div>');
-    }
-    else{
-      head = "Ready?"; say = d.first && !d.solo ? "All set. Press Start and your card goes first." : "All set. Press Start and I’ll line up the first song.";
-      var line = function(k, name, val, more){ return '<button class="ready" data-edit-step="' + k + '"><small>' + name + '</small><b>' + val + '</b>' + (more ? '<span>' + more + '</span>' : '') + '<i>Change</i></button>'; };
-      h.push('<div class="readys">' + line("game", "Game", esc(draftName(d)) + (d.mode === "classic" ? " · Real cards" : HILO[d.mode] ? " · " + HILO[d.mode] : ""), esc(gameText(d))) +
-        (d.solo ? "" : line("players", tileOf(d.mode) === "timeline" ? "Players or teams" : "Players", d.players.map(function(p, i){ return '<span class="who">' + avatar(p, 28) + esc(p.name || "Player " + (i + 1)) + '</span>'; }).join(""))) +
-        line(d.solo ? "round" : "length", d.solo ? "Round" : d.survive ? "How to win" : "Length", esc(lengthText(d))) +
-        line("rules", "Rules", esc(d.solo ? soloRules(d, d.round.kind === "limit", d.round.kind === "attack") : groupRules(d)), "Years, song types, song length" + (d.solo ? "" : ", timers") + " and more") + '</div>');
-      b.push('<button class="primary" data-a="go">Start</button>');
-    }
-    document.getElementById("stage").innerHTML = '<h2 id="setuphead" tabindex="-1">' + head + '</h2>' + (d.step === "rules" ? '' : '<p class="say his">' + say + '</p>' + sameButton(d)) + h.join("");
-    if(d.step !== "rules" && d.step === d.entry && !d.solo) b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
-    if(game && !game.over && (d.step === d.entry || d.step === "ready")) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
+    document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = b.join("");
-    d.guide = d.step === "rules" ? null : { side:"#setuphead", small:"#stage .say", say: say, leaves: true };      // DJ Z stands by the heading on every screen
+  }
+  // The ready-made games. Changing anything they set by hand just means none of them is lit.
+  function presetCards(d){
+    var L = [], on = "", o = !d.used && !d.fromGame && lastDraft(d);
+    if(d.survive){
+      L = [["lives:0", "One miss, you’re out", "No second chances"], ["lives:1", "2nd chance", "Name songs to earn a ❤️"]]; on = "lives:" + (d.chance ? 1 : 0);
+    }else if(d.mode === "closest" && d.score === "years"){
+      L = LIMITS.map(function(n){ return ["limit:" + n, n + " years", "Out past " + n + " years off"]; }); on = "limit:" + (d.limit || LIMIT_DEFAULT);
+    }else{
+      var flag = tileOf(d.mode) === "timeline", month = d.mode === "timeline" && d.by === "month";
+      L = [["len:quick", "Quick", "First to 5" + (flag ? " · 30 seconds a song" : " points")], ["len:standard", "Standard", "First to 10" + (flag ? " · 1 minute a song" : " points")]];
+      if(d.mode === "timeline") L.push(["len:buff", "Music buff", "First to 15 · 15 seconds · month + year"]);
+      else if(!flag) L.push(["len:long", "Long", "First to 15 points"]);
+      on = d.target === 5 && !month && (!flag || d.clip === "30") ? "len:quick" : d.target === 10 && !month && (!flag || d.clip === "60") ? "len:standard" : d.target === 15 && (flag ? month && d.clip === "15" : true) ? "len:" + (flag ? "buff" : "long") : "";
+    }
+    return '<div class="picks lens n' + (L.length + (o && draftTile(o) === draftTile(d) ? 1 : 0)) + '">' + L.map(function(x){ return '<button data-choose="' + x[0] + '" aria-pressed="' + (x[0] === on) + '" class="' + (x[0] === on ? "active" : "") + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join("") +
+      (o && draftTile(o) === draftTile(d) ? '<button data-a="samelast"><b>Last time</b><small>' + esc(o.players.map(function(p, i){ return p.name || "Player " + (i + 1); }).join(", ") + " · " + lengthText(o)) + '</small></button>' : '') + '</div>';
+  }
+  function roundCards(d){
+    var kinds = (d.mode === "closest" ? [["limit", "Years off limit", "Guess 1984 for a 1980 song and you add 4. Last as long as you can.", LIMITS, " years"]] : []).concat(
+      [["songs", "Number of songs", "Play them all, then see your score.", SOLO_COUNTS, ""], ["race", "Race", "Keep going until you get this many right. Fewer songs is better.", SOLO_COUNTS, ""]],
+      timersFit(d.mode) ? [["attack", "Time attack", "The music never stops. Right adds " + ATTACK_UP + " seconds, wrong takes " + ATTACK_DOWN + ".", ATTACK_TIMES, " min"]] : []);
+    return '<div class="picks rounds">' + kinds.map(function(k){
+      var mine = d.round.kind === k[0], own = mine && k[3].indexOf(+d.round.n) === -1, at = k[0] === "attack";
+      return '<div class="roundcard' + (mine ? " on" : "") + '"><b>' + k[1] + '</b><small>' + k[2] + '</small><div>' + k[3].map(function(n){
+        var me = mine && +d.round.n === n;
+        return '<button data-choose="round:' + k[0] + ':' + n + '" aria-pressed="' + me + '" class="' + (me ? "active" : "") + '" aria-label="' + k[1] + ', ' + (at ? minsText(n) : n + k[4]) + '">' + (at ? n / 60 + " min" : n) + '</button>';
+      }).join("") + (at ? "" : '<button data-choose="round:' + k[0] + ':custom" aria-pressed="' + own + '" aria-label="' + k[1] + ', pick your own number" class="' + (own ? "active" : "") + '">' + (own ? d.round.n + " ✎" : "Other…") + '</button>') + '</div></div>';
+    }).join("") + '</div>';
+  }
+  function playerCards(d){
+    var who = d.who = Math.min(d.who || 0, d.players.length - 1);
+    return '<div class="hubwho"><div class="racers' + (d.players.length > 5 ? " many" : "") + '">' + d.players.map(function(p, i){
+      return '<div class="racer' + (i === who ? " active" : "") + '" style="--team:' + p.color + '"><button class="face" data-who="' + i + '" aria-pressed="' + (i === who) + '" aria-label="Change color and icon for ' + esc(p.name || "Player " + (i + 1)) + '">' + p.icon + '</button>' +
+        '<input data-pname="' + i + '" maxlength="16" autocomplete="off" aria-label="Name of player ' + (i + 1) + '" placeholder="Player ' + (i + 1) + '" value="' + esc(p.name) + '">' +
+        (d.players.length > 1 ? '<button class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(p.name || "Player " + (i + 1)) + '">✕</button>' : '') + '</div>';
+    }).join("") + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">+ Add</button>' : '') + '</div><div id="looks">' + looksHtml(d) + '</div></div>';
+  }
+  // Every setting, sorted into tabs. s is the few words under the tab's name.
+  function setupTabs(d){
+    var solo = d.solo, lim = solo && d.round.kind === "limit", att = solo && d.round.kind === "attack", yo = !solo && d.mode === "closest" && d.score === "years", t = d.timers || {}, skips = setupSkips(d);
+    var fld = function(name, html){ return '<div class="fld"><label>' + name + '</label>' + html + '</div>'; };
+    var extra = d.rules && d.mode === "timeline" && !d.survive && !solo ? Object.keys(d.rules).filter(function(k){ return d.rules[k]; }).length : 0;
+    var tabs = [{ k:"rules", t:"Rules", s: d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "By year") : d.mode === "classic" ? "Real cards" : HILO[d.mode] || (lim ? "Years off" : d.mode === "closest" && solo ? "Counts " + tolText(d.tol == null ? 2 : d.tol) : d.mode === "shazam" ? "Name it first" : "Closest year"), h: function(){
+        return ['<p class="howto">' + esc(gameText(d)) + '</p>',
+          !solo && !d.survive && tileOf(d.mode) === "timeline" ? fld("Keep the timeline", seg("table", [{ v:"timeline", t:"On this screen" }, { v:"classic", t:"With the real cards" }], d.mode)) : "",
+          byField(d),
+          solo && d.mode === "closest" && !lim ? fld("Counts as right", seg("tol", [{ v:0, t:"Exact year" }, { v:1, t:"Within 1" }, { v:2, t:"Within 2" }, { v:3, t:"Within 3" }], d.tol == null ? 2 : d.tol)) : ""];
+      } },
+      { k:"songs", t:"Songs", s: [d.mode === "shazam" ? (d.snip || "5") + "s" : att ? "" : lenByKey(d.clip).label, d.years.kind === "all" ? "all years" : freezeYears(d.years).label, mixLabel(d.mix)].filter(Boolean).join(", "), h: function(){
+        return [d.mode === "shazam" ? fld("Clip length", seg("snip", ["3","5","10"].map(function(x){ return { v:x, t:x + "s" }; }), d.snip || "5") + '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div>') :
+            att ? "" : fld("Song length", seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip)),
+          yearsField(d), mixField(d.mix), pickField(d), shuffleField(),
+          !solo && !groupMode(d.mode) ? '<details id="ownlen"' + (d.ownlen || d.players.some(function(p){ return p.clip; }) ? " open" : "") + '><summary>A different length for each player</summary>' + d.players.map(function(p, i){
+            return '<div class="fld"><label>' + esc(p.name || ("Player " + (i + 1))) + '</label>' + playerLenSeg("pclip" + i, p.clip) + '</div>'; }).join("") + '</details>' : ""];
+      } }];
+    if(!solo) tabs.push({ k:"win", t:"Win", s: d.survive ? "Last team standing" : yo ? "Fewest years off" : "First to " + d.target, h: function(){
+        return [d.mode === "closest" ? fld("How to win", seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points")) : "",
+          yo ? fld("You’re out past", limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you’re out. Last one in wins.</div>') : "",
+          d.survive ? '<p class="howto">Last team standing wins. With <b>2nd chance</b>, name the title or artist for ½ each. ' + LIFE_HALVES + ' halves earn a ❤️, and a ❤️ saves you from one miss. Turn it on at the top.</p>' : "",
+          !yo && !d.survive ? fld("Points to win", seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
+            '<div class="sub">' + (groupMode(d.mode) ? "If there’s a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div>') : ""];
+      } });
+    tabs.push({ k:"bonus", t:"Bonuses", s: [att ? "" : typeof skips === "number" ? skips + (skips === 1 ? " skip" : " skips") : "Any skips", solo ? (halfRound(d) ? "½ points" : "") : extra ? extra + " extra" : "", !solo && timersFit(d.mode) && (t.speed || t.shot || t.chess) ? "timers" : ""].filter(Boolean).join(", ") || "None", h: function(){
+        return [att ? '<p class="howto">Time attack has no bonuses or skips. It’s just you and the clock.</p>' : skipField(d), solo ? (lim || att ? "" : soloBonusField(d)) : !yo && !d.survive ? bonusField(d) : "",
+          !solo && timersFit(d.mode) ? timersField(d) : "", !solo && d.mode === "timeline" && !d.survive ? optionalRules(d) : ""];
+      } });
+    return tabs;
   }
   function looksHtml(d){
     var i = d.who, p = d.players[i];
@@ -3940,12 +4000,13 @@
     document.getElementById("looks").innerHTML = looksHtml(draft);
   }
   function choose(v){
-    var x = v.split(":"), d = draft;
+    readDraftNames();
+    var x = v.split(":"), d = draft, done = function(){
+      render();
+      var on = document.querySelector('#stage [data-choose="' + v + '"]'); if(on) on.focus({ preventScroll:true });
+    };
     if(x[0] === "lives") d.chance = x[1] === "1";
-    else if(x[0] === "limit"){
-      if(x[1] === "custom") return askLimit(d.limit, function(ln){ d.limit = ln; stepNext(); });
-      d.limit = +x[1];
-    }
+    else if(x[0] === "limit") d.limit = +x[1];
     else if(x[0] === "len"){
       d.target = { quick:5, standard:10, buff:15, long:15 }[x[1]];
       if(tileOf(d.mode) === "timeline"){ d.clip = { quick:"30", standard:"60", buff:"15" }[x[1]]; d.by = x[1] === "buff" ? "month" : "year"; }
@@ -3953,24 +4014,24 @@
     else if(x[0] === "round"){
       var was = d.round.kind === x[1] ? d.round.n : x[1] === "limit" ? LIMIT_DEFAULT : SOLO_OF;
       if(x[2] === "custom"){
-        var finish = function(n){ d.round = { kind: x[1], n: n }; stepNext(); };
+        var finish = function(n){ d.round = { kind: x[1], n: n }; done(); };
         return x[1] === "limit" ? askLimit(was, finish) : askRoundN(x[1], was, finish);
       }
       d.round = { kind: x[1], n: +x[2] };
     }
-    stepNext();
+    done();
   }
   // Arrow keys move between the choices, for a computer or a TV remote. Enter picks, Escape goes back.
   document.addEventListener("keydown", function(e){
     if(view !== "setup" || !draft || e.ctrlKey || e.metaKey || e.altKey || document.getElementById("sheet").innerHTML) return;
     if(e.key === "Escape"){ e.preventDefault(); return stepBack(); }
     var typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
-    if(typing && e.key === "Enter" && e.target.dataset.pname){ e.preventDefault(); var nx = document.querySelector('[data-pname="' + (+e.target.dataset.pname + 1) + '"]') || document.querySelector("[data-a=stepnext]"); nx.focus(); return; }
+    if(typing && e.key === "Enter" && e.target.dataset.pname){ e.preventDefault(); var nx = document.querySelector('[data-pname="' + (+e.target.dataset.pname + 1) + '"]') || document.querySelector("#btns [data-a=go]"); nx.focus(); return; }
     var dir = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key];
-    if(!dir || draft.step === "rules" || (typing && dir[0])) return;
+    if(!dir || (typing && (dir[0] || e.target.tagName === "SELECT"))) return;
     e.preventDefault();
     var f = document.activeElement, from = f && f !== document.body ? f.getBoundingClientRect() : { left:0, top:0, width:0, height:0 }, best = null, far = Infinity;
-    document.querySelectorAll("#moderow button,#stage button,#stage input,#btns button").forEach(function(b){
+    document.querySelectorAll("#moderow button,#stage button,#stage input,#stage select,#stage summary,#btns button").forEach(function(b){
       if(b === f) return;
       var r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - from.left - from.width / 2, dy = r.top + r.height / 2 - from.top - from.height / 2;
       var along = dir[0] ? dx * dir[0] : dy * dir[1], gap = dir[0] ? (r.left + r.width / 2 - from.left - from.width / 2) * dir[0] : dir[1] > 0 ? r.top - (from.top + from.height) : from.top - (r.top + r.height);
@@ -3980,28 +4041,9 @@
       var score = along + off * 3 + Math.abs(dir[0] ? dy : dx) * .3;
       if(score < far){ far = score; best = b; }
     });
+    if(!best && dir[1] > 0) best = document.querySelector("#btns [data-a=go]");      // Start floats over the end of a long page
     if(best){ best.focus({ preventScroll:true }); best.scrollIntoView({ block:"nearest" }); }
   });
-  function groupRulesScreen(d, h){
-    h.push(pickField(d), mixField(d.mix));
-    var yo = d.mode === "closest" && d.score === "years";
-    if(d.mode === "closest") h.push('<div class="fld"><label>How to win</label>' + seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points") +
-      (yo ? '</div><div class="fld"><label>You\'re out past</label>' + limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you\'re out. Last one in wins.</div>' : '') + '</div>');
-    h.push(byField(d));
-    if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
-                                   '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
-    else h.push('<div class="fld"><label>' + (d.mode === "closest" ? "Song length" : "Default song length") + '</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
-    h.push(yearsField(d),shuffleField());
-    if(!yo && !d.survive) h.push(bonusField(d));
-    if(!yo && !d.survive) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
-      '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
-    h.push(skipField(d));
-    if(timersFit(d.mode)) h.push(timersField(d));
-    if(d.mode === "timeline" && !d.survive) h.push(optionalRules(d));
-    if(!groupMode(d.mode)) h.push('<div class="fld"><label>Song length for each player</label>' + d.players.map(function(p, i){
-      return '<span class="lbl">' + esc(p.name || ("Player " + (i + 1))) + '</span>' + playerLenSeg("pclip" + i, p.clip); }).join("") + '</div>');
-  }
-
   function bonusField(d){
     var half = d.bonus === "half";
     if(d.mode !== "classic") return '<div class="fld"><label>' + (d.mode === "shazam" ? "Bonus for naming the artist" : "Bonus for naming the title or artist") + '</label>' +
@@ -4046,29 +4088,6 @@
       (half ? '<div class="sub">' + (sz ? "½ point for the artist, on top of 1 for the song." : "½ point for the title and ½ for the artist, so a song is worth up to 2 points.") + " You tap what you got, so it runs on trust." +
               (rows ? " Your first card is a warm-up: name it for up to 1 extra point." : "") + '</div>' : '') + '</div>';
   }
-  // what the folded-away solo rules are set to
-  function soloRules(d, lim, att){
-    return [d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "Year") : "",
-            d.mode === "closest" && !lim ? "Counts " + tolText(d.tol == null ? 2 : d.tol) : "",
-            moreOn(d) ? "More songs" : "Card songs", mixLabel(d.mix),
-            d.bonus === "half" && !lim && !att ? "Half points" : "",
-            d.mode === "shazam" ? (d.snip || "5") + "s" : att ? "" : lenByKey(d.clip).label,
-            d.years.kind === "all" ? "All years" : freezeYears(d.years).label].filter(Boolean).join(" · ");
-  }
-  function soloRulesScreen(d, h){
-    var lim = d.round.kind === "limit", att = d.round.kind === "attack";
-    h.push(byField(d));
-    h.push(pickField(d), mixField(d.mix));
-    if(!lim && !att) h.push(soloBonusField(d));
-    if(d.mode === "closest" && !lim) h.push('<div class="fld"><label>Counts as right</label>' +
-      seg("tol", [{ v:0, t:"Exact year" }, { v:1, t:"Within 1" }, { v:2, t:"Within 2" }, { v:3, t:"Within 3" }], d.tol == null ? 2 : d.tol) + '</div>');
-    if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
-                                   '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
-    else if(!att) h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
-    if(!att) h.push(skipField(d));
-    h.push(yearsField(d),shuffleField());
-  }
-
   // Years: all, whole decades, or exact dates (to split a decade any way you like)
   function yearsField(d){
     var y = d.years || (d.years = { kind:"all", decades:[] });
@@ -4650,28 +4669,65 @@
       '<button data-a="setup">Change game, round or years</button>' +
       '<button class="linkbtn" data-a="gohome">Home</button>');
   }
+  function playedSongs(){ return (game.log || []).map(function(e){ var s = songById(e.song); return s && Object.assign({ id: e.song }, s); }).filter(Boolean); }
+  // What the last screen says about a group game, best first. A TV has room for the first eight.
+  function endStats(){
+    var log = game.log || [], ps = game.players, out = [], turns = rowGame() || game.mode === "classic", songs = playedSongs();
+    function top(label, measure, text){
+      var best = Math.max.apply(null, ps.map(measure)); if(!(best > 0)) return;
+      var who = ps.filter(function(p){ return measure(p) === best; });
+      out.push([label, (who.length > 3 ? who.length + " players" : namesText(who)) + " · " + (text ? text(best, who[0]) : best)]);
+    }
+    if(turns){
+      top("Best accuracy", function(p){ var st = streamStats(p), n = st.right + st.wrong; return n ? st.right / n : 0; }, function(v){ return Math.round(v * 100) + "%"; });
+      top("Best streak", function(p){ return streamStats(p).best; }, function(v){ return v + " in a row"; });
+    }
+    if(game.mode === "closest"){
+      var offs = function(p){ return log.filter(function(e){ return e.guesses && typeof e.guesses[p.id] === "number" && songById(e.song); }).map(function(e){ return Math.abs(e.guesses[p.id] - songById(e.song).year); }); };
+      var avg = function(p){ var a = offs(p); return a.length ? a.reduce(function(x, y){ return x + y; }, 0) / a.length : Infinity; }, low = Math.min.apply(null, ps.map(avg));
+      if(low < Infinity) out.push(["Sharpest ear", namesText(ps.filter(function(p){ return avg(p) === low; }).slice(0, 3)) + " · " + Math.round(low * 10) / 10 + " years off on average"]);
+      top("Exact years", function(p){ return offs(p).filter(function(v){ return !v; }).length; });
+    }
+    if(game.mode === "shazam"){
+      var fast = log.filter(function(e){ return e.heard && (e.winners || []).length && playerById(e.winners[0]); }).sort(function(a, b){ return a.heard - b.heard; })[0];
+      if(fast) out.push(["Fastest ear", playerById(fast.winners[0]).name + " · " + fast.heard + "s"]);
+    }
+    var lines = roundLines();
+    if(!surviving() && !offGame() && lines.length > 2){      // who led after each round
+      var sum = {}, lead = null, since = "", changes = 0;
+      lines.forEach(function(l){
+        ps.forEach(function(p){ sum[p.id] = (sum[p.id] || 0) + (l.d[p.id] || [0])[0]; });
+        var hi = Math.max.apply(null, ps.map(function(p){ return sum[p.id]; })), who = ps.filter(function(p){ return sum[p.id] === hi; });
+        if(who.length > 1) return;
+        if(who[0].id !== lead){ if(lead) changes++; lead = who[0].id; since = l.name; }
+      });
+      if(lead === game.winner && since !== "Before") out.push(["Took the lead for good", playerById(lead).name + " · " + since]);
+      if(changes) out.push(["Lead changes", "" + changes]);
+    }
+    if(isTimeline()) top("Widest timeline", function(p){ var y = rowOf(p).map(yearOf); return y.length ? Math.max.apply(null, y) - Math.min.apply(null, y) : 0; }, yearsText);
+    top("Titles named", function(p){ return log.filter(function(e){ return e.title === p.id || (e.title === true && e.player === p.id); }).length; });
+    top("Artists named", function(p){ return log.filter(function(e){ return e.artist === p.id || (e.artist === true && e.player === p.id); }).length; });
+    if(turns){
+      var dec = {}; log.forEach(function(e){ var x = songById(e.song); if(!x || !x.year || e.draw || e.shared) return; var k = Math.floor(x.year / 10) * 10, a = dec[k] = dec[k] || [0, 0]; a[1]++; if(e.year) a[0]++; });
+      var ks = Object.keys(dec).filter(function(k){ return dec[k][1] > 2; }).sort(function(a, b){ return dec[a][0] / dec[a][1] - dec[b][0] / dec[b][1]; }), k0 = ks[0];
+      if(ks.length > 1 && dec[k0][0] < dec[k0][1]) out.push(["Toughest decade", k0 + "s · " + dec[k0][0] + " of " + dec[k0][1] + " right"]);
+    }
+    top("Predictions right", function(p){ return log.filter(function(e){ return e.predictions && e.predictions[p.id] === e.year; }).length; });
+    var dated = songs.filter(function(x){ return x.year; }).sort(function(a, b){ return a.year - b.year; });
+    if(dated.length > 1) out.push(["Oldest song", dated[0].title + " · " + dated[0].year], ["Newest song", dated[dated.length - 1].title + " · " + dated[dated.length - 1].year]);
+    var mins = log.length ? Math.round((log[log.length - 1].at - game.started) / 60000) : 0;
+    if(mins > 0 && mins < 360) out.push(["Time played", mins + " min · " + songsText(songs.length)]);
+    return out;
+  }
+  function openPlaylist(){
+    openSheet("Tonight’s playlist", '<div class="answer">Tonight’s playlist</div><div class="recap passes">' + playedSongs().map(function(s){
+      return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>'; }).join("") + '</div>', function(){});
+  }
   function recap(){
     var log = game.log || [], html = "";
-    function highlight(label,measure,unit){
-      var best = Math.max.apply(null,game.players.map(measure));
-      if(!best) return;
-      var leaders = game.players.filter(function(p){ return measure(p) === best; });
-      html += '<div class="highlight"><span>' + label + '</span><b>' + esc(leaders.length > 3 ? leaders.length + ' players' : namesText(leaders)) + ' · ' + best + unit + '</b></div>';
-    }
-    if(!isSolo()){
-      if(rowGame() || game.mode === "classic") highlight("Best streak",function(p){ return streamStats(p).best; },"");
-      if(isTimeline()) highlight("Widest timeline",function(p){
-        var years = rowOf(p).map(yearOf);
-        return years.length ? Math.max.apply(null,years)-Math.min.apply(null,years) : 0;
-      }," years");
-      highlight("Titles named",function(p){
-        return log.filter(function(e){ return e.title === p.id || (e.title === true && e.player === p.id); }).length;
-      },"");
-      highlight("Predictions right",function(p){
-        return log.filter(function(e){ return e.predictions && e.predictions[p.id] === e.year; }).length;
-      },"");
-    }
-    var tracks = log.map(function(e){ var s = songById(e.song); return s && Object.assign({ id: e.song }, s); }).filter(Boolean);
+    if(!isSolo()) html = endStats().map(function(x){ return '<div class="highlight"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join("");
+    var tracks = playedSongs();
+    if(tvOn()) return '<div class="recap">' + html + '</div>';      // the buttons do the rest there
     return '<div class="recap">' + html +
       '<details><summary>Tonight’s playlist · ' + songsText(tracks.length) + '</summary>' +
       tracks.map(function(s){
@@ -4728,7 +4784,7 @@
   }
   function helloGame(){   // they're holding a card, so the game starts on Real cards. A card that's still a mystery is the first one played.
     var first = revealed ? null : song.id;
-    startSetup(false); pickMode(draft, "timeline"); draft.mode = "classic"; draft.first = first; enterAt("players");
+    startSetup(false); pickMode(draft, "timeline"); draft.mode = "classic"; draft.first = first; enterAt("main");
     render(); window.scrollTo(0, 0);
   }
 
@@ -4886,7 +4942,7 @@
   }
   // ------------------------------------------------------------ clicks
   document.addEventListener("click", function(e){
-    if(e.target.closest("#sheet")) return; // sheets handle their own taps
+    if(e.target.closest("#sheet") && !e.target.closest("#sheet .passes")) return; // sheets handle their own taps, but for lists the page already knows
     var t = e.target;
     if(t.closest("#themebtn")){
       // sun / moon: flip to the other look and remember it on this phone
@@ -4897,7 +4953,7 @@
     if(mb){ mode = setMode(mb.dataset.mode); updateStatus(); render(); return; }
     if(t.closest("#homebtn")){ if(!DATA) return; goHome(); return; }
     var nm = t.closest("button[data-newmode]");
-    if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); enterAt("players"); render(); window.scrollTo(0, 0); return; }
+    if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); enterAt("main"); render(); window.scrollTo(0, 0); return; }
     var yc = t.closest("button[data-card].yr");
     if(yc) return toggleCard(yc.dataset.card);
     var lm = t.closest("button[data-learnmode]");
@@ -4918,7 +4974,7 @@
       return;
     }
     var sl = t.closest("button[data-solo]");
-    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.bonus = "chips"; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; enterAt("round"); render(); return; }
+    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.bonus = "chips"; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; enterAt("main"); render(); return; }
     if(t.closest("button[data-vid]")){
       if(!peek && isDaily() && judge && !revealed && !freePeek()) judge.peeked = true;
       peek = !peek; render(); return; }
@@ -4951,6 +5007,8 @@
     if(ch && view === "setup") return choose(ch.dataset.choose);
     var es = t.closest("button[data-edit-step]");
     if(es && view === "setup"){ draft.edit = true; return goStep(es.dataset.editStep); }
+    var tb = t.closest("button[data-tab]");
+    if(tb && view === "setup"){ readDraftNames(); draft.tab = tb.dataset.tab; render(); document.getElementById("tab-" + draft.tab).focus({ preventScroll:true }); return; }
     var wb = t.closest("button[data-who]");
     if(wb && view === "setup") return lookAt(+wb.dataset.who);
     var sb = t.closest("button[data-set]");
@@ -4958,13 +5016,8 @@
       readDraftNames();
       var k = sb.dataset.set, v = sb.dataset.v;
       if(k === "mode"){
-        var was = draft.mode, previous = { mode:was, round:draft.round, hilo:draft.hilo, table:draft.table };
+        var was = draft.mode;
         pickMode(draft, v);
-        if(draft.solo && draft.edit && ((draft.round.kind === "limit" && draft.mode !== "closest") ||
-          (draft.round.kind === "attack" && !timersFit(draft.mode)))){
-          draft.previousGame = previous;
-          return goStep("round", true);
-        }
         if(draft.solo && !draft.edit && draft.mode === "closest" && was !== "closest") draft.round = { kind: "limit", n: LIMIT_DEFAULT };   // years off is how solo Closest year plays unless you change it
       }
       else if(k === "skips") draft.skips = v === "" ? null : +v;
@@ -5091,7 +5144,6 @@
         readDraftNames();
         draft.players.push(newPlayer(draft.players.length, draft.players.map(function(p){ return p.color; })));
         draft.who = draft.players.length - 1; render(); break;
-      case "stepnext": stepNext(); break;
       case "stepback": stepBack(); break;
       case "samelast": useLast(); break;
       case "go": startGame(); break;
@@ -5122,6 +5174,8 @@
         revealCard(); break;
       case "wager": game.wager = !game.wager; saveGame(); render(); break;
       case "share": shareRecap(); break;
+      case "playlist": openPlaylist(); break;
+      case "allrounds": openSheet("Scores by round", '<div class="answer">Scores by round</div><div class="passes">' + roundsHtml() + '</div>', function(){}); break;
       case "rounds": game.show = "look"; saveGame(); render(); window.scrollTo(0, 0); break;
       case "nextround": game.show = ""; saveGame(); render(); window.scrollTo(0, 0); break;
       case "round": openRound(+b.dataset.r); break;
@@ -5163,6 +5217,8 @@
                    draft.round = { kind: "songs", n: SOLO_OF }; render(); break;
     }
   });
+
+  document.addEventListener("toggle", function(e){ if(e.target.id === "ownlen" && draft) draft.ownlen = e.target.open; }, true);
 
   // typing: Closest year guesses and the date range dropdowns
   document.addEventListener("input", function(e){
