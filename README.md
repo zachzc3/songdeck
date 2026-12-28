@@ -609,6 +609,16 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### Dialogs, footer, accessibility and mobile polish (cache `songdeck-v76`)
+
+- Footer stays in sync with the current screen and setup mode, clarifies bonus songs, and shows the active build version (`v76`).
+- End-of-round score screens now show the completed round number in the header (instead of advancing early).
+- All in-game and backup sheets support `Escape` to close and restore focus to the triggering control.
+- TV / Phone view toggle uses an unambiguous action label without an inverted `aria-pressed` state.
+- Custom numeric inputs (song length, years-off limit, solo round counts) and game overwrite/restart/undo/end confirmations now use built-in sheet dialogs instead of native browser popups.
+- Added a quick **How to play** rules summary inside the in-game Menu.
+- Polished mobile Setup Step 1 color swatches (balanced 4×2 grid on phones) and sticky button spacing, balanced 2-card Solo round grids, prevented `0 pt` sidebar line splits, unified "player or team" skip wording, and improved `onAutoplayBlocked` handling for mobile Safari.
+
 ### Setup fixes (cache `songdeck-v75`)
 
 - **Same as last time** restores names from the saved game. Invalid presets are skipped.

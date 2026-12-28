@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v75">
+<meta name="build" content="songdeck-v76">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -316,7 +316,9 @@
   .problems .prow span{flex:1;min-width:0;overflow-wrap:anywhere}
   .problems .prow small{display:block;color:var(--muted)}
   .problems .prow button{width:auto;min-height:44px;padding:8px 14px;flex:none}
-  .sheet .pnote{width:100%;min-height:44px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
+  .sheet .pnote,.sheet .numin{width:100%;min-height:44px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
+  .sheet .numin{text-align:center;font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+  .sheet .ruleslist{margin:0;padding-left:18px;display:grid;gap:6px;text-align:left;color:var(--ink);font-size:.94rem;line-height:1.4}
   /* ---- Song types (setup and free play) */
   .types{display:flex;flex-wrap:wrap;gap:6px}
   .types button{min-height:44px;width:auto;padding:8px 12px;border-radius:999px;font-size:14px;color:var(--muted)}
@@ -619,7 +621,8 @@
   html:not(.djside) [data-screen=setup]:not([data-step=rules]) #setuphead{text-align:left;padding-right:72px}
   html:not(.djside) [data-screen=setup] .say.his{text-align:left;margin:-6px 0 0;padding-right:72px;min-height:44px}
   @media(max-width:959px){
-    [data-screen=setup] main{gap:12px}
+    [data-screen=setup] main{gap:12px;padding-bottom:32px}
+    [data-screen=setup] #stage{padding-bottom:20px}
     [data-screen=setup] .roundcard{padding:10px 12px}
     .roundcard small{font-size:.88rem;line-height:1.3}
     .racer{padding:10px 8px 8px;gap:6px}
@@ -630,6 +633,9 @@
     #looks .swatches button{width:34px;height:34px}
     .ready{padding:9px 14px}
     .ready > span{font-size:.84rem;line-height:1.3}
+  }
+  @media(max-width:480px){
+    #looks .swatches{display:grid;grid-template-columns:repeat(4,34px);justify-content:center;gap:8px 14px}
   }
   /* ---- Computer and TV: the pages around the games. Two columns from 960px, and everything is enlarged on bigger screens to read from further away. */
   @media(min-width:960px){
@@ -666,7 +672,7 @@
     .lens{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
     .lens button{min-height:150px}
     .racers{grid-template-columns:repeat(4,1fr)}
-    .pick.rounds{grid-template-columns:repeat(3,1fr)}
+    .pick.rounds{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
     .roundcard{display:flex;flex-direction:column}
     .roundcard div{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px}
     .roundcard button{min-height:56px}
@@ -895,7 +901,7 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn" aria-pressed="false">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
+<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -988,7 +994,7 @@
   function halfPts(){ return !!game && game.bonus === "half"; }
   function bonusTag(){ return surviving() ? "½ ❤️" : halfPts() ? "+½ point" : "+1 chip"; }
   function ptsText(n){ n = +n || 0; return n % 1 ? (Math.floor(n) || "") + "½" : "" + n; }
-  function scoreText(p){ if(offGame()) return offScore(p); if(surviving()) return lifeText(p); return ptsText(p.points) + " pt" + (halfPts() ? "" : " · " + p.chips + " chips"); }
+  function scoreText(p){ if(offGame()) return offScore(p); if(surviving()) return lifeText(p); return ptsText(p.points) + "\u00a0pt" + (halfPts() ? "" : " · " + p.chips + "\u00a0chips"); }
   function giveBonus(p, reason){ if(surviving()) return; if(halfPts()) changeScore(p, "points", 0.5, reason); else changeScore(p, "chips", 1, reason); }
   // Group games, and solo with half points: a player's first card is a draw. They can name it for the bonus, then it starts their
   // timeline or row. There's nothing to place it against, so there's no placement point.
@@ -1072,7 +1078,14 @@
           }
         },
         onError:function(e){ if(warm) coolDown(); else onVideoError(e && e.data); },     // Play tries again, and says so if it fails
-        onAutoplayBlocked:function(){ if(warm) coolDown(); }
+        onAutoplayBlocked:function(){
+          if(warm){ coolDown(); return; }
+          if(!song || (!wantPlay && !playing())) return;
+          stopTimers();
+          vidFail = "blocked";
+          note = "Your browser blocked autoplay. Tap Play again to start the song.";
+          render();
+        }
       }
     });
   };
@@ -1096,13 +1109,13 @@
     items.push({ v:"custom", t: custom ? "Custom · " + lenByKey(clip).label : "Custom" });
     return seg(name, items, custom ? "custom" : (clip || ""));
   }
-  function askCustomSecs(who, clip){
+  function askCustomSecs(who, clip, onPick, onCancel){
     var cur = /^c(\d+)$/.exec(clip || "");
-    var v = prompt("Seconds of song for " + who + " (" + CUSTOM_MIN + " to " + CUSTOM_MAX + ")", cur ? cur[1] : "45");
-    if(v === null) return undefined;             // cancelled: keep what they had
-    var n = Math.round(+String(v).replace(/[^0-9.]/g, ""));
-    if(!n || n < CUSTOM_MIN || n > CUSTOM_MAX){ alert("Pick a number from " + CUSTOM_MIN + " to " + CUSTOM_MAX + " seconds."); return undefined; }
-    return "c" + n;
+    askNumberSheet({
+      title: "Song length for " + who,
+      sub: "Enter seconds (" + CUSTOM_MIN + " to " + CUSTOM_MAX + ").",
+      min: CUSTOM_MIN, max: CUSTOM_MAX, value: cur ? +cur[1] : 45, unit: "seconds"
+    }, function(n){ onPick("c" + n); }, onCancel);
   }
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
   function currentLen(){
@@ -1234,8 +1247,8 @@
   function setupSkips(d){ return d.survive && d.skips == null ? 2 : d.skips; }
   function skipField(d){
     var skips = setupSkips(d), none = d.survive ? [] : [{ v:"", t:"No limit" }];
-    return '<div class="fld"><label>' + (d.solo ? 'Skips' : 'Skips for each team') + '</label>' + seg("skips", none.concat(SKIP_CHOICES.map(function(n){ return { v:n, t:"" + n }; })), typeof skips === "number" ? skips : "") +
-      '<div class="sub">' + (skips === 0 ? "No skipping. You play the song you get." : (typeof skips === "number" ? "A skip swaps the song for a different one. " + (d.solo ? "You get " : "Each team gets ") + skips + " for the whole game." + (groupMode(d.mode) && !d.solo ? " Whoever’s picking uses theirs." : "") : "Swap a song for a different one as often as you like.")) + ' A song that won’t play never uses one up.</div></div>';
+    return '<div class="fld"><label>' + (d.solo ? 'Skips' : 'Skips per player or team') + '</label>' + seg("skips", none.concat(SKIP_CHOICES.map(function(n){ return { v:n, t:"" + n }; })), typeof skips === "number" ? skips : "") +
+      '<div class="sub">' + (skips === 0 ? "No skipping. You play the song you get." : (typeof skips === "number" ? "A skip swaps the song for a different one. " + (d.solo ? "You get " : "Each player or team gets ") + skips + " for the whole game." + (groupMode(d.mode) && !d.solo ? " Whoever’s picking uses theirs." : "") : "Swap a song for a different one as often as you like.")) + ' A song that won’t play never uses one up.</div></div>';
   }
   function playersIn(){ return game.players.filter(function(p){ return !isOut(p); }); }
   function yearsText(n){ return n + " year" + (n === 1 ? "" : "s"); }
@@ -1256,12 +1269,12 @@
   function missingYears(){
     return playersIn().filter(function(p){ var g = judge.guesses[p.id]; return !(typeof g === "number" && g >= 1900 && g <= 2030); });
   }
-  function askLimit(cur){
-    var v = prompt("Out after how many years off? (1 to " + LIMIT_MAX + ")", cur || 75);
-    if(v === null) return undefined;
-    var n = Math.round(+String(v).replace(/[^0-9.]/g, ""));
-    if(!n || n < 1 || n > LIMIT_MAX){ alert("Pick a number from 1 to " + LIMIT_MAX + "."); return undefined; }
-    return n;
+  function askLimit(cur, onPick){
+    askNumberSheet({
+      title: "Years off limit",
+      sub: "Out after how many years off? (1 to " + LIMIT_MAX + ")",
+      min: 1, max: LIMIT_MAX, value: cur || 75, unit: "years"
+    }, onPick);
   }
   function limitSeg(cur){
     var own = LIMITS.indexOf(+cur) === -1;
@@ -1286,12 +1299,12 @@
   function soloRight(){ return soloResults().filter(function(r){ return r.ok; }).length; }
   var SOLO_COUNTS = [5, 10, 20], SOLO_MAX = 100;   // Custom lets you type any round from 1 to 100
   function soloCap(){ return Math.max(100, soloN() * 5); }   // a race stops here whatever happens
-  function askRoundN(kind, cur){
-    var v = prompt(kind === "race" ? "Race to how many right? (1 to " + SOLO_MAX + ")" : "How many songs? (1 to " + SOLO_MAX + ")", cur || 25);
-    if(v === null) return undefined;
-    var n = Math.round(+String(v).replace(/[^0-9.]/g, ""));
-    if(!n || n < 1 || n > SOLO_MAX){ alert("Pick a number from 1 to " + SOLO_MAX + "."); return undefined; }
-    return n;
+  function askRoundN(kind, cur, onPick){
+    askNumberSheet({
+      title: kind === "race" ? "Race target" : "Number of songs",
+      sub: kind === "race" ? "Race to how many right? (1 to " + SOLO_MAX + ")" : "How many songs? (1 to " + SOLO_MAX + ")",
+      min: 1, max: SOLO_MAX, value: cur || 25
+    }, onPick);
   }
   function soloN(){ return game && game.solo ? +(game.solo.of || SOLO_OF) : SOLO_OF; }
   function soloLeft(){ return isSolo() && game.solo.kind === "limit"; }
@@ -1502,10 +1515,12 @@
     document.getElementById("btns").innerHTML = '<button class="primary" data-a="takeon">Start the challenge</button>' +
       (newHere() ? '<button data-a="try">New here? Try a practice turn first</button>' : '') + '<button class="linkbtn" data-a="noinvite">No thanks</button>';
   }
-  function startChallenge(){
+  function startChallenge(sure){
     if(isTry()) goHome();
     var c = invite(); if(!c) return goHome();
-    if(game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")) return;
+    if(!sure && game && !game.over){
+      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ startChallenge(true); });
+    }
     stopTimers(); song = null; judge = null; draft = null; deadIds = {}; setUndo(null);
     var id = "p" + Date.now().toString(36) + "c", first = c.starter ? [c.starter] : [], rows = {}; rows[id] = first.slice();
     game = { started: Date.now(), mode: c.mode, pick: c.songs.concat(first).some(function(x){ return x.charAt(0) === "x"; }) ? "more" : "card", bonus: c.half ? "half" : "chips", by: c.by, clip: c.clip, target: 999, snip: c.snip,
@@ -1701,15 +1716,85 @@
       '<div class="row2">' + (has ? '<button data-a="backup">Save a backup</button>' : '') + '<button data-a="restore">Restore a backup</button></div>' +
       (Store.getJSON("tr_before", null) ? '<button class="linkbtn" data-a="unrestore">Undo the last restore</button>' : '') + '</div>';
   }
+  var sheetReturnFocus = null, sheetOnClose = null;
+  function mountSheet(onClose){
+    var sheet = document.getElementById("sheet");
+    if(!sheetReturnFocus && document.activeElement && !sheet.contains(document.activeElement)) sheetReturnFocus = document.activeElement;
+    sheetOnClose = onClose || null;
+    var inner = sheet.querySelector(".inner");
+    if(inner){
+      if(!inner.hasAttribute("tabindex")) inner.setAttribute("tabindex", "-1");
+      var first = inner.querySelector("input:not([type=file]),textarea,button");
+      (first || inner).focus({ preventScroll:true });
+    }
+    return sheet;
+  }
+  function dismissSheet(){
+    var cb = sheetOnClose;
+    closeSheet();
+    if(cb) cb();
+  }
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    var sheet = document.getElementById("sheet");
+    if(!sheet || !sheet.innerHTML) return;
+    e.preventDefault(); e.stopPropagation();
+    dismissSheet();
+  }, true);
   function openSheet(label, html, onTap){
     var sheet = document.getElementById("sheet");
-    sheet.innerHTML = '<div class="sheet"><div class="inner" role="dialog" aria-modal="true" aria-label="' + label + '">' + html + '<button class="linkbtn" data-k="close">Close</button></div></div>';
+    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="' + esc(label) + '">' + html + '<button class="linkbtn" data-k="close">Close</button></div></div>';
+    var finish = function(){ if(view === "stats") render(); };
     sheet.onclick = function(e){
-      var b = e.target.closest("[data-k]"); if(!b) return;
-      if(b.dataset.k !== "close") return onTap(b.dataset.k, sheet);
-      closeSheet(); sheet.onclick = null; if(view === "stats") render();
+      var b = e.target.closest("[data-k]");
+      if(!b && e.target.dataset.a !== "closesheet") return;
+      if(b && b.dataset.k !== "close") return onTap(b.dataset.k, sheet);
+      closeSheet(); finish();
     };
-    return sheet;
+    return mountSheet(finish);
+  }
+  function confirmSheet(title, body, okLabel, onYes, onNo){
+    var sheet = document.getElementById("sheet");
+    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<div class="answer">' + esc(title) + '</div><div class="sub">' + esc(body) + '</div>' +
+      '<button class="primary" data-c="yes">' + esc(okLabel || "OK") + '</button><button class="linkbtn" data-c="no">Cancel</button></div></div>';
+    sheet.onclick = function(e){
+      var b = e.target.closest("[data-c]");
+      if(!b && e.target.dataset.a !== "closesheet") return;
+      var yes = b && b.dataset.c === "yes";
+      closeSheet();
+      if(yes){ if(onYes) onYes(); }
+      else if(onNo) onNo();
+    };
+    mountSheet(onNo);
+  }
+  function askNumberSheet(opts, onOk, onCancel){
+    var sheet = document.getElementById("sheet");
+    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="' + esc(opts.title) + '">' +
+      '<div class="answer">' + esc(opts.title) + '</div><div class="sub">' + esc(opts.sub) + '</div>' +
+      '<input class="numin" type="number" inputmode="numeric" min="' + opts.min + '" max="' + opts.max + '" value="' + esc(String(opts.value)) + '" aria-label="' + esc(opts.title) + '">' +
+      '<div class="oops" role="alert"></div>' +
+      '<button class="primary" data-n="ok">OK</button><button class="linkbtn" data-n="cancel">Cancel</button></div></div>';
+    var inp = sheet.querySelector(".numin");
+    function submit(){
+      var n = Math.round(+String(inp.value).replace(/[^0-9.]/g, ""));
+      if(!n || n < opts.min || n > opts.max){
+        sheet.querySelector(".oops").textContent = "Pick a number from " + opts.min + " to " + opts.max + (opts.unit ? " " + opts.unit : "") + ".";
+        inp.focus(); return;
+      }
+      closeSheet();
+      if(onOk) onOk(n);
+    }
+    sheet.onclick = function(e){
+      var b = e.target.closest("[data-n]");
+      if(!b && e.target.dataset.a !== "closesheet") return;
+      if(b && b.dataset.n === "ok") return submit();
+      closeSheet();
+      if(onCancel) onCancel();
+    };
+    inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); submit(); } };
+    mountSheet(onCancel);
+    inp.select();
   }
   function openBackup(){
     var text = Backup.write(mineNow()), name = "track-record-backup-" + new Date().toLocaleDateString("en-CA") + ".txt";
@@ -1797,9 +1882,10 @@
     if(!putBack(next)){ putBack(before); localStorage.removeItem("tr_before"); return false; }
     Store.setRaw("tr_newscan", ""); reloadStats(); return true;
   }
-  function undoRestore(){
+  function undoRestore(sure){
     var before = Store.getJSON("tr_before", null);
-    if(!before || !confirm("Go back to the stats from before the restore? Anything you’ve played since then won’t be counted.")) return;
+    if(!before) return;
+    if(!sure) return confirmSheet("Undo restore?", "Go back to the stats from before the restore? Anything you’ve played since then won’t be counted.", "Undo restore", function(){ undoRestore(true); });
     if(!putBack(before)) return alert("This browser wouldn’t save the change. Try again.");
     localStorage.removeItem("tr_before"); reloadStats(); render(); window.scrollTo(0, 0);
   }
@@ -1845,7 +1931,9 @@
     leaveDaily();
     var ids = missIds();
     if(!ids.length){ alert("No misses to practice. Nice work!"); goHome(); return; }
-    if(!sure && game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")){ goHome(); return; }
+    if(!sure && game && !game.over){
+      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ startPractice(true); }, function(){ goHome(); });
+    }
     stopTimers(); song = null; judge = null; draft = null; deadIds = {}; setUndo(null);
     var deck = Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].year && !misses[id]; }).sort(function(a, b){ return DATA.songs[a].year - DATA.songs[b].year; });
     var third = Math.floor(deck.length / 3), starters = [0, 1, 2].map(function(i){ return deck[i * third + Math.floor(Math.random() * third)]; });
@@ -2253,7 +2341,7 @@
   }
   // the song that's up won't play and nobody has seen the answer: swap it for a random one, same player's turn
   function canSwap(){ return inGame() && !!song && !revealed && (!fixedSongs() || !!deadIds[song.id]); }   // Daily 10 and challenges: only for a video that will never play
-  function swapButton(){ return vidFail && canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : ""; }
+  function swapButton(){ return vidFail && vidFail !== "blocked" && canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : ""; }
 
   // ------------------------------------------------------------ data
   function fetchJSON(url){
@@ -2270,10 +2358,18 @@
       Store.emit("ready", { cards: Object.keys(DATA.songs || {}).length, extras: Object.keys(EXTRAS).length });
     }).catch(function(){ document.getElementById("status").textContent = "offline — data not cached yet"; });
   }
+  function buildTag(){
+    var m = document.querySelector('meta[name="build"]'), v = m ? m.content : "";
+    return v ? v.replace(/^songdeck-/, "") : "";
+  }
   function updateStatus(){
     if(!DATA) return;
-    var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).filter(function(id){ return !rowGame() || rowVal(id); }).length, lim = mixLabel(activeMix());
-    document.getElementById("status").textContent = (inGame() ? gameName() + " · " : OWN_KEY_MODES[mode] ? modeName(mode) + " · " : "") + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " more songs" : ""));
+    var c = Object.keys(DATA.songs || {}).length, x = extrasIn(null).filter(function(id){ return !rowGame() || rowVal(id); }).length, lim = mixLabel(activeMix()), ver = buildTag();
+    var prefix = inGame() ? gameName() + " · "
+      : view === "setup" && draft ? draftName(draft) + (HILO[draft.mode] ? " · " + HILO[draft.mode] : "") + " · "
+      : view === "free" && OWN_KEY_MODES[mode] ? modeName(mode) + " · "
+      : "";
+    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : c + " cards" + (x ? " + " + x + " bonus songs" : "")) + (ver ? " · " + ver : "");
   }
   function songById(id){
     if(DATA && DATA.songs && DATA.songs[id]) return DATA.songs[id];
@@ -2477,7 +2573,7 @@
     view = "setup";
     render();
   }
-  function startGame(){
+  function startGame(okPool, okReplace){
     readDraftNames();
     var yrs = freezeYears(draft.years);
     if(draft.years.kind === "decades" && !yrs.ranges.length){ alert("Pick at least one decade, or choose All years."); return; }
@@ -2487,12 +2583,16 @@
     ml = mixLabel(mix);
     var nIn = songsIn(yrs.ranges).length;
     if(!nIn){ alert("No songs fit those choices. Pick more years or song types."); return; }
-    if(nIn < 15 && !confirm("Only " + songsText(nIn) + " to play with (" + yrs.label + (ml ? ", " + ml : "") + "). Play anyway?")) return;
+    if(!okPool && nIn < 15){
+      return confirmSheet("Small song pool", "Only " + songsText(nIn) + " to play with (" + yrs.label + (ml ? ", " + ml : "") + "). Play anyway?", "Play anyway", function(){ startGame(true, okReplace); });
+    }
     var survive = !!draft.survive && !draft.solo;
     if(survive && draft.players.length < 2){ alert("Survival needs at least two teams."); return; }
     var rnd = draft.round || { kind: "songs", n: SOLO_OF };
     if(draft.solo && rnd.kind !== "limit" && nIn < (rnd.kind === "attack" ? 15 : rnd.n) + ((draft.mode === "streams" || draft.mode === "timeline" || draft.mode === "billboard") ? 1 : 0)){ alert("Only " + nIn + " song" + (nIn === 1 ? "" : "s") + " to play with, too few for this round. Pick a shorter round, or more years or song types."); return; }
-    if(game && !game.over && !confirm("Replace the saved " + gameName() + " game? Its scores and progress will be lost.")) return;
+    if(!okReplace && game && !game.over){
+      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ startGame(true, true); });
+    }
     var players = draft.solo
       ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
@@ -2711,7 +2811,7 @@
     function who(x){ var q = x.p && playerById(x.p); return q ? q.icon + " " + esc(q.name) : ""; }
     function about(x){ return x.k === "skip" ? who(x) + " · turn skipped" : x.k === "edit" ? "Changed by hand" : (groupMode(game.mode) || !x.p ? "" : who(x) + " · ") + songName(x); }
     function draw(){
-      var h = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-label="Fix ' + l.name + '"><div class="answer">' + l.name + '</div>';
+      var h = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Fix ' + l.name + '"><div class="answer">' + l.name + '</div>';
       if(pick === null){
         h += '<div class="sub">Which one needs fixing?</div>' + l.items.map(function(i){
           var x = game.rounds[i], got = game.players.filter(function(p){ return (x.d[p.id] || []).some(Boolean); });
@@ -2737,7 +2837,9 @@
       }
       sheet.innerHTML = h + '<button class="primary" data-done="1">Done</button></div></div>';
     }
+    var finishRound = function(){ settleGame(); render(); };
     draw();
+    mountSheet(finishRound);
     sheet.oninput = function(ev){
       var o = ev.target.dataset.off; if(!o) return;
       var v = ev.target.value.replace(/[^0-9]/g, "").slice(0, 3); if(v !== ev.target.value) ev.target.value = v;
@@ -2751,8 +2853,7 @@
       else if(b && b.dataset.call2) fixRound(i, function(g){ flipCall(g, i, b.dataset.call2); }, b.dataset.call2 === "year");
       else if(b && b.dataset.by) fixRound(i, function(g){ addTo(g, i, b.dataset.pl, +b.dataset.f, +b.dataset.by * (halfPts() ? 0.5 : 1)); });
       else if((b && b.dataset.done) || ev.target.dataset.a === "closesheet"){
-        closeSheet(); sheet.onclick = sheet.oninput = null;
-        settleGame(); render(); return;
+        closeSheet(); finishRound(); return;
       } else return;
       draw();
     };
@@ -2964,8 +3065,8 @@
     Store.emit("turn", { player: currentPlayer(), round: game.round, game: game });
     render();
   }
-  function endGame(){
-    if(!confirm("End this game? Scores will be cleared.")) return;
+  function endGame(sure){
+    if(!sure) return confirmSheet("End this game?", "End this game? Scores will be cleared.", "End game", function(){ endGame(true); }, function(){ render(); });
     stopTimers();
     Store.emit("game:end", { winner: null, game: game, ended: true });
     Store.setJSON(pendingKey(),null);
@@ -3118,41 +3219,46 @@
   function openProblem(id){
     var s = songById(id); if(!s) return;
     var old = reports[id], why = old ? old.why.slice() : [], sheet = document.getElementById("sheet");
-    sheet.innerHTML = '<div class="sheet"><div class="inner" role="dialog" aria-label="What’s wrong with this song?">' +
+    sheet.innerHTML = '<div class="sheet"><div class="inner" role="dialog" aria-modal="true" aria-label="What’s wrong with this song?">' +
       '<div class="answer">What’s wrong?</div><div class="sub">' + esc(s.title) + ' · ' + esc(s.artist) + '</div>' +
       '<div class="types">' + PROBLEMS.filter(function(x){ return x[0] !== "drop" || !DATA.songs[id]; }).map(function(x){   // a printed card can't be taken out
         var on = why.indexOf(x[0]) !== -1;
         return '<button data-why="' + x[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '">' + x[1] + '</button>';
       }).join("") + '</div>' +
       '<input class="pnote" maxlength="200" aria-label="Note (optional)" placeholder="Note (optional), like: starts at 0:20" value="' + esc(old ? old.note : "") + '">' +
+      '<div class="oops" role="alert"></div>' +
       '<button class="primary" data-p="save">Save</button>' + (old ? '<button data-p="remove">Remove from the list</button>' : "") +
       '<button class="linkbtn" data-p="cancel">Cancel</button></div></div>';
+    var after = function(){
+      var open = view === "home"; render();
+      if(open && document.querySelector(".problems")) document.querySelector(".problems").open = true;
+    };
     sheet.onclick = function(e){
       var w = e.target.closest("[data-why]"), b = e.target.closest("[data-p]");
       if(w){
         var i = why.indexOf(w.dataset.why);
         if(i === -1) why.push(w.dataset.why); else why.splice(i, 1);
         w.classList.toggle("active", i === -1); w.setAttribute("aria-pressed", i === -1);
+        var oops = sheet.querySelector(".oops"); if(oops) oops.textContent = "";
         return;
       }
       if(!b) return;   // a tap outside doesn't lose what's typed
       if(b.dataset.p === "save"){
         var text = sheet.querySelector(".pnote").value.trim();
-        if(!why.length && !text){ alert("Pick what’s wrong, or type a note."); return; }
+        if(!why.length && !text){ sheet.querySelector(".oops").textContent = "Pick what’s wrong, or type a note."; return; }
         reports[id] = { why: why, note: text, at: Date.now(), yt: s.yt };
       }
       if(b.dataset.p === "remove") delete reports[id];
       if(b.dataset.p !== "cancel") Store.setJSON("tr_reports", reports);
-      closeSheet(); sheet.onclick = null;
-      var open = view === "home"; render();
-      if(open && document.querySelector(".problems")) document.querySelector(".problems").open = true;
+      closeSheet(); after();
     };
+    mountSheet(after);
   }
   // results page: tap a song to hear it again or report it. Its own small player, so the game's player isn't disturbed.
   function openHear(id){
     var s = songById(id); if(!s) return;
     var sheet = document.getElementById("sheet");
-    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-label="Hear this song again">' +
+    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Hear this song again">' +
       '<div class="answer">' + esc(s.title) + '</div><div class="sub">' + esc(s.artist) + ' · ' + s.year + '</div>' +
       '<div class="hearit"><iframe title="' + esc(s.title) + '" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/' + encodeURIComponent(s.yt) + '?autoplay=1&amp;playsinline=1&amp;rel=0&amp;start=' + (+s.start || 0) + '"></iframe></div>' +
       '<a class="btn" href="' + ytWatchUrl(s) + '" target="_blank" rel="noopener">Open in YouTube ↗</a>' +
@@ -3161,9 +3267,10 @@
     sheet.onclick = function(e){
       var b = e.target.closest("[data-h]");
       if(!b && e.target.dataset.a !== "closesheet") return;
-      closeSheet(); sheet.onclick = null;
+      closeSheet();
       if(b && b.dataset.h === "problem") openProblem(id);
     };
+    mountSheet();
   }
   // ---- Big screen: a game in a wide window gets the TV layout (a solo one without the scoreboard), unless TV view is switched off on this device (tr_tv).
   var wide = window.matchMedia ? matchMedia("(min-width:960px)") : { matches:false };
@@ -3172,8 +3279,9 @@
   function setTv(){
     var c = document.documentElement.classList, on = tvOn();
     c.toggle("tvable", tvAble()); c.toggle("tv", on); c.toggle("tvover", on && !!game.over); c.toggle("tvsolo", on && !game.over && isSolo()); c.toggle("flipped", on && !game.over && !!song && revealed);
-    document.getElementById("tvbtn").setAttribute("aria-pressed", on);
-    document.getElementById("tvbtn").textContent = on ? "Phone view" : "TV view";
+    var tvb = document.getElementById("tvbtn");
+    tvb.textContent = on ? "Phone view" : "TV view";
+    tvb.setAttribute("aria-label", on ? "Switch to phone view" : "Switch to TV view");
     document.getElementById("fullbtn").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
     document.getElementById("fullbtn").classList.toggle("off", !document.documentElement.requestFullscreen);
   }
@@ -3299,6 +3407,7 @@
   function render(){
     setTv();
     renderView();
+    updateStatus();
     if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", restButton() + problemButton());
     layoutTv();
     if(view === "learn" && learn) DJZ.show(learn.guide); else if(view === "setup" && draft && draft.guide) DJZ.show(draft.guide); else DJZ.hide();
@@ -3410,7 +3519,7 @@
     if(live){
       h.push('<div class="fld"><label>Game in progress</label>' +
         '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game) +
-          (isSolo() ? ' · ' + (isAttack() ? 'time attack · ' + soloRight() + ' right · ' + mmss(Math.ceil(game.left)) + ' left' : soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + game.round + goalText()) + '</div>' +
+          (isSolo() ? ' · ' + (isAttack() ? 'time attack · ' + soloRight() + ' right · ' + mmss(Math.ceil(game.left)) + ' left' : soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + (game.show === "end" ? game.round - 1 : game.round) + goalText()) + '</div>' +
         (isSolo() ? [] : game.players).map(function(p){
           return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                  ((game.mode === "streams" || game.mode === "billboard") ? ' · ' + streamStats(p).wrong + ' wrong' : '') + '</div>';
@@ -3833,15 +3942,21 @@
   function choose(v){
     var x = v.split(":"), d = draft;
     if(x[0] === "lives") d.chance = x[1] === "1";
-    else if(x[0] === "limit"){ var ln = x[1] === "custom" ? askLimit(d.limit) : +x[1]; if(!ln) return; d.limit = ln; }
+    else if(x[0] === "limit"){
+      if(x[1] === "custom") return askLimit(d.limit, function(ln){ d.limit = ln; stepNext(); });
+      d.limit = +x[1];
+    }
     else if(x[0] === "len"){
       d.target = { quick:5, standard:10, buff:15, long:15 }[x[1]];
       if(tileOf(d.mode) === "timeline"){ d.clip = { quick:"30", standard:"60", buff:"15" }[x[1]]; d.by = x[1] === "buff" ? "month" : "year"; }
     }
     else if(x[0] === "round"){
-      var n = +x[2], was = d.round.kind === x[1] ? d.round.n : x[1] === "limit" ? LIMIT_DEFAULT : SOLO_OF;
-      if(x[2] === "custom"){ n = x[1] === "limit" ? askLimit(was) : askRoundN(x[1], was); if(!n) return; }
-      d.round = { kind: x[1], n: n };
+      var was = d.round.kind === x[1] ? d.round.n : x[1] === "limit" ? LIMIT_DEFAULT : SOLO_OF;
+      if(x[2] === "custom"){
+        var finish = function(n){ d.round = { kind: x[1], n: n }; stepNext(); };
+        return x[1] === "limit" ? askLimit(was, finish) : askRoundN(x[1], was, finish);
+      }
+      d.round = { kind: x[1], n: +x[2] };
     }
     stepNext();
   }
@@ -4018,7 +4133,7 @@
     var p = currentPlayer(), len = currentLen();
     document.getElementById("moderow").innerHTML =
       '<div class="pill">' + (isSolo() && !isDaily() && !isTry() ? 'Solo · ' : '') + gameName() + limitsText(game, true) +
-        (isTry() ? '' : isSolo() ? ' · ' + soloSoFar() : ' · Round ' + game.round + goalText()) + '</div>' +
+        (isTry() ? '' : isSolo() ? ' · ' + soloSoFar() : ' · Round ' + (game.show === "end" ? game.round - 1 : game.round) + goalText()) + '</div>' +
       (isTry() ? '<button class="newgame" data-a="gohome">' + (revealed ? "Home" : "Skip") + '</button>' : '<button class="newgame" data-a="menu">Menu</button>');
     var fin = song ? "" : finishNote();
     document.getElementById("lenrow").innerHTML = song ? videoButton() : fin ? '<div class="note finish">&#127937; ' + fin + '</div>' : "";
@@ -4649,12 +4764,22 @@
   }
 
   // ------------------------------------------------------------ sheets (score edit, menu)
-  function closeSheet(){ document.getElementById("sheet").innerHTML = ""; }
+  function closeSheet(){
+    var sheet = document.getElementById("sheet"), back = sheetReturnFocus;
+    sheet.innerHTML = ""; sheet.onclick = sheet.oninput = null;
+    sheetOnClose = null; sheetReturnFocus = null;
+    if(back && back.isConnected && typeof back.focus === "function") back.focus({ preventScroll:true });
+  }
   function openEdit(i){
     var p = game.players[i];
+    var finishEdit = function(){
+      var w = winnerIfAny(game.turn === 0);
+      if(w && !song){ game.over = true; game.winner = w.id; saveGame(); Store.emit("game:end", { winner: w, game: game }); }
+      render();
+    };
     function draw(){
       document.getElementById("sheet").innerHTML =
-        '<div class="sheet" data-a="closesheet"><div class="inner">' +
+        '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Edit ' + esc(p.name) + '">' +
         '<div class="minibar">' + avatar(p, 36) + ' ' + esc(p.name) + '</div>' +
         (offGame() ? '<div class="stepper"><span class="lbl">Years off</span><button data-sc="off" data-d="-1">−</button><span class="v">' + offOf(p) + '</span><button data-sc="off" data-d="1">+</button></div>' :
         surviving() ? '<div class="sub">' + scoreText(p) + '</div><div class="sub">Counted wrong? Use Fix in Scores by round.</div>' :
@@ -4665,6 +4790,7 @@
         '<button class="primary" data-a="closesheet">Done</button></div></div>';
     }
     draw();
+    mountSheet(finishEdit);
     document.getElementById("sheet").onclick = function(e){
       var t = e.target;
       if(t.closest("[data-sc]")){
@@ -4678,23 +4804,58 @@
       }
       if(t.closest("[data-set=eclip]")){
         var ev = t.closest("[data-set]").dataset.v;
-        if(ev === "custom"){ var c = askCustomSecs(p.name, p.clip); if(c) p.clip = c; }
-        else p.clip = ev || null;
+        if(ev === "custom"){
+          return askCustomSecs(p.name, p.clip, function(c){
+            p.clip = c; keepInUndo(p, function(q){ q.clip = p.clip; }); saveGame(); openEdit(i);
+          }, function(){ openEdit(i); });
+        }
+        p.clip = ev || null;
         keepInUndo(p, function(q){ q.clip = p.clip; });
         saveGame(); draw(); return;
       }
       if(t.dataset.a === "closesheet" || t.closest("button[data-a=closesheet]")){
-        closeSheet(); document.getElementById("sheet").onclick = null;
-        var w = winnerIfAny(game.turn === 0);
-        if(w && !song){ game.over = true; game.winner = w.id; saveGame(); Store.emit("game:end", { winner: w, game: game }); }
-        render();
+        closeSheet(); finishEdit();
       }
     };
   }
+  function openQuickRules(){
+    var tips = [];
+    if(surviving()){
+      tips.push("Place each song on your timeline by when it came out. A miss puts you out once the round finishes — unless everyone still in misses in the same round.");
+      if(secondChance()) tips.push("2nd chance: naming a song’s title or artist earns ½ toward a ❤️ (" + LIFE_HALVES + " halves = 1 ❤️). A ❤️ saves you from a miss.");
+    }else if(game.mode === "classic"){
+      tips.push("Scan or draw a card, play the clip, and place the card on your physical timeline by year.");
+      tips.push("First to " + game.target + " points wins" + (halfPts() ? ". Naming the title or artist earns +½ point each." : ". Naming the title or artist earns chips (spend chips to steal or buy points)."));
+    }else if(game.mode === "timeline"){
+      tips.push("Listen to the clip, tap a gap on your timeline (" + (byMonth() ? "by month and year" : "by year") + "), then lock in & reveal.");
+      tips.push(isSolo() ? "Round goal: " + soloSoFar() + "." : "First to " + game.target + " points wins. Naming the title or artist earns " + bonusTag() + " each.");
+    }else if(game.mode === "streams" || game.mode === "billboard"){
+      tips.push(game.mode === "streams" ? "Place each song in order by all-time Spotify streams (highest at the top)." : "Place each song in order by Billboard Hot 100 peak (ties break by more weeks at peak).");
+      tips.push(isSolo() ? (isAttack() ? "Time attack: the clock never stops — right adds " + ATTACK_UP + "s, wrong takes " + ATTACK_DOWN + "s." : "Place each song in your row to beat your best score.") : "First to " + game.target + " points wins.");
+    }else if(game.mode === "closest"){
+      tips.push("Hear the song and everyone guesses the release year at once.");
+      tips.push(offGame() ? "Every year off adds to your total. Go past " + yearsText(offLimit()) + " off and you’re out." : isSolo() ? "Guesses " + tolText(soloTol()) + " count as right." : "Closest guess scores a point (ties all score). First to " + game.target + " wins.");
+    }else if(game.mode === "shazam"){
+      tips.push("Hear a short clip of the song. " + (isSolo() ? "Did you name it before flipping?" : "First player to name the song scores the point — tap for a few more seconds if nobody gets it."));
+    }
+    if(skipLimit() && game.skips) tips.push("Skips: " + skipsText(game.skips) + " per " + (isSolo() ? "game" : "player or team") + ". A song that won’t play swaps for free.");
+    if(game.timers && (game.timers.speed || game.timers.shot || game.timers.chess)) tips.push("Timers are active for this game — watch the clock while placing.");
+    var sheet = document.getElementById("sheet");
+    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="How to play">' +
+      '<div class="answer">' + esc(gameName()) + '</div><div class="sub">Quick rules</div>' +
+      '<ul class="ruleslist">' + tips.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>' +
+      '<button class="primary" data-r="close">Back to the game</button></div></div>';
+    sheet.onclick = function(e){
+      if(!e.target.closest("[data-r]") && e.target.dataset.a !== "closesheet") return;
+      closeSheet(); render();
+    };
+    mountSheet(function(){ render(); });
+  }
   function openMenu(){
     document.getElementById("sheet").innerHTML =
-      '<div class="sheet" data-a="closesheet"><div class="inner">' +
+      '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Game menu">' +
       '<label><input type="checkbox" id="effects"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime &amp; vibrate on correct placements</label>' +
+      '<button data-m="rules">How to play</button>' +
       (canUndo() ? '<button data-m="undo">&#8630; ' + undoLabel() + '</button>' : '') +
       (isDaily() ? '<button data-m="home">Home (your Daily 10 stays saved)</button>' :
       (isChallenge() ? '' : '<button data-m="edit">Change players or settings</button>' +
@@ -4702,19 +4863,23 @@
       '<button data-m="free">Free play (game stays saved)</button>' +
       '<button data-m="end">End game</button>') +
       '<button class="primary" data-m="close">Back to the game</button></div></div>';
+    mountSheet(function(){ render(); });
     document.getElementById("sheet").onclick = function(e){
       var b = e.target.closest("[data-m]");
       if(!b && e.target.dataset.a !== "closesheet") return;
       var m = b ? b.dataset.m : "close";
-      closeSheet(); document.getElementById("sheet").onclick = null;
+      closeSheet();
       if(m === "home") goHome();
+      else if(m === "rules") openQuickRules();
       else if(m === "edit") startSetup(true);
-      else if(m === "undo"){ if(!song || confirm("Go back to the last turn? The song that's up now won't be scored.")) undoTurn(); else render(); }
+      else if(m === "undo"){
+        if(!song) undoTurn();
+        else confirmSheet("Undo last turn?", "Go back to the last turn? The song that’s up now won’t be scored.", "Undo turn", function(){ undoTurn(); }, function(){ render(); });
+      }
       else if(m === "free"){ stopTimers(); song = null; view = "free"; render(); }
       else if(m === "end") endGame();
       else if(m === "restart"){
-        if(confirm("Restart with the same players? Scores go back to zero.")){ stopTimers(); song = null; rematch(); }
-        else render();
+        confirmSheet("Restart game?", "Restart with the same players? Scores go back to zero.", "Restart", function(){ stopTimers(); song = null; rematch(); }, function(){ render(); });
       }
       else render();
     };
@@ -4805,8 +4970,15 @@
       else if(k === "skips") draft.skips = v === "" ? null : +v;
       else if(k === "score") draft.score = v;
       else if(k === "limit"){
-        var ln = v === "custom" ? askLimit(draft.solo ? draft.round.n : draft.limit) : +v;
-        if(ln){ if(draft.solo) draft.round.n = ln; else draft.limit = ln; }
+        if(v === "custom"){
+          return askLimit(draft.solo ? draft.round.n : draft.limit, function(ln){
+            if(draft.solo) draft.round.n = ln; else draft.limit = ln;
+            render();
+            var sel = document.querySelector('#stage button[data-set="limit"][aria-pressed="true"]');
+            if(sel) sel.focus();
+          });
+        }
+        if(draft.solo) draft.round.n = +v; else draft.limit = +v;
       }
       else if(k === "hilo") draft.mode = v;
       else if(k === "bank") draft.timers.chess = +v;
@@ -4824,7 +4996,13 @@
       }
       else if(k.indexOf("pclip") === 0){
         var dp = draft.players[+k.slice(5)];
-        if(v === "custom"){ var cc = askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip); if(cc) dp.clip = cc; }
+        if(v === "custom"){
+          return askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip, function(cc){
+            dp.clip = cc; render();
+            var sel = document.querySelector('#stage button[data-set="' + k + '"][aria-pressed="true"]');
+            if(sel) sel.focus();
+          });
+        }
         else dp.clip = v || null;
       }
       if(k === "mode"){ draft.picked = true; return stepNext(); }
