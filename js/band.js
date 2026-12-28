@@ -64,6 +64,13 @@ window.TrackBand = (function(){
       path(happy?"M-12 7Q0 10 12 7Q10 22 0 22Q-10 22-12 7Z":"M-9 10H9Q7 20 0 20Q-7 20-9 10Z",ink,2)+path("M-5 17Q0 13 5 17Q0 21-5 17Z","#ff838d",0);
     return `<g transform="translate(${x} ${y})">${eyes+mouth}</g>`;
   }
+  function crown(i){
+    // Align the brim with each instrument, inside the character's victory tilt.
+    const [x,y]=[[54,40],[60,16],[60,22],[60,26],[58,14],[58,23],[60,19],[59,11],[57,17],[59,32],[60,17],[60,29]][i];
+    return `<g class="crown" transform="translate(${x} ${y})">`+
+      path("M-21 0L-26-23 -12-13 0-30 12-13 26-23 21 0Z",gold)+
+      box(-22,-6,44,8,3,"#ffdf65")+dot(0,-12,4,red,2)+dot(-15,-10,2.5,red,1)+dot(15,-10,2.5,red,1)+"</g>";
+  }
   function draw(i,mood){
     const win=mood==="win", happy=mood==="happy", sad=mood==="sad";
     const arms=[0,1].map(k=>{
@@ -71,7 +78,7 @@ window.TrackBand = (function(){
       return `<g transform="${k?"translate(120 0) scale(-1 1)":""}">${path("M34 65Q10 69 10 "+y,"none",5)+dot(10,y,8,white)+dot(16,y-4,4,white,2)}</g>`;
     }).join("");
     const shoes=path("M48 88L44 107M72 89L78 107","none",6)+box(27,102,24,11,6,ink)+box(71,102,24,11,6,ink)+path("M31 110h16M75 110h16","none",2,white);
-    return `<svg class="band ${mood||""}" viewBox="0 0 120 120" role="img" aria-label="${names[i]}" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="113" rx="43" ry="5" stroke="none" fill="#26143030"/><g transform="rotate(${win?-8:sad?6:0} 60 65)">${shoes+arms+bodies[i]+expression(i,mood)}</g>${win?star(15,13)+star(105,92):""}</svg>`;
+    return `<svg class="band ${mood||""}" viewBox="${win?"0 -24 120 144":"0 0 120 120"}" role="img" aria-label="${names[i]}" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="113" rx="43" ry="5" stroke="none" fill="#26143030"/><g transform="rotate(${win?-8:sad?6:0} 60 65)">${shoes+arms+bodies[i]+expression(i,mood)+(win?crown(i):"")}</g>${win?star(15,13)+star(105,92):""}</svg>`;
   }
   return {names,colors,draw};
 })();

@@ -7,7 +7,7 @@
  *          <html> has the class "djside" only when the bubble is up, and the page hides its own copy then.
  *   cheer: jump for joy for a moment.
  * DJZ.hide(): gone.
- * DJZ.name: his name. DJZ.crowned: his drawing with a crown, for the winner's screen.
+ * DJZ.name: his name.
  * DJZ.art: his drawing, for the Learn to play button on home. He stands still there.
  *
  * He and his bubble are hidden from screen readers (the page's own copy isn't) and never in the way of a tap.
@@ -55,7 +55,6 @@
   }
   window.DJZ = {
     name: NAME, art: ART,
-    crowned: ART.replace("</svg>", '<path d="M70 4L66-20 81-9 94-26 107-9 122-20 118 4z" fill="#f2c230" stroke="#17171b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#e2603c"><circle cx="94" cy="-5" r="3.5"/><circle cx="80" cy="-3" r="2.5"/><circle cx="108" cy="-3" r="2.5"/></g></svg>'),
     show: function(what){
       if(!el){
         el = document.createElement("div"); el.id = "djz"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div class="bob">' + ART + '</div><div class="says"></div>';
