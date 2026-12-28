@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v91">
+<meta name="build" content="songdeck-v92">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -541,12 +541,24 @@
   @media(max-width:899px){ [data-screen=learn] .gap{text-align:left;padding:0 58px 0 14px} }
   @media(max-width:359px){ [data-screen=learn] .gap{font-size:.8rem;padding:0 0 0 10px;white-space:nowrap} }
   /* the winner's trophy, with Vinny in a crown pointing at it */
-  .champ{display:flex;align-items:center;justify-content:center;gap:.1em}
-  .champ .band{width:2em;height:2.4em}
-  .champ svg{display:block;overflow:visible}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:10px auto 0;width:100%;max-width:460px}
+  .podium .spot{flex:1 1 0;min-width:0;max-width:150px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+  .podium .who{display:block;width:84%;margin-bottom:2px}
+  .podium .s1 .who{width:100%}
+  .podium .band{display:block;width:100%;height:auto;overflow:visible}
+  .podium b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.05rem;padding:0 4px 4px}
+  .podium .step{width:100%;border:3px solid #221932;border-bottom:0;border-radius:12px 12px 0 0;background:#d5dbe6;color:#221932;padding:4px 2px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .podium .s1 .step{background:#ffcb42;height:92px}
+  .podium .s3 .step{background:#e0a06a;height:44px;flex-direction:row;gap:8px}
+  .podium strong{font-size:1.5rem;line-height:1}
+  .podium .s1 strong{font-size:2.2rem}
+  .podium .step small{font-size:.85rem;font-weight:700;white-space:nowrap}
+  .podium.crowd b,.podium.crowd .step small{font-size:.7rem}
+  .turnbanner:has(.podium){padding-bottom:0;overflow:hidden}
+  .minibar.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30}
   .confetti i{position:absolute;top:0;display:block}
-  .champ.go > span:first-child{animation:chdrop .7s cubic-bezier(.3,1.5,.5,1) both}
+  .champ.go .s1 .who{animation:chdrop .7s cubic-bezier(.3,1.5,.5,1) both}
   @keyframes chdrop{from{transform:translateY(-120%) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
   /* Vinny (js/djz.js) */
   #djz{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transition:transform .75s cubic-bezier(.5,-.15,.3,1.15);filter:drop-shadow(0 4px 6px #0004)}
@@ -905,9 +917,10 @@
   html.tvover .fit{display:flex;flex-direction:column;gap:.6rem}
   html.tvover .fit > *{flex:none;margin:0}
   html.tvover .overl .turnbanner{padding:1.1rem;gap:.2rem}
+  html.tvover .overl .turnbanner:has(.podium){padding-bottom:0}
   html.tvover .overl .turnbanner .ticon{font-size:3.4rem}
   html.tvover .overl .turnbanner .winner{font-size:2.6rem}
-  html.tvover #stage .overl .minibar{justify-content:flex-start;font-size:1.35rem;gap:.6rem;padding:.35rem .5rem;border-radius:12px;background:var(--field)}
+  html.tvover #stage .overl .minibar:not(.vh){justify-content:flex-start;font-size:1.35rem;gap:.6rem;padding:.35rem .5rem;border-radius:12px;background:var(--field)}
   html.tvover #stage .overl .minibar .dot{width:2.1rem;height:2.1rem;font-size:1.25rem}
   html.tvover .overl .many{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
   html.tvover .overl .many .turnbanner{grid-column:1 / -1}
@@ -1034,9 +1047,7 @@
   .lineup .band{width:1.65em;height:1.65em}
   .instrument b{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em}
   .turnbanner .ticon > .band{width:1.85em;height:1.85em}
-  .champ > span:first-child{display:flex;flex-wrap:wrap;justify-content:center}
-  .champ > span:first-child:has(.band:nth-child(3)) .band{width:1em;height:1.2em}
-  .minibar .dot:has(.happy,.sad){width:52px;height:52px;flex:none}
+  .minibar:not(.rest) .dot:has(.happy,.sad){width:52px;height:52px;flex:none}
   @media(prefers-reduced-motion:no-preference){
     @keyframes bandBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.07)}}
     @keyframes bandBob{50%{transform:translateY(-3px) rotate(2deg)}}
@@ -1046,7 +1057,7 @@
     .instrument:nth-child(3n) .toe{transform-origin:-8px 0;animation:bandTap 1s ease-in-out var(--phase) infinite}
     @keyframes rock{50%{transform:rotate(10deg) translateY(-6%)}}
     @keyframes slump{50%{transform:translateY(7%) rotate(-7deg)}}
-    .band.happy,.champ.go .band{animation:rock .38s ease-in-out 2}
+    .band.happy,.champ.go .band.win{animation:rock .38s ease-in-out 2}
     .band.sad{animation:slump .5s ease-in-out}
     .instrument:not(:disabled):hover .band{transform:scale(1.05) rotate(-4deg)}
     .instrument .band{transition:transform .16s ease}
@@ -3285,18 +3296,26 @@
     });
     game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, mode: game.mode, guesses: judge.guesses, off: off, tot: tot, winners: [] });
   }
-  // Regulation gives everyone equal turns. In overtime each committed score can decide the game.
+  // Everyone gets the same number of turns, in overtime too: it's settled only at the end of a round. (Where everyone plays every song, each song is a round.)
   function turnGame(){ return !!game && !isSolo() && !groupMode(game.mode); }
   function topPlayers(){
     var top = Math.max.apply(null, game.players.map(function(p){ return p.points; }));
     return top >= game.target ? game.players.filter(function(p){ return p.points === top; }) : [];
   }
   function namesText(list){ var n = list.map(function(p){ return p.name; }); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; }
+  function otNote(){
+    if(game.otIntro) return "";
+    var by = game.players.slice().sort(function(a, b){ return b.points - a.points; }), lead = by[0].points - by[1].points;
+    if(!turnGame()) return "Overtime · A full point ahead after a song wins.";
+    if(game.turn === 0 || lead < 1) return "Overtime · Be a full point ahead at the end of the round to win.";
+    var left = game.players.slice(game.turn);
+    return "Overtime · " + esc(by[0].name) + " leads by " + ptsText(lead) + ". " + (left.length > 3 ? left.length + " players" : esc(namesText(left))) + " still " + (left.length > 1 ? "have" : "has") + " a turn!";
+  }
   // shown between songs once someone has reached the target but the game isn't settled
   function finishNote(){
     if(!game || game.over || isSolo() || offGame()) return "";
     if(surviving()) return lifeNote();
-    if(game.overtime) return game.otIntro ? "" : "Overtime · Lead by 1 full point to win immediately.";
+    if(game.overtime) return otNote();
     var t = topPlayers(); if(!t.length) return "";
     var tie = t.length > 1, pts = ptsText(t[0].points), who = esc(t.length > 3 ? t.length + " players" : namesText(t));
     if(!turnGame()) return tie ? "Tied at " + pts + ": " + who + ". A full point ahead wins." : "";
@@ -3310,11 +3329,11 @@
     if(surviving()){ var all = lives(roundOver), left = game.players.filter(function(p){ return !all[p.id].out; }); return left.length === 1 ? left[0] : null; }
     // A correction to the regulation scores may remove the tie before play starts.
     if(game.otIntro && topPlayers().length < 2){ delete game.overtime; delete game.otIntro; }
+    if(turnGame() && !roundOver) return null;
     if(game.overtime){
       var ranked = game.players.slice().sort(function(a,b){ return b.points - a.points; });
       return ranked[0].points - ranked[1].points >= 1 ? ranked[0] : null;
     }
-    if(turnGame() && !roundOver) return null;
     var top = topPlayers();
     if(top.length > 1 && !rule("sudden")){
       game.overtime = true;
@@ -4289,7 +4308,7 @@
     var choices = d.mode === "timeline" ? seg("tiebreak", [{v:"ot",t:"Overtime"}, {v:"sudden",t:"Sudden Death"}], sudden ? "sudden" : "ot") : "";
     return '<div class="fld"><label>When the leaders tie</label>' + choices + '<div class="sub">' +
       (sudden ? "Tied leaders hear one song and guess different years. Closest wins. If equally close, the earlier guess wins." :
-        "In overtime, a full point ahead wins immediately. A half-point lead keeps play going.") + '</div></div>';
+        (d.mode === "closest" || d.mode === "shazam" ? "In overtime, a full point ahead after a song wins. If not, play another." : "In overtime everyone gets a turn each round. A full point ahead at the end of a round wins. If not, play another round.")) + '</div></div>';
   }
   function setupTabs(d){
     var solo = d.solo, lim = solo && d.round.kind === "limit", att = solo && d.round.kind === "attack", yo = !solo && d.mode === "closest" && d.score === "years", t = d.timers || {}, skips = setupSkips(d);
@@ -4524,7 +4543,8 @@
       var leaders = topPlayers();
       stage.innerHTML = '<div class="answer">Overtime</div>' +
         (leaders.length > 1 ? '<div class="sub">' + esc(namesText(leaders)) + ' tied at ' + ptsText(leaders[0].points) + '</div>' : '') +
-        hostCard("Keep playing in turn order. The first team to lead by a full point wins immediately, even mid-round. A half-point lead keeps the game going!") +
+        hostCard(turnGame() ? "Everyone gets a turn each round. Lead by a full point when the round ends and you win. If not, play another round!" :
+          "Everyone plays each song. Lead by a full point after a song and you win. If not, play another!") +
         '<b>' + esc(p.name) + (turnGame() ? ' goes first' : ' picks the next song') + '</b>';
       btns.innerHTML = '<button class="primary" data-a="startot">Start overtime →</button>' + boardHtml();
       return;
@@ -4975,7 +4995,8 @@
       if(lastUp()) return "Finish the round →";
       return "Next: " + esc(game.players.slice(game.turn + 1).filter(function(q){ return !isOut(q); })[0].name) + "'s turn →";
     }
-    if(game.overtime || rule("sudden") || rule("all")) return "Score this turn →";
+    if(rule("sudden") || rule("all") || game.overtime && !turnGame()) return "Score this turn →";
+    if(game.overtime && game.turn === game.players.length - 1) return "Finish the round →";
     if(game.players.length === 1) return "Score it and next card →";
     var n = game.players[(game.turn + 1) % game.players.length];
     return "Score it · " + esc(n.name) + "'s turn next →";
@@ -5110,13 +5131,24 @@
   }
   async function shareRecap(){
     var table = document.querySelector("#stage .rounds");
-    if(table) table.hidden = true;   // the message is the final score, not the whole table
-    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0];
+    var stand = document.querySelector("#stage .podium"); if(stand) stand.style.display = "none";
+    if(table) table.hidden = true;   // the message is the final score, not the whole table or the drawing
+    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ");
     if(table) table.hidden = false;
+    if(stand) stand.style.display = "";
     try{
       if(navigator.share) await navigator.share({text:result});
       else { await navigator.clipboard.writeText(result); alert("Results copied."); }
     }catch(e){ if(e.name !== "AbortError") prompt("Copy your results",result); }
+  }
+  // Who won, crowned, in the middle, with 2nd and 3rd looking sad beside them. The same places are on the page as words (.vh), for screen readers and Share.
+  function podium(list, place, tied){
+    var one = list.map(function(p, i){
+      var won = place[i] === 1;
+      return '<div class="spot s' + Math.min(place[i], 3) + '"><span class="who">' + musician(p, won ? "win" : "sad") + '</span><b>' + esc(p.name) + '</b><div class="step"><strong>' + place[i] + '</strong><small>' + (offGame() ? yearsText(offOf(p)) + ' off' : ptsText(p.points) + (surviving() ? ' right' : ' pt')) + '</small></div></div>';
+    });
+    if(tied.length < 2 && one.length > 1) one.unshift(one.splice(1, 1)[0]);      // 2nd, 1st, 3rd
+    return '<div class="podium champ' + (list.length > 4 ? ' crowd' : '') + '" aria-hidden="true">' + one.join("") + '</div>';
   }
   function renderWinner(){
     if(isSolo()) return renderSoloScore();
@@ -5124,13 +5156,15 @@
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Game over</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var og = offGame(), tied = og && game.tied || [];
-    var sorted = game.players.slice().sort(function(a, b){ if(surviving()) return (b.id === w.id) - (a.id === w.id) || lives()[b.id].out - lives()[a.id].out || b.points - a.points; if(og) return (tied.indexOf(b.id) !== -1) - (tied.indexOf(a.id) !== -1) || (b.id === w.id) - (a.id === w.id) || isOut(a) - isOut(b) || (b.outAt || 0) - (a.outAt || 0) || offOf(a) - offOf(b); return b.points - a.points || b.chips - a.chips; });
+    var order = function(a, b){ if(surviving()) return (b.id === w.id) - (a.id === w.id) || lives()[b.id].out - lives()[a.id].out || b.points - a.points; if(og) return (tied.indexOf(b.id) !== -1) - (tied.indexOf(a.id) !== -1) || (b.id === w.id) - (a.id === w.id) || isOut(a) - isOut(b) || (b.outAt || 0) - (a.outAt || 0) || offOf(a) - offOf(b); return (b.id === w.id) - (a.id === w.id) || b.points - a.points || b.chips - a.chips; }, sorted = game.players.slice().sort(order), place = [];
+    sorted.forEach(function(p, i){ place[i] = !i || tied.indexOf(p.id) !== -1 ? 1 : place[i - 1] > 1 && order(sorted[i - 1], p) === 0 ? place[i - 1] : i + 1; });
+    var top = Math.max(3, tied.length);     // how many stand on the podium. The rest are listed under it
     document.getElementById("stage").innerHTML =
-      '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon champ"><span>' + (tied.length ? tied : [w.id]).map(function(id){ return musician(playerById(id), "win"); }).join("") + '</span></div>' +
-      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + (og ? yearsText(offOf(w)) + ' off after ' + songsText(game.log.length) : surviving() ? 'Outlasted everyone in ' + game.round + ' rounds · ' + ptsText(w.points) + ' right' : ptsText(w.points) + ' points in ' + game.round + (game.round === 1 ? ' round' : ' rounds')) + '</div></div>' +
+      '<div class="turnbanner" style="background:' + w.color + '">' +
+      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + (og ? yearsText(offOf(w)) + ' off after ' + songsText(game.log.length) : surviving() ? 'Outlasted everyone in ' + game.round + ' rounds · ' + ptsText(w.points) + ' right' : ptsText(w.points) + ' points in ' + game.round + (game.round === 1 ? ' round' : ' rounds')) + '</div>' + podium(sorted.slice(0, top), place, tied) + '</div>' +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
-        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + musician(p) + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
+        return '<div class="minibar' + (i < top ? ' vh' : ' rest') + '">' + place[i] + '. <span class="dot" style="background:' + p.color + '">' + musician(p, "sad") + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                (st ? ' · ' + st.wrong + ' wrong · best streak ' + st.best : '') + '</div>';
       }).join("") + roundsHtml();
     document.getElementById("btns").innerHTML =

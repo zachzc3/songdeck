@@ -452,7 +452,8 @@ After a right answer the header counts the new song too, so it matches what's sh
 ### Fair finishes, undo, and videos that won't play (Dec 15, 2026)
 - Turn games (Track Record, Higher or Lower) finish the round before naming a winner, so everyone gets the
   same number of turns in regulation. In points games, tied leaders at or above the target trigger overtime.
-  After each overtime turn, a lead of at least one full point wins immediately. A half-point lead keeps play going.
+  Overtime is whole rounds too: a lead of at least one full point at the end of the round wins, else another round.
+  Where everyone plays every song (Closest year, Name That Track), it is checked after each song.
   In the on-screen group timeline, Win also offers Sudden Death. The tied leaders hear one song and must
   enter distinct years. The closest guess wins, with the earlier guess winning an equal-distance tie.
   Solo, Survival and years-off games keep their own rules.
@@ -611,6 +612,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - On a computer or TV the last screen no longer scrolls. Winner, scores and highlights are at the left, the chart and rounds (or the songs, in solo and Daily 10) at the right, and Rematch is always in view. Long lists scroll in their own box. Phones are unchanged.
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
+
+### Fair overtime, sad faces and a podium (Dec 28, 2026, cache `songdeck-v92`)
+
+- Overtime is decided only at the end of a round, so every team gets its turn (`winnerIfAny()`, `otNote()`).
+- The winner screen is a podium: the winner crowned in the middle, 2nd and 3rd sad beside them (`podium()`).
+- Sad characters have heavy lids, tears and a frown (`expression()` in `js/band.js`).
 
 ### Vinny joins the band (Dec 28, 2026, cache `songdeck-v91`)
 

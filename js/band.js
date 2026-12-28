@@ -64,13 +64,15 @@ window.TrackBand = (function(){
       if(!sad && (i===4 || i===7)){
         return path("M-8-2H8C8 10-8 10-8-2Z",white,2.4)+dot(i===4?-2:2,1,3.5,ink,0)+path("M-8-2H8");
       }
+      if(sad) return dot(0,0,i===2||i===9?5.5:7.5,white,2)+dot(-1,3,i===2||i===9?2.6:3.6,ink,0)+dot(.3,1.8,1.2,white,0)+
+        (i===2||i===9?"":path(k<0?"M-9-1L8-7V-10H-9Z":"M9-1L-8-7V-10H9Z",ink,0));     // heavy lids, looking down
       const r=i===3?(k<0?10:7):i===2||i===9?5:7;
       const pupil=i===3?k*2:i===11?-3:i===8?2:1;
       return dot(0,0,r,white,2)+dot(pupil,0,i===3?2.8:4,ink,0)+dot(pupil+1,-1,1.3,white,0);
     }
     const glasses=i===0?path("M-25-6H25L22 4Q13 14 5 5L2-2H-2L-5 5Q-14 14-22 4Z",ink)+path("M-17 2l5-5M10 2l5-5","none",2,white):
       i===2||i===9?pair(()=>i===2?dot(0,0,10,"#effeff"):box(-10,-8,20,16,3,"#e7faff"))+path("M-2 0H2"):"";
-    const brows=sad?path("M-20-9L-8-14M8-14L20-9"):
+    const brows=sad?path("M-22-8L-7-16M7-16L22-8","none",4):
       i===2?path("M-20-12Q-16-18-7-14"):
       i===6?path("M-17-4l-5-4m7 2-3-6M17-4l5-4m-7 2 3-6"):
       i===9?path("M-21-12L-5-11M5-11L21-12","none",5):
@@ -84,12 +86,13 @@ window.TrackBand = (function(){
       path("M-7 10Q-3 16 9 10"),grin,smile,path("M-8 13L6 12"),grin,smile,sing,
       path("M-10 11Q3 12 12 7Q6 22-10 11Z",white,2)
     ];
-    const mouth=sad?path("M-8 18Q0 9 8 18","none",3.5):
+    const tears=sad?[-1,1].map(k=>path("M"+k*(i===11?24:20)+" 6q-5 8 0 10 5-2 0-10Z","#6fd3ff",1.8)).join(""):"";
+    const mouth=sad?path(i===10?"M-9 24Q0 14 9 24":"M-10 20Q0 8 10 20","none",4,i===11?white:ink):
       joy && ![3,5,8].includes(i)?(i===2||i===9?grin:sing):mouths[i];
-    const accent=i===8?path("M0 9C-10 1-14 18-24 7Q-20 23 0 14Q20 23 24 7C14 18 10 1 0 9Z","#71331f",2):
+    const accent=i===8&&sad?path("M0 7C-9 2-17 8-23 23Q-10 21 0 13Q10 21 23 23C17 8 9 2 0 7Z","#71331f",2):i===8?path("M0 9C-10 1-14 18-24 7Q-20 23 0 14Q20 23 24 7C14 18 10 1 0 9Z","#71331f",2):
       i===11?pair(()=>dot(-3,12,1.5,ink,0)+dot(2,10,1.3,ink,0)+dot(4,14,1.4,ink,0)):
       i===6?pair(k=>path("M"+(k*5-3)+" 10h6","none",4,"#ff696e")):"";
-    return `<g transform="translate(${x} ${y})">${glasses}<g class="eyes">${pair(eye)}</g>${brows+mouth+accent}</g>`;
+    return `<g transform="translate(${x} ${y})">${glasses}<g class="eyes">${pair(eye)}</g>${brows+mouth+accent+tears}</g>`;
   }
   function crown(i){
     // Align the brim with each instrument, inside the character's victory tilt.
