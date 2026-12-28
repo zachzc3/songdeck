@@ -613,6 +613,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### The night's standings last between games (Dec 28, 2026, cache `songdeck-v103`)
+
+- **Tonight's standings** carry on when at least two of the same players start another game, not just on Rematch. They're saved in `tr_night` and end 12 hours after the last game (`NIGHT_HOURS`). Players are matched by id, so **Bring back last group** keeps the night but typing the names in again doesn't.
+- **Start a new night**, under the standings from the second game on, makes the next game Game 1. It can be taken back until then.
+- In the shared podium picture, the record on third place no longer covers the points.
+- On the score chart, a crowd of low scores no longer pushes the winner off the top.
+
 ### Named games, folded rounds and fair ties (Dec 28, 2026, cache `songdeck-v101`)
 
 - **More ways to play** on home names the games inside it while it's closed.

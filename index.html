@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v102">
+<meta name="build" content="songdeck-v103">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -287,6 +287,7 @@
   .night span{overflow-wrap:anywhere}
   .night b{margin-left:auto;white-space:nowrap}
   .night small{font-size:.8rem;color:var(--muted)}
+  html.tv .night .linkbtn{font-size:1rem}
   .share-card{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:12px}
   .rounds .axis{font-size:10px;fill:var(--muted)}
   .rtable{overflow-x:auto}
@@ -1248,6 +1249,7 @@
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
   function gameName(){ return isTry() ? "Practice turn" : isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : (game.challenge ? "Challenge · " : "") + (surviving() ? "Survival" : modeName(game.mode)) + (moreOn(game) ? " · More songs" : ""); }
   // Streams, Closest year, Name That Track and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
+  var NIGHT_KEY = "tr_night", NIGHT_HOURS = 12;
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
   function setMode(m){
@@ -2459,7 +2461,7 @@
     }
     updateStatus(); render();
   }
-  function saveGame(){ if(isTry()) return; if(Store.getRaw("tr_newscan", "")) Store.setRaw("tr_newscan", ""); Store.setJSON(isDaily() ? DAILY_GAME_KEY : GAME_KEY, game); }
+  function saveGame(){ if(isTry()) return; if(Store.getRaw("tr_newscan", "")) Store.setRaw("tr_newscan", ""); Store.setJSON(isDaily() ? DAILY_GAME_KEY : GAME_KEY, game); saveNight(); }
   function pendingKey(){ return isDaily() ? "tr_pending_daily" : "tr_pending"; }
 
   // ------------------------------------------------------------ playback
@@ -2901,6 +2903,7 @@
     });
     game = { started: Date.now(), mode: draft.mode, pick: draft.pick || "card", bonus: draft.bonus === "half" ? "half" : "chips", by: draft.mode === "timeline" ? (draft.by || "year") : "year", clip: draft.clip, target: draft.solo ? 999 : draft.target, snip: draft.snip || "5", years: yrs, mix: mix,
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
+    if(!draft.solo) game.night = carryNight(players);
     if(survive) game.survive = { chance: !!draft.chance };
     else if(draft.mode === "timeline" && !draft.solo) game.rules = draft.rules || {};
     if(!(draft.solo && rnd.kind === "attack") && typeof setupSkips(draft) === "number"){ game.skips = setupSkips(draft); players.forEach(function(q){ q.skips = game.skips; }); }
@@ -3075,8 +3078,9 @@
     var top = Math.max.apply(null, [goal].concat(tot.map(function(a){ return Math.max.apply(null, a); })));
     var x = function(i){ return L + (W - L - R) * i / n; }, y = function(v){ return T + (H - T - B) * (1 - Math.max(0, v) / top); };
     var ends = game.players.map(function(p, k){ return { k: k, y: y(tot[k][n]) }; }).sort(function(a, b){ return a.y - b.y; });
-    ends.forEach(function(e, i){ if(i && e.y - ends[i - 1].y < 15) e.y = ends[i - 1].y + 15; });
-    var over = ends[ends.length - 1].y - (H - B); if(over > 0) ends.forEach(function(e){ e.y -= over; });
+    var gap = Math.min(15, (H - B - 10) / Math.max(1, ends.length - 1));
+    ends.forEach(function(e, i){ if(i && e.y - ends[i - 1].y < gap) e.y = ends[i - 1].y + gap; });
+    for(var last = ends.length - 1, k = last; k >= 0; k--) ends[k].y = Math.min(ends[k].y, k === last ? H - B : ends[k + 1].y - gap);      // too low: only the ones in the way move up
     var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (f ? "Years off" : "Points") + ' after each round. The table below has the numbers.">' +
       '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--line)"/>' +
       '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(goal) + '" y2="' + y(goal) + '" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>' +
@@ -3393,8 +3397,7 @@
   }
   function rematch(){
     if(game.practice) return startPractice(true);
-    // Bank only completed games. The current result stays editable until Rematch.
-    if(game.over && !game.solo && game.players.length > 1) game.night = nightScore();
+    if(!game.solo){ saveNight(); game.night = carryNight(game.players); delete game.nightOff; }
     setUndo(null);
     delete game.wager;
     game.players.forEach(function(p){ delete p.challenged; });
@@ -5276,13 +5279,13 @@
     }));
     spots.forEach(function(spot,i){
       var rank = +spot.querySelector("strong").textContent, x = 540 + (i-(spots.length-1)/2)*width;
-      var y = rank === 1 ? 702 : rank === 2 ? 762 : 806;
+      var y = rank === 1 ? 702 : rank === 2 ? 762 : 794;
       var size = Math.min(width-8,rank === 1 ? 310 : 252);
       if(artwork[i]) ctx.drawImage(artwork[i],x-size/2,y-size-66,size,size);
       label(spot.querySelector("b").textContent,x,y-22,40,width-14);
       box(x-width/2+5,y,width-10,972-y,18,ink);
       box(x-width/2+11,y+6,width-22,960-y,13,rank === 1 ? "#ffcb42" : rank === 2 ? "#d5dbe6" : "#e0a06a");
-      var radius = Math.min(width*.34,rank === 1 ? 76 : 49);
+      var radius = Math.min(width*.34,rank === 1 ? 76 : rank === 2 ? 49 : 43);
       [ink,"#635877",ink,cream].forEach(function(color,j){
         ctx.beginPath();ctx.arc(x,y+radius+18,radius*[1,.88,.82,.66][j],0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
       });
@@ -5355,20 +5358,40 @@
   function nightScore(){
     var previous = game.night || { games:0, wins:{} };
     var winners = game.tied && game.tied.length ? game.tied : [game.winner];
-    var wins = Object.create(null);
+    var wins = Object.assign({}, previous.wins);      // someone who sits a game out keeps their wins
     game.players.forEach(function(p){
       wins[p.id] = (previous.wins[p.id] || 0) + (winners.includes(p.id) ? 1 : 0);
     });
     return { games:previous.games + 1, wins:wins };
   }
+  // The night is kept apart from the game, so it lasts when the same people change games. It's worked out again at every save:
+  // a fixed score or an undone turn never leaves an extra win behind.
+  function saveNight(){
+    if(!game || game.solo || game.daily || isTry() || game.players.length < 2) return;
+    Store.setJSON(NIGHT_KEY, !game.over ? game.night || null : game.nightOff ? null : Object.assign(nightScore(), { at: Date.now() }));
+  }
+  // It goes on if at least two of the same players are in the next game and the last one ended within NIGHT_HOURS.
+  function carryNight(players){
+    var n = Store.getJSON(NIGHT_KEY, null);
+    if(!n || !n.wins || !(n.games > 0) || !(Date.now() - n.at < NIGHT_HOURS * 3600000)) return undefined;
+    return players.filter(function(p){ return typeof n.wins[p.id] === "number"; }).length > 1 ? n : undefined;
+  }
   function standings(night){
     if(game.players.length < 2) return "";
+    if(game.nightOff) return '<div class="night"><div class="night-title">Your next game starts a new night</div><button class="linkbtn" data-a="newnight">Keep tonight’s standings</button></div>';
     var players = game.players.slice().sort(function(a,b){ return night.wins[b.id] - night.wins[a.id]; });
     return '<div class="night"><div class="night-title">Tonight’s standings<small>Game ' + night.games + '</small></div><section>' +
       players.map(function(p){
         var wins = night.wins[p.id];
         return '<div>' + musician(p) + '<span>' + esc(p.name) + '</span><b>' + wins + (wins === 1 ? ' win' : ' wins') + '</b></div>';
-      }).join("") + '</section></div>';
+      }).join("") + '</section>' + (night.games > 1 ? '<button class="linkbtn" data-a="newnight">Start a new night</button>' : '') + '</div>';
+  }
+  function toggleNight(){
+    if(!game || !game.over) return;
+    game.nightOff = !game.nightOff; saveGame();
+    document.querySelector("#stage .night").outerHTML = standings(nightScore());
+    document.querySelector("#stage .night button").focus({ preventScroll:true });
+    if(tvOn()) fitOver();
   }
   function renderWinner(){
     if(isSolo()) return renderSoloScore();
@@ -5929,6 +5952,7 @@
         break;
       case "menu": openMenu(); break;
       case "rematch": rematch(); break;
+      case "newnight": toggleNight(); break;
       case "gohome": goHome(); break;
       case "solo": if(isTry()) goHome(); startSetup(false); draft.mode = "timeline"; draft.solo = true; draft.bonus = "chips"; draft.tol = 2;
                    draft.round = { kind: "songs", n: SOLO_OF }; render(); break;
