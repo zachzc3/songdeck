@@ -753,17 +753,20 @@
     if(game.players.slice(0, game.turn).some(function(p){ return !isOut(p); }) || game.round < 2) return "";
     return all.spared === game.round - 1 ? "Everyone missed, so nobody’s out. Play on!" : gone.length ? esc(namesText(gone)) + (gone.length > 1 ? " are out." : " is out.") : "";
   }
-  // ---- Skips: games where you place songs on the phone can limit how often a team swaps a song for another (game.skips each, p.skips left).
-  // With no limit, "Different song" is under Song options as before. A song that won't play can always be swapped for free.
-  function skipLimit(){ return inGame() && !isSolo() && rowGame() && typeof game.skips === "number"; }
+  // ---- Skips: any game can limit how often a team swaps a song for another (game.skips each, p.skips left). Where everyone plays
+  // every song, it's the skip of whoever's picking. With no limit, "Different song" shows as before. A song that won't play is
+  // always swapped for free. Daily 10 and challenges have set songs, and Time attack never stops, so they have no skips.
+  function skipLimit(){ return inGame() && !fixedSongs() && !isAttack() && typeof game.skips === "number"; }
   function skipsText(n){ return n + " skip" + (n === 1 ? "" : "s"); }
   function skipButton(p){
     if(!skipLimit() || !game.skips) return "";
-    return '<button data-a="useskip"' + (p.skips > 0 ? "" : " disabled") + '>' + (p.skips > 0 ? "Skip this song · " + p.skips + " left" : "No skips left") + '</button>';
+    return '<button data-a="useskip"' + (p.skips > 0 ? "" : " disabled") + '>' + (groupMode(game.mode) && !isSolo() ? (p.skips > 0 ? "Skip this song · " + esc(p.name) + " has " + p.skips + " left" : esc(p.name) + " has no skips left") :
+      p.skips > 0 ? "Skip this " + (game.mode === "classic" ? "card" : "song") + " · " + p.skips + " left" : "No skips left") + '</button>';
   }
   function useSkip(){
     var p = currentPlayer(), was = song && song.id;
     if(!skipLimit() || !was || revealed || !(p.skips > 0)) return;
+    if(game.mode === "classic" && Store.getRaw("tr_source", "scan") === "scan") return openScanner(true);   // used once a different card is scanned
     p.skips--; randomSong();
     if(!song || song.id === was) p.skips++;      // there was no other song to give
     saveGame(); render(); window.scrollTo(0, 0);
@@ -771,8 +774,8 @@
   function skipField(d){
     var lim = typeof d.skips === "number", none = d.survive ? [] : [{ v:"", t:"No limit" }];
     if(d.survive && !lim) d.skips = 2;
-    return '<div class="fld"><label>Skips for each team</label>' + seg("skips", none.concat(SKIP_CHOICES.map(function(n){ return { v:n, t:"" + n }; })), typeof d.skips === "number" ? d.skips : "") +
-      '<div class="sub">' + (d.skips === 0 ? "No skipping. You play the song you get." : (typeof d.skips === "number" ? "A skip swaps the song for a different one. Each team gets " + d.skips + " for the whole game." : "Swap a song for a different one as often as you like.")) + ' A song that won’t play never uses one up.</div></div>';
+    return '<div class="fld"><label>' + (d.solo ? 'Skips' : 'Skips for each team') + '</label>' + seg("skips", none.concat(SKIP_CHOICES.map(function(n){ return { v:n, t:"" + n }; })), typeof d.skips === "number" ? d.skips : "") +
+      '<div class="sub">' + (d.skips === 0 ? "No skipping. You play the song you get." : (typeof d.skips === "number" ? "A skip swaps the song for a different one. " + (d.solo ? "You get " : "Each team gets ") + d.skips + " for the whole game." + (groupMode(d.mode) && !d.solo ? " Whoever’s picking uses theirs." : "") : "Swap a song for a different one as often as you like.")) + ' A song that won’t play never uses one up.</div></div>';
   }
   function playersIn(){ return game.players.filter(function(p){ return !isOut(p); }); }
   function yearsText(n){ return n + " year" + (n === 1 ? "" : "s"); }
@@ -1822,12 +1825,16 @@
     render();
   }
 
-  function openScanner(){
+  function openScanner(skip){
     if(!inGame() || game.mode !== "classic") return;
     stopTimers(); render();
     Scanner.open({
       accept: function(id){ return !!cardById(id); },
-      onCard: function(id){ Store.setRaw("tr_source","scan"); setSong(id); }
+      onCard: function(id){
+        Store.setRaw("tr_source","scan");
+        if(skip === true && song && song.cardId !== id){ currentPlayer().skips--; saveGame(); }
+        setSong(id);
+      }
     });
   }
 
@@ -1879,7 +1886,7 @@
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(survive) game.survive = { chance: !!draft.chance };
     else if(draft.mode === "timeline" && !draft.solo) game.rules = draft.rules || {};
-    if(!draft.solo && rowGame() && typeof draft.skips === "number"){ game.skips = draft.skips; players.forEach(function(q){ q.skips = game.skips; }); }
+    if(!(draft.solo && rnd.kind === "attack") && typeof draft.skips === "number"){ game.skips = draft.skips; players.forEach(function(q){ q.skips = game.skips; }); }
     if(draft.mode === "closest" && (draft.solo ? rnd.kind === "limit" : draft.score === "years")){
       game.limit = +(draft.solo ? rnd.n : draft.limit) || LIMIT_DEFAULT; game.bonus = "chips";
       players.forEach(function(q){ q.off = 0; q.outAt = 0; });
@@ -2743,7 +2750,8 @@
     if(!yo && !d.survive) h.push(bonusField(d));
     if(!yo && !d.survive) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
       '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
-    if(timersFit(d.mode)){ if(!d.survive) h.push(skipField(d)); h.push(timersField(d)); }
+    if(!d.survive) h.push(skipField(d));
+    if(timersFit(d.mode)) h.push(timersField(d));
     if(d.mode === "timeline" && !d.survive) h.push(optionalRules(d));
     if(flagship) h.push('</details>');
     h.push('<div class="fld"><label>' + (tileOf(d.mode) === "timeline" ? "Players or teams" : "Players") + '</label>');
@@ -2858,6 +2866,7 @@
     if(d.mode === "shazam") h.push('<div class="fld"><label>Clip length</label>' + seg("snip", ["3","5","10"].map(function(s){ return { v:s, t:s + "s" }; }), d.snip || "5") +
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else if(!att) h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
+    if(!att) h.push(skipField(d));
     h.push(yearsField(d),shuffleField(),'</details>');
     document.getElementById("stage").innerHTML = h.join("");
     var b = ['<button class="primary" data-a="go">' + (att ? "Start: " + minsText(+r.n) : lim ? "Start: out past " + yearsText(+r.n) + " off" : r.kind === "race" ? "Start: race to " + r.n + (half ? " points" : " right") : "Start " + r.n + " songs") + '</button>'];
@@ -2962,7 +2971,7 @@
     if(!revealed){
       if(peek || (adHold && !isAttack())) h.push(playButtons()[0]);   // the cover, with its Pause, is off
       h.push('<button class="primary" data-a="reveal">Flip card</button>');
-      h.push('<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">Different card</button></div>');
+      h.push('<div class="row2"><button data-a="replay">Replay</button>' + (skipLimit() ? '' : '<button data-a="scan">Different card</button>') + '</div>' + skipButton(p));
       h.push('<details><summary>Song options</summary>' + playButtons().join("") + '</details>');
     }else{
       h.push(judgeHtml(p));
@@ -2988,7 +2997,7 @@
       btns.innerHTML =
         '<button class="primary" data-a="random">' + (isChallenge() ? "Next song" : "Random card") + '</button>' +
         boardHtml() +
-        (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Skip this song</button>');
+        (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">' + (skipLimit() ? "Pass to the next player" : "Skip this song") + '</button>');
       return;
     }
     var head = '<div class="minibar">' + (isSolo() ? (closest ? "🎯 Guess the year · " + (soloLeft() ? soloSoFar() : tolText(soloTol()) + " counts") : "⚡ Name it as fast as you can")
@@ -3011,6 +3020,7 @@
         h.push('<button data-a="reveal">Flip card</button>');
       }
       if(isChallenge()) h.push(closest ? '<button data-a="replay">Replay</button>' : '');
+      else if(skipLimit()) h.push((closest ? '<button data-a="replay">Replay</button>' : '') + skipButton(p));
       else h.push(closest ? '<div class="row2"><button data-a="replay">Replay</button><button data-a="random">Different song</button></div>'
                      : '<button data-a="random">Different song</button>');
     } else {
@@ -3192,7 +3202,7 @@
       }
     });
     if(revealed) h.push('<button class="primary" data-a="endturn">Score round</button><button data-a="replay">Replay</button>');
-    else h.push('<button class="primary" data-a="shared">Lock in &amp; reveal</button><button data-a="random">Different song</button>');
+    else h.push('<button class="primary" data-a="shared">Lock in &amp; reveal</button>' + (skipLimit() ? skipButton(currentPlayer()) : '<button data-a="random">Different song</button>'));
     btns.innerHTML = h.join("") + boardHtml();
   }
   function scoreShared(){
@@ -3796,7 +3806,7 @@
       case "undo": undoTurn(); break;
       case "reopen": reopen(); break;
       case "skipturn": if(isSolo()){ stopTimers(); judge = null; song = null; render(); break; }
-        if(!confirm(groupMode(game.mode) ? "Skip this song? Nobody scores." : "Skip " + currentPlayer().name + "'s turn? They won't score this round.")) break;
+        if(!confirm(groupMode(game.mode) ? (skipLimit() ? "Pass to the next player? Nobody scores." : "Skip this song? Nobody scores.") : "Skip " + currentPlayer().name + "'s turn? They won't score this round.")) break;
         judge = null; song = null; endTurn(); break;
       case "shared":
         if(judge.teams.some(function(id){

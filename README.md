@@ -607,7 +607,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - It runs and saves as `timeline` with `game.survive` set, so Undo, Fix, timers, years and song types work as in Track Record. Points only count right songs. Optional rules and the speed bonus are off.
 - **2nd chance** (`game.survive.chance`): a title or artist named is ½. 6 halves earn a ❤️, which takes one miss. Naming counts before the miss, so a heart earned on a song can save that same song.
 - Lives aren't stored. `lives()` works them out from `game.rounds` and `game.log`.
-- **Skips** (`game.skips`, `p.skips`): in Track Record on the phone, Survival and Higher or Lower, set how many times each team can swap a song. No limit is the default outside Survival, where it's 2. A song that won't play can still be swapped for free.
+- **Skips** (`game.skips`, `p.skips`): every group and solo game can set how many times each team can swap a song. In Closest year and Human Shazam it's the skip of whoever's picking. With real cards, a skip is used once a different card is scanned. No limit is the default outside Survival, where it's 2. A song that won't play can still be swapped for free. Daily 10 and challenges have set songs, and Time attack never stops, so they have no skips.
 
 ### Ads you can skip, +30s and the rest of the song (Dec 28, 2026, cache `songdeck-v53`)
 
