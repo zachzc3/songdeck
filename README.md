@@ -613,6 +613,10 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### Lock in says what you picked (Dec 28, 2026, cache `songdeck-v107`)
+
+- **Lock in & reveal** names the spot under it ("Between Jun 1992 and Jun 1999"), on phones and TVs, and for streams and Billboard too.
+
 ### Bigger songs on the timeline, calmer taunts, and 0.5 everywhere (Dec 28, 2026, cache `songdeck-v106`)
 
 - A taunt goes in the nearest empty part of the chart and never covers a line or a dot (`tauntSpot()`). If that's far from the character, their picture is in the bubble. If there's no room, there's no taunt.

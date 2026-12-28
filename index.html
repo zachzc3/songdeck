@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v106">
+<meta name="build" content="songdeck-v107">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -466,6 +466,12 @@
     html:not(.tv) .sitem .tt{font-size:1.3rem}
     html:not(.tv) .sitem .sn{font-size:1.55rem}
   }
+  /* Lock in says which spot is picked. The bar is as tall without one, so nothing moves when you pick. */
+  .stickybar[data-a=lock]{min-height:66px;padding-block:6px;line-height:1.25}
+  .stickybar[data-a=lock] :is(span,small){display:block}
+  .stickybar[data-a=lock] small{font-size:1rem;font-weight:650}
+  html.tv #btns > .stickybar[data-a=lock]{min-height:4.3rem;padding-block:.4rem}
+  html.tv .stickybar[data-a=lock] small{font-size:1.2rem}
   .stickybar:disabled{opacity:1;background:color-mix(in srgb,var(--accent) 30%,var(--panel));color:var(--ink)}      /* solid: the row scrolls under it */
   .btns .stickybar{width:100%;box-shadow:0 4px 12px #0002}
   @media(prefers-reduced-motion:no-preference){
@@ -5182,7 +5188,7 @@
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
       else if(isAttack()) h.push(rowHtml(p, { gaps: playing() || wantPlay }).replace(/<button class="gap/g, judge.heard ? "$&" : '<button disabled class="gap'));
       else if(isTry() && !ready) h.push(rowHtml(p, { gaps:true }));   // no greyed-out button over the last gap
-      else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "Lock in &amp; reveal" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
+      else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "<span>Lock in &amp; reveal</span><small>" + esc(gapLabel(rowOf(p), judge.gap)) + "</small>" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
       h.push(skipButton(p));
       if(!isTry()) h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (fixedSongs() || isAttack() || skipLimit() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
              (fixedSongs() ? '' : '<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a>') + '</details>');
