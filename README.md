@@ -618,6 +618,10 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - The **Free play** footer now displays `Free play · 963 deck cards` instead of inheriting the last selected game mode's name.
 - Gave the between-rounds and winner score chart extra right margin (`R`) and a 4px floor lift so player avatars stay cleanly inside the card border and clear of the last X-axis label.
 
+### Wrong guesses keep the answer on screen (Dec 28, 2026, cache `songdeck-v115`)
+
+- After a wrong guess on a phone, the page no longer scrolls down to the song's right spot. The result, year and title stay in view; the right spot is still marked in the timeline below.
+
 ### Game Night Recap and party superlatives (Dec 28, 2026, cache `songdeck-v111`)
 
 - **Finish Game Night** now opens a full **Game Night Recap** (`celebrateNight()`, `nightSummary()`) with crowned champion(s), full standings, night-wide highlights (songs heard, time played, top decade, oldest & newest song), a collapsible game-by-game log, a combined full-night playable playlist, and a **Share Game Night recap** button that renders a 1080×1080 shareable PNG card (`nightImage()`, `shareNightRecap()`).

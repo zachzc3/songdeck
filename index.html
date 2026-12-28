@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v114">
+<meta name="build" content="songdeck-v115">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -3822,7 +3822,6 @@
       var item = document.querySelector(".sitem.new,.sitem.ghost");
       if(item && item.classList.contains("ghost")){
         item.animate([{outline:"4px solid #ef7549",transform:"scale(.96)"},{outline:"0 solid transparent",transform:"none"}],{delay:430,duration:950});
-        if(item.getBoundingClientRect().top > innerHeight-80) item.scrollIntoView({block:"center",behavior:"smooth"});
       }
       if(item) item.animate([{transform:"translateX(-30px)",opacity:0},{transform:"none",opacity:1}],{delay:160,duration:260,fill:"backwards"});
     }
