@@ -360,6 +360,9 @@
   [data-screen=setup] main{padding-inline:12px}
   [data-screen=setup] #stage{padding:14px}
   .deck{display:flex;gap:20px;align-items:center;justify-content:center;background:transparent;width:100%;height:100%;border:none;color:#171411;font-size:15px;letter-spacing:normal;text-transform:none;padding:5px}
+  #ytcover .deck{flex:1;min-width:0}
+  #skipbtn{flex:none;width:auto;margin-right:12px;padding:10px 14px;min-height:44px;border:none;border-radius:999px;background:#171411;color:#fff9ed;font-size:15px;font-weight:750;letter-spacing:normal;text-transform:none}
+  #skipbtn:disabled{opacity:.35}
   .deck b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
   #ring{padding:3px;background:conic-gradient(#fff9ed var(--progress,360deg),#1113 0deg);border-radius:50%}
   .record{display:block;width:72px;height:72px}
@@ -558,20 +561,33 @@
   var judge = null;          // { year, title, artist, steal } for the current turn
 
   var DEAD_CODES = { 2:1, 100:1, 101:1, 150:1 };   // this video will never play here; any other error might be the connection
-  // Time attack: YouTube reports "unstarted" for as long as an ad runs (or when it wants a tap before it will play).
-  // After HELD_MS of that the video is uncovered so Skip can be tapped. It is covered again when the song loads.
-  var HELD_MS = 2000, adHold = false, heldFrom = 0;
+  // YouTube reports "unstarted" for as long as an ad runs (or when it wants a tap before it will play).
+  // After a few seconds of that the video is uncovered so Skip can be tapped. It is covered again when the song loads.
+  // A slow connection looks the same and could show the song's thumbnail, so only Time attack uncovers it early.
+  var HELD_MS = 4000, HELD_ATTACK_MS = 2000, adHold = false, heldFrom = 0;
   function vidOpen(){ return peek || adHold; }
   function endHold(){ heldFrom = 0; if(!adHold) return false; adHold = false; clearFail(); return true; }
   function checkHold(st){
-    if(st === 1 || st === 3 || songStarted){ if(endHold()) render(); return; }   // playing or loading the song itself
-    if(st !== -1 || adHold || !inGame() || !isAttack()) return;
+    if(st === 1 || st === 3 || songStarted){ if(endHold()) renderTyping(); return; }   // playing or loading the song itself
+    var attack = inGame() && isAttack();
+    if(st !== -1 || adHold || !song || revealed || (peek && !attack)) return;
     if(!heldFrom) heldFrom = performance.now();
-    else if(performance.now() - heldFrom > HELD_MS){
+    else if(performance.now() - heldFrom > (attack ? HELD_ATTACK_MS : HELD_MS)){
       adHold = true; vidFail = "ad"; clearWatchdog();
-      note = "Is an ad playing? Tap Skip on the video. If it's stuck, tap the video or try another song. Your clock is stopped.";
-      render(); window.scrollTo(0, 0);
+      note = "Is an ad playing? Tap Skip on the video. If it's stuck, tap the video" + (canSwap() ? " or try another song. " : ". ") +
+        (attack || (inGame() && timing()) ? "Your clock is stopped." : "It's covered again when the song starts.");
+      renderTyping(); window.scrollTo(0, 0);
     }
+  }
+  // redraw without taking the keyboard away from someone typing a guess
+  function renderTyping(){
+    var a = document.activeElement, typing = a && a.tagName === "INPUT" && a.closest("#btns"), key = typing && JSON.stringify(a.dataset), val = typing && a.value;
+    render();
+    if(typing) Array.prototype.some.call(document.querySelectorAll("#btns input"), function(el){
+      if(JSON.stringify(el.dataset) !== key) return false;
+      if(el.value !== val) el.value = val;
+      el.focus({ preventScroll:true }); return true;
+    });
   }
   var SLOW_MS = 12000;       // no sound by then: say so and offer a different song (it keeps trying)
   var vidFail = "";          // "" | "slow" | "error": why the song that's up isn't playing
@@ -1447,7 +1463,7 @@
     var ce = document.getElementById("covercd"); if(ce && ce.textContent !== shown) ce.textContent = shown;
     var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
     var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "Ⅱ Pause" : "Starting…";
-    ringProgress();
+    ringProgress(); syncSkip();
     if(len.secs && clipPlayed >= len.secs){ if(judge) judge.done = true; stopTimers(); render(); }
   }
   // Human Shazam: nobody got it, so play a few more seconds from where it stopped
@@ -1469,6 +1485,18 @@
     startClock();
     render();
   }
+  // Skip a slow intro. The clip's timer only counts music that was heard, so the jump doesn't use any up.
+  var SKIP_SECS = 30;
+  function canSkip(){
+    if(!song || !playing() || !songStarted) return false;
+    try{ var d = player.getDuration(); return !(d > 0) || player.getCurrentTime() + SKIP_SECS < d - 10; }catch(e){ return false; }
+  }
+  function skipAhead(){
+    if(!canSkip()) return;
+    try{ player.seekTo(player.getCurrentTime() + SKIP_SECS, true); lastT = null; }catch(e){}
+    syncSkip();
+  }
+  function syncSkip(){ var b = document.getElementById("skipbtn"); if(b && b.disabled === canSkip()) b.disabled = !b.disabled; }
   function stopTimers(){
     paused = false;
     adHold = false; heldFrom = 0;
@@ -2278,7 +2306,8 @@
       cover.style.background = p && p.color || "#ef7549";
       cover.classList.add("tinted");
       cover.innerHTML = '<button class="deck" data-a="record" aria-label="' + label + ' song"><span id="ring"><span class="record"></span></span>' +
-        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span></span></button>';
+        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span></span></button>' +
+        (playing() ? '<button id="skipbtn" data-a="skip" aria-label="Skip ahead ' + SKIP_SECS + ' seconds"' + (canSkip() ? "" : " disabled") + '>+' + SKIP_SECS + 's</button>' : '');
       if(playing() || paused) ringProgress();
     }
     document.documentElement.classList.toggle("placing",!!(covered && inGame() && (rowGame() || game.mode === "classic")));
@@ -2809,7 +2838,7 @@
     stage.innerHTML = '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + len.label + '</div>' + songStageParts();
     var h = [swapButton()];
     if(!revealed){
-      if(peek) h.push(playButtons()[0]);
+      if(peek || (adHold && !isAttack())) h.push(playButtons()[0]);   // the cover, with its Pause, is off
       h.push('<button class="primary" data-a="reveal">Flip card</button>');
       h.push('<div class="row2"><button data-a="replay">Replay</button><button data-a="scan">Different card</button></div>');
       h.push('<details><summary>Song options</summary>' + playButtons().join("") + '</details>');
@@ -3024,7 +3053,7 @@
       var wins = sharedResults();
       stage.innerHTML += '<div class="big">' + esc(song.year) + '</div><b>' + esc(song.title) + ' · ' + esc(song.artist) + '</b>';
       if(sudden && !wins.length) stage.innerHTML += '<b>Still tied · play another song</b>';
-    }else if(peek) h.push(playButtons()[0]);
+    }else if(peek || (adHold && !isAttack())) h.push(playButtons()[0]);   // the cover, with its Pause, is off
     judge.teams.forEach(function(id){
       var q = playerById(id), vote = judge.votes[id], row = rowOf(q);
       var label = '<b>' + esc(q.name) + '</b>';
@@ -3137,7 +3166,7 @@
 
     var h = [swapButton()];
     if(!revealed){
-      if(peek) h.push(playButtons()[0]);
+      if(peek || (adHold && !isAttack())) h.push(playButtons()[0]);   // the cover, with its Pause, is off
       var ready = judge && judge.gap !== null;
       if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
       else if(isAttack()) h.push(rowHtml(p, { gaps: playing() || wantPlay }).replace(/<button class="gap/g, judge.heard ? "$&" : '<button disabled class="gap'));
@@ -3596,6 +3625,7 @@
       case "play": case "replay": note = ""; playClip(); break;
       case "stop": stopTimers(); clearFail(); render(); break;
       case "restart": note = ""; restartClip(); break;
+      case "skip": skipAhead(); break;
       case "more": moreClip(); break;
       case "reveal":
         if(inGame() && offGame() && missingYears().length){

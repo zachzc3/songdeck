@@ -601,6 +601,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### Ads you can skip and a +30s button (Dec 28, 2026, cache `songdeck-v53`)
+
+- **Ads.** When YouTube holds the song back for 4 seconds (2 in Time attack), the video is uncovered in every mode so Skip can be tapped. It's covered again when the song starts, and it doesn't count as a peek. A very slow connection looks the same as an ad, so the song's thumbnail can show then.
+- **+30s** on the cover jumps 30 seconds ahead to get past a slow intro. The clip's countdown only counts music that was heard, so a jump doesn't use any up. Game clocks keep running. It's greyed out until the song starts and near the end of the video.
+
 ### A shuffled deck that remembers (Dec 27, 2026, cache `songdeck-v52`)
 
 Random songs now work like a real deck: a song doesn't come up again, in any game or Free play, until every other song that game can use has.
