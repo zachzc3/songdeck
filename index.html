@@ -452,6 +452,15 @@
   .hello .x{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--muted);font-size:1.3rem}
   [data-screen=free] #stage:empty{display:none}
   .hello .row2:has(button:only-child){grid-template-columns:1fr}
+  .backup .row2{margin-top:4px}
+  .sheet textarea.code{width:100%;min-height:84px;padding:10px 12px;font:14px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;resize:vertical;overflow-wrap:anywhere}
+  .sheet .oops{color:var(--ink);font-weight:650;border-left:4px solid #d9534f;padding-left:10px}
+  .sheet .oops:empty{display:none}
+  .sheet table.compare{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .compare th,.compare td{padding:9px 6px;border-top:1px solid var(--line);text-align:right}
+  .compare th:first-child,.compare td:first-child{text-align:left}
+  .compare thead th{border:0;font-size:.85rem;color:var(--muted)}
+  .sheet input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
   /* tutorial */
   [data-screen=learn] main{justify-content:flex-start;gap:12px;padding-inline:16px}
   [data-screen=learn] #lenrow{display:none}
@@ -678,6 +687,7 @@
 <script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
 <script src="./js/scanner.js"></script>
+<script src="./js/backup.js"></script>
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
@@ -1441,6 +1451,127 @@
       '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' placed right · ' + songsText(a[1]) : 'Fills in as you play solo') + '</span></span></button>';
   }
   function practiceButton(main){ var n = missIds().length; return n ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practice">Practice my misses · ' + songsText(n) + '</button>' : ''; }
+  // ---- Save and restore stats. js/backup.js makes and checks the text; this is what goes in it, and the two sheets.
+  // Restoring uses the backup's totals (adding them up could count a game twice), and keeps whatever else is better or newer on either side:
+  // the best of each score, every Daily 10 day, every song heard. What was here before is kept in tr_before, for Undo.
+  var Backup = window.TrackRecordBackup, BACKUP_KEYS = [STATS_KEY, MISS_KEY, DAILY_KEY, BEST_KEY, "tr_collection", "tr_deck", "tr_recent"];
+  function fullDay(t){ var d = new Date(t); return MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
+  function mineNow(){
+    return { at: Date.now(), stats: stats, misses: misses, daily: dailyResults(), best: Store.getJSON(BEST_KEY, {}) || {}, heard: Object.keys(collection), deck: dealtIds(), recent: historyIds };
+  }
+  function statCount(st){   // every song that counted in any solo game
+    return Object.keys(st.dec).reduce(function(n, k){ return n + st.dec[k][1]; }, st.hilo[1] + st.shazam[1] + st.closest[1]);
+  }
+  function anyStats(d){ return !!(statCount(d.stats) || Object.keys(d.daily).length || Object.keys(d.best).length || Object.keys(d.misses).length || d.heard.length); }
+  function backupField(){
+    var at = +Store.getRaw("tr_backup_at", 0), has = anyStats(mineNow());
+    return '<div class="fld backup"><label>Back up your stats</label><div class="sub">Your stats are kept only on this device. ' + (at ? 'Last backup: ' + fullDay(at) + '.' : has ? 'Save a backup so you don’t lose them, or to move them to another phone.' : 'Have a backup from another phone? Bring it in here.') + '</div>' +
+      '<div class="row2">' + (has ? '<button data-a="backup">Save a backup</button>' : '') + '<button data-a="restore">Restore a backup</button></div>' +
+      (Store.getJSON("tr_before", null) ? '<button class="linkbtn" data-a="unrestore">Undo the last restore</button>' : '') + '</div>';
+  }
+  function openSheet(label, html, onTap){
+    var sheet = document.getElementById("sheet");
+    sheet.innerHTML = '<div class="sheet"><div class="inner" role="dialog" aria-modal="true" aria-label="' + label + '">' + html + '<button class="linkbtn" data-k="close">Close</button></div></div>';
+    sheet.onclick = function(e){
+      var b = e.target.closest("[data-k]"); if(!b) return;
+      if(b.dataset.k !== "close") return onTap(b.dataset.k, sheet);
+      closeSheet(); sheet.onclick = null; if(view === "stats") render();
+    };
+    return sheet;
+  }
+  function openBackup(){
+    var text = Backup.write(mineNow()), name = "track-record-backup-" + new Date().toLocaleDateString("en-CA") + ".txt";
+    function saved(sheet, words){ Store.setRaw("tr_backup_at", "" + Date.now()); sheet.querySelector("[role=status]").textContent = words; }
+    openSheet("Save a backup", '<div class="answer"><b>Save a backup</b></div><div class="sub">It has your stats, best scores, Daily 10 history, misses and the songs you’ve heard. It doesn’t have a game in progress.</div>' +
+      '<button class="primary" data-k="file">Save as a file</button><button data-k="copy">Copy as a code</button><div class="sub" role="status"></div>' +
+      '<div class="sub">Keep it somewhere other than this device, such as a message to yourself. To use it, open Your stats on any phone or computer and tap Restore a backup.</div>', async function(k, sheet){
+      if(k === "copy"){
+        try{ await navigator.clipboard.writeText(text); saved(sheet, "Copied. Paste it into a note or a message to yourself."); }
+        catch(e){ prompt("Copy your backup code", text); }
+        return;
+      }
+      var file = null;
+      try{ file = new File([text], name, { type: "text/plain" }); }catch(e){}
+      // phones get their share sheet (Save to Files, Messages, mail). Computers get a normal download.
+      if(file && matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })){
+        try{ await navigator.share({ files: [file] }); return saved(sheet, "Done. Check that it’s where you sent it."); }
+        catch(e){ if(e.name === "AbortError") return; }
+      }
+      var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+      saved(sheet, "Saved as " + name + ". Look in your downloads.");
+    });
+  }
+  function openRestore(){
+    var found = null;
+    var sheet = openSheet("Restore a backup", '<div class="answer"><b>Restore a backup</b></div><div class="sub">Choose the file you saved, or paste your code.</div>' +
+      '<button data-k="pick">Choose a file</button><input type="file" accept=".txt,text/plain" tabindex="-1" aria-label="Backup file">' +
+      '<textarea class="code" aria-label="Backup code" placeholder="TR1.…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>' +
+      '<div class="oops" role="alert"></div><button class="primary" data-k="look">Check this backup</button>', function(k, sheet){
+      if(k === "pick") sheet.querySelector("input[type=file]").click();
+      if(k === "look") look(sheet.querySelector("textarea").value);
+      if(k === "yes" && found) finish();
+    });
+    function oops(words){ var el = sheet.querySelector(".oops"); if(el) el.textContent = words; }
+    sheet.querySelector("input[type=file]").onchange = function(){
+      var f = this.files[0]; this.value = ""; if(!f) return;
+      if(f.size > Backup.MAX) return oops("That’s too big to be a Track Record backup.");
+      var rd = new FileReader();
+      rd.onload = function(){ look(rd.result); };
+      rd.onerror = function(){ oops("That file can’t be opened. Try again, or paste the code."); };
+      rd.readAsText(f);
+    };
+    function look(text){
+      var got = Backup.read(text, function(id){ return !!songById(id); });
+      if(got.error) return oops(got.error);
+      if(!anyStats(got.data)) return oops("There’s nothing in this backup yet.");
+      found = got.data;
+      var here = mineNow(), n = statCount(here.stats), m = statCount(found.stats);
+      function row(label, a, b){ return '<tr><td>' + label + '</td><td>' + fullNum(a) + '</td><td>' + fullNum(b) + '</td></tr>'; }
+      sheet.querySelector(".inner").innerHTML = '<div class="answer"><b>Restore this backup?</b></div><div class="sub">Saved ' + fullDay(found.at) + '</div>' +
+        '<table class="compare"><thead><tr><th></th><th>On here now</th><th>Backup</th></tr></thead><tbody>' + row("Solo songs counted", n, m) + row("Daily 10 days", Object.keys(here.daily).length, Object.keys(found.daily).length) +
+        row("Best scores", Object.keys(here.best).length, Object.keys(found.best).length) + row("Songs heard", here.heard.length, found.heard.length) + '</tbody></table>' +
+        '<div class="sub">' + (n || Object.keys(here.misses).length ? 'The song totals and misses here will be <b>replaced</b> by the backup’s' + (n > m ? ', which has fewer songs' : '') + '. ' : '') + 'Best scores, Daily 10 days and songs heard are combined. The better score is kept, and a Daily 10 day you already have here stays as it is. You can undo this.</div>' +
+        '<button class="primary" data-k="yes">Restore</button><button class="linkbtn" data-k="close">Cancel</button>';
+    }
+    function finish(){
+      if(restoreFrom(found)){ closeSheet(); sheet.onclick = null; render(); window.scrollTo(0, 0); alert("Your stats are restored."); }
+      else alert("This browser wouldn’t save the backup. It may be out of space or in private mode. Nothing has changed.");
+    }
+  }
+  function putBack(raw){   // the saved text of each key, null for none. False if the browser refused.
+    try{ BACKUP_KEYS.forEach(function(k){ if(raw[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, raw[k]); }); return true; }catch(e){ return false; }
+  }
+  function reloadStats(){
+    stats = Store.getJSON(STATS_KEY, null) || newStats(); misses = Store.getJSON(MISS_KEY, {}) || {};
+    collection = Store.getJSON("tr_collection", {}) || {}; historyIds = Store.getJSON("tr_recent", []) || [];
+  }
+  function restoreFrom(d){
+    var here = mineNow(), before = {}, next = {}, best = Object.assign({}, here.best), heard = {};
+    BACKUP_KEYS.forEach(function(k){ before[k] = Store.getRaw(k, null); });
+    Object.keys(d.best).forEach(function(k){
+      var a = best[k], b = d.best[k];
+      if(a == null || (/\|race:/.test(k) ? b < a : b > a)) best[k] = b;   // a race is won in fewer songs
+    });
+    here.heard.concat(d.heard).forEach(function(id){ heard[id] = true; });
+    next[STATS_KEY] = d.stats; next[MISS_KEY] = d.misses; next[BEST_KEY] = best;
+    next[DAILY_KEY] = Object.assign({}, d.daily, here.daily);   // a day played on both keeps this device's result
+    next.tr_collection = heard;
+    next.tr_deck = here.deck.concat(d.deck.filter(function(id){ return here.deck.indexOf(id) === -1; }));
+    next.tr_recent = here.recent.concat(d.recent.filter(function(id){ return here.recent.indexOf(id) === -1; })).slice(0, 100);
+    Object.keys(next).forEach(function(k){ next[k] = JSON.stringify(next[k]); });
+    try{ localStorage.setItem("tr_before", JSON.stringify(before)); }catch(e){ return false; }
+    if(!putBack(next)){ putBack(before); localStorage.removeItem("tr_before"); return false; }
+    Store.setRaw("tr_newscan", ""); reloadStats(); return true;
+  }
+  function undoRestore(){
+    var before = Store.getJSON("tr_before", null);
+    if(!before || !confirm("Go back to the stats from before the restore? Anything you’ve played since then won’t be counted.")) return;
+    if(!putBack(before)) return alert("This browser wouldn’t save the change. Try again.");
+    localStorage.removeItem("tr_before"); reloadStats(); render(); window.scrollTo(0, 0);
+  }
+
   function renderStats(){
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Your stats</div></div>';
     document.getElementById("lenrow").innerHTML = "";
@@ -1471,7 +1602,8 @@
         return '<button class="minibar soloitem" data-a="hear" data-id="' + esc(id) + '"><span><b>' + esc(s.title) + '</b> · ' + esc(s.artist) + ' · ' + s.year + (n > 1 ? '<small>Missed ' + n + ' times</small>' : '') + '</span></button>';
       }).join("") + (ids.length > 10 ? '<div class="sub">and ' + (ids.length - 10) + ' more</div>' : '') + '</div>');
     var d = new Date(stats.since);
-    h.push('<div class="sub">Counts solo games and the Daily 10 on this phone since ' + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '. Group games and practice don’t count.</div>');
+    h.push('<div class="sub">Counts solo games and the Daily 10 since ' + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '. Group games and practice don’t count.</div>');
+    h.push(backupField());
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = (practiceButton(true) || '<button class="primary" data-a="solo">Play solo</button>') + '<button data-a="gohome">Home</button>' +
       (a[1] || more.length || ids.length ? '<button class="linkbtn" data-a="clearstats">Clear my stats</button>' : '');
@@ -4221,6 +4353,9 @@
       case "challenge": shareChallenge(); break;
       case "daily": if(isTry()) goHome(); openDaily(); break;
       case "stats": goHome(); view = "stats"; render(); window.scrollTo(0, 0); break;
+      case "backup": openBackup(); break;
+      case "restore": openRestore(); break;
+      case "unrestore": undoRestore(); break;
       case "practice": startPractice(); break;
       case "clearstats":
         if(confirm("Clear your stats and your misses list? Your Daily 10 scores stay.")){ stats = newStats(); misses = {}; saveStats(); render(); }

@@ -88,6 +88,7 @@ with the top of this page, the newer one is right. The beta became the main page
 | Saved settings and game events | `js/store.js` |
 | In-page camera scanner | `js/scanner.js` |
 | QR decoder for iPhone (jsQR 1.4.0, Apache-2.0) | `vendor/jsQR.js` |
+| Save and restore stats | `js/backup.js` |
 | **Your local-save layer** | `js/local-save.js` |
 | Bonus songs for Buckhouse | `extras.json` (built from `build/extras.csv`) |
 | Home screen icons and beta manifest | `icons/`, `manifest-beta.webmanifest` |
@@ -600,6 +601,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - An opened link waits on the home page (`tr_invite`) until it's started or turned down. Starting one asks before replacing a saved game.
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
+
+### Save and restore stats (Dec 28, 2026, cache `songdeck-v58`)
+
+- **Your stats** has **Save a backup** (a file, or a code to copy) and **Restore a backup**. The file and the code are the same text. Nothing is sent to a server.
+- It holds solo stats, best scores, Daily 10 history, misses, songs heard and the shuffled deck. It doesn't hold a game in progress, group games, player names or settings.
+- Restoring replaces the song totals and misses, since adding them could count a game twice. Best scores, Daily 10 days and songs heard are combined. **Undo the last restore** puts back what was there before (`tr_before`).
+- `js/backup.js` writes and checks the text, which starts with `TR1.`. If the format changes, use `TR2` and keep reading `TR1`, because people will have old files. A new kind of stat or best-score name must be added to `clean()` there, or restoring drops it.
 
 ### Phone, computer and TV (Dec 28, 2026, cache `songdeck-v57`)
 
