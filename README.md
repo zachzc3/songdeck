@@ -613,6 +613,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### Named games, folded rounds and fair ties (Dec 28, 2026, cache `songdeck-v101`)
+
+- **More ways to play** on home names the games inside it while it's closed.
+- On the phone winner screen the round-by-round table is behind **Scores by round**. It stays open after you press Fix. TVs already had a button for it.
+- Players who tie for a place stand on the podium together, up to five in all. With more than that, everyone in that tie is listed under the podium instead, so nobody is singled out.
+
 ### Learn to play stays longer, Share moves up (Dec 28, 2026, cache `songdeck-v100`)
 
 - The big **Learn to play** button stays on home for the first three visits (`LEARN_VISITS`, counted in `tr_home_seen`), or until they finish the lesson or play a song. It used to shrink after one visit.
