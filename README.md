@@ -622,6 +622,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 - After a wrong guess on a phone, the page no longer scrolls down to the song's right spot. The result, year and title stay in view; the right spot is still marked in the timeline below.
 
+### Settings panel, Quick Play and fuller backups (Dec 28, 2026, cache `songdeck-v116`)
+
+- The gear on home opens **Settings** as a panel (`openPrefs()`) instead of scrolling to the bottom of the page. The count of songs discovered is now on **Record collection** in Your stats.
+- **Quick Play** sits beside **Next** in the bar at the bottom of Player select (`.gobar`). Band outfits moved below the characters, and the tools and cards are shorter so more of the band shows on a phone.
+- Backups now include `tr_favorites` (player names and the character each last used) and `tr_costume`. Restoring keeps what's already on the device and adds what's missing. It's still `TR1`: older backups work, and an older page ignores the new parts.
+
 ### Game Night Recap and party superlatives (Dec 28, 2026, cache `songdeck-v111`)
 
 - **Finish Game Night** now opens a full **Game Night Recap** (`celebrateNight()`, `nightSummary()`) with crowned champion(s), full standings, night-wide highlights (songs heard, time played, top decade, oldest & newest song), a collapsible game-by-game log, a combined full-night playable playlist, and a **Share Game Night recap** button that renders a 1080×1080 shareable PNG card (`nightImage()`, `shareNightRecap()`).
@@ -771,7 +777,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 ### Save and restore stats (Dec 28, 2026, cache `songdeck-v58`)
 
 - **Your stats** has **Save a backup** (a file, or a code to copy) and **Restore a backup**. The file and the code are the same text. Nothing is sent to a server.
-- It holds solo stats, best scores, Daily 10 history, misses, songs heard and the shuffled deck. It doesn't hold a game in progress, group games, player names or settings.
+- It holds solo stats, best scores, Daily 10 history, misses, songs heard and the shuffled deck. It doesn't hold a game in progress, group games or settings. Since v116 it also holds player names with their characters and the band outfit.
 - Restoring replaces the song totals and misses, since adding them could count a game twice. Best scores, Daily 10 days and songs heard are combined. **Undo the last restore** puts back what was there before (`tr_before`).
 - `js/backup.js` writes and checks the text, which starts with `TR1.`. If the format changes, use `TR2` and keep reading `TR1`, because people will have old files. A new kind of stat or best-score name must be added to `clean()` there, or restoring drops it.
 

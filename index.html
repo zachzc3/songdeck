@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v115">
+<meta name="build" content="songdeck-v116">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -713,7 +713,7 @@
     main:has(.hello.pre) #btns > [data-a=play]{display:none}   /* the cover right above has Play on it */
     /* setup is long on a phone: Start stays at the bottom of the screen */
     [data-screen=setup] #btns{display:contents}
-    [data-screen=setup] #btns > .primary{position:sticky;bottom:env(safe-area-inset-bottom);z-index:3;box-shadow:0 0 0 6px var(--bg),0 -8px 18px #0002}
+    [data-screen=setup] #btns > :is(.primary,.gobar){position:sticky;bottom:env(safe-area-inset-bottom);z-index:3;box-shadow:0 0 0 6px var(--bg),0 -8px 18px #0002}
   }
   /* ---- Setup: one choice a screen */
   .setuptop{display:flex;align-items:center;gap:14px;width:100%}
@@ -1190,11 +1190,13 @@
     [data-step=players] .racer{padding:18px 3px 4px;font-size:.83rem}
     [data-step=players] .racer .face{width:44px;height:44px;font-size:26px}
     .instruments{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-    .instrument{padding:14px 0 7px;border-radius:13px}
+    .instrument{padding:8px 0 5px;border-radius:13px}
     .instrument b{font-size:clamp(.76rem,3.5vw,.95rem)}
     .instrument .badge{font-size:.6rem}
     .selectHead span{font-size:.78rem}
-    [data-step=players] #btns .primary{order:10}
+    [data-step=players] #btns .gobar{order:10}
+    [data-step=players] .picktools{margin:0}
+    [data-step=players] main{gap:8px}
   }
   @media(min-width:960px){
     [data-step=players] main{align-self:stretch;width:auto;max-width:none;margin:0 max(214px,calc((100% - 1000px) / 2)) 0 max(22px,calc((100% - 1000px) / 2));gap:8px}
@@ -1216,9 +1218,18 @@
   .duel span{display:grid;justify-items:center;max-width:40%;overflow-wrap:anywhere}
   .duel .band{width:5em;height:5em}
   .duel strong{color:var(--accent-text);font-size:1.5rem}
-  [data-screen=home] #homebtn,body:not([data-screen=home]) #prefsbtn,[data-screen=home] #stage #prefs:not([open]){display:none}
+  [data-screen=home] #homebtn,body:not([data-screen=home]) #prefsbtn{display:none}
   #topbar #prefsbtn{width:36px;height:36px;padding:0;border-radius:50%;font-size:21px}
-  #prefs{scroll-margin-top:80px}
+  .prefs{display:grid;gap:18px}
+  .prefs h2{margin:0;font-size:1.5rem}
+  .prefs .fld{display:grid;gap:8px;margin:0}
+  .sheet .prefs .fld > label{min-height:0}
+  .prefs .check{line-height:1.3}
+  .prefs .check small{display:block;color:var(--muted)}
+  .prefs summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+  .prefs details{margin:-10px 0}
+  .prefs .sub{color:var(--muted);font-size:.93rem;line-height:1.4}
+  .prefs p{margin:0 0 8px;color:var(--muted);line-height:1.45}
   .week{display:flex;gap:4px;align-items:end;text-align:center;margin:12px auto;max-width:420px;font-size:.8rem}
   .week span{flex:1}
   .week i{display:block;margin:4px auto;background:var(--accent);width:68%;border-radius:6px 6px 2px 2px}
@@ -1228,7 +1239,14 @@
   .rack span{text-align:center;font-size:.85rem}
   .rack i{display:block;width:60px;height:60px;border-radius:50%;margin:0 auto 5px;background:radial-gradient(circle,var(--card) 4%,#ef7549 5% 25%,transparent 26%),repeating-radial-gradient(circle,transparent 0 3px,#9992 3px 4px),conic-gradient(#24222b var(--fill),#92879638 0)}
   .picktools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-  .picktools button{flex:1;width:auto;font-size:.89rem;padding:9px}
+  .picktools button{flex:1 1 0;min-width:0;width:auto;min-height:44px;font-size:.86rem;padding:6px}
+  .gobar{display:flex;gap:10px;width:100%;background:var(--bg)}
+  .gobar button{flex:1 1 0;min-width:0;min-height:58px;margin:0}
+  .gobar [data-a=quickstart]{border:2px solid var(--accent);padding:6px 8px;line-height:1.25}
+  .gobar [data-a=quickstart] :is(span,small){display:block}
+  .gobar [data-a=quickstart] small{color:var(--muted);font-weight:600}
+  html:not(.djside) .gobar .primary{padding-right:64px}
+  @media(min-width:960px){[data-screen=setup] #btns > .gobar{flex:3 1 340px;width:auto}}
   .picktools [aria-pressed=true]{background:#5b34a3;color:white}
   @media(prefers-reduced-motion:no-preference){
     .grow.bull,.champ.go .spot{animation:riseDeck .5s ease-out backwards}
@@ -1250,7 +1268,7 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-controls="prefs">⚙</button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
+<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog">⚙</button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -2107,10 +2125,11 @@
   // ---- Save and restore stats. js/backup.js makes and checks the text; this is what goes in it, and the two sheets.
   // Restoring uses the backup's totals (adding them up could count a game twice), and keeps whatever else is better or newer on either side:
   // the best of each score, every Daily 10 day, every song heard. What was here before is kept in tr_before, for Undo.
-  var Backup = window.TrackRecordBackup, BACKUP_KEYS = [STATS_KEY, MISS_KEY, DAILY_KEY, BEST_KEY, "tr_collection", "tr_deck", "tr_recent"];
+  var Backup = window.TrackRecordBackup, BACKUP_KEYS = [STATS_KEY, MISS_KEY, DAILY_KEY, BEST_KEY, "tr_collection", "tr_deck", "tr_recent", "tr_favorites", "tr_costume"];
   function fullDay(t){ var d = new Date(t); return MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
   function mineNow(){
-    return { at: Date.now(), stats: stats, misses: misses, daily: dailyResults(), best: Store.getJSON(BEST_KEY, {}) || {}, heard: Object.keys(collection), deck: dealtIds(), recent: historyIds };
+    return { at: Date.now(), stats: stats, misses: misses, daily: dailyResults(), best: Store.getJSON(BEST_KEY, {}) || {}, heard: Object.keys(collection), deck: dealtIds(), recent: historyIds,
+      favorites: Store.getJSON("tr_favorites", []) || [], costume: Store.getRaw("tr_costume", "") };
   }
   function statCount(st){   // every song that counted in any solo game
     return Object.keys(st.dec).reduce(function(n, k){ return n + st.dec[k][1]; }, st.hilo[1] + st.shazam[1] + st.closest[1]);
@@ -2205,7 +2224,7 @@
   function openBackup(){
     var text = Backup.write(mineNow()), name = "track-record-backup-" + new Date().toLocaleDateString("en-CA") + ".txt";
     function saved(sheet, words){ Store.setRaw("tr_backup_at", "" + Date.now()); sheet.querySelector("[role=status]").textContent = words; }
-    openSheet("Save a backup", '<div class="answer"><b>Save a backup</b></div><div class="sub">It has your stats, best scores, Daily 10 history, misses and the songs you’ve heard. It doesn’t have a game in progress.</div>' +
+    openSheet("Save a backup", '<div class="answer"><b>Save a backup</b></div><div class="sub">It has your stats, best scores, Daily 10 history, misses, the songs you’ve heard, your band outfit, and the player names you’ve used with their characters. It doesn’t have a game in progress.</div>' +
       '<button class="primary" data-k="file">Save as a file</button><button data-k="copy">Copy as a code</button><div class="sub" role="status"></div>' +
       '<div class="sub">Keep it somewhere other than this device, such as a message to yourself. To use it, open Your stats on any phone or computer and tap Restore a backup.</div>', async function(k, sheet){
       if(k === "copy"){
@@ -2264,7 +2283,7 @@
     }
   }
   function putBack(raw){   // the saved text of each key, null for none. False if the browser refused.
-    try{ BACKUP_KEYS.forEach(function(k){ if(raw[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, raw[k]); }); return true; }catch(e){ return false; }
+    try{ BACKUP_KEYS.forEach(function(k){ if(!(k in raw)) return; if(raw[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, raw[k]); }); return true; }catch(e){ return false; }
   }
   function reloadStats(){
     stats = Store.getJSON(STATS_KEY, null) || newStats(); misses = Store.getJSON(MISS_KEY, {}) || {};
@@ -2284,7 +2303,11 @@
     next.tr_collection = heard;
     next.tr_deck = here.deck.concat(d.deck.filter(function(id){ return here.deck.indexOf(id) === -1; }));
     next.tr_recent = here.recent.concat(d.recent.filter(function(id){ return here.recent.indexOf(id) === -1; })).slice(0, 100);
+    next.tr_favorites = here.favorites.concat(d.favorites.filter(function(b){
+      return ICONS.includes(b[1]) && !here.favorites.some(function(a){ return a[0] === b[0]; });
+    })).slice(0, 64);
     Object.keys(next).forEach(function(k){ next[k] = JSON.stringify(next[k]); });
+    next.tr_costume = before.tr_costume == null ? d.costume : before.tr_costume;   // plain text; an outfit picked here stays
     try{ localStorage.setItem("tr_before", JSON.stringify(before)); }catch(e){ return false; }
     if(!putBack(next)){ putBack(before); localStorage.removeItem("tr_before"); return false; }
     Store.setRaw("tr_newscan", ""); reloadStats(); return true;
@@ -2317,7 +2340,7 @@
   }
   function recordShelf(){
     var d = discoveries();
-    return '<details class="cabinet"><summary>Record collection · ' + fullNum(d.count) + ' songs</summary><p>' + d.artists +
+    return '<details class="cabinet"><summary>Record collection · ' + fullNum(d.count) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs</summary><p>' + d.artists +
       ' artists discovered · ' + d.vintage + ' tracks before 1970</p><div class="rack">' +
       Object.keys(d.eras).map(function(k){
         var pair = d.eras[k];
@@ -4253,13 +4276,17 @@
     return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
   }
   var LEARN_VISITS = 3, returningVisitor;     // Learn to play stays big for this many visits, or until they finish it or play
-  document.getElementById("prefsbtn").onclick = function(){
-    var prefs = document.getElementById("prefs");
-    if(!prefs) return;
-    prefs.open = !prefs.open;
-    if(prefs.open){ prefs.querySelector("summary").focus(); prefs.scrollIntoView({block:"start"}); }
-    else window.scrollTo(0,0);
-  };
+  document.getElementById("prefsbtn").onclick = openPrefs;
+  function openPrefs(){
+    if(!DATA || !DATA.songs) return;
+    openSheet("Settings", '<div class="prefs"><h2>Settings</h2>' +
+      '<label class="check"><input type="checkbox" id="homefx"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '><span>Chime and vibrate on correct guesses</span></label>' +
+      '<label class="check"><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '><span>Keep the screen awake during games<small>Where the browser supports it</small></span></label>' +
+      '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
+      banterSetting() + shuffleField() +
+      '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
+      '<div class="fld"><label>Deck</label><div class="sub" id="decktext">' + deckText() + '</div><button data-a="reshuffle">Reshuffle deck</button></div></div>', function(){});
+  }
   function renderHome(){
     if(returningVisitor === undefined){
       var visits = +Store.getRaw("tr_home_seen", "") || 0;
@@ -4292,11 +4319,7 @@
       }).join("") + '</div></details>');
     h.push('<div class="cards">' + (returning && !learned ? '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">See how each game works, with real songs.</span></span></button>' : '') + statsCard() + '</div>');
     if(learned) h.push('<button class="reviewlearn" data-a="learn">How to play →</button>');
-    h.push('<details id="prefs"><summary>Settings · ' + fullNum(Object.keys(collection).filter(songById).length) + ' of ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs discovered</summary>' +
-      '<label><input type="checkbox" id="homefx"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '> Chime and vibrate on correct guesses</label><div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
-      banterSetting() + shuffleField() + '<p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p>' +
-      '<p id="decktext">' + deckText() + '</p><button data-a="reshuffle">Reshuffle deck</button>' +
-      '<label><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '> Keep screen awake during games where supported</label></details>' + problemsHome());
+    h.push(problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
     document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
@@ -4706,18 +4729,17 @@
       h.push(playerCards(d));
       var lib = discoveries(), suit = costume();
       h.push('<div class="picktools"><button data-a="surprise">Random character</button>' +
-        (!groupMode(d.mode) && d.players.length > 1 ? '<button data-a="starter">Random starter</button>' : '') +
-        (d.mode === "timeline" && !d.survive && !d.first && !d.fromGame && !d.used && !(d.trail || []).length ?
-          '<button data-a="quickstart">Quick Play · First to 5 · 30s</button>' : '') + '</div>');
+        (!groupMode(d.mode) && d.players.length > 1 ? '<button data-a="starter">Random starter</button>' : '') + '</div>');
+      h.push('<div id="roster">' + rosterHtml(d) + '</div>');
       if(lib.artists >= 25 || lib.vintage >= 10){
         h.push('<div class="picktools" role="group" aria-label="Band outfits">' +
           [["","Original"],["scarf","Red scarves"],["bow","Gold bow ties"]].filter(function(x){
             return !x[0] || (x[0] === "scarf" ? lib.artists >= 25 : lib.vintage >= 10);
           }).map(function(x){ return '<button data-a="outfit" data-suit="' + x[0] + '" aria-pressed="' + (suit === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>');
       }
-      h.push('<div id="roster">' + rosterHtml(d) + '</div>');
+      var quick = d.mode === "timeline" && !d.survive && !d.first && !d.fromGame && !d.used && !(d.trail || []).length;
       d.guide = hintGuide(pickTip(d));
-      b.push(back, free, '<button class="primary" data-a="nextplayers">Next →</button>');
+      b.push(back, free, '<div class="gobar">' + (quick ? '<button data-a="quickstart"><span>⚡ Quick Play</span><small>First to 5 · 30s</small></button>' : '') + '<button class="primary" data-a="nextplayers">Next →</button></div>');
     }else{
       say = d.first && !d.solo ? "Choose your settings, then press Let’s Play. Your card goes first." : d.solo ? "Choose a round, then tune the rules and songs below." : "Choose a preset or set your own rules. I’ll handle the music!";
       var tabs = setupTabs(d), cur = tabs.filter(function(x){ return x.k === d.tab; })[0] || tabs[0];
@@ -6226,7 +6248,7 @@
   }
   // ------------------------------------------------------------ clicks
   document.addEventListener("click", function(e){
-    if(e.target.closest("#sheet") && !e.target.closest("#sheet .passes")) return; // sheets handle their own taps, but for lists the page already knows
+    if(e.target.closest("#sheet") && !e.target.closest("#sheet .passes,#sheet .prefs")) return; // sheets handle their own taps, but for lists the page already knows
     var t = e.target;
     if(t.closest("#themebtn")){
       // sun / moon: flip to the other look and remember it on this phone
