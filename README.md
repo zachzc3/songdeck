@@ -634,6 +634,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 ### Big screen (Dec 28, 2026, cache `songdeck-v56`)
 
 - Group games fill the window when it's 960 pixels wide or more (a TV, laptop or landscape tablet): scoreboard at the left, song and answer on top, and the timeline running left to right. Solo games and the other pages have wide layouts too (see Phone, computer and TV).
+- On that wide timeline each song is just its year (or streams, or chart peak) since `songdeck-v67`. Click one to see its title and artist. The song just flipped works the same way, since its name is in big letters above. Phones still list every song.
 - The top bar gets **Full screen** and **Phone view / TV view**. The choice is kept on the device in `tr_tv`.
 - Keys: Space plays or pauses, the left and right arrows pick a spot, Enter locks it in.
 - It's the same game underneath. The normal screen is drawn first, then `layoutTv()` moves its pieces, so a new button in a game shows up here too. All the styles start with `html.tv`, sized in rem from the window.
@@ -663,7 +664,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 ### Ads you can skip, +30s and the rest of the song (Dec 28, 2026, cache `songdeck-v53`)
 
 - **Ads.** When YouTube holds the song back for 4 seconds (2 in Time attack), the video is uncovered in every mode so Skip can be tapped. It's covered again when the song starts, and it doesn't count as a peek. A very slow connection looks the same as an ad, so the song's thumbnail can show then.
-- **+30s** on the cover jumps 30 seconds ahead to get past a slow intro. The clip's countdown only counts music that was heard, so a jump doesn't use any up. Game clocks keep running. It's greyed out until the song starts and near the end of the video.
+- **+30s** (a button to jump past a slow intro) was here until `songdeck-v67`. Zach didn't like it, so it's gone.
 - **Play the rest of the song** shows with the answer in every mode. It carries on from where the music stopped, to the end. **Replay** still plays the clip from the top.
 
 ### A shuffled deck that remembers (Dec 27, 2026, cache `songdeck-v52`)

@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v66">
+<meta name="build" content="songdeck-v67">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -362,8 +362,6 @@
   [data-screen=setup] #stage{padding:14px}
   .deck{display:flex;gap:20px;align-items:center;justify-content:center;background:transparent;width:100%;height:100%;border:none;color:#171411;font-size:15px;letter-spacing:normal;text-transform:none;padding:5px}
   #ytcover .deck{flex:1;min-width:0}
-  #skipbtn{flex:none;width:auto;margin-right:12px;padding:10px 14px;min-height:44px;border:none;border-radius:999px;background:#171411;color:#fff9ed;font-size:15px;font-weight:750;letter-spacing:normal;text-transform:none}
-  #skipbtn:disabled{opacity:.35}
   .deck b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
   #ring{padding:3px;background:conic-gradient(#fff9ed var(--progress,360deg),#1113 0deg);border-radius:50%}
   .record{display:block;width:72px;height:72px}
@@ -602,11 +600,8 @@
   html.tv #ytbox{position:absolute;transform:none;aspect-ratio:16/9;height:auto;left:calc(var(--pad) + var(--side) + 1.2rem);top:calc(58px + 3.8rem)}
   html.tv.noytbox #ytbox{left:-200vw}
   html.tv #ytcover .record{width:calc(var(--vw) * .3);height:calc(var(--vw) * .3)}
-  html.tv #ytcover:has(#skipbtn) .record{width:calc(var(--vw) * .2);height:calc(var(--vw) * .2)}
-  html.tv #ytcover:has(#skipbtn) .deck{gap:.6rem}
-  html.tv #ytcover:has(#skipbtn) .deck b{font-size:1.6rem}
   html.tv .deck b{font-size:2rem}
-  html.tv .deck #coversub,html.tv #skipbtn{font-size:1rem}
+  html.tv .deck #coversub{font-size:1rem}
   html.tv .deck{gap:1rem}
   /* scoreboard */
   html.tv .board{grid-template-columns:minmax(0,1fr);gap:.55rem;padding:0}
@@ -659,9 +654,13 @@
   html.tv .sitem .ta{font-size:.8rem}
   html.tv .sitem .tag{font-size:.62rem}
   html.tv .sitem .sn{font-size:1.6rem;line-height:1.1}
-  html.tv .compact .sitem{min-height:4.6rem;flex-basis:5.9rem;max-width:8.5rem;padding:.4rem .6rem}
-  html.tv .compact .sitem .sn{font-size:1.35rem}
-  html.tv .compact .sitem .tt{font-size:.84rem}
+  html.tv #tvline .yr{flex:0 0 auto;width:auto;min-width:5.4rem;min-height:4.6rem;justify-content:center;align-items:center;text-align:center;color:var(--ink)}
+  html.tv #tvline .yr .st{display:none}
+  html.tv #tvline .yr.ghost:not(.open) .st:has(.tag){display:block;width:6rem}
+  html.tv #tvline .yr.ghost:not(.open) :is(.tt,.ta){display:none}
+  html.tv #tvline .yr.open{width:11rem;max-width:11rem;align-items:flex-start;text-align:left}
+  html.tv #tvline .yr.open .st{display:block}
+  html.tv #tvline .yr.missed:not(.open) .sn:before{content:"✗ ";color:#d9534f}
   html.tv .slot{display:none}
   html.tv .gap,html.tv .gap.pick{width:2.4rem;min-height:4.6rem;margin:0;padding:0;font-size:0;border-width:2px;border-color:var(--muted)}
   html.tv .gap:before{content:"+";font-size:1.7rem}
@@ -1950,7 +1949,7 @@
     var ce = document.getElementById("covercd"); if(ce && ce.textContent !== shown) ce.textContent = shown;
     var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
     var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "Ⅱ Pause" : "Starting…";
-    ringProgress(); syncSkip();
+    ringProgress();
     if(len.secs && clipPlayed >= len.secs){ if(judge) judge.done = true; stopTimers(); render(); }
   }
   // Human Shazam: nobody got it, so play a few more seconds from where it stopped
@@ -1991,18 +1990,6 @@
     if(wholeSong() && (playing() || wantPlay)) return document.querySelector('#btns [data-a="stop"]') ? "" : '<button data-a="stop">&#9632; Stop</button>';
     return '<button data-a="rest">&#9654; Play the ' + (loadedId === song.id && songStarted && !songEnded() ? "rest of the" : "whole") + ' song</button>';
   }
-  // Skip a slow intro. The clip's timer only counts music that was heard, so the jump doesn't use any up.
-  var SKIP_SECS = 30;
-  function canSkip(){
-    if(!song || !playing() || !songStarted) return false;
-    try{ var d = player.getDuration(); return !(d > 0) || player.getCurrentTime() + SKIP_SECS < d - 10; }catch(e){ return false; }
-  }
-  function skipAhead(){
-    if(!canSkip()) return;
-    try{ player.seekTo(player.getCurrentTime() + SKIP_SECS, true); lastT = null; }catch(e){}
-    syncSkip();
-  }
-  function syncSkip(){ var b = document.getElementById("skipbtn"); if(b && b.disabled === canSkip()) b.disabled = !b.disabled; }
   function stopTimers(){
     paused = false;
     adHold = false; heldFrom = 0;
@@ -2833,8 +2820,7 @@
       cover.style.background = p && p.color || "#ef7549";
       cover.classList.add("tinted");
       cover.innerHTML = '<button class="deck" data-a="record" aria-label="' + label + ' song"><span id="ring"><span class="record"></span></span>' +
-        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span></span></button>' +
-        (playing() ? '<button id="skipbtn" data-a="skip" aria-label="Skip ahead ' + SKIP_SECS + ' seconds"' + (canSkip() ? "" : " disabled") + '>+' + SKIP_SECS + 's</button>' : '');
+        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span></span></button>';
       if(playing() || paused) ringProgress();
     }
     document.documentElement.classList.toggle("placing",!!(covered && inGame() && (rowGame() || game.mode === "classic")));
@@ -2963,6 +2949,27 @@
     document.getElementById("fullbtn").classList.toggle("off", !document.documentElement.requestFullscreen);
   }
   // Runs after a render: the same buttons and cards, moved to where the big screen wants them. Taps are caught on the document, so they still work.
+  // On the wide timeline a card is just its year (or streams, or peak). Click it to see the song, one at a time.
+  // That goes for the song just flipped too: its name is in big letters above.
+  var shownCard = null;     // { card, song }: closes by itself when the next song comes up
+  function yearCards(srow){
+    srow.classList.remove("compact");
+    var d = srow.querySelector(".density"); if(d) d.remove();
+    if(shownCard && shownCard.song !== (song && song.id)) shownCard = null;
+    srow.querySelectorAll(".sitem").forEach(function(e){
+      var b = document.createElement("button"), on = !!shownCard && shownCard.card === e.dataset.song;
+      b.className = e.className + " yr" + (on ? " open" : ""); b.dataset.card = e.dataset.song; b.style.cssText = e.style.cssText;
+      b.setAttribute("aria-expanded", on); b.title = on ? "Hide the song" : "Show the song";
+      b.innerHTML = e.innerHTML; e.replaceWith(b);
+    });
+  }
+  function toggleCard(id){
+    shownCard = shownCard && shownCard.card === id ? null : { card: id, song: song && song.id };
+    document.querySelectorAll("#tvline .yr").forEach(function(b){
+      var on = !!shownCard && b.dataset.card === shownCard.card;
+      b.classList.toggle("open", on); b.setAttribute("aria-expanded", on); b.title = on ? "Hide the song" : "Show the song";
+    });
+  }
   function layoutTv(){
     var side = document.getElementById("tvside"), row = document.getElementById("tvline"), keys = document.getElementById("tvkeys"), stage = document.getElementById("stage"), btns = document.getElementById("btns");
     side.innerHTML = row.innerHTML = keys.innerHTML = "";
@@ -2977,6 +2984,7 @@
       row.appendChild(srow);
       var brk = document.createElement("i"); brk.className = "brk"; srow.insertBefore(brk, srow.querySelector(".end"));   // cards start on their own line
       srow.querySelectorAll(".end").forEach(function(e){ e.textContent = e.textContent.replace("▲", "◀").replace("▼", "▶"); });
+      yearCards(srow);
       srow.querySelectorAll(".gap").forEach(function(g){ g.title = g.textContent; g.setAttribute("aria-label", g.textContent); });
     }
     if(song && revealed && !judge.shared){   // the answer at the left, how they did and the bonus at the right
@@ -3763,7 +3771,7 @@
       var sg = songById(id) || {};
       var decade = Math.floor(+sg.year/10) - 195;
       var stripe = ["#cc9e35","#d45720","#929742","#a473c9","#299e93","#5189dc","#ed7666","#db6294"][decade] || "#98816e";
-      return '<div class="sitem ' + (cls || "") + '" style="--stripe:' + stripe + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + (cls === "missed" ? '<span class="x" role="img" aria-label="Missed">✗</span> ' : '') + esc(sg.title) + '</span><span class="ta">' + esc(sg.artist) + (sg.year && !tl ? " · " + sg.year : "") + '</span></span>' +
+      return '<div class="sitem ' + (cls || "") + '" data-song="' + id + '" style="--stripe:' + stripe + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + (cls === "missed" ? '<span class="x" role="img" aria-label="Missed">✗</span> ' : '') + esc(sg.title) + '</span><span class="ta">' + esc(sg.artist) + (sg.year && !tl ? " · " + sg.year : "") + '</span></span>' +
              '<span class="sn">' + rowNum(id) + '</span></div>';
     }
     for(var i=0;i<=row.length;i++){
@@ -3981,14 +3989,14 @@
       return "You chose " + gapLabel(row,g).toLowerCase() + ". " + (diff === 1 ? "Just one " + (byMonth() ? "month" : "year") + " out!" :
         diff + (byMonth() ? " months" : " years") + " outside that gap.");
     }
-    if(above && below) return "It goes between " + above.title + " and " + below.title + ".";
+    if(above && below) return "It goes between " + above.title + " (" + rowNum(row[i - 1]) + ") and " + below.title + " (" + rowNum(row[i]) + ").";
     if(isChart()){
       if(above) return "Ranks below " + above.title + " (" + chartShort(row[i - 1]) + ").";
       if(below) return "Ranks above " + below.title + " (" + chartShort(row[i]) + ").";
       return "";
     }
-    if(above) return (isTimeline() ? "Newer than " : "Fewer streams than ") + above.title + (isTimeline() ? " (" + timeText(row[i - 1]) + ")." : ".");
-    if(below) return (isTimeline() ? "Older than " : "More streams than ") + below.title + (isTimeline() ? " (" + timeText(row[i]) + ")." : ".");
+    if(above) return (isTimeline() ? "Newer than " : "Fewer streams than ") + above.title + " (" + rowNum(row[i - 1]) + ").";
+    if(below) return (isTimeline() ? "Older than " : "More streams than ") + below.title + " (" + rowNum(row[i]) + ").";
     return "";
   }
   function streamsJudgeHtml(p){
@@ -4299,6 +4307,8 @@
     if(t.closest("#homebtn")){ if(!DATA) return; goHome(); return; }
     var nm = t.closest("button[data-newmode]");
     if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); render(); window.scrollTo(0, 0); return; }
+    var yc = t.closest("button[data-card].yr");
+    if(yc) return toggleCard(yc.dataset.card);
     var lm = t.closest("button[data-learnmode]");
     if(lm && learn){
       learnMode(lm.dataset.learnmode);
@@ -4451,7 +4461,6 @@
       case "rest": playRest(); break;
       case "stop": stopTimers(); clearFail(); render(); break;
       case "restart": note = ""; restartClip(); break;
-      case "skip": skipAhead(); break;
       case "useskip": useSkip(); break;
       case "more": moreClip(); break;
       case "reveal":
