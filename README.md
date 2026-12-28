@@ -601,6 +601,16 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### Big screen (Dec 28, 2026, cache `songdeck-v56`)
+
+- Group games fill the window when it's 960 pixels wide or more (a TV, laptop or landscape tablet): scoreboard at the left, song and answer on top, and the timeline running left to right. Phones, solo games, setup and Free play are unchanged.
+- The top bar gets **Full screen** and **Phone view / TV view**. The choice is kept on the device in `tr_tv`.
+- Keys: Space plays or pauses, the left and right arrows pick a spot, Enter locks it in.
+- It's the same game underneath. The normal screen is drawn first, then `layoutTv()` moves its pieces, so a new button in a game shows up here too. All the styles start with `html.tv`, sized in rem from the window.
+- While a song is hidden, the Open in YouTube button is left out here unless the video won't play, since the room would see the title.
+- Tutorial step 4 now says ½ point for the title or artist. Chips are only for games with real cards.
+- The page before this is commit `11fd4ed`'s `index.html` if it ever needs to go back.
+
 ### A livelier home page and a tutorial (Dec 28, 2026, cache `songdeck-v55`)
 
 - **Home** is shorter: Track Record first, then Daily 10 and Play solo side by side, the spinner, and a colour tile for each other game (`short` in `MODES` is the tile's line). The full descriptions are still in setup.

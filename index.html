@@ -484,6 +484,121 @@
     @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.85)}}
     @keyframes flipin{from{opacity:0;transform:perspective(600px) rotateX(-90deg)}}
   }
+  /* ---- Big screen (TV or laptop): group games fill a wide window. Scoreboard at the left, song and answer on top, the timeline
+     running left to right under them. layoutTv() moves the pieces after each render; everything is in rem, sized by the window. */
+  .tvbtn,.wideonly,#tvside,#tvline,#tvkeys{display:none}
+  .tbright{display:flex;align-items:center;gap:8px}
+  .tvbtn{padding:0 14px;height:36px;border-radius:999px;font-size:14px;color:var(--muted)}
+  html.tvable .tvbtn{display:block}
+  @media(min-width:960px){ .wideonly{display:block;margin:0;text-align:center;font-size:.93rem;color:var(--muted)} }
+  html.tv{font-size:clamp(15px,min(1.25vw + .35vh,2.7vh),60px);--side:13rem;--pad:1.4rem;--vw:min(30vw,42vh)}
+  html.tv body{font-size:1rem}
+  html.tv footer{display:none}
+  html.tv main{display:grid;max-width:none;padding:58px var(--pad) 1rem;gap:.8rem 1.2rem;align-content:start;justify-content:stretch;
+    grid-template-columns:var(--side) var(--vw) minmax(0,1fr);grid-template-rows:3rem auto auto auto 1fr;
+    grid-template-areas:"side mode mode" "side vid stage" "side line line" "side btns btns" "side keys keys"}
+  html.tv #moderow{grid-area:mode;justify-content:flex-start;flex-wrap:nowrap}
+  html.tv #lenrow{grid-area:mode;justify-self:end;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
+  html.tv #lenrow .progressTrack{display:none}
+  html.tv #lenrow button,html.tv .newgame{font-size:.85rem;padding:.5rem 1rem;flex:none}
+  html.tv .moderow .pill{font-size:.8rem;white-space:nowrap}
+  html.tv #tvside{grid-area:side;display:block}
+  html.tv #tvline{grid-area:line;display:block;min-width:0}
+  html.tv #tvline:empty{display:none}
+  html.tv #stage{grid-area:stage;min-height:calc(var(--vw) * 9 / 16);padding:1rem;gap:.5rem;border:1px solid var(--line);background:var(--panel)}
+  html.tv #btns{grid-area:btns;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+  html.tv.flipped main{grid-template-areas:"side mode mode" "side vid stage" "side btns btns" "side line line" "side keys keys"}   /* Next stays in view, above the timeline */
+  html.tv.noytbox #stage{grid-column:2 / -1;min-height:0}
+  html.tv #ytbox{position:absolute;transform:none;aspect-ratio:16/9;height:auto;left:calc(var(--pad) + var(--side) + 1.2rem);top:calc(58px + 3.8rem)}
+  html.tv.noytbox #ytbox{left:-200vw}
+  html.tv #ytcover .record{width:calc(var(--vw) * .3);height:calc(var(--vw) * .3)}
+  html.tv .deck b{font-size:2rem}
+  html.tv .deck #coversub,html.tv #skipbtn{font-size:1rem}
+  html.tv .deck{gap:1rem}
+  /* scoreboard */
+  html.tv .board{grid-template-columns:minmax(0,1fr);gap:.55rem;padding:0}
+  html.tv .board button{padding:.7rem .8rem;font-size:.9rem;gap:.7rem;border-left:.4rem solid var(--team)}
+  html.tv .board.many button{padding:.3rem .6rem;gap:.5rem}
+  html.tv .board.many .sc{font-size:.78rem}
+  html.tv .board .avatar{width:2.4rem !important;height:2.4rem !important;font-size:1.3rem !important}
+  html.tv .board b{font-size:1.1rem}
+  html.tv .board .sc{font-size:1rem;font-weight:700;color:var(--ink)}
+  html.tv .board button.now{background:var(--team);border-color:var(--team);color:#111}
+  html.tv .board button.now .sc{color:#111}
+  /* song and answer */
+  html.tv #stage .minibar{font-size:1.9rem;line-height:1.15;gap:.8rem}
+  html.tv #stage .tvflip .minibar{font-size:1.3rem}
+  html.tv #stage .tvflip .minibar .dot{width:2rem;height:2rem;font-size:1.1rem}
+  html.tv #stage .minibar .dot{width:2.6rem;height:2.6rem;font-size:1.5rem;flex:none}
+  html.tv .stage .sub{font-size:1.05rem}
+  html.tv .stage .big,html.tv .stream-big{font-size:4.6rem}
+  html.tv .stage .answer{font-size:2rem}
+  html.tv .stage .answer + .sub{font-size:1.4rem;line-height:1.25}
+  html.tv .tvflip .sub ~ .sub{font-size:.9rem}
+  html.tv .tvflip.one{grid-template-columns:minmax(0,1fr)}
+  html.tv .turnbanner{padding:1.4rem}
+  html.tv .turnbanner .ticon{font-size:3.6rem}
+  html.tv .turnbanner .tname,html.tv .winner{font-size:3rem}
+  html.tv .turnbanner .tsub{font-size:1.2rem}
+  html.tv #stage:has(> .turnbanner:only-child){padding:0;border:0}
+  html.tv .tvrow{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:center;justify-content:center}
+  html.tv .tvflip{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.4rem;align-items:center}
+  html.tv .tvflip > div{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+  html.tv .sresult{font-size:1.5rem;padding:.6rem}
+  html.tv .judge .lbl,html.tv .guesses .lbl{font-size:.8rem}
+  html.tv .stage button{padding:.5rem 1rem}
+  html.tv .tvrow button{white-space:nowrap}
+  html.tv .stage .problem{font-size:.8rem;padding:.2rem;margin:0}
+  html.tv .judge{gap:.4rem}
+  /* the timeline: oldest at the left, wrapping like lines of text so a long one stays on screen */
+  html.tv #tvline .srow{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:.4rem}
+  html.tv .brk{flex:0 0 100%;height:0}
+  html.tv .srow .shead{flex:1 0 50%;font-size:.8rem;padding:0;align-items:center}
+  html.tv .srow .shead span:last-child{display:none}
+  html.tv .density{flex:none;font-size:.75rem;padding:.3rem .8rem;align-self:center}
+  html.tv .srow .end{flex:none;padding:0;display:flex;align-items:center;font-size:.7rem;letter-spacing:.06em;max-width:5rem}
+  html.tv .sitem{flex:1 1 6.7rem;max-width:10rem;min-width:0;min-height:6.2rem;flex-direction:column-reverse;justify-content:flex-end;align-items:flex-start;gap:.2rem;padding:.6rem .7rem;border-left-width:1px;border-top:.4rem solid var(--stripe)}
+  html.tv .sitem.new{border:.2rem solid #4fae5e}
+  html.tv .sitem.ghost{border:.2rem dashed #d9534f}
+  html.tv .sitem:before{display:none}
+  html.tv .sitem .st{flex:none;width:100%}
+  html.tv .sitem .tt{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.95rem}
+  html.tv .sitem .ta{font-size:.8rem}
+  html.tv .sitem .tag{font-size:.62rem}
+  html.tv .sitem .sn{font-size:1.6rem;line-height:1.1}
+  html.tv .compact .sitem{min-height:4.6rem;flex-basis:5.9rem;max-width:8.5rem;padding:.4rem .6rem}
+  html.tv .compact .sitem .sn{font-size:1.35rem}
+  html.tv .compact .sitem .tt{font-size:.84rem}
+  html.tv .slot{display:none}
+  html.tv .gap,html.tv .gap.pick{width:2.4rem;min-height:4.6rem;margin:0;padding:0;font-size:0;border-width:2px;border-color:var(--muted)}
+  html.tv .gap:before{content:"+";font-size:1.7rem}
+  html.tv .gap.pick{width:3.6rem;border-color:var(--accent)}
+  html.tv .gap.pick:before{content:"HERE";font-size:1rem;font-weight:800}
+  html.tv .yours{display:flex;align-items:center;margin:0;width:4.2rem;font-size:.75rem;padding:.3rem}
+  /* buttons and guesses */
+  html.tv #btns > *{margin:0}
+  html.tv #btns > button,html.tv #btns > a.btn{flex:1 1 12rem;width:auto;padding:.85rem 1rem}
+  html.tv #btns > button.primary{flex:3 1 18rem;font-size:1.25rem}
+  html.tv #btns > .linkbtn{flex:0 1 auto;font-size:.9rem}
+  html.tv #btns > .row2{flex:2 1 20rem}
+  html.tv #btns > details{flex:0 1 auto}
+  html.tv #btns > .guesses,html.tv #btns > .judge,html.tv #btns > .willscore,html.tv #btns > .calls,html.tv #btns > .yearCall,html.tv #btns > .shared,html.tv #btns > .rounds{flex:1 1 100%}
+  html.tv .guesses{grid-template-columns:repeat(auto-fit,minmax(19rem,1fr))}
+  html.tv .guesses .lbl{grid-column:1/-1}
+  html.tv #btns > .judge:has(> .pickrow){grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:1fr}
+  html.tv .shared b,html.tv .yearCall b{white-space:nowrap}
+  html.tv .grow .gname{font-size:1.15rem}
+  html.tv .grow .gres{font-size:1.5rem}
+  html.tv .stickybar{bottom:.6rem}
+  html.tv .pickrow button{font-size:1rem;padding:.5rem 1rem}
+  html.tv #turnclock{font-size:1.3rem;padding:2px 16px}
+  html.tv #tvkeys{grid-area:keys;display:block;align-self:end;text-align:center;font-size:.8rem;color:var(--muted)}
+  html.tv .sheet .inner{max-width:34rem}
+  html.tvover main{display:flex;max-width:52rem;padding-top:70px}
+  html.tvover #stage{width:100%}
+  html.tvover #tvside,html.tvover #tvkeys{display:none}
+  html.tvover #btns{width:100%}
+  html.tvover #moderow{justify-content:center}
   .progressTrack{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
   .progressTrack i{display:block;height:100%;background:var(--team)}
 </style>
@@ -499,14 +614,17 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></div>
+<div id="topbar"><span class="tbleft"><button id="homebtn" aria-label="Home">&#127968;</button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn" aria-pressed="false">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light">&#9728;&#65039;</span><span data-t="dark">&#127769;</span></button></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
   <div class="moderow" id="moderow"></div>
   <div class="lenrow" id="lenrow"></div>
+  <div id="tvside"></div>
   <div class="stage" id="stage"></div>
+  <div id="tvline"></div>
   <div class="btns" id="btns"></div>
+  <div id="tvkeys"></div>
 </main>
 <div id="sheet"></div>
 <footer><span id="status">loading&hellip;</span> · <a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></footer>
@@ -2602,9 +2720,81 @@
       if(b && b.dataset.h === "problem") openProblem(id);
     };
   }
+  // ---- Big screen: a group game in a wide window gets the TV layout, unless TV view is switched off on this device (tr_tv).
+  var wide = window.matchMedia ? matchMedia("(min-width:960px)") : { matches:false };
+  function tvAble(){ return view === "game" && !!game && !isSolo() && wide.matches; }
+  function tvOn(){ return tvAble() && Store.getJSON("tr_tv", true) !== false; }
+  function setTv(){
+    var c = document.documentElement.classList, on = tvOn();
+    c.toggle("tvable", tvAble()); c.toggle("tv", on); c.toggle("tvover", on && !!game.over); c.toggle("flipped", on && !game.over && !!song && revealed);
+    document.getElementById("tvbtn").setAttribute("aria-pressed", on);
+    document.getElementById("tvbtn").textContent = on ? "Phone view" : "TV view";
+    document.getElementById("fullbtn").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+    document.getElementById("fullbtn").classList.toggle("off", !document.documentElement.requestFullscreen);
+  }
+  // Runs after a render: the same buttons and cards, moved to where the big screen wants them. Taps are caught on the document, so they still work.
+  function layoutTv(){
+    var side = document.getElementById("tvside"), row = document.getElementById("tvline"), keys = document.getElementById("tvkeys"), stage = document.getElementById("stage"), btns = document.getElementById("btns");
+    side.innerHTML = row.innerHTML = keys.innerHTML = "";
+    if(!tvOn() || game.over) return;
+    document.querySelectorAll("#btns > .board, #stage > .board").forEach(function(b){ b.remove(); });
+    side.innerHTML = boardHtml();
+    side.firstChild.classList.toggle("many", game.players.length > 5);
+    if(game.players.length > 5 && HILO[game.mode]) side.querySelectorAll(".sc").forEach(function(e){ e.childNodes[2].remove(); e.childNodes[1].remove(); });   // no room for wrong and streak
+    side.querySelectorAll("button").forEach(function(b, i){ b.style.setProperty("--team", game.players[i].color); });
+    var srow = document.querySelector("#btns > .srow, #stage > .srow");
+    if(srow){
+      row.appendChild(srow);
+      var brk = document.createElement("i"); brk.className = "brk"; srow.insertBefore(brk, srow.querySelector(".end"));   // cards start on their own line
+      srow.querySelectorAll(".end").forEach(function(e){ e.textContent = e.textContent.replace("▲", "◀").replace("▼", "▶"); });
+      srow.querySelectorAll(".gap").forEach(function(g){ g.title = g.textContent; g.setAttribute("aria-label", g.textContent); });
+    }
+    if(song && revealed && !judge.shared){   // the answer at the left, how they did and the bonus at the right
+      var flip = document.createElement("div"), a = document.createElement("div"), b = document.createElement("div");
+      flip.className = "tvflip"; flip.appendChild(a); flip.appendChild(b);
+      stage.querySelectorAll(":scope > .big, :scope > .stream-big, :scope > .stream-full, :scope > .answer, :scope > .sub, :scope > .bonus").forEach(function(e){ a.appendChild(e); });
+      Array.prototype.slice.call(stage.children).forEach(function(e){ if(!e.matches("[data-a=rest],[data-a=stop],.problem")) b.appendChild(e); });
+      if(!groupMode(game.mode)) btns.querySelectorAll(":scope > .judge, :scope > .willscore").forEach(function(e){ b.appendChild(e); });
+      var facts = a.querySelectorAll(".sub ~ .sub");   // length, genre and streams on one line
+      if(facts.length === 2){ facts[0].innerHTML += " · " + facts[1].innerHTML; facts[1].remove(); }
+      if(groupMode(game.mode)) b.querySelectorAll(":scope > .minibar, :scope > .heard").forEach(function(e){ e.remove(); });
+      if(!b.children.length){ b.remove(); flip.className += " one"; }
+      stage.appendChild(flip);
+    }
+    if(song && revealed){   // the two buttons under an answer share a line
+      var two = document.createElement("div"); two.className = "tvrow";
+      stage.querySelectorAll(":scope > [data-a=rest], :scope > [data-a=stop], :scope > .problem").forEach(function(e){ two.appendChild(e); });
+      (stage.querySelector(".tvflip > div") || stage).appendChild(two);
+    }else if(song && !vidFail){   // the cover has Play on it, and YouTube would show the title to the room
+      btns.querySelectorAll(":scope > a.btn" + (game.mode === "closest" && !vidOpen() ? ", :scope > [data-a=play]" : "")).forEach(function(e){ e.remove(); });
+    }
+    var gaps = !!row.querySelector(".gap");
+    keys.textContent = song && !revealed ? "Keyboard: Space plays or pauses" + (gaps ? " · ← → pick a spot · Enter locks it in" : "") : "";
+  }
+  if(wide.addEventListener) wide.addEventListener("change", function(){ if(DATA && view === "game") render(); });
+  document.addEventListener("fullscreenchange", setTv);
+  document.getElementById("tvbtn").onclick = function(){ Store.setJSON("tr_tv", !tvOn()); render(); window.scrollTo(0, 0); };
+  document.getElementById("fullbtn").onclick = function(){
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(function(){ alert("This browser won’t go full screen from here. Try its own full screen, often F11."); });
+  };
+  // Keys for playing from the couch. They leave typing alone, and a focused button keeps its own Space and Enter.
+  document.addEventListener("keydown", function(e){
+    if(!tvOn() || game.over || !song || revealed || e.ctrlKey || e.metaKey || e.altKey || document.getElementById("sheet").innerHTML || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    var idle = !e.target.closest("button,a,summary"), n = document.querySelectorAll("#tvline .gap").length;
+    if((e.key === "ArrowLeft" || e.key === "ArrowRight") && n && judge){
+      e.preventDefault();
+      var step = e.key === "ArrowRight" ? 1 : -1;
+      judge.gap = judge.gap === null ? (step > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, judge.gap + step));
+      render();
+    }else if(e.key === " " && idle){ e.preventDefault(); if(!e.repeat && !vidOpen()) toggleRecord(); }
+    else if(e.key === "Enter" && idle && !e.repeat && n && judge && judge.gap !== null){ e.preventDefault(); lockIn(); }
+  });
   function render(){
+    setTv();
     renderView();
     if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", restButton() + problemButton());
+    layoutTv();
   }
   function renderView(){
     updateWake();
@@ -2715,6 +2905,7 @@
     if(fresh) h.push('<button class="modecard newhere" data-a="learn">' + modeIcon("try") + '<span><span class="mname">New here? Learn to play</span><span class="mdesc">Five quick steps, then try it with a real song.</span></span></button>');
     h.push('<button class="sleeve" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">Beat your own best score.</span></span></button></div>');
+    h.push('<p class="wideonly">On a TV or laptop? Group games fill the whole screen.</p>');
     h.push(spinBox());
     h.push('<div class="fld"><label>More ways to play</label><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
@@ -2833,8 +3024,8 @@
     }else if(n === 4){
       body = head("Get to the target first") + '<div class="points">' +
         '<div><b class="n">+1 point</b><span><b>Right spot</b>A standard game goes to 10.</span></div>' +
-        '<div><b class="n">+1 chip</b><span><b>Name the title or the artist</b>Get both for two chips. ' + CHIPS_PER_POINT + ' chips turn into a point.</span></div>' +
-        '<div><b class="n">' + STEAL_COST + ' chips</b><span><b>Steal it</b>Someone else missed, and you called the right spot? Spend ' + STEAL_COST + ' chips to take the point.</span></div></div>';
+        '<div><b class="n">+½ point</b><span><b>Name the title or the artist</b>Half a point each, so one song can be worth 2.</span></div>' +
+        '<div><b class="n">Chips</b><span><b>Only with the printed cards</b>You can play for chips instead of half points. ' + CHIPS_PER_POINT + ' chips make a point, or spend ' + STEAL_COST + ' to steal a card someone missed.</span></div></div>';
       next = '<button class="primary" data-a="learnnext">Got it</button>';
     }else{
       body = head("You’re ready to play") + '<div class="points">' +
