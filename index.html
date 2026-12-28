@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v68">
+<meta name="build" content="songdeck-v69">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -465,12 +465,13 @@
   [data-screen=learn] #lenrow{display:none}
   [data-screen=learn] .stage{min-height:0;padding:20px 16px;gap:12px}
   .learntop{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
-  .steps{display:flex;gap:6px;width:100%;margin-top:4px}
+  .steps{display:flex;gap:6px;flex:1}
   .steps i{flex:1;max-width:48px;height:5px;border-radius:4px;background:var(--line)}
   .steps i.on{background:var(--accent)}
-  .learnmodes{position:relative;display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}
-  .learnmodes::-webkit-scrollbar{display:none}
-  .learnmodes button{flex:none;min-height:40px;padding:0 13px;border-radius:999px;font-size:.85rem;white-space:nowrap}
+  /* all five games in one row: icon tiles on a phone, pills from 960px */
+  .learnmodes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+  .learnmodes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:60px;padding:7px 2px 5px;border-radius:14px;font-size:11.5px;line-height:1.1;letter-spacing:-.01em;background:var(--panel);color:var(--ink)}
+  .learnmodes svg{width:20px;height:20px;flex:none}
   .learnmodes [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
   .yearpick{display:grid;gap:10px;padding:6px 0}
   .yearpick output{font-size:3.4rem;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
@@ -519,7 +520,7 @@
     @keyframes djtune{0%{opacity:0;transform:translateY(8px)}35%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
     @keyframes djcheer{from{transform:translateY(4px) rotate(-9deg)}to{transform:translateY(-12px) rotate(9deg)}}
   }
-  .learntop .linkbtn{min-height:44px;padding-block:0}
+  .learntop .linkbtn{min-height:40px;padding-block:0}
   [data-screen=learn] #btns{display:contents}
   [data-screen=learn] #btns > .primary{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;box-shadow:0 6px 18px #0005}
   .points{display:grid;gap:12px;text-align:left}
@@ -563,7 +564,10 @@
     [data-screen=setup] #btns > button{flex:1 1 200px}
     [data-screen=setup] #btns > .primary{flex:3 1 340px}
     [data-screen=setup] #btns > .linkbtn{flex:0 1 auto}
-    [data-screen=learn] main{max-width:680px} .learnmodes button{padding:0 11px}
+    [data-screen=learn] main{max-width:680px}
+    .learnmodes{display:flex;justify-content:space-between}
+    .learnmodes button{flex:none;min-height:40px;padding:0 13px;justify-content:center;border-radius:999px;font-size:.85rem;white-space:nowrap}
+    .learnmodes svg{display:none}
     /* Free play and a scanned card: video at the left, everything else beside it */
     html:not(.noytbox):has([data-screen=free]){--vw:460px}
     html:not(.noytbox) [data-screen=free] #ytbox{left:calc(50% - 490px);top:84px;transform:none}
@@ -579,7 +583,7 @@
   .tbright{display:flex;align-items:center;gap:8px}
   .tvbtn{padding:0 14px;height:36px;border-radius:999px;font-size:14px;color:var(--muted)}
   html.tvable .tvbtn{display:block}
-  html.tv{font-size:clamp(15px,min(1.25vw + .35vh,2.7vh),60px);--side:13rem;--pad:1.4rem;--vw:min(30vw,42vh)}
+  html.tv{font-size:clamp(15px,min(1.25vw + .35vh,2.7vh),60px);--side:13rem;--pad:1.4rem;--z:1;--g:1;--vw:min(30vw * var(--z),40vw,42vh * var(--z))}
   html.tv body{font-size:1rem}
   html.tv footer{display:none}
   html.tv main{display:grid;max-width:none;padding:58px var(--pad) 1rem;gap:.8rem 1.2rem;align-content:start;justify-content:stretch;
@@ -593,15 +597,16 @@
   html.tv #tvside{grid-area:side;display:block}
   html.tv #tvline{grid-area:line;display:block;min-width:0}
   html.tv #tvline:empty{display:none}
-  html.tv #stage{grid-area:stage;min-height:calc(var(--vw) * 9 / 16);padding:1rem;gap:.5rem;border:1px solid var(--line);background:var(--panel)}
+  html.tv #stage,html.tv #btns{zoom:var(--z)}
+  html.tv #stage{grid-area:stage;min-height:calc(var(--vw) * 9 / 16 / var(--z));padding:1rem;gap:.5rem;border:1px solid var(--line);background:var(--panel)}
   html.tv #btns{grid-area:btns;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
   html.tv.flipped main{grid-template-areas:"side mode mode" "side vid stage" "side btns btns" "side line line" "side keys keys"}   /* Next stays in view, above the timeline */
   html.tv.noytbox #stage{grid-column:2 / -1;min-height:0}
   html.tv #ytbox{position:absolute;transform:none;aspect-ratio:16/9;height:auto;left:calc(var(--pad) + var(--side) + 1.2rem);top:calc(58px + 3.8rem)}
   html.tv.noytbox #ytbox{left:-200vw}
   html.tv #ytcover .record{width:calc(var(--vw) * .3);height:calc(var(--vw) * .3)}
-  html.tv .deck b{font-size:2rem}
-  html.tv .deck #coversub{font-size:1rem}
+  html.tv .deck b{font-size:calc(2rem * var(--z))}
+  html.tv .deck #coversub{font-size:calc(1rem * var(--z))}
   html.tv .deck{gap:1rem}
   /* scoreboard */
   html.tv .board{grid-template-columns:minmax(0,1fr);gap:.55rem;padding:0}
@@ -662,6 +667,17 @@
   html.tv #tvline .yr.open .st{display:block}
   html.tv #tvline .yr.missed:not(.open) .sn:before{content:"✗ ";color:#d9534f}
   html.tv .slot{display:none}
+  html.tv.grown #tvline .yr{min-width:calc(5.4rem * var(--g));min-height:calc(4.6rem * var(--g))}
+  html.tv.grown #tvline .yr .sn{font-size:calc(1.6rem * var(--g))}
+  html.tv.grown #tvline .yr.open{width:calc(7rem + 4rem * var(--g));max-width:none}
+  html.tv.grown #tvline .yr.open .tt{font-size:calc(.55rem + .4rem * var(--g))}
+  html.tv.grown #tvline .yr.open .ta{font-size:calc(.5rem + .3rem * var(--g))}
+  html.tv.grown #tvline .yr.ghost:not(.open) .st:has(.tag){width:calc(3rem + 3rem * var(--g))}
+  html.tv.grown #tvline .yr .tag{font-size:calc(.42rem + .2rem * var(--g))}
+  html.tv.grown #tvline :is(.gap,.gap.pick){width:calc(1.4rem + 2rem * var(--g))}
+  html.tv.grown #tvline .gap:not(.pick):before{font-size:calc(1.7rem * var(--g))}
+  html.tv.grown #tvline .gap.pick:before{font-size:calc(.7rem + .3rem * var(--g))}
+  html.tv.grown #tvline .yours{width:calc(2.7rem + 1.5rem * var(--g));font-size:calc(.5rem + .25rem * var(--g))}
   /* after the flip: a smaller answer, so the timeline fits under it */
   html.tv.flipped main{gap:.6rem 1.2rem}
   html.tv.flipped #stage{padding:.7rem 1rem}
@@ -680,6 +696,8 @@
   html.tv.tight1 #tvline .yr.ghost:not(.open) .st{display:none}
   html.tv.tight1 #tvline .yours{padding:.1rem .3rem;line-height:1.1}
   html.tv.tight2 #tvline .srow{gap:.25rem}
+  html.tv.tight2 #tvline .yr.open{padding:.2rem .5rem;gap:.1rem;min-height:0}
+  html.tv.tight2 #tvline .yr.open .tt{-webkit-line-clamp:1}
   html.tv.tight2 #tvline .yr:not(.open){min-height:2.5rem;min-width:3.6rem;padding:.1rem .3rem;border-top-width:.25rem}
   html.tv.tight2 #tvline .yr .sn{font-size:1.1rem}
   html.tv.tight2 #tvline .gap{min-height:2.5rem;width:1.7rem}
@@ -2994,11 +3012,30 @@
     });
     fitTv();
   }
+  // Fill the window without scrolling. With no timeline up, the song and buttons grow (--z). With one, its cards grow while there's
+  // room (--g) and shrink when there isn't (tight1, tight2).
   function fitTv(){
-    var c = document.documentElement.classList; c.remove("tight1", "tight2");
-    if(!tvOn() || !document.querySelector("#tvline .srow")) return;
-    ["tight1", "tight2"].forEach(function(k){ if(document.documentElement.scrollHeight > innerHeight + 1) c.add(k); });
+    var d = document.documentElement, c = d.classList, row = document.querySelector("#tvline .srow"), x;
+    c.remove("tight1", "tight2", "grown"); d.style.removeProperty("--z"); d.style.removeProperty("--g");
+    if(!tvOn() || game.over) return;
+    function fits(){ return d.scrollHeight <= innerHeight + 1 && d.scrollWidth <= innerWidth + 1; }
+    function lines(){
+      var tops = {}; row.querySelectorAll(".yr,.gap,.yours,.end").forEach(function(e){ tops[Math.round(e.offsetTop)] = 1; });
+      return Object.keys(tops).length;
+    }
+    if(!row){
+      for(x = 15; x > 10; x--){ d.style.setProperty("--z", x / 10); if(fits()) return; }
+      d.style.removeProperty("--z"); return;
+    }
+    if(!fits()){ c.add("tight1"); if(!fits()) c.add("tight2"); return; }
+    var n = lines(), first = !row.querySelector(".yr.open") && row.querySelector(".yr");
+    if(first) first.classList.add("open");       // leave room for an open card, so opening one doesn't resize the rest
+    c.add("grown");
+    for(x = 22; x > 10; x--){ d.style.setProperty("--g", x / 10); if(fits() && lines() <= n) break; }
+    if(x === 10){ c.remove("grown"); d.style.removeProperty("--g"); }
+    if(first) first.classList.remove("open");
   }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(DATA) fitTv(); });
   addEventListener("resize", fitTv);
   function layoutTv(){
     var side = document.getElementById("tvside"), row = document.getElementById("tvline"), keys = document.getElementById("tvkeys"), stage = document.getElementById("stage"), btns = document.getElementById("btns");
@@ -3145,6 +3182,7 @@
   function modeIcon(key){
     var paths = {
       "try":"M7 4v16l13-8z",
+      timeline:"M3 12h18M7 8v8M12 5v14M17 8v8",
       survival:"M12 20.5 4.2 12.8a4.9 4.9 0 0 1 7-6.9l.8.8.8-.8a4.9 4.9 0 0 1 7 6.9z",
       challenge:"M5 21V4h13l-3 4.5 3 4.5H5",
       solo:"M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z",
@@ -3294,12 +3332,9 @@
   function renderLearn(){
     var n = learn.step, t = learnTurn(), s = songById(t.id), placing = learnPlacing(), turns = learnTurns(), steps = learnOf().steps, k = learn.mode, L = LEARN_SAY[k], last = n === steps, dots = "", body, next, say = "", spot = "#btns .primary";
     for(var i = 1; i <= steps; i++) dots += '<i class="' + (i <= n ? "on" : "") + '"></i>';
-    document.getElementById("moderow").innerHTML = '<div class="learntop"><div class="learnmodes" role="group" aria-label="Which game to learn">' + MODES.map(function(m){
-        return '<button data-learnmode="' + m.key + '" aria-pressed="' + (m.key === k) + '">' + esc(m.name) + '</button>';
-      }).join("") + '</div><button class="linkbtn" data-a="' + (learn.card && !(last && k === "timeline") ? "learncard" : "gohome") + '">' + (last ? (learn.card && k !== "timeline" ? "My card" : "Home") : "Skip") + '</button></div>' +
-      '<div class="steps" role="img" aria-label="Step ' + n + ' of ' + steps + '">' + dots + '</div>';
-    var tabs = document.querySelector(".learnmodes"), tab = tabs.querySelector('[aria-pressed="true"]');
-    tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
+    document.getElementById("moderow").innerHTML = '<div class="learnmodes" role="group" aria-label="Which game to learn">' + MODES.map(function(m){
+        return '<button class="t-' + m.key + '" data-learnmode="' + m.key + '" aria-pressed="' + (m.key === k) + '">' + modeIcon(m.key) + '<span>' + esc(m.name) + '</span></button>';
+      }).join("") + '</div><div class="learntop"><div class="steps" role="img" aria-label="Step ' + n + ' of ' + steps + '">' + dots + '</div><button class="linkbtn" data-a="' + (learn.card && !(last && k === "timeline") ? "learncard" : "gohome") + '">' + (last ? (learn.card && k !== "timeline" ? "My card" : "Home") : "Skip") + '</button></div>';
     document.getElementById("lenrow").innerHTML = "";
     function head(t){ return '<h2 id="learnhead" tabindex="-1">' + t + '</h2>'; }
     if(placing){
