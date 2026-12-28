@@ -1,11 +1,11 @@
 # Card videos that won't play on the page
 
-Checked 2026-12-23 20:32 UTC from US: 1454 videos (963 cards, 491 bonus songs).
+Checked 2026-12-28 00:01 UTC from US: 1454 videos (963 cards, 491 bonus songs).
 
-- Plays on the page: **0**
-- Public and embedding allowed; age and region not confirmed: **1454**
+Self-test: caught 13 of 13 known-blocked videos, cleared 5 of 5 known-good ones.
 
-The 1454 *unverified* videos are public and allow playing on other sites, but YouTube's player didn't answer from here, so age limits and region blocks weren't confirmed for them. They're left out of the tables and the swap list.
+- Plays on the page: **1**
+- Public, and YouTube reports no block (playback itself not tested): **1453**
 
 No video was found blocked.
 
