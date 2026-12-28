@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v99">
+<meta name="build" content="songdeck-v100">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -577,7 +577,10 @@
   .champ.go .s1{animation-delay:.38s}
   @keyframes podiumRise{from{transform:translateY(105%)}to{transform:none}}
   .result-note{text-align:center;margin:.45rem 0}
-  .turnbanner + [data-a=rematch]{margin-top:.75rem}
+  .turnbanner + [data-a=rematch],.turnbanner + .again{margin-top:.75rem}
+  .again{display:flex;gap:10px}
+  .again button{flex:1 1 auto;min-width:0;padding-inline:10px}
+  .again .primary{flex-grow:2}
   /* Vinny (js/djz.js) */
   #djz{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transition:transform .48s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 4px 6px #0004)}
   #djz .says{position:absolute;left:14px;bottom:calc(100% + 12px);padding:.7em .9em;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--accent);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;line-height:1.35;text-align:left}
@@ -3873,11 +3876,12 @@
     };
     return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
   }
-  var returningVisitor;
+  var LEARN_VISITS = 3, returningVisitor;     // Learn to play stays big for this many visits, or until they finish it or play
   function renderHome(){
     if(returningVisitor === undefined){
-      returningVisitor = !!Store.getRaw("tr_home_seen", "");
-      Store.setRaw("tr_home_seen", "1");
+      var visits = +Store.getRaw("tr_home_seen", "") || 0;
+      returningVisitor = visits >= LEARN_VISITS;
+      if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
     document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '<p class="homeline">Hear a song. Guess where it fits in time.</p></div>';
     document.getElementById("lenrow").innerHTML = "";
@@ -5216,15 +5220,14 @@
       '<details><summary>Tonight’s playlist · ' + songsText(tracks.length) + '</summary>' +
       tracks.map(function(s){
         return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>';
-      }).join("") + '</details><button data-a="share">Share results</button></div>';
+      }).join("") + '</details>' + (isSolo() ? '<button data-a="share">Share results</button>' : '') + '</div>';      // a group game has Share beside Rematch
   }
   async function shareRecap(){
-    var table = document.querySelector("#stage .rounds");
-    var stand = document.querySelector("#stage .podium"); if(stand) stand.style.display = "none";
-    if(table) table.hidden = true;   // the message is the final score, not the whole table or the drawing
+    // the message is the final score, not the whole table, the drawings or the buttons
+    var skip = document.querySelectorAll("#stage .rounds, #stage .podium, #stage [data-a=rematch], #stage [data-a=share], #stage .vinny-note svg");
+    skip.forEach(function(e){ e.style.display = "none"; });
     var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ");
-    if(table) table.hidden = false;
-    if(stand) stand.style.display = "";
+    skip.forEach(function(e){ e.style.display = ""; });
     try{
       if(navigator.share) await navigator.share({text:result});
       else { await navigator.clipboard.writeText(result); alert("Results copied."); }
@@ -5264,7 +5267,8 @@
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + w.color + '">' +
       '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + summary + '</div>' + podium(sorted.slice(0, top), place, tied) + '</div>' +
-      '<button class="primary" data-a="rematch">Rematch, same players</button>' +
+      (tvOn() ? '<button class="primary" data-a="rematch">Rematch, same players</button>' :      // on a TV, Share is in the bottom row
+        '<div class="again"><button class="primary" data-a="rematch">Rematch, same players</button><button data-a="share">Share</button></div>') +
       (reaction ? '<div class="result-note">' + vinnyNote(reaction) + '</div>' : '') +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
