@@ -15,7 +15,7 @@
  */
 (function(){
   "use strict";
-  var NAME = "Vinny", ROOM = 160, el = null, now = null, timer = null;
+  var NAME = "Vinny", ROOM = 160, el = null, now = null, said = null, timer = null;
   var INK = "#221932", PURPLE = "#7c4dcc", GOLD = "#ffcb42", WHITE = "#fffdf1", PALE = "#fff6e8";
   function line(d, w, c){ return '<path d="' + d + '" fill="none" stroke="' + (c || INK) + '" stroke-width="' + w + '"/>'; }
   function shape(d, f, w, c){ return '<path d="' + d + '" fill="' + f + '" stroke="' + (c || INK) + '" stroke-width="' + w + '"/>'; }
@@ -87,7 +87,8 @@
         el = document.createElement("div"); el.id = "djz"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div class="bob">' + ART + '</div><div class="says"></div>';
         document.documentElement.appendChild(el);   // outside body, which is zoomed on big screens
       }
-      if(!now || now.say !== what.say){
+      if(enter || said !== what.say){      // compared with the words on screen: the lesson changes the same object and shows it again
+        said = what.say;
         el.querySelector(".says").innerHTML = what.say;
         clearTimeout(timer); el.classList.toggle("cheer", !!what.cheer);
         if(what.cheer) timer = setTimeout(function(){ if(el) el.classList.remove("cheer"); }, 1600);

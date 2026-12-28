@@ -613,6 +613,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - `layoutOver()` moves what `renderWinner()` and `renderSoloScore()` drew into two columns, in an order that leaves Share's words the same. `fitTv()` now runs there too: the zoom from the last turn used to carry over and make everything bigger.
 - With more than three players tied, notes and highlights say "8 players" instead of every name. On TVs that note used to cover Menu.
 
+### Vinny's words keep up in the lesson (Dec 28, 2026, cache `songdeck-v99`)
+
+- On computers and TVs, Vinny's bubble now changes as he points at each spot. It used to stay on his first question (`js/djz.js`).
+- A wrong guess in the Track Record lesson says which way to go ("Try newer!"). Finding the spot after a miss says "You found it" instead of "+1 point".
+- The lesson says again that a real game gives you one guess, and that a miss doesn't stay on your timeline.
+
 ### Vinny stays in view and UI polish (Dec 28, 2026, cache `songdeck-v95`)
 
 - Vinny and his speech bubble stay clamped inside the right edge on desktop setup screens, and his entrance slides in at target height instead of sweeping across the top-right controls (`js/djz.js`).

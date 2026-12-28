@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v98">
+<meta name="build" content="songdeck-v99">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -3950,7 +3950,7 @@
   }
   function learnSwap(){   // the song won't play
     var t = learnTurn(), ids = learnOf().songs[learn.turns.indexOf(t)];
-    t.retry = false; t.gap = null; t.point = 0;
+    t.retry = ""; t.missed = false; t.gap = null; t.point = 0;
     t.id = ids[(ids.indexOf(t.id) + 1) % ids.length];
     learnSong(); playClip();
   }
@@ -3967,8 +3967,11 @@
       var turn = learnTurn();
       if(turn.gap === null) return;
       if(!learnFit()){
+        var fits = 0;
+        while(!learnFits(fits)) fits++;
+        turn.retry = fits > turn.gap ? "newer" : "older";
+        turn.missed = true;
         turn.gap = null;
-        turn.retry = true;
         render();
         document.getElementById("learnhead").focus();
         return;
@@ -4069,7 +4072,7 @@
       else if(starting){ say = "Your song is loading. YouTube may play an ad first."; spot = "#ytbox"; }
       else if(quick && !on) say = "Know it? <b>Press Show the song</b> to check. If not, play " + LEARN_SECS + " more seconds.";
       else if(L && (quick || slide || t.gap === null)){ say = L.pick; spot = "#learnhead"; }
-      else if(t.gap === null){ say = t.retry ? "Try again!" : ""; walk = !t.retry; spot = "#learnhead"; }
+      else if(t.gap === null){ say = t.retry ? "Not there. <b>Try " + t.retry + "!</b>" : ""; walk = !t.retry; spot = "#learnhead"; }
       else say = "Happy with that spot? <b>Lock it in</b> or pick another one.";
       body = head(L ? L.head : n === 1 ? "Where does this song go?" : "Now try another") + '<p aria-live="polite" class="say' + (spot === "#btns .primary" ? "" : " his") + '">' + say + '</p>' +
         (slide ? '<div class="yearpick"><output id="learnyear">' + t.year + '</output><div><button data-learnyear="-1" aria-label="One year earlier">−</button><input type="range" min="1940" max="' + new Date().getFullYear() + '" value="' + t.year + '" data-learnslide aria-label="Your year"><button data-learnyear="1" aria-label="One year later">+</button></div></div>' :
@@ -4093,8 +4096,9 @@
       body = head(L.win) + learnPoints(L.points);
       next = '<button class="primary" data-newmode="' + k + '">Play ' + esc(learnGame(k).name) + '</button><button data-learnmode="' + after.key + '">Learn ' + esc(after.name) + '</button>';
     }else if(turns){
-      say = n === 4 ? "You’ve got it! Now you know how to build a timeline." : "Nice one! Let’s keep it there and see where the next song fits.";
-      body = head("Right spot!") + '<div class="sresult ok">✓ +1 point'  + '<span class="why">' + esc(s.title) + ' by ' + esc(s.artist) + ' came out in ' + s.year + '</span></div>' + learnRow(true) +
+      say = (n === 4 ? "You’ve got it! Now you know how to build a timeline." : "Nice one! Let’s keep it there and see where the next song fits.") +
+        ((n === 4 ? !learn.turns[0].missed : t.missed) ? " In a real game you get one guess, and a miss doesn’t stay on your timeline." : "");
+      body = head("Right spot!") + '<div class="sresult ok">✓ ' + (t.missed ? "You found it" : "+1 point") + '<span class="why">' + esc(s.title) + ' by ' + esc(s.artist) + ' came out in ' + s.year + '</span></div>' + learnRow(true) +
         '<p class="say">' + say + '</p>';
       next = '<button class="primary" data-a="learnnext">' + (n === 2 ? "Next song" : "How do I win?") + '</button>';
     }else if(n === 5){
@@ -5496,7 +5500,7 @@
     }
     var lg = t.closest("button[data-learngap]");
     if(lg && learn){
-      learnTurn().retry = false;
+      learnTurn().retry = "";
       learnTurn().gap = +lg.dataset.learngap; render();
       var again = document.querySelector('[data-learngap="' + learnTurn().gap + '"]'); if(again) again.focus({ preventScroll:true });
       return;
