@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v84">
+<meta name="build" content="songdeck-v85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1011,10 +1011,26 @@
   [data-step=players] .racer.active{background:color-mix(in srgb,var(--team) 13%,var(--card))}
   [data-step=players] input{padding:6px 2px;font-size:16px}
   .instruments{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-  .instrument{position:relative;display:grid;place-items:center;gap:4px;background:linear-gradient(145deg,#fff9,transparent),var(--tone);border:2px solid transparent;color:#21162a;box-shadow:0 3px #20142242;padding:12px 2px 8px}
-  .instrument span[aria-hidden]{font-size:clamp(2rem,4vw,3rem);line-height:1.25}
-  .instrument b{font-size:.83rem}
-  .instrument:disabled{opacity:1;filter:saturate(.45);cursor:default}
+  .instrument{position:relative;display:grid;place-items:center;gap:1px;background:linear-gradient(160deg,#fffb,transparent),var(--tone);border:2px solid transparent;color:#21162a;box-shadow:0 3px #20142242;padding:12px 2px 8px}
+  .band{width:1.85em;height:1.85em;vertical-align:middle;display:inline-block;flex:none;pointer-events:none}
+  .instrument span[aria-hidden]{display:block;width:100%;max-width:100px;line-height:1}
+  .instrument .band,.avatar .band,.face .band,.dot .band{width:100%;height:auto}
+  .lineup .band{width:1.65em;height:1.65em}
+  .instrument b{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em}
+  .turnbanner .ticon > .band{width:1.85em;height:1.85em}
+  .champ > span:first-child{display:flex;flex-wrap:wrap;justify-content:center}
+  .champ > span:first-child:has(.band:nth-child(3)) .band{width:1em;height:1em}
+  .minibar .dot:has(.happy,.sad){width:52px;height:52px;flex:none}
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes rock{50%{transform:rotate(10deg) translateY(-6%)}}
+    @keyframes slump{50%{transform:translateY(7%) rotate(-7deg)}}
+    .band.happy,.champ.go .band{animation:rock .38s ease-in-out 2}
+    .band.sad{animation:slump .5s ease-in-out}
+    .instrument:not(:disabled):hover .band{transform:scale(1.05) rotate(-4deg)}
+    .instrument .band{transition:transform .16s ease}
+  }
+  .instrument b{font-size:1rem}
+  .instrument:disabled{opacity:1;filter:saturate(.65);cursor:default}
   .instrument[aria-pressed=true]{border-color:#21162a;box-shadow:inset 0 0 0 3px #ffe46f,0 4px #21162a}
   .instrument .badge{position:absolute;top:3px;left:3px;background:#21162a;color:white;font-size:.72rem;padding:2px 5px;border-radius:8px}
   #roster .host{justify-content:center;margin-top:16px}
@@ -1027,7 +1043,7 @@
     [data-step=players] .racer .face{width:44px;height:44px;font-size:26px}
     .instruments{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
     .instrument{padding:14px 0 7px;border-radius:13px}
-    .instrument b{font-size:clamp(.55rem,2.6vw,.8rem)}
+    .instrument b{font-size:clamp(.76rem,3.5vw,.95rem)}
     .instrument .badge{font-size:.6rem}
     .selectHead span{font-size:.78rem}
     [data-step=players] #btns .primary{order:10}
@@ -1065,6 +1081,7 @@
 <script src="./js/scanner.js"></script>
 <script src="./js/backup.js"></script>
 <script src="./js/djz.js"></script>
+<script src="./js/band.js"></script>
 <!-- your local-save layer goes in this file; see the README -->
 <script src="./js/local-save.js"></script>
 <script>
@@ -1089,6 +1106,12 @@
   ];
   var COLORS = ["#e0623f","#3fa7e0","#6cc24a","#c86bd9","#f2c230","#e04f7a","#2fc4b2","#f0f1f4"];
   var ICONS  = ["🎸","🎤","🎹","🥁","🎷","🎺","🎻","🎧","🪕","📻","💿","🎼"];
+  // Keep the original storage keys for saved lineups and game history.
+  var band = window.TrackBand;
+  function musician(p, mood){
+    var n = ICONS.indexOf(p.icon);
+    return n < 0 ? "" : band.draw(n, mood);
+  }
   // Chip rules: a chip for the title, a chip for the artist, 7 chips trade for a point,
   // 3 chips to steal a card. Points = cards placed right on the timeline.
   // Game modes on the home page. Add a new mode here (and teach setSong how to pick for it).
@@ -1523,7 +1546,7 @@
     goHome();
     tryAway = { game: game }; deadIds = {};
     game = { started: Date.now(), tryout: true, mode: "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 999, snip: "5", years: freezeYears({ kind:"all" }), mix: newMix(),
-      players: [{ id: "try", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: TRY_ROW.slice(), rows: { "try": TRY_ROW.slice() },
+      players: [{ id: "try", name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: TRY_ROW.slice(), rows: { "try": TRY_ROW.slice() },
       solo: { of: 1, kind: "songs", tol: 0 } };
     view = "game"; showSong(TRY_SONGS[0]); updateStatus(); window.scrollTo(0, 0);
   }
@@ -1560,7 +1583,7 @@
     var list = dailySongs(no), id = "p" + Date.now().toString(36) + "d", rows = {};
     rows[id] = [list[0]];
     enterDaily({ started: Date.now(), mode: "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 999, snip: "5", years: freezeYears({ kind:"all" }), mix: newMix(),
-      players: [{ id: id, name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: [list[0]], rows: rows,
+      players: [{ id: id, name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: [list[0]], rows: rows,
       solo: { of: 10, kind: "songs", tol: 0 }, daily: { no: no, keep: true, songs: list.slice(1, 11), spares: list.slice(11) } });
     Store.setJSON(pendingKey(), null); saveGame(); resumeGame(); window.scrollTo(0, 0);
     Store.emit("game:start", { game: game });
@@ -1685,7 +1708,7 @@
     stopTimers(); song = null; judge = null; draft = null; deadIds = {}; setUndo(null);
     var id = "p" + Date.now().toString(36) + "c", first = c.starter ? [c.starter] : [], rows = {}; rows[id] = first.slice();
     game = { started: Date.now(), mode: c.mode, pick: c.songs.concat(first).some(function(x){ return x.charAt(0) === "x"; }) ? "more" : "card", bonus: c.half ? "half" : "chips", by: c.by, clip: c.clip, target: 999, snip: c.snip,
-      years: freezeYears({ kind:"all" }), mix: newMix(), players: [{ id: id, name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: first.slice(),
+      years: freezeYears({ kind:"all" }), mix: newMix(), players: [{ id: id, name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: first.slice(),
       solo: { of: c.n, kind: "songs", tol: c.mode === "closest" ? c.tol : 0 }, challenge: { songs: c.songs, score: c.score } };
     if(timersFit(c.mode)) game.rows = rows;
     first.forEach(discover);
@@ -2104,7 +2127,7 @@
     var third = Math.floor(deck.length / 3), starters = [0, 1, 2].map(function(i){ return deck[i * third + Math.floor(Math.random() * third)]; });
     var id = "p" + Date.now().toString(36) + "s", rows = {}; rows[id] = starters.slice();
     game = { started: Date.now(), mode: "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 999, snip: "5", years: freezeYears({ kind:"all" }), mix: newMix(),
-      players: [{ id: id, name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: starters.slice(), rows: rows,
+      players: [{ id: id, name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: starters.slice(), rows: rows,
       solo: { of: Math.min(PRACTICE_N, ids.length), kind: "songs", tol: 0 }, practice: { songs: ids } };
     Store.setJSON(pendingKey(), null); saveGame(); resumeGame(); window.scrollTo(0, 0);
     Store.emit("game:start", { game: game });
@@ -2304,9 +2327,9 @@
     return "https://www.youtube.com/watch?v=" + encodeURIComponent(s.yt) + (s.start ? "&t=" + s.start + "s" : "");
   }
   function esc(s){ return ("" + (s == null ? "" : s)).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function avatar(p, size){
+  function avatar(p, size, mood){
     size = size || 44;
-    return '<span class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*.55) + 'px;background:' + p.color + '">' + p.icon + '</span>';
+    return '<span class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*.55) + 'px;background:' + p.color + '">' + musician(p, mood) + '</span>';
   }
   // Keep the unscored turn separate from the committed game and its undo snapshot.
   function turnKey(){
@@ -2764,7 +2787,7 @@
       return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ startGame(true, true); });
     }
     var players = draft.solo
-      ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: COLORS[0], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
+      ? [{ id: "p" + Date.now().toString(36) + "s", name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }]
       : draft.players.map(function(p, i){
       return { id: p.id, name: (p.name || "").trim() || ("Player " + (i + 1)), color: p.color, icon: p.icon,
                clip: p.clip, points: 0, chips: 0, turns: 0 };
@@ -2933,7 +2956,7 @@
       }).join("") + '<td>' + (fix && l.key !== "start" ? '<button data-a="round" data-r="' + i + '" aria-label="Fix ' + l.name + '">Fix</button>' : "") + '</td></tr>';
     }).reverse().join("");
     return '<div class="rounds">' + (life ? "" : roundsChart(lines, f)) +
-      '<div class="rtable"><table><thead><tr><th></th>' + ps.map(function(p){ return '<th scope="col">' + p.icon + ' ' + esc(p.name) + '</th>'; }).join("") + '<th></th></tr></thead><tbody>' +
+      '<div class="rtable"><table><thead><tr><th></th>' + ps.map(function(p){ return '<th scope="col">' + musician(p) + ' ' + esc(p.name) + '</th>'; }).join("") + '<th></th></tr></thead><tbody>' +
       '<tr class="total"><td>' + (f ? "Years off" : life ? "Right" : "Total") + '</td>' + ps.map(function(p){ return '<td>' + ptsText(now(p)) + (f === 0 && !halfPts() && p.chips ? '<small>' + p.chips + ' chip' + (p.chips === 1 ? "" : "s") + '</small>' : "") + '</td>'; }).join("") + '<td></td></tr>' +
       body + '</tbody></table></div></div>';
   }
@@ -2957,7 +2980,7 @@
       h += '<polyline points="' + pts + '" fill="none" stroke="var(--muted)" stroke-width="3.4" stroke-linejoin="round"/><polyline points="' + pts + '" fill="none" stroke="' + p.color + '" stroke-width="2.4" stroke-linejoin="round"/>';
       tot[k].forEach(function(v, i){ if(i && (n <= 15 || i === n)) h += '<circle cx="' + x(i).toFixed(1) + '" cy="' + (y(v) + nudge).toFixed(1) + '" r="4" fill="' + p.color + '" stroke="var(--panel)" stroke-width="1.5"><title>' + esc(p.name) + ' · ' + lines[i - 1].name + ' · ' + ptsText(v) + '</title></circle>'; });
     });
-    ends.forEach(function(e){ h += '<text x="' + (x(n) + 8) + '" y="' + (e.y + 5) + '" font-size="14">' + game.players[e.k].icon + '</text>'; });
+    ends.forEach(function(e){ h += '<g transform="translate(' + (x(n) + 4) + ' ' + (e.y - 10) + ')">' + musician(game.players[e.k]).replace('<svg ', '<svg width="20" height="20" ') + '</g>'; });
     return h + '</svg>';
   }
   // after each round, and any time from "Scores by round"
@@ -2966,10 +2989,10 @@
     var from = groupMode(game.mode) && end ? (game.rounds || []).filter(function(x){ return x.r === game.round - 1; }) : null;   // several songs make a round here
     var gain = function(p){ if(!from) return last.d[p.id] || [0, 0, 0]; return from.reduce(function(a, x){ var d = x.d[p.id] || [0, 0, 0]; return a.map(function(v, k){ return v + d[k]; }); }, [0, 0, 0]); };
     stage.innerHTML = '<div class="answer">' + (end ? "Round " + (game.round - 1) + " scores" : "Scores by round") + '</div>' +
-      (surviving() ? game.players.map(function(p){ return '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) + '</div>'; }).join("") :
+      (surviving() ? game.players.map(function(p){ return '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + musician(p) + '</span>' + esc(p.name) + ' · ' + scoreText(p) + '</div>'; }).join("") :
       end ? '<div class="rgain">' + game.players.map(function(p){
         var d = gain(p);
-        return '<div style="--team:' + p.color + '">' + p.icon + ' ' + esc(p.name) + '<b>' + (f ? "+" + d[2] : signed(d[0])) + '</b><small>' + (f ? "years off · " : d[1] ? chipText(d[1]) + " · " : "") + ptsText(+p[FIELDS[f]] || 0) + ' in all</small></div>';
+        return '<div style="--team:' + p.color + '">' + musician(p) + ' ' + esc(p.name) + '<b>' + (f ? "+" + d[2] : signed(d[0])) + '</b><small>' + (f ? "years off · " : d[1] ? chipText(d[1]) + " · " : "") + ptsText(+p[FIELDS[f]] || 0) + ' in all</small></div>';
       }).join("") + '</div>' : '') + roundsHtml() + '<div class="sub">Something counted wrong? Tap Fix next to that ' + (groupMode(game.mode) ? "song" : "round") + '.</div>';
     btns.innerHTML = '<button class="primary" data-a="nextround">' + (end ? "Start round " + game.round + " →" : "Back to the game") + '</button>';
   }
@@ -2978,7 +3001,7 @@
     var sheet = document.getElementById("sheet"), pick = l.items.length === 1 ? l.items[0] : null;
     function songName(x){ var s = x.song && songById(x.song); return s ? esc(s.title) + ' <small>· ' + esc(s.artist) + ' · ' + s.year + '</small>' : ""; }
     function e0(x){ return game.log[x.li] || {}; }
-    function who(x){ var q = x.p && playerById(x.p); return q ? q.icon + " " + esc(q.name) : ""; }
+    function who(x){ var q = x.p && playerById(x.p); return q ? musician(q) + " " + esc(q.name) : ""; }
     function about(x){ return x.k === "skip" ? who(x) + " · turn skipped" : x.k === "edit" ? "Changed by hand" : (groupMode(game.mode) || !x.p ? "" : who(x) + " · ") + songName(x); }
     function draw(){
       var h = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="Fix ' + l.name + '"><div class="answer">' + l.name + '</div>';
@@ -3719,7 +3742,7 @@
         '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game) +
           (isSolo() ? ' · ' + (isAttack() ? 'time attack · ' + soloRight() + ' right · ' + mmss(Math.ceil(game.left)) + ' left' : soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + (game.show === "end" ? game.round - 1 : game.round) + goalText()) + '</div>' +
         (isSolo() ? [] : game.players).map(function(p){
-          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
+          return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + musician(p) + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                  ((game.mode === "streams" || game.mode === "billboard") ? ' · ' + streamStats(p).wrong + ' wrong' : '') + '</div>';
         }).join("") +
         '<button class="primary" data-a="resume">Resume game</button></div>');
@@ -3980,7 +4003,7 @@
       return Array.isArray(list) && list.every(function(v){ return typeof v === "string"; });
     }))) return null;
     if(!Array.isArray(o.players) || o.players.length > MAX_PLAYERS || o.players.length < (o.survive ? 2 : 1) ||
-      !o.players.every(function(p){ return p && typeof p.id === "string" && typeof p.name === "string" && COLORS.includes(p.color) && ICONS.includes(p.icon); })) return null;
+      !o.players.every(function(p){ return p && typeof p.id === "string" && typeof p.name === "string" && (COLORS.includes(p.color) || band.colors.includes(p.color)) && ICONS.includes(p.icon); })) return null;
     if(!isLen(o.clip) || !["3","5","10"].includes(String(o.snip))) return null;
     if(o.limit != null && (!Number.isInteger(o.limit) || o.limit < 1 || o.limit > LIMIT_MAX)) return null;
     if(o.skips != null && !SKIP_CHOICES.includes(o.skips)) return null;
@@ -4003,6 +4026,7 @@
   function useLast(){
     var o = lastDraft(draft); if(!o) return;
     Object.assign(draft, savedSettings(o), { mix: newMix(o.mix), timers: newTimers(o.timers) });
+    if(!draft.solo) draft.players.forEach(function(p){ p.color = band.colors[ICONS.indexOf(p.icon)]; });
     draft.used = true; draft.customPreset = null; draft.customSelected = false; draft.menuTip = "";
     if(draft.step === "main") render(); else goStep(draft.solo ? "main" : "players");
   }
@@ -4095,7 +4119,7 @@
       if(d.menuTip) say = d.menuTip;
       var tip = d.menuTip || (d.tab ? vinnyTip(d, cur.k) : say);
       h.push('<div class="hubhead"><button class="mobileBack" data-a="stepback" aria-label="Back">‹</button><h2 id="setuphead" tabindex="-1">' + esc(draftName(d)) + '</h2><button data-edit-step="game">Change game</button></div>',
-        d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : '<button class="lineup" data-a="stepback">' + d.players.map(function(p){ return p.icon; }).join(" ") + ' · Edit players</button>' ,
+        d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : '<button class="lineup" data-a="stepback">' + d.players.map(function(p){ return musician(p); }).join(" ") + ' · Edit players</button>' ,
         '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
           return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + '<span aria-hidden="true">' + ({ songs:"🎵", rules:"📋", win:"🏆", bonus:"⭐" })[x.k] + '</span>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
         }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + (cur.k === "songs" ? pickField(d) : "") + hostCard(tip) + cur.h().join("") + '</div></div>');
@@ -4150,10 +4174,11 @@
     d.players.forEach(function(p){
       if(used.has(p.icon)) p.icon = ICONS.find(function(ic){ return !d.players.some(function(o){ return o.icon === ic; }); });
       used.add(p.icon);
+      p.color = band.colors[ICONS.indexOf(p.icon)];
     });
     var slots = d.players.map(function(p,i){
       return '<div class="racer' + (i === d.who ? ' active' : '') + '" style="--team:' + p.color + '">' +
-        '<button class="face" data-who="' + i + '" aria-pressed="' + (i === d.who) + '" aria-label="Select player ' + (i+1) + '">' + p.icon + '</button>' +
+        '<button class="face" data-who="' + i + '" aria-pressed="' + (i === d.who) + '" aria-label="Select player ' + (i+1) + '">' + musician(p) + '</button>' +
         '<span class="badge">P' + (i+1) + '</span><input data-pname="' + i + '" maxlength="16" placeholder="Player ' + (i+1) + '" aria-label="Player ' + (i+1) + ' name" value="' + esc(p.name) + '">' +
         (d.players.length > (d.survive ? 2 : 1) ? '<button class="rm" data-rm="' + i + '" aria-label="Remove player ' + (i+1) + '">✕</button>' : '') + '</div>';
     }).join("");
@@ -4162,15 +4187,15 @@
       '<div id="roster">' + rosterHtml(d) + '</div>';
   }
   function rosterHtml(d){
-    var names = ["Guitar","Mic","Piano","Drums","Sax","Trumpet","Violin","Headphones","Banjo","Radio","Disc","Clef"];
+    var names = band.names;
     var tiles = ICONS.map(function(icon,n){
       var owner = d.players.findIndex(function(p){ return p.icon === icon; });
       var tag = owner < 0 ? "" : '<span class="badge">P' + (owner+1) + '</span>';
-      return '<button class="instrument" style="--tone:' + COLORS[n % COLORS.length] + '" data-icon="' + n + '" aria-pressed="' + (owner === d.who) + '"' +
-        (owner >= 0 && owner !== d.who ? ' disabled' : '') + '>' + tag + '<span aria-hidden="true">' + icon + '</span><b>' + names[n] + '</b></button>';
+      return '<button class="instrument" style="--tone:' + band.colors[n] + '" data-icon="' + n + '" aria-pressed="' + (owner === d.who) + '"' +
+        (owner >= 0 && owner !== d.who ? ' disabled' : '') + '>' + tag + '<span aria-hidden="true">' + band.draw(n) + '</span><b>' + names[n] + '</b></button>';
     }).join("");
     return '<div class="instruments">' + tiles + '</div>' +
-      hostCard("Player " + (d.who+1) + ", pick your icon. Select another player or press Next when everyone’s ready.");
+      hostCard("Player " + (d.who+1) + ", choose your bandmate. Press Next when everyone’s ready!");
   }
   // Every setting, sorted into tabs. s is the few words under the tab's name.
   function setupTabs(d){
@@ -4413,7 +4438,7 @@
 
     if(!song){ // turn screen
       stage.innerHTML =
-        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
+        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + musician(p) + '</div>' +
         '<div class="tname">' + esc(p.name) + "'s turn</div>" +
         '<div class="tsub">' + (isDraw() ? "Draw your first card. Can you name it? · " : "Ready? ") + 'You get ' + (len.secs ? len.label : "the full song") + '</div></div>';
       btns.innerHTML =
@@ -4423,7 +4448,7 @@
       return;
     }
 
-    stage.innerHTML = '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + len.label + '</div>' + songStageParts();
+    stage.innerHTML = '<div class="minibar"><span class="dot" style="background:' + p.color + '">' + musician(p, revealed && !isDraw() ? (judge.year ? "happy" : "sad") : "") + '</span>' + esc(p.name) + ' · ' + len.label + '</div>' + songStageParts();
     var h = [swapButton()];
     if(!revealed){
       if(peek || (adHold && !isAttack())) h.push(playButtons()[0]);   // the cover, with its Pause, is off
@@ -4445,7 +4470,7 @@
     var closest = game.mode === "closest";
     if(!song){ // turn screen: whose turn it is to pick the song
       stage.innerHTML =
-        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
+        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + musician(p) + '</div>' +
         '<div class="tname">' + (isSolo() ? soloBanner() : esc(p.name) + ' picks the song') + '</div>' +
         '<div class="tsub">' + (isSolo() ? (closest ? "Guess the year" + (soloLeft() ? "" : " · " + tolText(soloTol()) + " counts") : "Name it from a " + len.label + " clip")
                               : closest ? "Everyone guesses the year · " + (len.secs ? len.label : "full song")
@@ -4509,7 +4534,7 @@
     } else lbl = rows.length && rows[0].d === 0 ? "Spot on! Nothing added" : "Years off this song, added to each total";
     return '<div class="guesses"><div class="lbl">' + lbl + '</div>' + rows.map(function(r){
       var t = offOf(r.p) + r.d, out = t > lim;
-      return '<div class="grow' + (out ? " out" : r.d === 0 ? " win" : "") + '">' + avatar(r.p, 30) + '<span class="gname">' + esc(r.p.name) + '</span>' +
+      return '<div class="grow' + (out ? " out" : r.d === 0 ? " win" : "") + '">' + avatar(r.p, 32, out ? "sad" : r.d === 0 ? "happy" : "") + '<span class="gname">' + esc(r.p.name) + '</span>' +
         '<span class="gres">' + r.g + '</span><span class="goff">+' + r.d + ' → ' + t + '/' + lim + (out ? ' · OUT' : '') + '</span></div>';
     }).join("") + '</div>';
   }
@@ -4524,7 +4549,7 @@
     return '<div class="guesses"><div class="lbl">' + lbl + '</div>' +
       rows.map(function(r){
         var win = winners.indexOf(r.p.id) !== -1;
-        return '<div class="grow' + (win ? " win" : "") + '">' + avatar(r.p, 30) + '<span class="gname">' + (win ? "★ " : "") + esc(r.p.name) + '</span>' +
+        return '<div class="grow' + (win ? " win" : "") + '">' + avatar(r.p, 32, win ? "happy" : "sad") + '<span class="gname">' + (win ? "★ " : "") + esc(r.p.name) + '</span>' +
           '<span class="gres">' + (r.g == null ? "—" : r.g) + '</span>' +
           '<span class="goff">' + (r.d === null ? "no guess" : r.d === 0 ? "spot on" : r.d + " off") + (win ? " · +1" : "") + '</span></div>';
       }).join("") + '</div>';
@@ -4532,7 +4557,7 @@
   function pickRow(key, label){
     return '<div class="lbl">' + label + '</div><div class="pickrow">' + game.players.map(function(o){
       var on = judge[key] === o.id;
-      return '<button data-jp="' + key + '" data-pid="' + o.id + '" class="' + (on ? "on" : "") + '">' + o.icon + ' ' + esc(o.name) + '</button>';
+      return '<button data-jp="' + key + '" data-pid="' + o.id + '" class="' + (on ? "on" : "") + '">' + musician(o, on ? "happy" : key === "first" && judge.first ? "sad" : "") + ' ' + esc(o.name) + '</button>';
     }).join("") + '</div>';
   }
   function tableJudgeHtml(){
@@ -4647,7 +4672,7 @@
       var q = playerById(id), vote = judge.votes[id], row = rowOf(q);
       var label = '<b>' + esc(q.name) + '</b>';
       if(revealed){
-        h.push('<div>' + label + ' · ' + esc(sudden ? vote : gapLabel(row,+vote)) +
+        h.push('<div>' + musician(q, wins.includes(id) ? "happy" : "sad") + label + ' · ' + esc(sudden ? vote : gapLabel(row,+vote)) +
           (wins.indexOf(id) >= 0 ? ' · ✓ +1' : '') + '</div>');
       }else if(sudden){
         h.push('<label class="yearCall">' + label + '<input inputmode="numeric" maxlength="4" data-vote="' + id + '" value="' + esc(vote) + '"></label>');
@@ -4713,7 +4738,7 @@
   function renderStreamsGame(p, len, stage, btns){
     if(!song){ // turn screen
       stage.innerHTML =
-        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + p.icon + '</div>' +
+        '<div class="turnbanner" style="background:' + p.color + '"><div class="ticon">' + musician(p) + '</div>' +
         '<div class="tname">' + (isSolo() ? soloBanner() : esc(p.name) + "'s turn") + '</div>' +
         '<div class="tsub">' + (isDraw() ? (surviving() && !secondChance() ? "Draw your first card. It" : "Draw your first card. Name the title and artist for " + (surviving() ? "halves towards a ❤️" : "a bonus") + ", then it") + " starts your " + (isTimeline() ? "timeline" : "row") + " · " + (len.secs ? len.label : "full song") + '</div></div>' :
         '' + (isAttack() ? minsText(soloN()) + ' on the clock. +' + ATTACK_UP + 's when you\'re right, −' + ATTACK_DOWN + 's when you\'re wrong. ' : '') + 'Listen, then place it by ' + rowWord() + (tl2() ? ' on ' + (isSolo() ? 'your' : esc(p.name) + "'s") + ' timeline' : '') + (isAttack() ? '' : ' · ' + (len.secs ? len.label : "full song")) + '</div>' +
@@ -4727,7 +4752,7 @@
         (isSolo() || surviving() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
     }
-    var parts = ['<div class="minibar"><span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + (isSolo() ? soloBanner() : scoreText(p)) + '</div>'];
+    var parts = ['<div class="minibar"><span class="dot" style="background:' + p.color + '">' + musician(p, revealed && !isDraw() ? (judge.right ? "happy" : "sad") : "") + '</span>' + esc(p.name) + ' · ' + (isSolo() ? soloBanner() : scoreText(p)) + '</div>'];
     if(note) parts.push('<div class="note">' + esc(note) + '</div>');
     if(isAttack() && attackFlash) parts.unshift('<div class="flash ' + (attackFlash.ok ? "ok" : "bad") + '" role="status">' + (attackFlash.ok ? "✓ " : "✗ ") + esc(attackFlash.text) + '</div>');
     if(!revealed){
@@ -4811,7 +4836,7 @@
     if(!j.right && !halfPts() && !isDraw() && others.length){
       h.push('<div class="lbl">Did someone call the right spot? (' + STEAL_COST + ' chips, they get the point and the song)</div><div class="steal seg">' +
         others.map(function(o){
-          return '<button data-steal="' + o.id + '" class="' + (j.steal === o.id ? "on" : "") + '">' + o.icon + ' ' + esc(o.name) + '</button>';
+          return '<button data-steal="' + o.id + '" class="' + (j.steal === o.id ? "on" : "") + '">' + musician(o) + ' ' + esc(o.name) + '</button>';
         }).join("") + '</div>');
     }
     h.push('</div>');
@@ -4859,7 +4884,7 @@
     if(others.length && !halfPts() && !isDraw()){
       h.push('<div class="lbl">Stolen? (' + STEAL_COST + ' chips, they take the point)</div><div class="steal seg">' +
         others.map(function(o){
-          return '<button data-steal="' + o.id + '" class="' + (j.steal === o.id ? "on" : "") + '">' + o.icon + ' ' + esc(o.name) + '</button>';
+          return '<button data-steal="' + o.id + '" class="' + (j.steal === o.id ? "on" : "") + '">' + musician(o) + ' ' + esc(o.name) + '</button>';
         }).join("") + '</div>');
     }
     h.push('</div>');
@@ -4997,11 +5022,11 @@
     var og = offGame(), tied = og && game.tied || [];
     var sorted = game.players.slice().sort(function(a, b){ if(surviving()) return (b.id === w.id) - (a.id === w.id) || lives()[b.id].out - lives()[a.id].out || b.points - a.points; if(og) return (tied.indexOf(b.id) !== -1) - (tied.indexOf(a.id) !== -1) || (b.id === w.id) - (a.id === w.id) || isOut(a) - isOut(b) || (b.outAt || 0) - (a.outAt || 0) || offOf(a) - offOf(b); return b.points - a.points || b.chips - a.chips; });
     document.getElementById("stage").innerHTML =
-      '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon champ"><span>🏆</span><span class="dj" aria-hidden="true">' + DJZ.crowned + '</span></div>' +
+      '<div class="turnbanner" style="background:' + w.color + '"><div class="ticon champ"><span>' + (tied.length ? tied : [w.id]).map(function(id){ return musician(playerById(id), "win"); }).join("") + '</span><span class="dj" aria-hidden="true">' + DJZ.crowned + '</span></div>' +
       '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + (og ? yearsText(offOf(w)) + ' off after ' + songsText(game.log.length) : surviving() ? 'Outlasted everyone in ' + game.round + ' rounds · ' + ptsText(w.points) + ' right' : ptsText(w.points) + ' points in ' + game.round + (game.round === 1 ? ' round' : ' rounds')) + '</div></div>' +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
-        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + p.icon + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
+        return '<div class="minibar">' + (i + 1) + '. <span class="dot" style="background:' + p.color + '">' + musician(p) + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                (st ? ' · ' + st.wrong + ' wrong · best streak ' + st.best : '') + '</div>';
       }).join("") + roundsHtml();
     document.getElementById("btns").innerHTML =
