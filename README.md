@@ -601,9 +601,25 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### Phone, computer and TV (Dec 28, 2026, cache `songdeck-v57`)
+
+- From 960 pixels wide, home, setup, stats, Free play and scanned cards use two columns, and solo games get the big-screen layout without the scoreboard. From 1500 pixels everything is enlarged in steps, to read from further away.
+- **Full screen** shows on every page at that size. TV view / Phone view shows in games.
+- On phones, Start stays at the bottom of the screen while you scroll through setup.
+
+### Welcome for a scanned card (Dec 28, 2026, cache `songdeck-v57`)
+
+- Someone new who scans a card gets a short welcome above their song: what to do, **Learn to play** and **Start with this card**. **The card still opens its own song, covered and ready to play, exactly as before.** `openCard()` handles `?s=`.
+- After the flip it asks if they got the year and offers a game. The title never shows before the flip.
+- **Start with this card** opens setup on Real cards, and that card is the first one played (`draft.first`). Once it's been flipped, the button is just Start a game.
+- The tutorial goes back to their card, whether they finish or skip.
+- It stops showing once they close it (`tr_hello_off`), finish the tutorial or start a game. Anyone who has already heard a song on this device never sees it.
+- `tr_newscan` marks someone who has only scanned, so home still offers "New here? Learn to play". Before, one scan hid it.
+- The page before this is commit `66ad267`'s `index.html` if it ever needs to go back.
+
 ### Big screen (Dec 28, 2026, cache `songdeck-v56`)
 
-- Group games fill the window when it's 960 pixels wide or more (a TV, laptop or landscape tablet): scoreboard at the left, song and answer on top, and the timeline running left to right. Phones, solo games, setup and Free play are unchanged.
+- Group games fill the window when it's 960 pixels wide or more (a TV, laptop or landscape tablet): scoreboard at the left, song and answer on top, and the timeline running left to right. Solo games and the other pages have wide layouts too (see Phone, computer and TV).
 - The top bar gets **Full screen** and **Phone view / TV view**. The choice is kept on the device in `tr_tv`.
 - Keys: Space plays or pauses, the left and right arrows pick a spot, Enter locks it in.
 - It's the same game underneath. The normal screen is drawn first, then `layoutTv()` moves its pieces, so a new button in a game shows up here too. All the styles start with `html.tv`, sized in rem from the window.
@@ -613,11 +629,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 ### A livelier home page and a tutorial (Dec 28, 2026, cache `songdeck-v55`)
 
-- **Home** is shorter: Track Record first, then Daily 10 and Play solo side by side, the spinner, and a colour tile for each other game (`short` in `MODES` is the tile's line). The full descriptions are still in setup.
-- **Spin for a game** lands on one of eight ready-made games (`SPINS`) and opens setup with the years, song types or clip length filled in. Nothing starts until Go. `SPINS` is in the same order as the wheel's colours in the CSS, so keep eight.
+- **Home** is shorter: Track Record first, then Daily 10 and Play solo side by side, and a colour tile for each other game (`short` in `MODES` is the tile's line). The full descriptions are still in setup.
 - Setup's title now shows any limit on years or song types, such as "New game · 1980s".
 - **Tutorial** ("Learn to play", then "How to play" once finished): five silent steps on a made-up turn, ending with the practice turn, which plays a real song. It doesn't touch the saved game, stats or deck. `tr_learned` marks it finished. Its three songs are `LEARN_ROW` and `LEARN_SONG`; the clues in step 1 and 2 are written for Take on Me.
-- With reduced motion on, nothing spins and the wheel lands at once.
+- With reduced motion on, nothing spins.
+- This page first had a "Spin for a game" wheel. Zach didn't like it, so it's gone.
 - The page before this is commit `a605df7`'s `index.html` if it ever needs to go back.
 
 ### Survival, 2nd chance and skips (Dec 28, 2026, cache `songdeck-v54`)
