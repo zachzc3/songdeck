@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v97">
+<meta name="build" content="songdeck-v98">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -572,8 +572,12 @@
   .minibar.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30}
   .confetti i{position:absolute;top:0;display:block}
-  .champ.go .s1 .who{animation:chdrop .7s cubic-bezier(.3,1.5,.5,1) both}
-  @keyframes chdrop{from{transform:translateY(-120%) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+  .champ.go .spot{animation:podiumRise .48s cubic-bezier(.22,.9,.32,1) backwards}
+  .champ.go .s2{animation-delay:.14s}
+  .champ.go .s1{animation-delay:.38s}
+  @keyframes podiumRise{from{transform:translateY(105%)}to{transform:none}}
+  .result-note{text-align:center;margin:.45rem 0}
+  .turnbanner + [data-a=rematch]{margin-top:.75rem}
   /* Vinny (js/djz.js) */
   #djz{position:fixed;left:0;top:0;z-index:20;pointer-events:none;transition:transform .48s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 4px 6px #0004)}
   #djz .says{position:absolute;left:14px;bottom:calc(100% + 12px);padding:.7em .9em;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--accent);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;line-height:1.35;text-align:left}
@@ -3044,7 +3048,7 @@
   // running totals, one line a player, up to the winning score (or the years off limit)
   function roundsChart(lines, f, W, H){
     W = W || 340; H = H || 150;
-    var goal = f ? offLimit() : game.target, L = 26, R = 30, T = 14, B = 18, n = lines.length;
+    var goal = f ? offLimit() : game.target, L = 26, R = game.over ? 58 : 30, T = 14, B = 18, n = lines.length;
     var tot = game.players.map(function(p){ var s = 0; return [0].concat(lines.map(function(l){ return s += (l.d[p.id] || [0, 0, 0])[f]; })); });
     var top = Math.max.apply(null, [goal].concat(tot.map(function(a){ return Math.max.apply(null, a); })));
     var x = function(i){ return L + (W - L - R) * i / n; }, y = function(v){ return T + (H - T - B) * (1 - Math.max(0, v) / top); };
@@ -3056,13 +3060,18 @@
       '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(goal) + '" y2="' + y(goal) + '" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>' +
       '<text class="axis" x="' + (L - 6) + '" y="' + (y(0) + 3) + '" text-anchor="end">0</text><text class="axis" x="' + (L - 6) + '" y="' + (y(goal) + 3) + '" text-anchor="end">' + goal + '</text>' +
       '<text class="axis" x="' + L + '" y="' + (y(goal) - 4) + '">' + (f ? "Out past this" : "Points to win") + '</text>' +
-      '<text class="axis" x="' + x(n) + '" y="' + (H - 4) + '" text-anchor="end">' + lines[n - 1].name + '</text>';
+      lines.map(function(line, i){
+        var spacing = (W - L - R) / n, short = spacing < 56;
+        if(i !== n - 1 && (!game.over || (n - 1 - i) % Math.ceil(30 / spacing))) return "";
+        var label = short ? line.name.replace("Round ", "R").replace("Song ", "S").replace("Before", "Start").replace("By hand", "Edit") : line.name;
+        return '<text class="axis" x="' + x(i + 1) + '" y="' + (H - 4) + '" text-anchor="' + (game.over ? 'middle' : 'end') + '">' + esc(label) + '</text>';
+      }).join("");
     game.players.forEach(function(p, k){
       var nudge = (k - (game.players.length - 1) / 2) * 1.6, pts = tot[k].map(function(v, i){ return x(i).toFixed(1) + "," + (y(v) + nudge).toFixed(1); }).join(" ");   // tied lines stay visible
       h += '<polyline points="' + pts + '" fill="none" stroke="var(--muted)" stroke-width="3.4" stroke-linejoin="round"/><polyline points="' + pts + '" fill="none" stroke="' + p.color + '" stroke-width="2.4" stroke-linejoin="round"/>';
       tot[k].forEach(function(v, i){ if(i && (n <= 15 || i === n)) h += '<circle cx="' + x(i).toFixed(1) + '" cy="' + (y(v) + nudge).toFixed(1) + '" r="4" fill="' + p.color + '" stroke="var(--panel)" stroke-width="1.5"><title>' + esc(p.name) + ' · ' + lines[i - 1].name + ' · ' + ptsText(v) + '</title></circle>'; });
     });
-    ends.forEach(function(e){ h += '<g transform="translate(' + (x(n) + 4) + ' ' + (e.y - 10) + ')">' + musician(game.players[e.k]).replace('<svg ', '<svg width="20" height="20" ') + '</g>'; });
+    ends.forEach(function(e){ h += '<g transform="translate(' + (x(n) + 4) + ' ' + (e.y - 10) + ')">' + musician(game.players[e.k]).replace('<svg ', '<svg width="20" height="20" ') + (game.over ? '<text x="22" y="14" font-size="12" font-weight="800" fill="var(--ink)">' + ptsText(tot[e.k][n]) + '</text>' : '') + '</g>'; });
     return h + '</svg>';
   }
   // The scores between rounds never scroll the page: the chart takes the height that's left (survival has no chart, so its table keeps the newest rounds that fit).
@@ -3677,7 +3686,7 @@
     var l = document.createElement("div"), r = document.createElement("div"), li = document.createElement("div"), ri = document.createElement("div"), solo = isSolo(), n = game.players.length;
     l.className = "overl" + (solo ? " solo" : ""); r.className = "overr"; li.className = "fit" + (n > 4 ? " many" : ""); ri.className = "fit";
     l.appendChild(li); r.appendChild(ri);
-    Array.prototype.slice.call(stage.children).forEach(function(e){ (e.matches(".turnbanner") || (e.matches(".minibar") && !e.matches(".soloitem")) ? li : ri).appendChild(e); });
+    Array.prototype.slice.call(stage.children).forEach(function(e){ (e.matches(".turnbanner, .result-note, [data-a=rematch]") || (e.matches(".minibar") && !e.matches(".soloitem")) ? li : ri).appendChild(e); });
     var songs = ri.querySelectorAll(".soloitem").length; if(songs > 10) ri.classList.add("two");
     var table = ri.querySelector(".rtable"); if(table) table.remove();
     if(!ri.textContent.trim() && !ri.querySelector("svg")) r.className += " empty";
@@ -5223,7 +5232,7 @@
       var won = place[i] === 1;
       return '<div class="spot s' + Math.min(place[i], 3) + '"><span class="who">' + musician(p, won ? "win" : "sad") + '</span><b>' + esc(p.name) + '</b><div class="step"><strong>' + place[i] + '</strong><small>' + (offGame() ? yearsText(offOf(p)) + ' off' : ptsText(p.points) + (surviving() ? ' right' : ' pt')) + '</small></div></div>';
     });
-    if(tied.length < 2 && one.length > 1) one.unshift(one.splice(1, 1)[0]);      // 2nd, 1st, 3rd
+    if(tied.length < 2 && one.length === 3) one.unshift(one.splice(1, 1)[0]);      // 2nd, 1st, 3rd
     return '<div class="podium champ' + (list.length > 4 ? ' crowd' : '') + '" aria-hidden="true">' + one.join("") + '</div>';
   }
   function renderWinner(){
@@ -5235,16 +5244,30 @@
     var order = function(a, b){ if(surviving()) return (b.id === w.id) - (a.id === w.id) || lives()[b.id].out - lives()[a.id].out || b.points - a.points; if(og) return (tied.indexOf(b.id) !== -1) - (tied.indexOf(a.id) !== -1) || (b.id === w.id) - (a.id === w.id) || isOut(a) - isOut(b) || (b.outAt || 0) - (a.outAt || 0) || offOf(a) - offOf(b); return (b.id === w.id) - (a.id === w.id) || b.points - a.points || b.chips - a.chips; }, sorted = game.players.slice().sort(order), place = [];
     sorted.forEach(function(p, i){ place[i] = !i || tied.indexOf(p.id) !== -1 ? 1 : place[i - 1] > 1 && order(sorted[i - 1], p) === 0 ? place[i - 1] : i + 1; });
     var top = Math.max(3, tied.length);     // how many stand on the podium. The rest are listed under it
+    var margin = !og && !surviving() && sorted.length > 1 ? w.points - sorted[1].points : 0;
+    var summary = og ? yearsText(offOf(w)) + " off after " + songsText(game.log.length) :
+      surviving() ? "Outlasted everyone in " + game.round + " rounds · " + ptsText(w.points) + " right" :
+      (margin > 0 ? "Won by " + ptsText(margin) + (margin <= 1 ? " point" : " points") : ptsText(w.points) + " points") +
+      " in " + game.round + (game.round === 1 ? " round" : " rounds") + "!";
+    var reaction = "";
+    if(margin > 0){
+      var lines = roundLines(), last = lines[lines.length - 1];
+      function before(p){ return p.points - (last.d[p.id] || [0])[0]; }
+      if(lines.length > 1 && last.key !== "start" && sorted.some(function(p){ return before(p) > before(w); }))
+        reaction = "What a comeback!";
+      else if(margin <= 1) reaction = "That was close!";
+    }
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + w.color + '">' +
-      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + (og ? yearsText(offOf(w)) + ' off after ' + songsText(game.log.length) : surviving() ? 'Outlasted everyone in ' + game.round + ' rounds · ' + ptsText(w.points) + ' right' : ptsText(w.points) + ' points in ' + game.round + (game.round === 1 ? ' round' : ' rounds')) + '</div>' + podium(sorted.slice(0, top), place, tied) + '</div>' +
+      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + summary + '</div>' + podium(sorted.slice(0, top), place, tied) + '</div>' +
+      '<button class="primary" data-a="rematch">Rematch, same players</button>' +
+      (reaction ? '<div class="result-note">' + vinnyNote(reaction) + '</div>' : '') +
       sorted.map(function(p, i){
         var st = (game.mode === "streams" || game.mode === "billboard") ? streamStats(p) : null;
         return '<div class="minibar' + (i < top ? ' vh' : ' rest') + '">' + place[i] + '. <span class="dot" style="background:' + p.color + '">' + musician(p, "sad") + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                (st ? ' · ' + st.wrong + ' wrong · best streak ' + st.best : '') + '</div>';
       }).join("") + roundsHtml();
     document.getElementById("btns").innerHTML =
-      '<button class="primary" data-a="rematch">Rematch, same players</button>' +
       '<button data-a="setup">New game setup</button>' +
       (canUndo() ? '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>' : '');
     party(w);
