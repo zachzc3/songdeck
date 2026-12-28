@@ -639,7 +639,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 - **Home** is shorter: Track Record first, then Daily 10 and Play solo side by side, and a colour tile for each other game (`short` in `MODES` is the tile's line). The full descriptions are still in setup.
 - Setup's title now shows any limit on years or song types, such as "New game · 1980s".
-- **Tutorial** ("Learn to play", then "How to play" once finished): five silent steps on a made-up turn, ending with the practice turn, which plays a real song. It doesn't touch the saved game, stats or deck. `tr_learned` marks it finished. Its three songs are `LEARN_ROW` and `LEARN_SONG`; the clues in step 1 and 2 are written for Take on Me.
+- **Tutorial** ("Learn to play", then "How to play" once finished): five steps on one turn with a real song, which plays from step 1 to the reveal in step 3 (since `songdeck-v59`; it used to be silent, with written clues, and Zach didn't like that). It uses the same covered player as a game. It doesn't touch the saved game, stats, deck or songs heard. `tr_learned` marks it finished. Its songs are `LEARN_ROW` and `LEARN_SONGS`: the first is used, and the others are there if it won't play. Each must fit between the two in `LEARN_ROW`.
 - With reduced motion on, nothing spins.
 - This page first had a "Spin for a game" wheel. Zach didn't like it, so it's gone.
 - The page before this is commit `a605df7`'s `index.html` if it ever needs to go back.
