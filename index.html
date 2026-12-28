@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v105">
+<meta name="build" content="songdeck-v106">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -291,7 +291,7 @@
   html.tv .night .linkbtn{font-size:1rem}
   .share-card{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:12px}
   .rounds .axis{font-size:10px;fill:var(--muted)}
-  .rounds .taunt rect,.rounds .taunt path{fill:var(--panel);stroke-width:1.4;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14))}
+  .rounds .taunt > rect,.rounds .taunt > path{fill:var(--panel);stroke-width:1.4;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14))}
   .rounds .taunt text{font-family:"DM Sans",system-ui,sans-serif;font-size:9.2px;font-weight:700;fill:var(--ink)}
   @media(prefers-reduced-motion:no-preference){
     .rounds svg.anim .seg-new{stroke-dasharray:1;stroke-dashoffset:1;animation:segdraw .55s cubic-bezier(.22,1,.36,1) .08s forwards}
@@ -451,6 +451,22 @@
   .density{padding:4px 10px;font-size:12px;align-self:flex-end}
   .gap,.gap.pick{min-height:44px;margin:3px 0;scroll-margin:75px;font-size:14px}
   .btns{grid-template-columns:minmax(0,1fr)}
+  /* The songs and their years lead. The spots between them are a quiet line with a label, still a full tap high. */
+  html:not(.tv) .sitem{min-height:60px}
+  html:not(.tv) .sitem .tt{font-size:1.15rem;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  html:not(.tv) .sitem .sn{font-size:1.4rem}
+  html:not(.tv) .srow.compact .sitem{min-height:50px}
+  html:not(.tv) body:not([data-screen=learn]) .gap:not(.pick){display:flex;align-items:center;gap:10px;min-height:40px;margin:0;padding:0 6px;border-color:transparent;font-size:13px;font-weight:600}
+  html:not(.tv) body:not([data-screen=learn]) .gap:not(.pick):before,html:not(.tv) body:not([data-screen=learn]) .gap:not(.pick):after{content:"";flex:1;border-top:1px dashed var(--line)}
+  @media(hover:hover) and (pointer:fine){
+    html:not(.tv) body:not([data-screen=learn]) .gap:not(.pick){min-height:32px}
+    html:not(.tv) body:not([data-screen=learn]) .gap:not(.pick,:disabled):hover{color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,var(--card));border-color:var(--accent)}
+  }
+  @media(min-width:900px){
+    html:not(.tv) .sitem .tt{font-size:1.3rem}
+    html:not(.tv) .sitem .sn{font-size:1.55rem}
+  }
+  .stickybar:disabled{opacity:1;background:color-mix(in srgb,var(--accent) 30%,var(--panel));color:var(--ink)}      /* solid: the row scrolls under it */
   .btns .stickybar{width:100%;box-shadow:0 4px 12px #0002}
   @media(prefers-reduced-motion:no-preference){
     .spinning .record{animation:spin 3s linear infinite}
@@ -1455,7 +1471,7 @@
   function offOf(p){ return +p.off || 0; }
   function isOut(p){ return surviving() ? !!lives()[p.id].out : offGame() && offOf(p) > offLimit(); }
   // ---- Survival: a miss puts a team out. The round is finished first, and if every team left misses in it, they all stay in.
-  // 2nd chance (game.survive.chance): each title or artist named is ½. LIFE_HALVES of them make a heart, and a heart takes one miss.
+  // 2nd chance (game.survive.chance): each title or artist named is 0.5. LIFE_HALVES of them make a heart, and a heart takes one miss.
   // Lives aren't stored. They're worked out from the rounds every time, so Undo and Fix can't leave them wrong.
   var LIFE_HALVES = 6, SKIP_CHOICES = [0, 1, 2, 3, 5];
   function surviving(){ return !!(game && game.survive); }
@@ -1577,8 +1593,8 @@
       return { e: e, ok: offGame() ? !!e.tot && e.tot[p.id] <= offLimit() : rowGame() ? !!e.year : (e.winners || []).indexOf(p.id) !== -1 };
     });
   }
-  // With half points, solo is scored in points: 1 for the song, ½ each for title and artist
-  // (Name That Track: the title is the song, so 1½ at most). The warm-up card's bonus counts on top.
+  // With half points, solo is scored in points: 1 for the song, 0.5 each for title and artist
+  // (Name That Track: the title is the song, so 1.5 at most). The warm-up card's bonus counts on top.
   function soloScore(){ return halfPts() ? game.players[0].points : soloRight(); }
   function perSong(m){ return m === "shazam" ? 1.5 : 2; }
   function soloMax(){ return halfPts() ? soloN() * perSong(game.mode) : soloN(); }
@@ -1816,7 +1832,7 @@
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Challenge</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML = '<div class="sub">You’ve been challenged</div><div class="big">' + ptsText(c.score) + '/' + ptsText(c.max) + '</div><div class="answer">Can you ' + (c.score >= c.max ? "match" : "beat") + ' it?</div>' +
-      '<div class="sub">Same ' + songsText(c.n) + ', same order, same rules. ' + (c.half && c.mode !== "shazam" ? "Naming the title or artist is worth ½ point each. " : "") + '</div>' +
+      '<div class="sub">Same ' + songsText(c.n) + ', same order, same rules. ' + (c.half && c.mode !== "shazam" ? "Naming the title or artist is worth 0.5 points each. " : "") + '</div>' +
       '<div class="sub"><b>' + esc(modeName(c.mode)) + '</b> · ' + (c.mode === "shazam" ? c.snip + "s" : lenByKey(c.clip).label) + (c.mode === "closest" ? ' · ' + tolText(c.tol) + ' counts' : c.by === "month" ? ' · by month' : '') + '<br>' + esc(SOLO_DESC[c.mode]) + '</div>';
     document.getElementById("btns").innerHTML = '<button class="primary" data-a="takeon">Start the challenge</button>' +
       (newHere() ? '<button data-a="try">New here? Try a practice turn first</button>' : '') + '<button class="linkbtn" data-a="noinvite">No thanks</button>';
@@ -1861,7 +1877,7 @@
     }catch(e){ if(e.name !== "AbortError") prompt("Copy your challenge", text); }
   }
   // ---- Timers. Group games where you place songs on the phone can turn on any of three (game.timers):
-  // speed: a right spot locked in within FAST_SECS is worth ½ more. shot: how many seconds to lock in,
+  // speed: a right spot locked in within FAST_SECS is worth 0.5 more. shot: how many seconds to lock in,
   // counted from when the song starts or, with from "stop", once the music stops (shot true, in older games, is 20 seconds from there).
   // chess: seconds each player has for the whole game (player.bank), then OVER_SECS a song.
   // judge.t is the player's time on this song. It starts when music is first heard and leaves out loading and ads.
@@ -3062,7 +3078,7 @@
   }
   function signed(n){ return n < 0 ? "−" + ptsText(-n) : "+" + ptsText(n); }
   function chipText(n){ return n ? signed(n) + " chip" + (Math.abs(n) === 1 ? "" : "s") : ""; }
-  function gainText(d){                         // "+1½", "+1 · +2 chips", "+12 years off"
+  function gainText(d){                         // "+1.5", "+1 · +2 chips", "+12 years off"
     if(offGame()) return d[2] ? "+" + yearsText(d[2]) + " off" : "0 years off";
     return signed(d[0]) + (d[1] ? " · " + chipText(d[1]) : "");
   }
@@ -3102,43 +3118,54 @@
     }
     return "";
   }
+  var TAUNT_EVERY = 3;
   function chartTaunt(tot, n, goal, f){
     if(game.over || game.show !== "end" || game.players.length < 2 || f) return null;
-    var cur = tot.map(function(a){ return a[n]; });
-    var order = game.players.map(function(p, k){ return k; }).sort(function(a, b){ return cur[b] - cur[a]; });
-    var leadK = order[0], secondK = order[1], lastK = order[order.length - 1];
-    var best = cur[leadK], lead = best - cur[secondK];
+    var cur = tot.map(function(a){ return a[n]; }), prev = tot.map(function(a){ return a[n - 1] || 0; });
+    var best = Math.max.apply(null, cur), least = Math.min.apply(null, cur), prevBest = Math.max.apply(null, prev);
     if(best <= 0) return null;
-    var seed = Math.abs(((game.started || 0) % 997) + n * 37 + Math.round(best * 10) * 7 + leadK * 13);
-    function pick(list){ return list[seed % list.length]; }
-    // Match point: within 1 point of winning
-    if(lead > 0 && goal - best > 0 && goal - best <= 1){
+    function those(test){ return game.players.map(function(p, k){ return k; }).filter(test); }
+    var leaders = those(function(k){ return cur[k] === best; }), trailers = those(function(k){ return cur[k] === least; });
+    var lead = leaders.length > 1 ? 0 : best - Math.max.apply(null, cur.filter(function(v){ return v !== best; })), leadK = leaders[0];
+    var seed = (game.started || 0) % 997 + n;
+    function pick(list, turn){ return list[(turn == null ? seed : turn) % list.length]; }
+    // The big moments always get a line: match point, the first time it's reached, and a new leader.
+    if(lead > 0 && goal - best > 0 && goal - best <= 1 && (goal - prevBest > 1 || prev[leadK] < prevBest))
       return { k: leadK, text: pick(["One more and it’s mine.", "I can already feel the crown.", "Almost trophy time!", "Don’t blink."]) };
-    }
-    // Big lead (2+ pts): leader taunts most of the time, trailing player occasionally claps back
+    if(n >= 2 && lead > 0 && prev[leadK] < prevBest)
+      return { k: leadK, text: pick(["Coming through!", "Excuse me, taking first!", "Plot twist!", "Didn’t see me coming?"]) };
+    // Anything else waits for every third round, so nobody hears it all night.
+    if(n % TAUNT_EVERY) return null;
+    var turn = Math.floor(seed / TAUNT_EVERY);
     if(lead >= 2){
-      if(seed % 4 === 0) return { k: lastK, text: pick(["Just giving you a head start.", "Comeback starts now.", "Wait till my decade comes up."]) };
-      return { k: leadK, text: pick(["How’s the weather down there?", "Need a ladder?", "Enjoying the view back there?", "Wait up? Nah.", "Don’t look down!"]) };
+      if(turn % 3 === 0) return { k: pick(trailers, Math.floor(turn / 3)), text: pick(["Just giving you a head start.", "Comeback starts now.", "Wait till my decade comes up."], Math.floor(turn / 3)) };
+      return { k: leadK, text: pick(["How’s the weather down there?", "Need a ladder?", "Enjoying the view back there?", "Wait up? Nah.", "Don’t look down!"], turn) };
     }
-    // Lead change / comeback this round
-    if(n >= 2 && lead > 0){
-      var prevBest = Math.max.apply(null, tot.map(function(a){ return a[n - 1]; }));
-      if(tot[leadK][n - 1] < prevBest){
-        return { k: leadK, text: pick(["Coming through!", "Excuse me, taking first!", "Plot twist!", "Didn’t see me coming?"]) };
-      }
-    }
-    // Big single round (+2 or more)
-    var hotK = order.find(function(k){ return cur[k] - tot[k][n - 1] >= 2; });
-    if(hotK != null) return { k: hotK, text: pick(["Can’t miss!", "On fire!", "Too easy."]) };
-    // Tied at the top (sometimes, not every round)
-    if(lead === 0 && n >= 2 && seed % 2 === 0){
-      return { k: leadK, text: pick(["Neck and neck!", "Too close!", "Get off my tail!"]) };
-    }
-    // Modest lead (sometimes)
-    if(lead >= 1 && n >= 2 && seed % 2 === 0){
-      return { k: leadK, text: pick(["Looking good up here.", "Catch me if you can!", "Just warming up."]) };
-    }
+    var hot = those(function(k){ return cur[k] - prev[k] >= 2; });
+    if(hot.length) return { k: pick(hot, turn), text: pick(["Can’t miss!", "On fire!", "Too easy."], turn) };
+    if(!lead) return { k: pick(leaders, turn), text: pick(["Neck and neck!", "Too close to call!", "Who blinks first?", "This town’s big enough for us."], turn) };
+    if(lead >= 1) return { k: leadK, text: pick(["Looking good up here.", "Catch me if you can!", "Just warming up."], turn) };
     return null;
+  }
+  // The nearest empty spot to the one talking, clear of every line and dot. Nothing free: no bubble.
+  function tauntSpot(paths, bw, bh, area, at){
+    var m = 6, found = null, near = Infinity;
+    function clear(bx, by){
+      return paths.every(function(p){
+        for(var i = 1; i < p.length; i++){
+          var a = p[i - 1], b = p[i], l = Math.max(a[0], bx - m), r = Math.min(b[0], bx + bw + m);
+          if(l > r) continue;
+          var slope = (b[1] - a[1]) / (b[0] - a[0]), y1 = a[1] + (l - a[0]) * slope, y2 = a[1] + (r - a[0]) * slope;
+          if(Math.max(y1, y2) >= by - m && Math.min(y1, y2) <= by + bh + m) return false;
+        }
+        return true;
+      });
+    }
+    for(var bx = area.r - bw; bx >= area.l; bx -= 4) for(var by = area.t; by <= area.b - bh; by += 3){
+      var d = Math.hypot(at[0] - bx - bw, at[1] - Math.max(by, Math.min(by + bh, at[1])));
+      if(d < near && clear(bx, by)){ near = d; found = { x: bx, y: by, far: d }; }
+    }
+    return found;
   }
   // running totals, one line a player, up to the winning score (or the years off limit)
   function roundsChart(lines, f, W, H, animate){
@@ -3188,16 +3215,21 @@
     if(taunt){
       var te = ends.find(function(e){ return e.k === taunt.k; }), tp = game.players[taunt.k];
       if(te && tp){
-        var bw = Math.min(Math.max(76, W - L - R - 14), Math.max(76, Math.round(taunt.text.length * 5.2 + 18))), bh = 20;
-        var bx = Math.max(L + 4, Math.round(x(n) - bw - 8));
-        var above = te.y - bh - 6 >= T + 12;
-        var by = above ? Math.round(te.y - bh - 5) : Math.min(Math.round(H - B - bh - 4), Math.round(te.y + 8));
-        var tailX = bx + bw, tailY = Math.max(by + 5, Math.min(by + bh - 5, Math.round(te.y)));
-        h += '<g class="taunt" aria-hidden="true">' +
-          '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="8" stroke="' + tp.color + '"/>' +
-          '<path d="M' + (tailX - 1) + ' ' + (tailY - 3) + ' L' + (tailX + 6) + ' ' + Math.round(te.y) + ' L' + (tailX - 1) + ' ' + (tailY + 3) + ' Z" stroke="' + tp.color + '"/>' +
-          '<rect x="' + (tailX - 3) + '" y="' + (tailY - 2.5) + '" width="4" height="5" fill="var(--panel)" stroke="none"/>' +
-          '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + 13.2).toFixed(1) + '" text-anchor="middle">' + esc(taunt.text) + '</text></g>';
+        // Bigger on a TV. When it's a long way from the one talking, it carries their picture.
+        var z = tvOn() ? 1.7 : 1, face = 0, bh = 20 * z, tw = taunt.text.length * 5.2 * z, spot;
+        var paths = tot.map(function(a, k){ return a.map(function(v, i){ return [x(i), y(v) + (k - (game.players.length - 1) / 2) * 1.6]; }); });
+        var area = { l: L + 4, r: x(n) - 10, t: Math.max(4, y(goal) + 4), b: y(0) - 5 }, at = [x(n), te.y];
+        spot = tauntSpot(paths, tw + 18 * z, bh, area, at);
+        if(spot && spot.far > 26){ face = 17 * z; spot = tauntSpot(paths, tw + 18 * z + face, bh, area, at); }
+        if(spot){
+          var bw = tw + 18 * z + face, bx = spot.x, by = spot.y, tailX = bx + bw, tailY = Math.max(by + 7, Math.min(by + bh - 7, te.y));
+          var dx = at[0] - tailX, dy = te.y - tailY, reach = Math.min(1, 11 / Math.max(1, Math.hypot(dx, dy)));
+          h += '<g class="taunt" aria-hidden="true"><rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="' + 8 * z + '" stroke="' + tp.color + '"/>' +
+            (face ? musician(tp).replace('<svg ', '<svg x="' + (bx + 5 * z).toFixed(1) + '" y="' + (by + 1.5 * z).toFixed(1) + '" width="' + 17 * z + '" height="' + 17 * z + '" ') :
+              '<path d="M' + (tailX - 1) + ' ' + (tailY - 3.5) + ' L' + (tailX + dx * reach).toFixed(1) + ' ' + (tailY + dy * reach).toFixed(1) + ' L' + (tailX - 1) + ' ' + (tailY + 3.5) + ' Z" stroke="' + tp.color + '"/>' +
+              '<rect x="' + (tailX - 3) + '" y="' + (tailY - 2.8) + '" width="3.4" height="5.6" style="stroke:none;filter:none"/>') +
+            '<text x="' + (bx + face + (bw - face) / 2).toFixed(1) + '" y="' + (by + 13.2 * z).toFixed(1) + '" style="font-size:' + (9.2 * z).toFixed(1) + 'px" text-anchor="middle">' + esc(taunt.text) + '</text></g>';
+        }
       }
     }
     return h + '</svg>';
@@ -4277,7 +4309,7 @@
     var x = d.timers = newTimers(d.timers);
     function box(k, name, text){ return '<label class="rule"><input type="checkbox" data-timer="' + k + '"' + (x[k] ? " checked" : "") + '><span><b>' + name + '</b><br>' + text + '</span></label>'; }
     return '<div class="fld"><label>Timers</label>' +
-      (d.survive ? "" : box("speed", "Speed bonus", "Lock in the right spot within " + FAST_SECS + " seconds of the music starting for an extra ½ point.")) +
+      (d.survive ? "" : box("speed", "Speed bonus", "Lock in the right spot within " + FAST_SECS + " seconds of the music starting for an extra 0.5 points.")) +
       box("shot", "Shot clock", x.shot ? "You have " + secsLabel(x.shot) + (x.from === "stop" ? " once the song is done playing" : " from when the song starts") + " to lock in, or you lose the turn." : "Lock in before time runs out, or you lose the turn.") +
       (x.shot ? seg("shot", SHOTS.map(function(n){ return { v:n, t: secsLabel(n) }; }).concat([{ v:"custom", t: SHOTS.includes(x.shot) ? "Custom…" : "Custom: " + secsLabel(x.shot) }]), SHOTS.includes(x.shot) ? x.shot : "custom") +
         seg("shotfrom", [{ v:"start", t:"From when the song starts" }, { v:"stop", t:"Once it stops" }], x.from) : "") +
@@ -4563,12 +4595,12 @@
     if(!solo) tabs.push({ k:"win", t:"Win", s: d.survive ? "Last team standing" : yo ? "Fewest years off" : "First to " + d.target, h: function(){
         return [d.mode === "closest" ? fld("How to win", seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points")) : "",
           yo ? fld("You’re out past", limitSeg(d.limit || LIMIT_DEFAULT) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. Go past ' + yearsText(d.limit || LIMIT_DEFAULT) + ' and you’re out. Last one in wins.</div>') : "",
-          d.survive ? '<p class="howto">Last team standing wins. With <b>2nd chance</b>, name the title or artist for ½ each. ' + LIFE_HALVES + ' halves earn a ❤️, and a ❤️ saves you from one miss. Turn it on at the top.</p>' : "",
+          d.survive ? '<p class="howto">Last team standing wins. With <b>2nd chance</b>, name the title or artist for 0.5 each. ' + LIFE_HALVES + ' halves earn a ❤️, and a ❤️ saves you from one miss. Turn it on at the top.</p>' : "",
           !yo && !d.survive ? fld("Points to win", seg("target", TARGETS.map(function(n){ return { v:n, t:"" + n }; }).concat([{ v:"custom", t: TARGETS.includes(d.target) ? "Custom…" : "Custom: " + d.target }]), TARGETS.includes(d.target) ? d.target : "custom") +
             '<div class="sub">' + (groupMode(d.mode) ? "Everyone plays the same song." : "Everyone gets equal turns in regulation.") + '</div>') : "",
           !yo && !d.survive && d.players.length > 1 ? tiebreakField(d) : ""];
       } });
-    tabs.push({ k:"bonus", t:"Bonuses", s: [att ? "" : typeof skips === "number" ? skips + (skips === 1 ? " skip" : " skips") : "Any skips", solo ? (halfRound(d) ? "½ points" : "") : extra ? extra + " extra" : "", !solo && timersFit(d.mode) && (t.speed || t.shot || t.chess) ? "timers" : ""].filter(Boolean).join(", ") || "None", h: function(){
+    tabs.push({ k:"bonus", t:"Bonuses", s: [att ? "" : typeof skips === "number" ? skips + (skips === 1 ? " skip" : " skips") : "Any skips", solo ? (halfRound(d) ? "half points" : "") : extra ? extra + " extra" : "", !solo && timersFit(d.mode) && (t.speed || t.shot || t.chess) ? "timers" : ""].filter(Boolean).join(", ") || "None", h: function(){
         return [att ? '<p class="howto">Time attack has no bonuses or skips. It’s just you and the clock.</p>' : skipField(d), solo ? (lim || att ? "" : soloBonusField(d)) : !yo && !d.survive ? bonusField(d) : "",
           !solo && timersFit(d.mode) ? timersField(d) : "", !solo && d.mode === "timeline" && !d.survive ? optionalRules(d) : ""];
       } });
@@ -4649,10 +4681,10 @@
   function bonusField(d){
     var half = d.bonus === "half";
     if(d.mode !== "classic") return '<div class="fld"><label>' + (d.mode === "shazam" ? "Bonus for naming the artist" : "Bonus for naming the title or artist") + '</label>' +
-      '<div class="sub">' + (d.mode === "shazam" ? "½ point for the artist, on top of 1 for the song." : d.mode === "closest" ? "½ point for the title and ½ for the artist." : "½ point for the title and ½ for the artist, so a song is worth up to 2 points.") + '</div></div>';
+      '<div class="sub">' + (d.mode === "shazam" ? "0.5 points for the artist, on top of 1 for the song." : d.mode === "closest" ? "0.5 points for the title and 0.5 for the artist." : "0.5 points for the title and 0.5 for the artist, so a song is worth up to 2 points.") + '</div></div>';
     return '<div class="fld"><label>Bonus for naming the title or artist</label>' +
       seg("bonus", [{ v:"chips", t:"Chips" }, { v:"half", t:"Half points" }], half ? "half" : "chips") +
-      '<div class="sub">' + (half ? "½ point for the title and ½ for the artist, so a song is worth up to 2 points. No chips or steals."
+      '<div class="sub">' + (half ? "0.5 points for the title and 0.5 for the artist, so a song is worth up to 2 points. No chips or steals."
                                   : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.") + '</div></div>';
   }
   function pickField(d){
@@ -4699,7 +4731,7 @@
     var sz = d.mode === "shazam", half = d.bonus === "half", rows = d.mode === "timeline" || HILO[d.mode];
     return '<div class="fld"><label>' + (sz ? "Bonus for naming the artist" : "Bonus for naming the title or artist") + '</label>' +
       seg("bonus", [{ v:"off", t:"Off" }, { v:"half", t:"Half points" }], half ? "half" : "off") +
-      (half ? '<div class="sub">' + (sz ? "½ point for the artist, on top of 1 for the song." : "½ point for the title and ½ for the artist, so a song is worth up to 2 points.") + " You tap what you got, so it runs on trust." +
+      (half ? '<div class="sub">' + (sz ? "0.5 points for the artist, on top of 1 for the song." : "0.5 points for the title and 0.5 for the artist, so a song is worth up to 2 points.") + " You tap what you got, so it runs on trust." +
               (rows ? " Your first card is a warm-up: name it for up to 1 extra point." : "") + '</div>' : '') + '</div>';
   }
   // Years: all, whole decades, or exact dates (to split a decade any way you like)
@@ -5179,7 +5211,7 @@
     var above = i > 0 ? songById(row[i - 1]) : null, below = i < row.length ? songById(row[i]) : null;
     if(isTimeline() && !judge.right && judge.gap != null){
       var g = judge.gap, diff = gapMiss(row, g, timeVal(song.id));
-      return "You chose " + gapLabel(row,g).toLowerCase() + ". " + (diff === 1 ? "Just one " + (byMonth() ? "month" : "year") + " out!" :
+      return "You chose " + gapLabel(row,g).replace(/^(Between|Also)/, function(w){ return w.toLowerCase(); }) + ". " + (diff === 1 ? "Just one " + (byMonth() ? "month" : "year") + " out!" :
         diff + (byMonth() ? " months" : " years") + " outside that gap.");
     }
     if(above && below) return "It goes between " + above.title + " (" + rowNum(row[i - 1]) + ") and " + below.title + " (" + rowNum(row[i]) + ").";
@@ -5696,10 +5728,10 @@
     var tips = [];
     if(surviving()){
       tips.push("Place each song on your timeline by when it came out. A miss puts you out once the round finishes — unless everyone still in misses in the same round.");
-      if(secondChance()) tips.push("2nd chance: naming a song’s title or artist earns ½ toward a ❤️ (" + LIFE_HALVES + " halves = 1 ❤️). A ❤️ saves you from a miss.");
+      if(secondChance()) tips.push("2nd chance: naming a song’s title or artist earns 0.5 toward a ❤️ (" + LIFE_HALVES + " halves = 1 ❤️). A ❤️ saves you from a miss.");
     }else if(game.mode === "classic"){
       tips.push("Scan or draw a card, play the clip, and place the card on your physical timeline by year.");
-      tips.push("First to " + game.target + " points wins" + (halfPts() ? ". Naming the title or artist earns +½ point each." : ". Naming the title or artist earns chips (spend chips to steal or buy points)."));
+      tips.push("First to " + game.target + " points wins" + (halfPts() ? ". Naming the title or artist earns +0.5 points each." : ". Naming the title or artist earns chips (spend chips to steal or buy points)."));
     }else if(game.mode === "timeline"){
       tips.push("Listen to the clip, tap a gap on your timeline (" + (byMonth() ? "by month and year" : "by year") + "), then lock in & reveal.");
       tips.push(isSolo() ? "Round goal: " + soloSoFar() + "." : "First to " + game.target + " points wins. Naming the title or artist earns " + bonusTag() + " each.");
