@@ -475,6 +475,12 @@
   html.learnplace #ytbox{height:96px}
   html:not(.noytbox) [data-screen=learn] main{padding-top:calc(var(--vw) * 9 / 16 + 60px + env(safe-area-inset-top))}
   html.learnplace [data-screen=learn] main{padding-top:calc(156px + env(safe-area-inset-top)) !important}
+  /* the lesson's gaps say what to press, with an arrow */
+  [data-screen=learn] .gap:not(.pick){display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--accent);color:var(--ink);background:var(--card)}
+  [data-screen=learn] .gap b{text-decoration:underline;text-underline-offset:3px}
+  @media(max-width:359px){ [data-screen=learn] .gap{font-size:.8rem;padding-inline:8px;gap:7px !important;white-space:nowrap} }
+  .gap .point{color:var(--accent);font-size:1.25em;line-height:1}
+  @media(prefers-reduced-motion:no-preference){ .gap .point{animation:nudge 1s ease-in-out infinite alternate} @keyframes nudge{from{transform:translateX(-3px)}to{transform:translateX(3px)}} }
   .learntop .linkbtn{min-height:44px;padding-block:0}
   [data-screen=learn] #btns{display:contents}
   [data-screen=learn] #btns > .primary{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;box-shadow:0 6px 18px #0005}
@@ -3138,6 +3144,7 @@
     var row = learnIds(), y = +songById(learnTurn().id).year;
     return (g === 0 || +songById(row[g - 1]).year <= y) && (g === row.length || y <= +songById(row[g]).year);
   }
+  function learnTap(){ return matchMedia("(pointer:coarse)").matches ? "Tap" : "Click"; }
   function learnRow(flipped){
     var row = learnIds(), t = learnTurn(), ys = row.map(function(id){ return songById(id).year; }), h = ['<div class="srow"><div class="end">▲ oldest</div>'];
     function item(id, cls, tag){
@@ -3145,8 +3152,8 @@
       return '<div class="sitem ' + cls + '" style="--stripe:' + (["#d45720", "#a473c9", "#2a9d8f"][row.indexOf(id)] || "#d45720") + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + esc(s.title) + '</span><span class="ta">' + esc(s.artist) + '</span></span><span class="sn">' + s.year + '</span></div>';
     }
     for(var i = 0; i <= ys.length; i++){
-      var label = i === 0 ? ys[0] + " or earlier" : i === ys.length ? ys[i - 1] + " or later" : "Between " + ys[i - 1] + " and " + ys[i];
-      if(!flipped) h.push('<button class="gap' + (t.gap === i ? " pick" : "") + '" aria-pressed="' + (t.gap === i) + '" data-learngap="' + i + '">' + (t.gap === i ? "✓ " : "") + label + '</button>');
+      var label = i === 0 ? "Older than " + ys[0] : i === ys.length ? "Newer than " + ys[i - 1] : "Between " + ys[i - 1] + " and " + ys[i];
+      if(!flipped) h.push('<button class="gap' + (t.gap === i ? " pick" : "") + '" aria-pressed="' + (t.gap === i) + '" data-learngap="' + i + '">' + (t.gap === i ? "✓ " + label : '<span class="point" aria-hidden="true">➜</span><span>' + label + '? <b>' + learnTap() + ' here</b></span>') + '</button>');
       else if(learnFits(i)) h.push('<div class="slot"></div>' + item(t.id, learnFit() ? "new" : "ghost", learnFit() ? "" : "It goes here") + '<div class="slot"></div>');
       else if(t.gap === i) h.push('<div class="yours">✗ You put it here</div>');
       if(i < ys.length) h.push(item(row[i], ""));
@@ -3163,8 +3170,8 @@
       if(playing() || wantPlay) t.played = true;
       var starting = (playing() || wantPlay) && !songStarted;
       body = head(n === 1 ? "Where does this song go?" : "Now try another") + '<p>' +
-        (!t.played ? (n === 1 ? "This is your timeline. Play the mystery song, then tap the gap where it fits." : "Your timeline has 3 songs now. Play the next one and tap where it fits.") :
-          starting ? "Starting the song…" : "Is it older or newer than these songs? <b>Tap the gap where it fits.</b>") + '</p>' + learnRow(false);
+        (!t.played ? (n === 1 ? "This is your timeline. Play the mystery song, then pick where it fits." : "Your timeline has 3 songs now. Play the next one and pick where it fits.") :
+          starting ? "Starting the song…" : "<b>When do you think it came out?</b> Follow the arrows.") + '</p>' + learnRow(false);
       next = !t.played ? '<button class="primary" data-a="learnplay">▶ Play the song</button>' : t.gap === null ? '' : '<button class="primary" data-a="learnnext">Lock in &amp; reveal</button>';
     }else if(n < 5){
       var ok = learnFit();
