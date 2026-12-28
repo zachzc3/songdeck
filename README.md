@@ -603,6 +603,16 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - In a challenge you can't pick a different song unless its video won't play. Challenges count in stats and misses but not best scores. Nothing stops someone opening the same link twice, so it runs on trust.
 - The page before this is commit `5142a68`'s `index.html` if it ever needs to go back.
 
+### Setup as menus, one choice a screen (Dec 28, 2026, cache `songdeck-v73`)
+
+- Setup used to be one long page. Now it's a few screens with one question each. Solo: **Pick a game**, **Pick your round**, **Ready?** Group: **Pick a game**, **Who's playing?**, **Pick a length** (extra lives in Survival), **Ready?** A tap picks and moves on.
+- Starting from a game's tile on home, the game is already picked, so that screen is left out (`draft.entry`). A scanned card's **Start with this card** opens on the players screen.
+- **Ready?** lists every choice with **Change** beside it. **Rules** there opens everything else in one place: years, song types, song length, skips, timers, bonus and the optional rules. No setting was removed. "Change players or settings" in a game's menu opens on Ready.
+- **Same as last time** goes straight to Ready with the last game's settings, players included. It's kept on the phone in `tr_last_solo` and `tr_last_group`, and isn't offered when a scanned card goes first.
+- Arrow keys and Enter work on every screen but the rules, for a TV remote or a computer, and Escape goes back.
+- DJ Z stands by the heading and says one line a screen. On phones he goes when you scroll past the heading.
+- `setupSteps()` is the order, `goStep()` / `stepNext()` / `stepBack()` move, `choose()` handles the big buttons. Game rules and saved games are unchanged.
+
 ### Pages update themselves (Dec 28, 2026, cache `songdeck-v63`)
 
 - For every change to the page, raise the version in two places: `CACHE` in `sw.js` and `<meta name="build">` in `index.html`. `build/check_deck.py` fails if they differ.

@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v72">
+<meta name="build" content="songdeck-v73">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -563,7 +563,73 @@
     main:has(.hello.pre) #btns > [data-a=play]{display:none}   /* the cover right above has Play on it */
     /* setup is long on a phone: Start stays at the bottom of the screen */
     [data-screen=setup] #btns{display:contents}
-    [data-screen=setup] #btns > [data-a=go]{position:sticky;bottom:env(safe-area-inset-bottom);z-index:3;box-shadow:0 0 0 6px var(--bg),0 -8px 18px #0002}
+    [data-screen=setup] #btns > .primary{position:sticky;bottom:env(safe-area-inset-bottom);z-index:3;box-shadow:0 0 0 6px var(--bg),0 -8px 18px #0002}
+  }
+  /* ---- Setup: one choice a screen */
+  .setuptop{display:flex;align-items:center;gap:14px;width:100%}
+  .setuptop button{min-height:42px;padding:0 16px;border-radius:999px}
+  .setuptop .pill{margin-left:auto}
+  [data-screen=setup] #stage{gap:12px}
+  #setuphead{margin:0;font-size:1.75rem;line-height:1.15;letter-spacing:-.03em;text-align:center;outline:none}
+  .same{display:block;width:100%;text-align:left;padding:12px 16px;border:2px solid var(--accent)}
+  .same b,.same small{display:block}
+  .same small{color:var(--muted);font-weight:500}
+  .pick{display:grid;gap:10px}
+  .pick button:focus-visible,.ready:focus-visible,.racer button:focus-visible,.setuptop button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+  .games{grid-template-columns:1fr 1fr}
+  .games button{position:relative;overflow:hidden;min-height:116px;padding:14px;text-align:left;border:0;color:#150f0b;display:flex;flex-direction:column;justify-content:flex-end}
+  .games .t-timeline{background:#ed713e}
+  .games.five .t-timeline{grid-column:1 / -1}
+  .games svg{width:28px;margin-bottom:auto}
+  .games b,.games small{position:relative}
+  .games b{font:700 1.2rem/1.2 "Space Grotesk",sans-serif;margin-top:8px}
+  .games small{font-size:.88rem;font-weight:600;line-height:1.3}
+  .games .print{position:absolute;right:-8px;top:-13px;width:84px;margin:0;transform:rotate(14deg);opacity:.32;pointer-events:none}
+  .games .record{position:absolute;width:104px;height:104px;right:-26px;top:-26px}
+  .games button.active{box-shadow:inset 0 0 0 4px var(--ink)}
+  .lens button{text-align:left;padding:18px 20px;min-height:84px}
+  .lens b,.roundcard b{display:block;font:700 1.3rem/1.2 "Space Grotesk",sans-serif}
+  .lens small,.roundcard small{display:block;color:var(--muted);font-size:.95rem;font-weight:500;margin-top:3px}
+  .lens .active{border:2px solid var(--accent);background:rgba(224,98,63,.12)}
+  .roundcard{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);text-align:left}
+  .roundcard.on{border:2px solid var(--accent)}
+  .roundcard div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
+  .roundcard button{min-width:0;min-height:46px;padding:0 4px;font-size:1.05rem}
+  .roundcard .active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
+  .racers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .racer{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 10px;border:2px solid var(--line);border-radius:18px;background:var(--card);min-width:0}
+  .racer.active{border-color:var(--team);box-shadow:inset 0 0 0 1px var(--team)}
+  .racer .face{width:72px;height:72px;padding:0;border-radius:50%;font-size:38px;line-height:1;background:var(--team);border:0}
+  .racer input{width:100%;min-width:0;font:inherit;font-weight:650;text-align:center;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px}
+  .racer .rm{position:absolute;right:6px;top:6px;width:36px;height:36px;padding:0;border:0;background:none;color:var(--muted);font-size:15px}
+  .racer.add{justify-content:center;min-height:120px;border-style:dashed;color:var(--muted)}
+  #looks{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:18px}
+  #looks .swatches,#looks .icons{justify-content:center;gap:8px}
+  #looks .swatches button{width:38px;height:38px}
+  #looks .icons button{width:44px;height:44px;font-size:23px}
+  .readys{display:grid;gap:8px}
+  .ready{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:12px 16px}
+  .ready > *{grid-column:1;min-width:0}
+  .ready small{color:var(--muted);font-weight:600}
+  .ready b{font-size:1.12rem;line-height:1.35}
+  .ready > span{color:var(--muted);font-size:.9rem;font-weight:500;line-height:1.35}
+  .ready i{grid-column:2;grid-row:1 / span 3;align-self:center;font-style:normal;color:var(--accent-text)}
+  .ready .who{display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0}
+  html.djside [data-screen=setup] .say.his{display:none}
+  html:not(.djside) [data-screen=setup]:not([data-step=rules]) #setuphead{text-align:left;padding-right:72px}
+  html:not(.djside) [data-screen=setup] .say.his{text-align:left;margin:-6px 0 0;padding-right:72px;min-height:44px}
+  @media(max-width:959px){
+    [data-screen=setup] main{gap:12px}
+    [data-screen=setup] .roundcard{padding:10px 12px}
+    .roundcard small{font-size:.88rem;line-height:1.3}
+    .racer{padding:10px 8px 8px;gap:6px}
+    .racer .face{width:56px;height:56px;font-size:30px}
+    .racer.add{min-height:90px}
+    #looks{padding:10px 4px}
+    #looks .swatches,#looks .icons{gap:6px}
+    #looks .swatches button{width:34px;height:34px}
+    .ready{padding:9px 14px}
+    .ready > span{font-size:.84rem;line-height:1.3}
   }
   /* ---- Computer and TV: the pages around the games. Two columns from 960px, and everything is enlarged on bigger screens to read from further away. */
   @media(min-width:960px){
@@ -590,6 +656,21 @@
     [data-screen=setup] #btns > button{flex:1 1 200px}
     [data-screen=setup] #btns > .primary{flex:3 1 340px}
     [data-screen=setup] #btns > .linkbtn{flex:0 1 auto}
+    [data-screen=setup]:not([data-step=rules]) main{max-width:min(820px,max(640px,calc(100vw - 540px)))}
+    [data-screen=setup]:not([data-step=rules]) #stage{padding:16px 20px;gap:10px}
+    [data-screen=setup]:not([data-step=rules]) #stage{display:flex;columns:auto}
+    [data-screen=setup]:not([data-step=rules]) #stage > *{margin-bottom:0}
+    .games.five{grid-template-columns:repeat(4,1fr)}
+    .games button{min-height:150px}
+    .games.five button{min-height:132px}
+    .lens{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+    .lens button{min-height:150px}
+    .racers{grid-template-columns:repeat(4,1fr)}
+    .rounds{grid-template-columns:repeat(3,1fr)}
+    .roundcard{display:flex;flex-direction:column}
+    .roundcard div{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px}
+    .roundcard button{min-height:56px}
+    [data-screen=setup]:not([data-step=rules]) .ready{padding:9px 16px}
     [data-screen=learn] main{max-width:680px}
     .learnmodes{display:flex;justify-content:space-between}
     .learnmodes button{flex:none;min-height:40px;padding:0 13px;justify-content:center;border-radius:999px;font-size:.85rem;white-space:nowrap}
@@ -2358,6 +2439,7 @@
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
     if(fromGame && game) draft.rules = Object.assign({},game.rules);
+    enterAt(fromGame && game ? "ready" : "game");
     view = "setup";
     render();
   }
@@ -2405,6 +2487,7 @@
     deadIds = {}; setUndo(null);
     saveGame();
     var first = !draft.solo && draft.first;   // the scanned card a new player started from
+    saveLast(draft);
     view = "game"; song = null; draft = null; hello = null;
     updateStatus();
     Store.emit("game:start", { game: game });
@@ -2418,14 +2501,11 @@
   }
   function readDraftNames(){
     if(!draft) return;
-    var custom = document.getElementById("custom");
-    if(custom) draft.custom = custom.open;
     var inputs = document.querySelectorAll("input[data-pname]");
     for(var i=0;i<inputs.length;i++){
       var p = draft.players[+inputs[i].dataset.pname];
       if(p){
         p.name = inputs[i].value;
-        p.expanded = inputs[i].closest(".pcard").querySelector(".personal").open;
       }
     }
   }
@@ -3176,12 +3256,12 @@
     renderView();
     if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", restButton() + problemButton());
     layoutTv();
-    if(view === "learn" && learn) DJZ.show(learn.guide); else DJZ.hide();
+    if(view === "learn" && learn) DJZ.show(learn.guide); else if(view === "setup" && draft && draft.guide) DJZ.show(draft.guide); else DJZ.hide();
   }
   function renderView(){
     updateWake();
     dailyPeek();
-    document.body.dataset.screen = view;
+    document.body.dataset.screen = view; document.body.dataset.step = view === "setup" && draft ? draft.step || "game" : "";
     updateVideoBox();
     var stage = document.getElementById("stage");
     stage.classList.toggle("form", view === "setup" || view === "home" || view === "stats");
@@ -3512,36 +3592,207 @@
       }).join("") + '</div>';
   }
   function rule(k){ return isTimeline() && !isSolo() && game.rules && game.rules[k]; }
-  function renderSetup(){
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">New game' + limitsText({ years: freezeYears(draft.years), mix: draft.mix }, true) + (draft.first && !draft.solo ? ' · Your card goes first' : '') + '</div></div>';
-    document.getElementById("lenrow").innerHTML = "";
-    var d = draft, h = [];
-    if(d.solo) return renderSoloSetup(d, h);
-    if(!groupModes().some(function(m){ return m.key === tileOf(d.mode); })) d.mode = "timeline";
-    h.push('<div class="fld"><label>Mode</label>' + seg("mode", groupModes().map(function(m){ return { v:m.key, t:m.name }; }), draftTile(d)) +
-           '<div class="sub">' + (d.survive ? "Teams take turns placing songs by when they came out. Miss one and you’re out once the round is finished. Right songs stay on your timeline, so it keeps getting harder. If every team misses in the same round, nobody’s out. Last team standing wins." :
-                                  d.mode === "timeline" ? "Your first card starts your timeline. After that, place each new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
-                                  d.mode === "streams" ? "Your first card starts your row. After that, place each new song by its all-time Spotify streams. Right spot = 1 point." :
-                                  d.mode === "billboard" ? "Your first card starts your row. After that, place each new song by how high it got on the Billboard Hot 100. Same peak? More weeks at that spot ranks higher. Right spot = 1 point. Songs that never made the Hot 100 are left out." :
-                                  d.mode === "closest" && d.score === "years" ? "Everyone hears the song and says a year at the same time. Your misses add up, so lower is better." :
-                                  d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
-                                  d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
-                                  "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.") + '</div></div>');
-    if(d.survive) h.push('<div class="fld"><label>Extra lives</label><label class="rule"><input type="checkbox" id="chance"' + (d.chance ? " checked" : "") + '><span><b>2nd chance</b><br>Name the title or artist for ½ each. ' + LIFE_HALVES + ' halves earn a ❤️, and a ❤️ saves you from one miss.</span></label></div>', skipField(d));
-    else if(tileOf(d.mode) === "timeline") h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On the phone" }, { v:"classic", t:"Real cards" }], d.mode) + '</div>');
-    var flagship = tileOf(d.mode) === "timeline";
-    if(flagship){
-      var preset = d.target === 5 && d.clip === "30" && d.by === "year" ? "quick" :
-        d.target === 10 && d.clip === "60" && d.by === "year" ? "standard" :
-        d.target === 15 && d.clip === "15" && d.by === "month" ? "buff" : "";
-      var choices = [{v:"quick",t:"Quick"},{v:"standard",t:"Standard"}];
-      if(d.mode === "timeline") choices.push({v:"buff",t:"Music buff"});
-      if(!d.survive) h.push('<div class="fld"><label>Game length</label>' + seg("preset",choices,d.years.kind === "all" ? preset : "") +
-        '<div class="sub">' + d.target + ' points · ' + lenByKey(d.clip).label + ' · ' +
-        (d.mode === "classic" ? 'Table' : d.by === "month" ? 'Month + year' : 'Year') + ' · ' +
-        (d.years.kind === "all" ? "All years" : "Selected years") + '</div></div>');
+  // ---- Setup, one choice a screen. Solo: game, round, ready. Group: game, players, length, ready. A tap on a tile picks it and moves on.
+  // Everything else is on the "rules" screen, opened from ready. draft.trail is the way Back; draft.edit means "return to ready after this".
+  // Coming from a game's tile on home, the game is already picked, so that screen is left out.
+  var LAST = { solo: "tr_last_solo", group: "tr_last_group" };
+  function setupSteps(d){ return (d.entry === "game" || d.entry === "ready" ? ["game"] : []).concat(d.solo ? ["round"] : ["players", "length"], ["ready"]); }
+  function goStep(k, back){
+    readDraftNames();
+    if(!back) (draft.trail = draft.trail || []).push(draft.step);
+    draft.step = k; render(); window.scrollTo(0, 0);
+    var st = document.getElementById("stage"), on = st.querySelector(".pick button.active") || document.getElementById("setuphead");
+    if(on) on.focus({ preventScroll:true });
+    if(st.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      st.animate([{ transform:"translateX(" + (back ? -36 : 36) + "px)", opacity:.3 }, { transform:"none", opacity:1 }], { duration:200, easing:"ease-out" });
+  }
+  function stepNext(){
+    if(draft.edit){ draft.edit = false; draft.trail.pop(); return goStep("ready", true); }
+    var all = setupSteps(draft); goStep(all[all.indexOf(draft.step) + 1] || "ready");
+  }
+  function stepBack(){
+    draft.edit = false;
+    if(draft.trail && draft.trail.length) goStep(draft.trail.pop(), true); else goHome();
+  }
+  function enterAt(k){ draft.step = draft.entry = k; draft.trail = []; }
+  function lastDraft(d){
+    var o = Store.getJSON(d.solo ? LAST.solo : LAST.group, null);
+    return o && o.mode && o.years && Array.isArray(o.players) && (d.solo || o.players.length) && !d.first ? o : null;
+  }
+  function saveLast(d){
+    var o = {}; ["mode","hilo","table","survive","chance","pick","bonus","by","timers","clip","target","snip","skips","limit","score","round","tol","years","mix","rules","solo","players"].forEach(function(k){ if(d[k] !== undefined) o[k] = d[k]; });
+    Store.setJSON(d.solo ? LAST.solo : LAST.group, o);
+  }
+  function useLast(){
+    var o = lastDraft(draft); if(!o) return;
+    Object.assign(draft, o, { mix: newMix(o.mix), timers: newTimers(o.timers) });
+    goStep("ready");
+  }
+  function sameButton(d){
+    var o = d.step === d.entry && d.step !== "ready" && lastDraft(d); if(!o) return "";
+    return '<button class="same" data-a="samelast"><b>Same as last time</b><small>' + esc([draftName(o), o.solo ? "" : o.players.map(function(p, i){ return p.name || "Player " + (i + 1); }).join(", "), lengthText(o)].filter(Boolean).join(" · ")) + '</small></button>';
+  }
+  function draftName(d){ return MODES.filter(function(m){ return m.key === draftTile(d); })[0].name; }
+  function halfRound(d){ var k = d.round && d.round.kind; return d.bonus === "half" && k !== "limit" && k !== "attack"; }
+  function lengthText(d){
+    if(d.solo){
+      var q = d.round || { kind:"songs", n:SOLO_OF };
+      return q.kind === "attack" ? "Time attack · " + minsText(+q.n) : q.kind === "limit" ? "Until you’re " + yearsText(+q.n) + " off" : q.kind === "race" ? "Race to " + q.n + (halfRound(d) ? " points" : " right") : q.n + " songs";
     }
-    h.push('<details id="custom"' + (d.custom ? " open" : "") + '><summary>Advanced options</summary>');
+    if(d.survive) return "Last team standing" + (d.chance ? ", with 2nd chance" : "");
+    if(d.mode === "closest" && d.score === "years") return "Out past " + yearsText(d.limit || LIMIT_DEFAULT) + " off";
+    return "First to " + d.target + " points";
+  }
+  function groupRules(d){
+    var t = d.timers || {}, timed = timersFit(d.mode) && (t.speed || t.shot || t.chess), extra = d.mode === "timeline" && !d.survive && d.rules ? Object.keys(d.rules).filter(function(k){ return d.rules[k]; }).length : 0;
+    return [d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "Year") : HILO[d.mode] || "", moreOn(d) ? "More songs" : "Card songs", mixLabel(d.mix),
+            d.mode === "shazam" ? (d.snip || "5") + "s" : lenByKey(d.clip).label, d.years.kind === "all" ? "All years" : freezeYears(d.years).label,
+            timed ? "Timers on" : "", extra ? extra + " extra rule" + (extra === 1 ? "" : "s") : ""].filter(Boolean).join(" · ");
+  }
+  function gameText(d){
+    if(d.solo) return (halfRound(d) && d.mode === "timeline" ? SOLO_DESC.timeline.replace("You start with one song. ", "Your warm-up card starts your row. ") : SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "");
+    return d.survive ? "Teams take turns placing songs by when they came out. Miss one and you’re out once the round is finished. Right songs stay on your timeline, so it keeps getting harder. If every team misses in the same round, nobody’s out." :
+      d.mode === "timeline" ? "Your first card starts your timeline. After that, place each new song by when it came out. Right spot = 1 point and the song stays on your timeline." :
+      d.mode === "streams" ? "Your first card starts your row. After that, place each new song by its all-time Spotify streams. Right spot = 1 point." :
+      d.mode === "billboard" ? "Your first card starts your row. After that, place each new song by how high it got on the Billboard Hot 100. Same peak? More weeks at that spot ranks higher. Right spot = 1 point. Songs that never made the Hot 100 are left out." :
+      d.mode === "closest" && d.score === "years" ? "Everyone hears the song and says a year at the same time. Your misses add up, so lower is better." :
+      d.mode === "closest" ? "Everyone hears the song and says a year at the same time. Closest to the card's year gets the point (ties all score)." :
+      d.mode === "shazam" ? "Everyone hears a short clip. First to name the song wins the card (1 point). Nobody? Play a few more seconds." :
+      "Lay the real cards out on the table as your timeline. After each flip, tap what the player got: right spot = 1 point.";
+  }
+  function renderSetup(){
+    var d = draft;
+    if(d.solo){
+      if(d.mode === "classic" || SOLO_MODES.indexOf(tileOf(d.mode)) === -1) d.mode = "timeline";
+      if(!d.round || (d.round.kind === "limit" && d.mode !== "closest") || (d.round.kind === "attack" && !timersFit(d.mode))) d.round = { kind: "songs", n: SOLO_OF };
+    }else if(!groupModes().some(function(m){ return m.key === tileOf(d.mode); })) d.mode = "timeline";
+    if(!d.step) enterAt("game");
+    var all = setupSteps(d), at = all.indexOf(d.step), dots = all.map(function(k, i){ return '<i class="' + (i <= at ? "on" : "") + '"></i>'; }).join("");
+    document.getElementById("moderow").innerHTML = '<div class="setuptop"><button data-a="stepback">‹ Back</button>' +
+      (at < 0 || d.edit ? '' : '<div class="steps" role="img" aria-label="Step ' + (at + 1) + ' of ' + all.length + '">' + dots + '</div>') +
+      '<span class="pill">' + (d.solo ? "Play solo" : "New game") + (d.first && !d.solo ? ' · Your card goes first' : '') + '</span></div>';
+    document.getElementById("lenrow").innerHTML = "";
+    var h = [], b = [], say = "", head = "";
+    if(d.step === "rules"){ if(d.solo) soloRulesScreen(d, h); else groupRulesScreen(d, h); head = "Change the rules"; b.push('<button class="primary" data-a="stepnext">Done</button>'); }
+    else if(d.step === "game"){
+      head = "Pick a game"; say = d.solo ? "Just you and me. What are we playing?" : "What are we playing? I’ll handle the music.";
+      h.push('<div class="pick games' + (d.solo ? "" : " five") + '">' + (d.solo ? SOLO_MODES.map(learnGame) : groupModes()).map(function(m){
+        var k = m.key, best = d.solo ? soloBest(d.round.kind === "limit" ? "closest|limit:" + (k === "closest" ? d.round.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(d.round.kind, d.round.n) + (halfRound(d) ? "|half" : "")) : null;
+        return '<button data-set="mode" data-v="' + k + '" class="t-' + k + (k === draftTile(d) && (d.edit || d.trail.length || d.picked) ? " active" : "") + '">' + modeIcon(k) + (k === "timeline" ? '<i class="record"></i>' : sleeveArt(k)) + '<b>' + esc(m.name) + '</b><small>' +
+          (best == null ? esc(d.solo && k === "closest" ? "Guess the year" : m.short || "Listen. Place it. Flip it.") : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(best, d.round.kind, d.round.n * (halfRound(d) ? perSong(k) : 1)))) + '</small></button>';
+      }).join("") + '</div>');
+    }
+    else if(d.step === "players"){
+      head = "Who’s playing?"; say = "Type your names. Tap a player to change their color and icon.";
+      var who = d.who = Math.min(d.who || 0, d.players.length - 1);
+      h.push('<div class="racers">' + d.players.map(function(p, i){
+        return '<div class="racer' + (i === who ? " active" : "") + '" style="--team:' + p.color + '"><button class="face" data-who="' + i + '" aria-pressed="' + (i === who) + '" aria-label="Change color and icon for ' + esc(p.name || "Player " + (i + 1)) + '">' + p.icon + '</button>' +
+          '<input data-pname="' + i + '" maxlength="16" autocomplete="off" aria-label="Name of player ' + (i + 1) + '" placeholder="Player ' + (i + 1) + '" value="' + esc(p.name) + '">' +
+          (d.players.length > 1 ? '<button class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(p.name || "Player " + (i + 1)) + '">✕</button>' : '') + '</div>';
+      }).join("") + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">+ Add player</button>' : '') + '</div><div id="looks">' + looksHtml(d) + '</div>');
+      b.push('<button class="primary" data-a="stepnext">' + (d.edit ? "Done" : "Next") + '</button>');
+    }
+    else if(d.step === "length"){
+      var L = [], on = "";
+      if(d.survive){
+        head = "Any extra lives?"; say = "One miss and you’re out. Want a way to save yourself?";
+        L = [["lives:0", "One miss, you’re out", "No second chances."], ["lives:1", "2nd chance", "Name the title or artist for ½ each. " + LIFE_HALVES + " halves earn a ❤️, and a ❤️ saves you from one miss."]]; on = "lives:" + (d.chance ? 1 : 0);
+      }else if(d.mode === "closest" && d.score === "years"){
+        head = "How far off can you go?"; say = "Your misses add up. Go past the limit and you’re out.";
+        L = LIMITS.map(function(n){ return ["limit:" + n, n + " years", "Out past " + n + " years off."]; }).concat([["limit:custom", LIMITS.indexOf(+(d.limit || LIMIT_DEFAULT)) === -1 ? "Custom: " + d.limit : "Custom…", "Pick your own limit."]]); on = "limit:" + (LIMITS.indexOf(+(d.limit || LIMIT_DEFAULT)) === -1 ? "custom" : d.limit || LIMIT_DEFAULT);
+      }else{
+        var flag = tileOf(d.mode) === "timeline", month = d.mode === "timeline" && d.by === "month";
+        head = "Pick a length"; say = "First to the target wins.";
+        L = [["len:quick", "Quick", "First to 5" + (flag ? " · 30 seconds a song" : " points")], ["len:standard", "Standard", "First to 10" + (flag ? " · 1 minute a song" : " points")]];
+        if(d.mode === "timeline") L.push(["len:buff", "Music buff", "First to 15 · 15 seconds a song · place by month and year"]);
+        else if(!flag) L.push(["len:long", "Long", "First to 15 points"]);
+        on = d.target === 5 && !month && (!flag || d.clip === "30") ? "len:quick" : d.target === 10 && !month && (!flag || d.clip === "60") ? "len:standard" : d.target === 15 && (flag ? month && d.clip === "15" : true) ? "len:" + (flag ? "buff" : "long") : "";
+        if(flag) h.push('<div class="fld"><label>Keep the timeline</label>' + seg("table", [{ v:"timeline", t:"On this screen" }, { v:"classic", t:"With the real cards" }], d.mode) + '</div>');
+        if(HILO[d.mode]) h.push(byField(d));
+      }
+      h.push('<div class="pick lens">' + L.map(function(x){ return '<button data-choose="' + x[0] + '" class="' + (x[0] === on ? "active" : "") + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join("") + '</div>');
+    }
+    else if(d.step === "round"){
+      head = "Pick your round"; say = "One tap and you’re set.";
+      if(HILO[d.mode]) h.push(byField(d));
+      var kinds = (d.mode === "closest" ? [["limit", "Years off limit", "Guess 1984 for a 1980 song and you add 4. Last as long as you can.", LIMITS, " years"]] : []).concat(
+        [["songs", "Number of songs", "Play them all, then see your score.", SOLO_COUNTS, ""], ["race", "Race", "Keep going until you get this many right. Fewer songs is better.", SOLO_COUNTS, ""]],
+        timersFit(d.mode) ? [["attack", "Time attack", "The music never stops. Right adds " + ATTACK_UP + " seconds, wrong takes " + ATTACK_DOWN + ".", ATTACK_TIMES, ""]] : []);
+      h.push('<div class="pick rounds">' + kinds.map(function(k){
+        var mine = d.round.kind === k[0], own = mine && k[3].indexOf(+d.round.n) === -1;
+        return '<div class="roundcard' + (mine ? " on" : "") + '"><b>' + k[1] + '</b><small>' + k[2] + '</small><div>' + k[3].map(function(n){
+          return '<button data-choose="round:' + k[0] + ':' + n + '" class="' + (mine && +d.round.n === n ? "active" : "") + '" aria-label="' + k[1] + ', ' + (k[0] === "attack" ? minsText(n) : n + k[4]) + '">' + (k[0] === "attack" ? minsText(n) : n) + '</button>';
+        }).join("") + (k[0] === "attack" ? "" : '<button data-choose="round:' + k[0] + ':custom" aria-label="' + k[1] + ', pick your own number" class="' + (own ? "active" : "") + '">' + (own ? d.round.n + " ✎" : "Other…") + '</button>') + '</div></div>';
+      }).join("") + '</div>');
+    }
+    else{
+      head = "Ready?"; say = d.first && !d.solo ? "All set. Press Start and your card goes first." : "All set. Press Start and I’ll line up the first song.";
+      var line = function(k, name, val, more){ return '<button class="ready" data-edit-step="' + k + '"><small>' + name + '</small><b>' + val + '</b>' + (more ? '<span>' + more + '</span>' : '') + '<i>Change</i></button>'; };
+      h.push('<div class="readys">' + line("game", "Game", esc(draftName(d)) + (d.mode === "classic" ? " · Real cards" : HILO[d.mode] ? " · " + HILO[d.mode] : ""), esc(gameText(d))) +
+        (d.solo ? "" : line("players", tileOf(d.mode) === "timeline" ? "Players or teams" : "Players", d.players.map(function(p, i){ return '<span class="who">' + avatar(p, 28) + esc(p.name || "Player " + (i + 1)) + '</span>'; }).join(""))) +
+        line(d.solo ? "round" : "length", d.solo ? "Round" : d.survive ? "How to win" : "Length", esc(lengthText(d))) +
+        line("rules", "Rules", esc(d.solo ? soloRules(d, d.round.kind === "limit", d.round.kind === "attack") : groupRules(d)), "Years, song types, song length" + (d.solo ? "" : ", timers") + " and more") + '</div>');
+      b.push('<button class="primary" data-a="go">Start</button>');
+    }
+    document.getElementById("stage").innerHTML = (d.step === "rules" ? '' : '<h2 id="setuphead" tabindex="-1">' + head + '</h2><p class="say his">' + say + '</p>' + sameButton(d)) + h.join("");
+    if(d.step !== "rules" && d.step === d.entry && !d.solo) b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
+    if(game && !game.over && (d.step === d.entry || d.step === "ready")) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
+    document.getElementById("btns").innerHTML = b.join("");
+    d.guide = d.step === "rules" ? null : { side:"#setuphead", small:"#stage .say", say: say, leaves: true };      // DJ Z stands by the heading on every screen
+  }
+  function looksHtml(d){
+    var i = d.who, p = d.players[i];
+    return '<div class="swatches">' + COLORS.map(function(c, n){
+        var used = d.players.some(function(o){ return o !== p && o.color === c; });
+        return '<button aria-label="Color ' + (n + 1) + (used ? ", taken: swaps with that player" : "") + '" aria-pressed="' + (p.color === c) + '" data-color="' + i + '" data-v="' + c + '" class="' + (p.color === c ? "active" : "") + '" style="background:' + c + (used ? ';opacity:.25' : '') + '"></button>';
+      }).join("") + '</div><div class="icons">' + ICONS.map(function(ic){
+        return '<button data-icon="' + i + '" data-v="' + ic + '" aria-pressed="' + (p.icon === ic) + '" class="' + (p.icon === ic ? "active" : "") + '">' + ic + '</button>';
+      }).join("") + '</div>';
+  }
+  function lookAt(i){     // without redrawing, so a name being typed keeps the keyboard
+    if(!draft || draft.who === i) return;
+    draft.who = i;
+    document.querySelectorAll(".racer .face").forEach(function(f){ var on = +f.dataset.who === i; f.setAttribute("aria-pressed", on); f.parentNode.classList.toggle("active", on); });
+    document.getElementById("looks").innerHTML = looksHtml(draft);
+  }
+  function choose(v){
+    var x = v.split(":"), d = draft;
+    if(x[0] === "lives") d.chance = x[1] === "1";
+    else if(x[0] === "limit"){ var ln = x[1] === "custom" ? askLimit(d.limit) : +x[1]; if(!ln) return; d.limit = ln; }
+    else if(x[0] === "len"){
+      d.target = { quick:5, standard:10, buff:15, long:15 }[x[1]];
+      if(tileOf(d.mode) === "timeline"){ d.clip = { quick:"30", standard:"60", buff:"15" }[x[1]]; d.by = x[1] === "buff" ? "month" : "year"; }
+    }
+    else if(x[0] === "round"){
+      var n = +x[2], was = d.round.kind === x[1] ? d.round.n : x[1] === "limit" ? LIMIT_DEFAULT : SOLO_OF;
+      if(x[2] === "custom"){ n = x[1] === "limit" ? askLimit(was) : askRoundN(x[1], was); if(!n) return; }
+      d.round = { kind: x[1], n: n };
+    }
+    stepNext();
+  }
+  // Arrow keys move between the choices, for a computer or a TV remote. Enter picks, Escape goes back.
+  document.addEventListener("keydown", function(e){
+    if(view !== "setup" || !draft || e.ctrlKey || e.metaKey || e.altKey || document.getElementById("sheet").innerHTML) return;
+    if(e.key === "Escape"){ e.preventDefault(); return stepBack(); }
+    var typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    if(typing && e.key === "Enter" && e.target.dataset.pname){ e.preventDefault(); var nx = document.querySelector('[data-pname="' + (+e.target.dataset.pname + 1) + '"]') || document.querySelector("[data-a=stepnext]"); nx.focus(); return; }
+    var dir = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key];
+    if(!dir || draft.step === "rules" || (typing && dir[0])) return;
+    e.preventDefault();
+    var f = document.activeElement, from = f && f !== document.body ? f.getBoundingClientRect() : { left:0, top:0, width:0, height:0 }, best = null, far = Infinity;
+    document.querySelectorAll("#moderow button,#stage button,#stage input,#btns button").forEach(function(b){
+      if(b === f) return;
+      var r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - from.left - from.width / 2, dy = r.top + r.height / 2 - from.top - from.height / 2;
+      var along = dir[0] ? dx * dir[0] : dy * dir[1], gap = dir[0] ? (r.left + r.width / 2 - from.left - from.width / 2) * dir[0] : dir[1] > 0 ? r.top - (from.top + from.height) : from.top - (r.top + r.height);
+      if(along <= 1 || gap < -4) return;
+      var off = dir[0] ? Math.max(0, r.top - (from.top + from.height), from.top - (r.top + r.height)) : Math.max(0, r.left - (from.left + from.width), from.left - (r.left + r.width));
+      if(dir[0] && off > 0) return;
+      var score = along + off * 3 + Math.abs(dir[0] ? dy : dx) * .3;
+      if(score < far){ far = score; best = b; }
+    });
+    if(best){ best.focus({ preventScroll:true }); best.scrollIntoView({ block:"nearest" }); }
+  });
+  function groupRulesScreen(d, h){
     h.push(pickField(d), mixField(d.mix));
     var yo = d.mode === "closest" && d.score === "years";
     if(d.mode === "closest") h.push('<div class="fld"><label>How to win</label>' + seg("score", [{ v:"points", t:"Closest gets a point" }, { v:"years", t:"Fewest years off" }], yo ? "years" : "points") +
@@ -3554,36 +3805,11 @@
     if(!yo && !d.survive) h.push(bonusField(d));
     if(!yo && !d.survive) h.push('<div class="fld"><label>Points to win</label>' + seg("target", [5,8,10,15,20].map(function(n){ return { v:n, t:"" + n }; }), d.target) +
       '<div class="sub">' + (groupMode(d.mode) ? "If there's a tie at the top, keep going until someone leads." : "Everyone gets the same number of turns. A tie at the top plays another round.") + '</div></div>');
-    if(!d.survive) h.push(skipField(d));
+    h.push(skipField(d));
     if(timersFit(d.mode)) h.push(timersField(d));
     if(d.mode === "timeline" && !d.survive) h.push(optionalRules(d));
-    h.push('</details>');
-    h.push('<div class="fld"><label>' + (tileOf(d.mode) === "timeline" ? "Players or teams" : "Players") + '</label>');
-    d.players.forEach(function(p, i){
-      var taken = d.players.filter(function(o){ return o !== p; }).map(function(o){ return o.color; });
-      h.push('<div class="pcard">' +
-        '<div class="top">' + avatar(p) +
-          '<input data-pname="' + i + '" maxlength="16" autocomplete="off" placeholder="Player ' + (i + 1) + '" value="' + esc(p.name) + '">' +
-          (d.players.length > 1 ? '<button class="rm" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
-        '<details class="personal" ' + (p.expanded ? 'open' : '') + '><summary>Colour, icon' + (groupMode(d.mode) ? '' : ' &amp; clip') + '</summary><div class="swatches">' + COLORS.map(function(c){
-          var used = taken.indexOf(c) !== -1;
-          return '<button aria-label="color" data-color="' + i + '" data-v="' + c + '" class="' + (p.color === c ? "active" : "") + '" style="background:' + c + (used ? ';opacity:.25' : '') + '"></button>';
-        }).join("") + '</div>' +
-        '<div class="icons">' + ICONS.map(function(ic){
-          return '<button data-icon="' + i + '" data-v="' + ic + '" class="' + (p.icon === ic ? "active" : "") + '">' + ic + '</button>';
-        }).join("") + '</div>' +
-        (groupMode(d.mode) ? '' : '<div class="fld"><span class="lbl">Song length for ' + esc(p.name || ("Player " + (i + 1))) + '</span>' +
-          playerLenSeg("pclip" + i, p.clip) + '</div>') +
-        '</details></div>');
-    });
-    h.push('</div>');
-    document.getElementById("stage").innerHTML = h.join("");
-    var b = [];
-    if(d.players.length < MAX_PLAYERS) b.push('<button data-a="addplayer">+ Add player</button>');
-    b.push('<button class="primary" data-a="go">Start game</button>');
-    b.push('<button class="linkbtn" data-a="freeplay">Skip setup and just play songs</button>');
-    if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
-    document.getElementById("btns").innerHTML = b.join("");
+    if(!groupMode(d.mode)) h.push('<div class="fld"><label>Song length for each player</label>' + d.players.map(function(p, i){
+      return '<span class="lbl">' + esc(p.name || ("Player " + (i + 1))) + '</span>' + playerLenSeg("pclip" + i, p.clip); }).join("") + '</div>');
   }
 
   function bonusField(d){
@@ -3639,30 +3865,9 @@
             d.mode === "shazam" ? (d.snip || "5") + "s" : att ? "" : lenByKey(d.clip).label,
             d.years.kind === "all" ? "All years" : freezeYears(d.years).label].filter(Boolean).join(" · ");
   }
-  function renderSoloSetup(d, h){
-    document.getElementById("moderow").innerHTML = '<h1 class="soloh">Play solo</h1>';
-    if(d.mode === "classic" || SOLO_MODES.indexOf(tileOf(d.mode)) === -1) d.mode = "timeline";
-    var r = d.round || (d.round = { kind: "songs", n: SOLO_OF });
-    if((r.kind === "limit" && d.mode !== "closest") || (r.kind === "attack" && !timersFit(d.mode))) r = d.round = { kind: "songs", n: SOLO_OF };
-    var lim = r.kind === "limit";
-    var att = r.kind === "attack", half = d.bonus === "half" && !lim && !att, most = ptsText(r.n * (half ? perSong(d.mode) : 1));
-    h.push('<div class="fld"><label>Game</label><div class="solotiles">' + SOLO_MODES.map(function(k){
-        var m = MODES.filter(function(x){ return x.key === k; })[0], b = soloBest(lim ? "closest|limit:" + (k === "closest" ? r.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(r.kind, r.n) + (half ? "|half" : ""));
-        return '<button data-set="mode" data-v="' + k + '" class="' + (k === tileOf(d.mode) ? "active" : "") + '"><span class="micon">' + m.icon + '</span><span class="mname">' + esc(m.name) + '</span>' +
-               '<span class="mbest">' + (b == null ? "" : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(b, r.kind, r.n * (half ? perSong(k) : 1)))) + '</span></button>';
-      }).join("") + '</div>' +
-           '<div class="sub">' + esc(half && d.mode === "timeline" ? SOLO_DESC.timeline.replace("You start with one song. ", "Your warm-up card starts your row. ") : SOLO_DESC[d.mode]) + (d.mode === "shazam" ? " You tap whether you got it, so it runs on trust." : "") + '</div></div>');
-    if(HILO[d.mode]) h.push(byField(d));
-    h.push('<div class="fld"><label>Round</label>' + seg("rkind", (d.mode === "closest" ? [{ v:"limit", t:"Years off limit" }] : []).concat([{ v:"songs", t:"Number of songs" }, { v:"race", t:"Race" }]).concat(timersFit(d.mode) ? [{ v:"attack", t:"Time attack" }] : []), r.kind) +
-      (att ? seg("rn", ATTACK_TIMES.map(function(n){ return { v:n, t: minsText(n) }; }), r.n) + '<div class="sub">Place as many songs as you can. The music never stops: tap a gap and the next song starts. Right adds ' + ATTACK_UP + ' seconds, wrong takes ' + ATTACK_DOWN + '. The clock waits while a song loads.</div></div>' :
-      (lim ? limitSeg(r.n) + '<div class="sub">Guess 1984 for a 1980 song and you add 4. See how many songs you can last before you go past ' + yearsText(+r.n) + ' off.</div></div>' :
-      seg("rn", SOLO_COUNTS.map(function(n){ return { v:n, t: "" + n }; })
-                  .concat([{ v:"custom", t: SOLO_COUNTS.indexOf(+r.n) === -1 ? "Custom: " + r.n : "Custom…" }]),
-          SOLO_COUNTS.indexOf(+r.n) === -1 ? "custom" : r.n) +
-      '<div class="sub">' + (r.kind === "race" ? "Keep going until you get " + r.n + (half ? " points" : " right") + ". Your score is how many songs it took, so fewer is better."
-                                               : "Play " + r.n + " songs, then see your score out of " + most + (half ? " points." : ".")) + '</div></div>')));
-    h.push('<details id="custom"' + (d.custom ? " open" : "") + '><summary>Customise rules<small>' + esc(soloRules(d, lim, att)) + '</small></summary>');
-    if(!HILO[d.mode]) h.push(byField(d));
+  function soloRulesScreen(d, h){
+    var lim = d.round.kind === "limit", att = d.round.kind === "attack";
+    h.push(byField(d));
     h.push(pickField(d), mixField(d.mix));
     if(!lim && !att) h.push(soloBonusField(d));
     if(d.mode === "closest" && !lim) h.push('<div class="fld"><label>Counts as right</label>' +
@@ -3671,11 +3876,7 @@
                                    '<div class="sub">The clip starts at the top of the song. "More" plays the same amount again.</div></div>');
     else if(!att) h.push('<div class="fld"><label>Song length</label>' + seg("clip", LENGTHS.map(function(l){ return { v:l.key, t:l.label }; }), d.clip) + '</div>');
     if(!att) h.push(skipField(d));
-    h.push(yearsField(d),shuffleField(),'</details>');
-    document.getElementById("stage").innerHTML = h.join("");
-    var b = ['<button class="primary" data-a="go">' + (att ? "Start: " + minsText(+r.n) : lim ? "Start: out past " + yearsText(+r.n) + " off" : r.kind === "race" ? "Start: race to " + r.n + (half ? " points" : " right") : "Start " + r.n + " songs") + '</button>'];
-    if(game && !game.over) b.push('<button class="linkbtn" data-a="backtogame">Back to the game in progress</button>');
-    document.getElementById("btns").innerHTML = b.join("");
+    h.push(yearsField(d),shuffleField());
   }
 
   // Years: all, whole decades, or exact dates (to split a decade any way you like)
@@ -4337,7 +4538,7 @@
   }
   function helloGame(){   // they're holding a card, so the game starts on Real cards. A card that's still a mystery is the first one played.
     var first = revealed ? null : song.id;
-    startSetup(false); pickMode(draft, "timeline"); draft.mode = "classic"; draft.first = first;
+    startSetup(false); pickMode(draft, "timeline"); draft.mode = "classic"; draft.first = first; enterAt("players");
     render(); window.scrollTo(0, 0);
   }
 
@@ -4456,7 +4657,7 @@
     if(mb){ mode = setMode(mb.dataset.mode); updateStatus(); render(); return; }
     if(t.closest("#homebtn")){ if(!DATA) return; goHome(); return; }
     var nm = t.closest("button[data-newmode]");
-    if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); render(); window.scrollTo(0, 0); return; }
+    if(nm){ if(isTry()) goHome(); startSetup(false); pickMode(draft, nm.dataset.newmode); enterAt("players"); render(); window.scrollTo(0, 0); return; }
     var yc = t.closest("button[data-card].yr");
     if(yc) return toggleCard(yc.dataset.card);
     var lm = t.closest("button[data-learnmode]");
@@ -4477,7 +4678,7 @@
       return;
     }
     var sl = t.closest("button[data-solo]");
-    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.bonus = "chips"; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; render(); return; }
+    if(sl){ startSetup(false); draft.mode = sl.dataset.solo; draft.solo = true; draft.bonus = "chips"; draft.tol = 2; draft.round = draft.mode === "closest" ? { kind: "limit", n: LIMIT_DEFAULT } : { kind: "songs", n: SOLO_OF }; enterAt("round"); render(); return; }
     if(t.closest("button[data-vid]")){
       if(!peek && isDaily() && judge && !revealed && !freePeek()) judge.peeked = true;
       peek = !peek; render(); return; }
@@ -4503,6 +4704,12 @@
       if(view === "free"){ Store.setJSON("tr_mix", freeMix); updateStatus(); }
       render(); return;
     }
+    var ch = t.closest("button[data-choose]");
+    if(ch && view === "setup") return choose(ch.dataset.choose);
+    var es = t.closest("button[data-edit-step]");
+    if(es && view === "setup"){ draft.edit = true; return goStep(es.dataset.editStep); }
+    var wb = t.closest("button[data-who]");
+    if(wb && view === "setup") return lookAt(+wb.dataset.who);
     var sb = t.closest("button[data-set]");
     if(sb && view === "setup"){
       readDraftNames();
@@ -4510,13 +4717,6 @@
       if(k === "mode"){
         var was = draft.mode; pickMode(draft, v);
         if(draft.solo && draft.mode === "closest" && was !== "closest") draft.round = { kind: "limit", n: LIMIT_DEFAULT };   // years off is how solo Closest year plays unless you change it
-      }
-      else if(k === "preset"){
-        draft.target = v === "quick" ? 5 : v === "buff" ? 15 : 10;
-        draft.clip = v === "quick" ? "30" : v === "buff" ? "15" : "60";
-        draft.by = v === "buff" ? "month" : "year";
-        draft.years = {kind:"all",decades:[]};
-        draft.players.forEach(function(p){ p.clip = null; });
       }
       else if(k === "skips") draft.skips = v === "" ? null : +v;
       else if(k === "score") draft.score = v;
@@ -4534,16 +4734,6 @@
       else if(k === "target") draft.target = +v;
       else if(k === "snip") draft.snip = v;
       else if(k === "tol") draft.tol = +v;
-      else if(k === "rkind"){
-        var dr = draft.round = draft.round || { kind: "songs", n: SOLO_OF };
-        if(v !== dr.kind && (v === "limit" || v === "attack" || dr.kind === "limit" || dr.kind === "attack")) dr.n = v === "limit" ? LIMIT_DEFAULT : v === "attack" ? 120 : SOLO_OF;
-        dr.kind = v;
-      }
-      else if(k === "rn"){
-        var rr = (draft.round = draft.round || { kind: "songs", n: SOLO_OF });
-        if(v === "custom"){ var cn = askRoundN(rr.kind, rr.n); if(cn) rr.n = cn; }
-        else rr.n = +v;
-      }
       else if(k === "ykind"){
         draft.years.kind = v;
         if(v === "dates"){ draft.years.from = draft.years.from || "1980-01-01"; draft.years.to = draft.years.to || "1984-12-31"; }
@@ -4553,6 +4743,7 @@
         if(v === "custom"){ var cc = askCustomSecs(dp.name || ("Player " + (+k.slice(5) + 1)), dp.clip); if(cc) dp.clip = cc; }
         else dp.clip = v || null;
       }
+      if(k === "mode"){ draft.picked = true; return stepNext(); }
       render(); return;
     }
     var cb = t.closest("button[data-color]");
@@ -4634,7 +4825,10 @@
       case "addplayer":
         readDraftNames();
         draft.players.push(newPlayer(draft.players.length, draft.players.map(function(p){ return p.color; })));
-        render(); break;
+        draft.who = draft.players.length - 1; render(); break;
+      case "stepnext": stepNext(); break;
+      case "stepback": stepBack(); break;
+      case "samelast": useLast(); break;
       case "go": startGame(); break;
       case "freeplay": readDraftNames(); view = "free"; song = null; render(); break;
       case "backtogame": resumeGame(); break;
@@ -4705,11 +4899,6 @@
     }
   });
 
-  // Customise rules stays open while you change things in it
-  document.addEventListener("toggle", function(e){
-    if(e.target.id === "custom" && draft && view === "setup") draft.custom = e.target.open;
-  }, true);
-
   // typing: Closest year guesses and the date range dropdowns
   document.addEventListener("input", function(e){
     var t = e.target;
@@ -4730,6 +4919,7 @@
       rememberTurn();
     }
   });
+  document.addEventListener("focusin", function(e){ if(view === "setup" && e.target.dataset && e.target.dataset.pname) lookAt(+e.target.dataset.pname); });
   document.addEventListener("change", function(e){
     var t = e.target;
     if(t.id === "wake"){ Store.setJSON("tr_wake",t.checked); updateWake(); }

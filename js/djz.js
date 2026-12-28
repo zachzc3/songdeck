@@ -39,6 +39,7 @@
     var root = document.documentElement, W = root.clientWidth, H = window.innerHeight, card = document.getElementById("stage").getBoundingClientRect();
     var side = W - card.right >= ROOM; root.classList.toggle("djside", side);
     var t = document.querySelector(side ? now.side : now.small); if(!t) return;
+    el.style.visibility = !side && now.leaves && t.getBoundingClientRect().bottom < 70 ? "hidden" : "";     // scrolled away: he goes too, rather than sit on the choices
     var r = t.getBoundingClientRect(), room = W - Math.max(r.right, card.right) - 12;
     var w = side ? Math.min(210, room) : W < 360 ? 54 : 68, h = w * 150 / 160;
     // his finger is a bit over half way down
@@ -49,7 +50,7 @@
     el.style.width = w + "px"; el.style.height = h + "px"; el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(fit) + "px)";
     var b = el.querySelector(".says"); b.hidden = !side;
     if(side){
-      b.style.width = Math.min(room - 14, 290) + "px"; b.style.fontSize = (W >= 1500 ? 19 : 16) + "px";
+      b.style.width = Math.min(room - 26, 290) + "px"; b.style.fontSize = (W >= 1500 ? 19 : 16) + "px";
       b.classList.toggle("under", fit - b.offsetHeight - 14 < 60);      // no room above his head: below him
     }
     if(jump){ el.getBoundingClientRect(); el.style.transition = ""; }

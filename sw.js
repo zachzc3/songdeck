@@ -4,7 +4,7 @@
  * they're online, and the cached copy is the fallback when there's no signal.
  * Note: audio still streams from YouTube and needs a connection to play.
  */
-const CACHE = "songdeck-v72";
+const CACHE = "songdeck-v73";
 const SHELL = [
   "./vendor/fonts/dm-sans.woff2", "./vendor/fonts/space-grotesk.woff2", "./vendor/fonts/ibm-plex-mono.woff2",
   "./", "./index.html", "./manifest.webmanifest",
