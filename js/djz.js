@@ -6,6 +6,7 @@
  *          <html> has the class "djside" only when the bubble is up, and the page hides its own copy then.
  *   cheer: jump for joy for a moment.
  * DJZ.hide(): gone.
+ * DJZ.art: his drawing, for the Learn to play button on home. He stands still there.
  *
  * He and his bubble are hidden from screen readers (the page's own copy isn't) and never in the way of a tap.
  * Drawn facing left, pointing left, so he always stands at the right of things. The styles are in index.html under "DJ Z".
@@ -54,6 +55,7 @@
     if(jump){ el.getBoundingClientRect(); el.style.transition = ""; }
   }
   window.DJZ = {
+    art: ART,
     show: function(what){
       if(!el){
         el = document.createElement("div"); el.id = "djz"; el.setAttribute("aria-hidden", "true"); el.innerHTML = '<div class="bob">' + ART + '</div><div class="says"></div>';
