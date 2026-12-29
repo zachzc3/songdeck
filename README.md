@@ -703,6 +703,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Practice my misses and Weak spots share one **Practice** card on home, and one button on stats and results. It opens a sheet with **My misses** and **Weak spots** (`openPractice()`). One that can't be played yet says why.
 - A decade or genre now needs 10 songs (`WEAK_MIN`, was 5) before it can be a weak spot.
 
+### Quick Play keeps your group, shorter home (Dec 29, 2026, cache `songdeck-v136`)
+
+- **Quick Play** on home (`quickPlay()`, added in v135) uses the players from your last group game, or two new ones if there wasn't one. It asks about replacing a saved game before it leaves home, so Cancel stays there.
+- Home: Practice sits with Song packs, Dressing Room and Your stats share a row, and How to play is a link at the bottom once you've played.
+- Results say "9-year span" and "You put it in 1975".
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

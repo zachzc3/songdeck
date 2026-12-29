@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v135">
+<meta name="build" content="songdeck-v136">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -571,7 +571,10 @@
   [data-theme=party] .gap.pick{box-shadow:0 0 14px #ff6e8055}
   /* home: the spinning hero record, two-up cards and colour tiles */
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .duo .modecard{flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+  .homelinks{display:flex;justify-content:center;gap:4px 20px}
+  .homelinks .linkbtn{width:auto;margin:0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  :is(.duo,.pair) .modecard{flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
   .sleeve.returning{min-height:174px}
   .moregames summary{font-size:1.1rem;min-height:48px}
   .moregames summary small{display:block;margin:2px 0 0 1.15em;font-size:.88rem;font-weight:500;line-height:1.35;color:var(--muted)}
@@ -912,7 +915,7 @@
     [data-screen=home] #stage .newhere{min-height:124px;padding:22px 200px 22px 28px}
     .newhere strong{font-size:2.1rem}
     .newhere .dj{width:128px;height:120px;right:34px}
-    [data-screen=home] .duo .modecard{flex-direction:row;align-items:center;gap:14px}
+    [data-screen=home] :is(.duo,.pair) .modecard{flex-direction:row;align-items:center;gap:14px}
     [data-screen=home] .sleeve strong{font-size:42px;line-height:1.15}
     [data-screen=home] .sleeve:after{width:270px;height:270px;top:-24px;left:62%}
     [data-screen=home] #stage > .sleeve.returning{grid-column:span 8;min-height:228px}
@@ -2482,11 +2485,13 @@
   }
   function placed(){ return Object.keys(stats.dec).reduce(function(a, k){ return [a[0] + stats.dec[k][0], a[1] + stats.dec[k][1]]; }, [0, 0]); }
   function pct(a){ return Math.round(100 * a[0] / a[1]) + "%"; }
+  function practiceCard(){
+    var n = missIds().length, weak = weakSpots(), what = [n ? (n === 1 ? "1 miss" : n + " misses") + " to get right" : "", weak.length ? "Weak spots: " + spotNames(weak) : ""].filter(Boolean).join(" · ");
+    return what ? '<button class="modecard" data-a="practicemenu">' + modeIcon("practice") + '<span><span class="mname">Practice</span><span class="mdesc">' + esc(what) + '</span></span></button>' : '';
+  }
   function statsCard(){
-    var a = placed(), n = missIds().length;
-    var weak = weakSpots(), what = [n ? (n === 1 ? "1 miss" : n + " misses") + " to get right" : "", weak.length ? "Weak spots: " + spotNames(weak) : ""].filter(Boolean).join(" · ");
-    return (what ? '<button class="modecard" data-a="practicemenu">' + modeIcon("practice") + '<span><span class="mname">Practice</span><span class="mdesc">' + esc(what) + '</span></span></button>' : '') +
-      '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats &amp; trophies</span><span class="mdesc">' + (a[1] ? pct(a) + ' placed right · ' + songsText(a[1]) : 'Fills in as you play solo') + '</span></span></button>';
+    var a = placed();
+    return '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' right · Trophies' : 'Scores and trophies') + '</span></span></button>';
   }
   // One way in to both kinds of practice. The sheet says what each one is, and what's missing when it can't be played yet.
   function practiceButton(main){ return missIds().length || weakSpots().length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practicemenu">Practice</button>' : ''; }
@@ -4813,18 +4818,19 @@
     var returning = !fresh || returningVisitor;
     var timelineBest = soloBest("timeline");
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TRACK RECORD</span><strong>Play with friends</strong>2 players · First to 5 · 30s<div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
+    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TRACK RECORD</span><strong>Play with friends</strong>' + (lastPlayers() ? 'Same ' + lastPlayers().length : '2') + ' players · First to 5 · 30s<div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Track Record · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
-    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">70s to 2020s, one-hit wonders, indie & alt and more.</span></span></button>' +
-      '<button class="modecard" data-a="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 3 3v2L2 18h20l-10-7"/></svg><span><span class="mname">Dressing Room</span><span class="mdesc">Dress the band and try on locked accessories.</span></span></button></div>');
+    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Decades, one-hit wonders and more.</span></span></button>' +
+      practiceCard() + '</div>');
     h.push('<details class="moregames"><summary>More ways to play<small>' + groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){ return esc(m.name); }).join(", ") + '</small></summary><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
       }).join("") + '</div></details>');
-    h.push('<div class="cards">' + (returning ? '<button class="modecard" data-a="learn">' + modeIcon("try") + '<span><span class="mname">How to play</span><span class="mdesc">' + (learned ? 'Replay the tutorial with Vinny.' : 'See how each game works, with real songs.') + '</span></span></button>' : '') + statsCard() + '</div>');
+    h.push('<div class="pair">' + '<button class="modecard" data-a="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 3 3v2L2 18h20l-10-7"/></svg><span><span class="mname">Dressing Room</span><span class="mdesc">Dress up the band.</span></span></button>' + statsCard() + '</div>');
     h.push(problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
-    document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
+    document.getElementById("btns").innerHTML = returning ? '<div class="homelinks"><button class="linkbtn" data-a="freeplay">Free play, no scores</button><button class="linkbtn" data-a="learn">How to play</button></div>' :
+      '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
 
   // ------------------------------------------------------------ tutorial
@@ -5133,6 +5139,21 @@
     if(!draft.solo) draft.players.forEach(function(p){ p.color = band.colors[ICONS.indexOf(p.icon)]; });
     draft.used = true; draft.customPreset = null; draft.customSelected = false; draft.menuTip = "";
     if(draft.step === "main") render(); else goStep(draft.solo ? "main" : "players");
+  }
+  // Quick Play on home: the players from your last group game (two new ones if there wasn't one), first to 5, 30 seconds.
+  function lastPlayers(){
+    var o = lastDraft({ solo: false });
+    return o && o.players.length > 1 ? o.players : null;
+  }
+  function quickPlay(okReplace){
+    if(!okReplace && game && !game.over)   // asked over home, so Cancel stays there
+      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ quickPlay(true); });
+    var who = lastPlayers();
+    startSetup(false);
+    if(who){ draft.players = who; who.forEach(function(p){ p.color = band.colors[ICONS.indexOf(p.icon)]; }); }
+    Object.assign(draft, { mode: "timeline", pick: "more", target: 5, clip: "30", timers: newTimers({}) });
+    render();   // the name boxes on the page have to match these players before startGame reads them
+    startGame(true, true);
   }
   function sameButton(d){
     var o = d.step === "game" && !d.edit && lastDraft(d); if(!o) return "";
@@ -5964,7 +5985,7 @@
   function gapMiss(row, g, v){ return Math.max(g ? timeVal(row[g-1]) - v : -Infinity, g < row.length ? v - timeVal(row[g]) : -Infinity); }
   // for the results page: where a wrong song was put, and how far out that was
   function putText(row, g){
-    var label = gapLabel(row, g).replace(/^(Between|Also|Higher|Lower)/, function(w){ return w.toLowerCase(); }), d = isTimeline() ? gapMiss(row, g, timeVal(song.id)) : 0, months = byMonth() && d < 24;
+    var label = gapLabel(row, g).replace(/^Also /, "in ").replace(/^(Between|Higher|Lower)/, function(w){ return w.toLowerCase(); }), d = isTimeline() ? gapMiss(row, g, timeVal(song.id)) : 0, months = byMonth() && d < 24;
     if(byMonth() && !months) d = Math.round(d / 12);
     return "You put it " + label + (d > 0 ? " · " + d + (months ? " month" : " year") + (d === 1 ? "" : "s") + " off" : "") + (isTimeline() ? "" : " · it’s " + rowNum(song.id));
   }
@@ -6073,7 +6094,7 @@
       var firstY = dated[0].song.year, lastY = dated[dated.length - 1].song.year;
       var okCount = items.filter(function(x){ return x.kind === "ok"; }).length;
       var totalCount = items.filter(function(x){ return x.kind !== "start" && x.kind !== "warm"; }).length;
-      span = '<div class="tlspan">' + firstY + ' – ' + lastY + ' · ' + yearsText(lastY - firstY) + ' span · ' + okCount + ' of ' + totalCount + ' right</div>';
+      span = '<div class="tlspan">' + firstY + ' – ' + lastY + ' · ' + (lastY > firstY ? (lastY - firstY) + '-year span · ' : '') + okCount + ' of ' + totalCount + ' right</div>';
     }
     return span + '<div class="tlrecap">' + items.map(function(x){
       var sg = x.song || {}, yr = sg.year ? (byMonth() ? timeText(x.id) : sg.year) : "—", tag = "", noteTxt = "";
@@ -7272,12 +7293,7 @@
       case "reshuffle":
         if(confirm("Reshuffle the deck? Songs you've already played can come up again.")){ Store.setJSON("tr_deck", []); document.getElementById("decktext").textContent = "Deck reshuffled. " + deckText(); }
         break;
-      case "instant":
-        startSetup(false);
-        draft.mode = "timeline";
-        draft.pick = "more";
-        // Use the same rules and saved-game confirmation as setup Quick Play.
-        // fall through
+      case "instant": quickPlay(); break;
       case "quickstart":
         draft.target = 5; draft.clip = "30"; draft.timers = newTimers({});
         startGame(); break;
