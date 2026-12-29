@@ -651,7 +651,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Changed `.sheet .inner` from `max-height: 92dvh` to `max-height: 92%` so modals no longer overflow past the top of zoomed desktop screens (`1920×1080`+), and centered sheets cleanly on wide screens.
 - Pinned the live character preview (`.wearbig`) at the top of the Accessories modal above a dedicated scrollable `.wearscroll` list (preserving scroll position on toggle), and switched selected-item outlines to `var(--accent)` so active accessories stand out clearly in Dark and Party modes.
 
-### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v122`)
+### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.
 - The Daily 10 week chart on Your stats has seven equal columns.
