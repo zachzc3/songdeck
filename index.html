@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v148">
+<meta name="build" content="songdeck-v149">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1628,9 +1628,6 @@
   [data-screen=game] .srow{border:1px solid var(--line);border-radius:16px;padding:10px;background:color-mix(in srgb,var(--panel) 60%,transparent)}
   html.tv #tvline .srow{padding:.6rem .8rem}
   html.tv:is(.tight1,.tight2) #tvline .srow{padding:.15rem}
-  html.tv #tvline .yr{position:relative;overflow:visible}
-  html.tv #tvline .yr:after{content:"";position:absolute;top:50%;left:100%;width:.62rem;height:2px;background:var(--muted);opacity:.45;pointer-events:none}
-  html.tv #tvline .yr:has(+ .end):after{display:none}
   .board .active-turn b:after{content:"Your turn";display:block;font-size:.66em;text-transform:uppercase;letter-spacing:.06em}
   .problem.linkbtn{font-weight:500;text-decoration:none}
   @media(prefers-reduced-motion:no-preference){
@@ -1672,7 +1669,7 @@
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
     <div class="story"><strong>v148 · Clearer turns</strong>
-    <p>Light is the default. You can still choose Dark or Party. Look for a highlighted player, a brighter playback panel and a connected timeline during play.</p>
+    <p>Light is the default. You can still choose Dark or Party. Look for a highlighted player, a brighter playback panel and a framed timeline during play.</p>
     <strong>v147</strong><p>Desktop view is now sized for a computer: smaller text and buttons, with more room for your timeline. TV view stays big.</p>
     <strong>v146</strong><p>The mystery record now marks the spot you picked in Desktop and TV views, just like on a phone.</p>
     <strong>v145 · Choose your view</strong>
