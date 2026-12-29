@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v147">
+<meta name="build" content="songdeck-v148">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -13,21 +13,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Track Record</title>
 <script>
-  /* light / dark: follows the phone unless a choice is saved (sd_theme) */
   (function(){
-    var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
+    function pick(){
+      var saved;
+      try{ saved = localStorage.getItem("sd_theme"); }catch(e){}
+      return saved === "dark" || saved === "party" ? saved : "light";
+    }
     function apply(){
-      var pick = null; try{ pick = localStorage.getItem("sd_theme"); }catch(e){}
-      var t = (pick === "light" || pick === "dark" || pick === "party") ? pick : (mq && mq.matches ? "light" : "dark");
+      var t = pick();
       document.documentElement.setAttribute("data-theme", t);
       var m = document.querySelector('meta[name="theme-color"]');
       if(m) m.setAttribute("content", t === "light" ? "#f7f3eb" : t === "party" ? "#170e25" : "#0f1115");
       document.querySelectorAll("#themebtn button[data-t]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
     }
-    window.SongDeckTheme = { apply: apply,
-      pick: function(){ try{ return localStorage.getItem("sd_theme") || "auto"; }catch(e){ return "auto"; } },
-      set: function(v){ try{ if(v === "auto") localStorage.removeItem("sd_theme"); else localStorage.setItem("sd_theme", v); }catch(e){} apply(); } };
-    if(mq){ if(mq.addEventListener) mq.addEventListener("change", apply); else if(mq.addListener) mq.addListener(apply); }
+    window.SongDeckTheme = { apply: apply, pick: pick,
+      set: function(v){ try{ localStorage.setItem("sd_theme", v); }catch(e){} apply(); } };
     apply();
   })();
 </script>
@@ -1619,6 +1619,26 @@
   html.desktop #btns > details > summary{font-size:.85rem;color:var(--muted);padding:.5rem .7rem;border-radius:2em;background:var(--panel);border:1px solid var(--line)}
   html.desktop .tvflip .judge button{min-height:max(44px,2.2rem)}
   html.desktop #stage .minibar .dot{width:2.1rem;height:2.1rem}
+  html.desktop:not(.tvover) main{padding-top:calc(58px + var(--lift,0px))}
+  html.desktop #ytbox{top:calc(58px + 3.8rem + var(--lift,0px))}
+  .playdisc{display:inline-grid;place-items:center;vertical-align:middle;background:#221b19;color:#fff9ed;border-radius:50%;width:1.7em;height:1.7em;font-size:.87em}
+  .playdisc:before{content:"";border-block:.38em solid transparent;border-left:.6em solid currentColor;margin-left:.14em}
+  html.tv .listenbar{min-width:min(9rem,calc(var(--vw) * .45));height:max(6px,.32rem)}
+  .listenbar{min-width:min(39vw,160px)}
+  [data-screen=game] .srow{border:1px solid var(--line);border-radius:16px;padding:10px;background:color-mix(in srgb,var(--panel) 60%,transparent)}
+  html.tv #tvline .srow{padding:.6rem .8rem}
+  html.tv:is(.tight1,.tight2) #tvline .srow{padding:.15rem}
+  html.tv #tvline .yr{position:relative;overflow:visible}
+  html.tv #tvline .yr:after{content:"";position:absolute;top:50%;left:100%;width:.62rem;height:2px;background:var(--muted);opacity:.45;pointer-events:none}
+  html.tv #tvline .yr:has(+ .end):after{display:none}
+  .board .active-turn b:after{content:"Your turn";display:block;font-size:.66em;text-transform:uppercase;letter-spacing:.06em}
+  .problem.linkbtn{font-weight:500;text-decoration:none}
+  @media(prefers-reduced-motion:no-preference){
+    .board .turn-in{animation:turn-in .65s ease-out}
+    @keyframes turn-in{from{box-shadow:0 0 0 5px var(--team,var(--accent))}to{box-shadow:0 0 0 0 transparent}}
+    [data-screen=game] .sitem.new{animation:landed 1s ease-out}
+    @keyframes landed{from{box-shadow:0 0 0 4px #32a66a99,0 0 20px #32a66a88}}
+  }
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1651,7 +1671,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v147</strong><p>Desktop view is now sized for a computer: smaller text and buttons, with more room for your timeline. TV view stays big.</p>
+    <div class="story"><strong>v148 · Clearer turns</strong>
+    <p>Light is the default. You can still choose Dark or Party. Look for a highlighted player, a brighter playback panel and a connected timeline during play.</p>
+    <strong>v147</strong><p>Desktop view is now sized for a computer: smaller text and buttons, with more room for your timeline. TV view stays big.</p>
     <strong>v146</strong><p>The mystery record now marks the spot you picked in Desktop and TV views, just like on a phone.</p>
     <strong>v145 · Choose your view</strong>
     <p>Wide screens open in Desktop view. Choose TV for across-the-room play or Phone for a single column. This browser remembers your choice. Narrow screens use Phone automatically.</p>
@@ -3458,7 +3480,7 @@
   function restButton(){
     if(!song.yt || deadIds[song.id]) return "";
     if(wholeSong() && (playing() || wantPlay)) return document.querySelector('#btns [data-a="stop"]') ? "" : '<button data-a="stop">&#9632; Stop</button>';
-    return '<button data-a="rest">&#9654; Play the ' + (loadedId === song.id && songStarted && !songEnded() ? "rest of the" : "whole") + ' song</button>';
+    return '<button data-a="rest">&#9654; ' + (loadedId === song.id && songStarted && !songEnded() ? "Continue song" : "Play full song") + '</button>';
   }
   function stopTimers(){
     if(warm){ clearInterval(warm.timer); warm = null; loadedId = null; quiet(false); }
@@ -4214,6 +4236,8 @@
       if(j.exact && Number(j.exact) === Number(song.year)) pts += 1;
     }
     if(halfPts()) pts += n / 2; else chips = n;
+    if(pts > 0 && !chips && !j.steal && !(j.challenges || []).length)
+      return '<div class="willscore">' + esc(p.name) + ' earns ' + ptsText(pts) + (pts === 1 ? ' point!' : ' points!') + '</div>';
     got.push(esc(p.name) + " " + signed(pts) + (chips ? " · " + chipText(chips) : ""));
     game.players.forEach(function(q){ if(j.steal === q.id) got.push(esc(q.name) + " +1 · −" + STEAL_COST + " chips"); else if(!j.right && (j.challenges || {})[q.id]) got.push(esc(q.name) + " +1"); });
     return '<div class="willscore">This song: ' + got.join(", ") + '</div>';
@@ -4556,11 +4580,13 @@
       var label = playing() ? "Pause" : paused ? "Resume" : wantPlay ? "Cancel" : "Play";
       var t = playing() || paused ? (len.secs ? clipLeft + "s" : mmss(clipElapsed)) : (len.secs ? len.label : "Full song");
       var tint = p && p.color || "#ef7549";
+      if(inGame() && CSS.supports("color","color-mix(in srgb,red,white)"))
+        tint = "color-mix(in srgb," + tint + " 69%,#fff9ed)";
       cover.style.background = tint;
       box.style.background = tint;
       cover.classList.add("tinted");
       cover.innerHTML = '<button class="deck" data-a="record" aria-label="' + label + ' song"><span id="ring"><span class="record"></span></span>' +
-        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span>' + (len.secs ? '<span class="listenbar" aria-hidden="true"><i></i></span>' : '') + '</span></button>';
+        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : '<span class="playdisc" aria-hidden="true"></span> ') + label) + '</span>' + (len.secs ? '<span class="listenbar" aria-hidden="true"><i></i></span>' : '') + '</span></button>';
       if(playing() || paused) ringProgress();
     }else{
       box.style.background = "";
@@ -4609,7 +4635,7 @@
   }
   function problemButton(){
     var had = reports[song.id];
-    return '<button class="linkbtn problem" data-a="problem" data-id="' + esc(song.id) + '">' + (had ? "&#10003; Problem saved · Change" : "Something’s wrong") + '</button>';
+    return '<button class="linkbtn problem" data-a="problem" data-id="' + esc(song.id) + '">' + (had ? "&#10003; Problem saved · Change" : '<span aria-hidden="true">⚑</span> Report song') + '</button>';
   }
   function problemsHome(){
     var ids = problemIds(); if(!ids.length) return "";
@@ -4676,7 +4702,7 @@
       '<div class="answer">' + esc(s.title) + '</div><div class="sub">' + esc(s.artist) + ' · ' + s.year + '</div>' +
       '<div class="hearit"><iframe title="' + esc(s.title) + '" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/' + encodeURIComponent(s.yt) + '?autoplay=1&amp;playsinline=1&amp;rel=0&amp;start=' + (+s.start || 0) + '"></iframe></div>' +
       '<a class="btn" href="' + ytWatchUrl(s) + '" target="_blank" rel="noopener">Open in YouTube ↗</a>' +
-      '<button data-h="problem">' + (reports[id] ? "✓ Problem saved · Change" : "Something’s wrong") + '</button>' +
+      '<button data-h="problem">' + (reports[id] ? "✓ Problem saved · Change" : '<span aria-hidden="true">⚑</span> Report song') + '</button>' +
       '<button class="primary" data-h="close">Close</button></div></div>';
     sheet.onclick = function(e){
       var b = e.target.closest("[data-h]");
@@ -4732,6 +4758,17 @@
   // Fill the window without scrolling. With no timeline up, the song and buttons grow (--z). With one, its cards grow while there's
   // room (--g) and shrink when there isn't (tight1, tight2).
   function fitTv(){
+    var root = document.documentElement;
+    root.style.removeProperty("--lift");
+    sizeWideGame();
+    if(!root.classList.contains("desktop") || !game || game.over || roundsScreen()) return;
+    var bottom = Math.max.apply(null,Array.from(document.querySelectorAll("#tvside .board,#stage,#tvline,#btns,#tvkeys"), function(el){
+      return el.getBoundingClientRect().bottom;
+    }));
+    var spare = innerHeight - bottom - 24;
+    if(spare > 0) root.style.setProperty("--lift", Math.floor(spare * .42) + "px");
+  }
+  function sizeWideGame(){
     var d = document.documentElement, c = d.classList, row = document.querySelector("#tvline .srow"), x;
     c.remove("tight1", "tight2", "grown", "oneline"); d.style.removeProperty("--z"); d.style.removeProperty("--g");
     var chart = roundsScreen(); c.toggle("rscores", !!chart); c.remove("rtight"); chart = chart && chart.querySelector(":scope > svg"); if(chart) chart.style.height = "200px";
@@ -4791,7 +4828,7 @@
     if(!tvOn()) return fitTv();
     if(game.over){ fitTv(); layoutOver(stage, btns); return; }     // fitTv clears the last turn's zoom
     document.querySelectorAll("#btns > .board, #stage > .board").forEach(function(b){ b.remove(); });
-    side.innerHTML = boardHtml();
+    side.innerHTML = boardHtml(true);
     if(side.firstChild) side.firstChild.classList.toggle("many", game.players.length > 5);
     if(game.players.length > 5 && HILO[game.mode]) side.querySelectorAll(".sc").forEach(function(e){ e.childNodes[2].remove(); e.childNodes[1].remove(); });   // no room for wrong and streak
     if(game.players.length > 5) side.querySelectorAll(".sc").forEach(function(e){ e.innerHTML = e.innerHTML.replace(/<br>/g, " · ").replace(/ left$/, ""); });   // one line each, so eight fit
@@ -4901,7 +4938,7 @@
       p.push('<div class="big">' + (song.year || "—") + '</div>');
       p.push('<div class="answer">' + esc(song.title) + '</div>');
       p.push('<div class="sub">' + esc(song.artist) + '</div>');
-      p.push('<div class="sub">' + [song.length, genreOf(song), song.bonus ? "" : song.id].filter(Boolean).map(esc).join(" · ") + '</div>');
+      p.push('<div class="sub">' + [song.length, genreOf(song), song.bonus || (inGame() && game.mode !== "classic") ? "" : song.id].filter(Boolean).map(esc).join(" · ") + '</div>');
       if(song.streams) p.push('<div class="sub">&#127925; ' + fmtNum(song.streams) + ' Spotify streams</div>');
       if(song.bonus) p.push(moreLine());
     }
@@ -5016,7 +5053,7 @@
       (navigator.vibrate ? '<label class="check"><input type="checkbox" id="tapfx"' + (Store.getJSON("tr_tap",false) ? " checked" : "") + '><span>Vibrate when selecting a spot</span></label>' : '') +
       '<label class="check"><input type="checkbox" id="homefx"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '><span>Chime and vibrate on correct guesses</span></label>' +
       '<label class="check"><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '><span>Keep the screen awake during games<small>Where the browser supports it</small></span></label>' +
-      '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
+      '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() +
       '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
       '<div class="fld"><label>Deck</label><div class="sub" id="decktext">' + deckText() + '</div><button data-a="reshuffle">Reshuffle deck</button></div></div>', function(){});
@@ -5802,15 +5839,20 @@
   }
 
   // ------------------------------------------------------------ render: game
-  function boardHtml(){
+  var lastBoardTurn;
+  function boardHtml(buildingSide){
     if(isSolo()) return "";
     var chess = game.timers && game.timers.chess;
+    var active = !game.over && !groupMode(game.mode) && !(judge && judge.shared) && !sharedRound();
+    var key = active ? game.started + "/" + game.turn : null;
+    var changed = key && lastBoardTurn !== key;
+    if(!tvOn() || buildingSide) lastBoardTurn = key;
     return '<div class="board">' + game.players.map(function(p, i){
       var meta = [];
       if(game.mode === "streams" || game.mode === "billboard") meta.push(streamStats(p).wrong + ' wrong · streak ' + streamStats(p).streak);
       if(chess) meta.push('⏱ ' + mmss(Math.ceil(bankOf(p))));
       if(skipLimit() && game.skips) meta.push(skipsText(p.skips || 0) + ' left');
-      return '<button data-edit="' + i + '" style="--team:' + p.color + '" class="' + (i === game.turn ? "now" : "") + '">' + avatar(p, 28) +
+      return '<button data-edit="' + i + '" style="--team:' + p.color + '" class="' + (i === game.turn ? "now" + (active ? " active-turn" : "") + (changed ? " turn-in" : "") : "") + '">' + avatar(p, 28) +
              '<span><b>' + esc(p.name) + '</b><span class="sc">' + scoreText(p) + '</span>' +
              meta.map(function(m){ return '<span class="meta">' + m + '</span>'; }).join("") + '</span></button>';
     }).join("") + '</div>';
@@ -5932,7 +5974,7 @@
     } else {
       if(closest) h.push(guessResults());
       h.push(tableJudgeHtml());
-      h.push('<button class="primary" data-a="endturn">' + nextLabel().replace("'s turn next", " picks next") + '</button>');
+      h.push('<button class="primary" data-a="endturn">' + nextLabel() + '</button>');
       h.push('<button data-a="replay">Replay</button>');
     }
     h.push(boardHtml());
@@ -6185,9 +6227,9 @@
     if(isAttack() && attackFlash) parts.unshift('<div class="flash ' + (attackFlash.ok ? "ok" : "bad") + '" role="status">' + (attackFlash.ok ? "✓ " : "✗ ") + esc(attackFlash.text) + '</div>');
     if(!revealed){
       if(playing() && peek) parts.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
-      else if(isDraw()) parts.push('<div class="sub">First card: play it, ' + (surviving() && !secondChance() ? "" : "try to name the title and artist, ") + 'then flip</div>');
+      else if(isDraw()) parts.push('<div class="sub">' + (surviving() && !secondChance() ? "Listen, then flip your first card." : "Name the song and artist for a bonus.") + '</div>');
       else if(isTry()) parts.push('<div class="sub" role="status">' + tryStep() + '</div>');
-      else parts.push('<div class="sub">' + (isAttack() ? (playing() || wantPlay ? (judge.heard ? "Tap a gap. It counts right away." : adHold ? "The gaps unlock when the song starts." : "Loading the song. The gaps unlock when it starts.") : "Paused. Tap Play above to carry on.") : "Tap a gap to place the song by " + rowWord() + ".") + (anyTimer() ? '<br>' + timerNames() : '') + '</div>');
+      else parts.push('<div class="sub">' + (isAttack() ? (playing() || wantPlay ? (judge.heard ? "Tap a gap. It counts right away." : adHold ? "The gaps unlock when the song starts." : "Loading the song. The gaps unlock when it starts.") : "Paused. Tap Play above to carry on.") : isTimeline() ? "Where does this song belong?" : "Tap a gap to place the song by " + rowWord() + ".") + (anyTimer() ? '<br>' + timerNames() : '') + '</div>');
     } else {
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
@@ -6204,7 +6246,7 @@
       else if(isChart()){ var ch = chartOf(song.id) || { peak:"—", atPeak:0, weeks:0 };
         parts.push('<div class="stream-big">#' + ch.peak + '</div><div class="stream-full">' + wks(ch.atPeak) + ' at #' + ch.peak + ' · ' + wks(ch.weeks) + ' on the Hot 100</div>'); }
       else parts.push('<div class="stream-big">' + fmtStreams(n) + '</div><div class="stream-full">' + fullNum(n) + ' Spotify streams</div>');
-      parts.push('<div class="answer">' + esc(song.title) + '</div><div class="sub">' + esc(song.artist) + (isTimeline() ? '' : ' · ' + (song.year || "")) + (song.bonus ? '' : ' · ' + esc(song.id)) + '</div>');
+      parts.push('<div class="answer">' + esc(song.title) + '</div><div class="sub">' + esc(song.artist) + (isTimeline() ? '' : ' · ' + (song.year || "")) + '</div>');
       if(song.bonus) parts.push(moreLine());
     }
     stage.innerHTML = parts.join("");
@@ -6226,7 +6268,7 @@
       if(isTry()) h.push('<div class="tryend"><b>That’s one turn.</b> A right spot scores a point and the song stays, so the gaps get tighter. Songs from the same year fit on either side.</div>' +
         (invite() ? '<button class="primary" data-a="takeon">Start the challenge</button>' : dailyResults()[dailyNo()] ? '' : '<button class="primary" data-a="daily">Play today’s Daily 10</button>') +
         '<div class="row2"><button data-a="solo">Play solo</button><button data-newmode="timeline">Group game</button></div>');
-      else h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel().replace("Score it · ", "") + '</button>');
+      else h.push('<button class="primary stickybar" data-a="endturn">' + nextLabel() + '</button>');
       if(!isDraw()) h.push(rowHtml(p, { result: judge.right ? "ok" : "bad" }));
       h.push('<button data-a="replay">Replay</button>');
     }
@@ -6304,7 +6346,7 @@
     if(game.overtime && game.turn === game.players.length - 1) return "Finish the round →";
     if(game.players.length === 1) return "Score it and next card →";
     var n = game.players[(game.turn + 1) % game.players.length];
-    return "Score it · " + esc(n.name) + "'s turn next →";
+    return "Next up · " + esc(n.name) + " →";
   }
   function judgeHtml(p){
     var j = judge, h = ['<div class="judge"><div class="lbl">What did ' + esc(p.name) + ' get?</div>'];

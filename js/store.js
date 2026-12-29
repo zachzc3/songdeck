@@ -11,7 +11,7 @@
  *   sd_played    { ids: [song ids played this game], last: ms }  new (Buckhouse no-repeat list)
  *   sd_game      the game in progress (players, scores, turn); see below      new
  *   sd_undo      { game, song, judge }: the game just before the last scored turn (group games)
- *   sd_theme     "light" | "dark"; missing = follow the phone                  new
+ *   sd_theme     "light" | "dark" | "party"; default light                  new
  *
  * Events: the page calls SongDeckStore.emit(name, detail) at key moments, and
  * anything can listen with SongDeckStore.on(name, fn). Your local-save layer
