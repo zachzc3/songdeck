@@ -732,6 +732,10 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Vertically centered the desktop **Dressing Room** bandmate preview (`56px`) so characters' shoes aren't clipped at the bottom edge of the card.
 - Trimmed trailing `)` from parenthesized featured artists in `namesOn()` so international/artist trophies match properly, and added a color fallback in `quickPlay()` and `useLast()`.
 
+### Line endings (Dec 29, 2026, cache `songdeck-v142`)
+
+- v141's upload switched `index.html`, `sw.js` and this file to Windows line endings. They're back to normal, and `.gitattributes` keeps every text file that way on any computer. Nothing on the site changed.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

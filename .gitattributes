@@ -1,0 +1,4 @@
+# The same line endings on every computer, so an edit on Windows does not rewrite whole files
+* text=auto eol=lf
+# other people's files stay exactly as they came
+vendor/** -text
