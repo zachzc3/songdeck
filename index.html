@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v142">
+<meta name="build" content="songdeck-v143">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -461,13 +461,14 @@
   .modecard svg{width:24px;flex:none;color:var(--accent-text)}
   .sleeve{position:relative;overflow:hidden;text-align:left;background:#ed713e;color:#211914;border:0;padding:18px 20px;font-size:14px}
   .sleeve:after,.record{content:"";border-radius:50%;background:radial-gradient(circle,#f9edce 3%,#c44926 4% 20%,#ffb085 21% 22%,transparent 23%),conic-gradient(#171719,#65646988,#18181a,#19191d,#79787d88,#19191c),repeating-radial-gradient(#0b0a0b 0 2px,#686868 3px 4px)}
-  .sleeve:after{position:absolute;width:188px;height:188px;top:-10px;left:max(246px,74%);transform:rotate(30deg);box-shadow:0 0 16px #51200980}
+  .sleeve:after{position:absolute;width:188px;height:188px;top:-10px;left:max(246px,calc(74% - 12px));transform:rotate(30deg);box-shadow:0 0 16px #51200980}
   .sleeve span{letter-spacing:.18em;font-size:11px}
   .sleeve strong{display:block;font-size:clamp(23px,7vw,31px);letter-spacing:-.04em}
   .sleeve-sub{margin:2px 0 0;position:relative;z-index:1}
   .starts{display:flex;gap:6px;margin-top:12px;position:relative;z-index:1}
   .starts button{background:#211914;color:#fff8e8;border:0;border-radius:30px;font-size:clamp(13px,3.6vw,16px);padding:10px 12px;min-height:44px;width:auto;margin:0}
   .starts button + button{background:#fff8e8;color:#211914}
+  @media(max-width:440px){.starts button{padding-inline:8px}}
   .sleeve{border-radius:15px;font-weight:600}
   .sleeve:after{pointer-events:none}
   @media(max-width:959px){.sleeve strong{font-size:min(6.4vw,28px)}.sleeve-sub{max-width:calc(100% - 86px)}}
@@ -582,8 +583,9 @@
   :is(.duo,.pair) .modecard{flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
   .sleeve.returning{min-height:174px}
   .moregames summary{font-size:1.1rem;min-height:48px}
-  .moregames summary small{display:block;margin:2px 0 0 1.15em;font-size:.88rem;font-weight:500;line-height:1.35;color:var(--muted)}
-  .moregames[open] summary small{display:none}
+  .modechoices{display:flex;flex-wrap:wrap;gap:0 14px;padding-left:10px}
+  @media(max-width:540px){.modechoices{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding-left:2px}}
+  .moregames[open] + .modechoices{display:none}
   .rfold summary{min-height:48px}
   .vinny-note{display:inline-flex;align-items:center;gap:.45em;font-weight:800;vertical-align:middle}
   .vinny-note svg{width:2.4em;height:2.4em;overflow:visible}
@@ -1549,7 +1551,20 @@
   .modecard .cardart{position:absolute;right:-9px;top:-9px;width:76px;opacity:.085;transform:rotate(12deg);pointer-events:none;z-index:-1}
   .bandpeek{display:flex;position:absolute;right:5px;top:3px;pointer-events:none}
   .bandpeek svg.band{width:clamp(32px,10vw,44px);height:auto;margin-left:-6px}
-  .modehint{display:inline-flex;align-items:center;gap:5px;margin:5px 10px 0 0}
+  button.modehint{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:auto;min-height:44px;background:none;box-shadow:none;border:none;padding:2px;margin:0;font-size:.88rem;font-weight:600;color:var(--muted);text-align:left}
+  button.modehint:hover{text-decoration:underline;color:var(--ink)}
+  [data-screen=home] .duo button[data-a=solo]{background:#d9eaff;border-color:#a9c8ec;color:#193b66}
+  .duo [data-a=solo] :is(.mname,.mdesc,svg){color:#193b66}
+  .homelinks .linkbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+  .homelinks .linkbtn:hover{text-decoration:underline}
+  .homelinks svg{width:17px;color:var(--accent-text)}
+  [data-screen=home] footer{border-top:1px solid var(--line);margin:16px auto 0;max-width:560px}
+  [data-screen=home] #status{font-size:13px;line-height:1.6}
+  .footnav{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .footnav details{margin:0}
+  .footnav details[open]{width:100%}
+  .footnav summary{min-height:44px}
+  .footnav #version{font-family:monospace}
   .modehint i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;color:#201913}
   .modehint svg{width:15px}
   @media(min-width:960px){
@@ -1585,11 +1600,14 @@
   <div id="tvkeys"></div>
 </main>
 <div id="sheet"></div>
-<footer><span id="status">loading&hellip;</span><details><summary>About Track Record</summary><div class="story">
+<footer><span id="status">loading&hellip;</span><div class="footnav"><details name="foot"><summary>About Track Record</summary><div class="story">
   <p>Listen to a song and place it on your timeline by release year. Play solo or take turns with friends on one device.</p>
   <p>Have the printed deck? Scan a card’s QR code to hear its song. You can also let the game pick songs for you. Audio streams from YouTube and needs an internet connection.</p>
   <p>Your progress and outfits are saved in this browser.</p>
-</div><span id="version"></span> · <a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details></footer>
+</div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
+  <details name="foot"><summary>What’s new</summary>
+    <div class="story"><strong>v143</strong><p>Tap a game below More ways to play to jump straight into setup. Expand the heading for a quick guide to all four games.</p><p>Look for the new blue Play solo card and the Free play and How to play shortcuts below the games.</p></div>
+  </details><span id="version"></span></div></footer>
 
 <script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
@@ -3451,7 +3469,7 @@
       : view === "free" ? "Free play · "
       : "";
     var hub = !inGame() && view !== "setup" && view !== "free";
-    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : hub && totalX ? fullNum(c) + " deck cards + " + fullNum(totalX) + " bonus songs · " + fullNum(c + totalX) + " songs total" : fullNum(c) + " deck cards" + (x ? " + " + x + " bonus songs" : ""));
+    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : hub && totalX ? fullNum(c + totalX) + " songs · " + fullNum(c) + " deck cards · " + fullNum(totalX) + " bonus tracks" : fullNum(c) + " deck cards" + (x ? " + " + x + " bonus songs" : ""));
     document.getElementById("version").textContent = ver;
   }
   function songById(id){
@@ -4903,6 +4921,7 @@
   }
   function modeIcon(key){
     var paths = {
+      info:"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 11v5M12 7v.5",
       "try":"M7 4v16l13-8z",
       packs:"M4 9h16v11H4zM6 6h12M8 3h8M12 12.2a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 0 0 0-4.6",
       weak:"M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 1v4M12 19v4M1 12h4M19 12h4",
@@ -4961,10 +4980,13 @@
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Track Record · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
     h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Explore ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs by decade and genre.</span></span></button>' +
       practiceCard() + '</div>');
-    h.push('<details class="moregames"><summary>More ways to play<small>' + groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){ return '<span class="modehint"><i class="t-' + m.key + '">' + modeIcon(m.key) + '</i>' + esc(m.name) + '</span>'; }).join(" ") + '</small></summary><div class="tiles4">' +
-      groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
+    var modes = groupModes().filter(function(m){ return m.key !== "timeline"; });
+    h.push('<div><details class="moregames"><summary>More ways to play</summary><div class="tiles4">' +
+      modes.map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
-      }).join("") + '</div></details>');
+      }).join("") + '</div></details><div class="modechoices">' + modes.map(function(m){
+        return '<button class="modehint" data-newmode="' + m.key + '"><i class="t-' + m.key + '">' + modeIcon(m.key) + '</i>' + esc(m.name) + '</button>';
+      }).join("") + '</div></div>');
     var cast = (lastPlayers() || []).map(function(p){ return ICONS.indexOf(p.icon); });
     ICONS.forEach(function(_,i){ if(cast.indexOf(i) < 0) cast.push(i); });
     var preview = cast.filter(function(i){ return i >= 0; }).map(function(i){
@@ -4986,8 +5008,7 @@
       var d = this; d.classList.toggle("artgo", d.open);
       setTimeout(function(){ d.classList.remove("artgo"); }, 3200);
     });
-    document.getElementById("btns").innerHTML = returning ? '<div class="homelinks"><button class="linkbtn" data-a="freeplay">Free play · No scoring</button><button class="linkbtn" data-a="learn">How to play</button></div>' :
-      '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
+    document.getElementById("btns").innerHTML = '<div class="homelinks"><button class="linkbtn" data-a="freeplay" aria-label="Free play, no scoring">' + modeIcon("try") + 'Free play</button><button class="linkbtn" data-a="learn">' + modeIcon("info") + 'How to play</button></div>';
   }
 
   // ------------------------------------------------------------ tutorial
