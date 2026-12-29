@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v153">
+<meta name="build" content="songdeck-v154">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1704,6 +1704,9 @@
 .medals .pin[aria-pressed=true]{background:#ffcf56;color:#281f16}
 .medals .showcase{padding:.8rem;background:var(--field);border-radius:12px;text-align:center;font-weight:700}
 .medals article.badge{height:auto}
+#connection{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:#312739;color:white;z-index:30;width:max-content;max-width:96vw;pointer-events:none}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1730,13 +1733,15 @@
   <div id="tvkeys"></div>
 </main>
 <div id="sheet"></div>
-<footer><span id="status">loading&hellip;</span><div class="footnav"><details name="foot"><summary>About Track Record</summary><div class="story">
+<aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav"><details name="foot"><summary>About Track Record</summary><div class="story">
   <p>Listen to a song and place it on your timeline by release year. Play solo or take turns with friends on one device.</p>
   <p>Have the printed deck? Scan a card’s QR code to hear its song. You can also let the game pick songs for you. Audio streams from YouTube and needs an internet connection.</p>
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v153 · On the shelf</strong>
+    <div class="story"><strong>v154 · Keep the turn</strong>
+    <p>Retry a stalled video or report it without seeing the answer. Replace unavailable tracks without losing a turn. Look for the offline notice when your connection drops.</p>
+    <strong>v153 · On the shelf</strong>
     <p>Collect four vinyl tiers and pin three favorites. Newly earned trophies show their dates. Group text shares include game highlights and a link to play.</p>
     <strong>v152 · Tune your game</strong>
     <p>Open Difficulty presets in group Track Record setup. Try Heavy rotation or Deep cuts, see the stream difference on reveal and track Survival hearts in half-point steps.</p>
@@ -3530,7 +3535,24 @@
     Store.emit("play", { songId: song.id, cardId: song.cardId, mode: song.mode, player: null });
     render();
   }
+  var stalledAt = 0, failedHere = new Set();
+  function connectionNotice(){
+    var el = document.getElementById("connection");
+    el.hidden = navigator.onLine;
+    if(!navigator.onLine && song && (playing() || wantPlay)){
+      stopTimers(); vidFail="offline"; note="Music paused. Reconnect and retry this song."; render();
+    }else if(navigator.onLine && vidFail==="offline"){
+      note="Back online. Retry when you’re ready."; render();
+    }
+  }
+  window.addEventListener("offline",connectionNotice);
+  window.addEventListener("online",connectionNotice);
+  connectionNotice();
   function playClip(){
+    if(!navigator.onLine && song){
+      stopTimers(); vidFail="offline"; note="Reconnect to play this song."; render(); return;
+    }
+    if(song) delete deadIds[song.id];
     if(!song || !song.yt) return;
     if(warm && warm.id === song.id && loadedId === song.id) return playWarm();
     stopTimers();
@@ -3563,6 +3585,12 @@
   function tick(){
     var len = currentLen(), st = -1, t = null;
     try{ st = player.getPlayerState(); t = player.getCurrentTime(); }catch(e){}
+    if(songStarted && st === YT.PlayerState.BUFFERING && !adHold){
+      stalledAt = stalledAt || Date.now();
+      if(Date.now()-stalledAt >= SLOW_MS){
+        stopTimers(); vidFail="slow"; note="The video stalled. Retry to start the clip again."; render(); return;
+      }
+    }else stalledAt=0;
     if(st === YT.PlayerState.PLAYING && typeof t === "number" && isFinite(t)){
       if(lastT !== null){
         var d = t - lastT;
@@ -3630,6 +3658,7 @@
     return '<button data-a="rest">&#9654; ' + (loadedId === song.id && songStarted && !songEnded() ? "Continue song" : "Play full song") + '</button>';
   }
   function stopTimers(){
+    stalledAt=0;
     if(warm){ clearInterval(warm.timer); warm = null; loadedId = null; quiet(false); }
     paused = false;
     adHold = false; heldFrom = 0;
@@ -3645,6 +3674,7 @@
 
   function onVideoError(code){
     if(!song || loadedId !== song.id) return;   // a late error from the song before
+    if(DEAD_CODES[code]) failedHere.add(song.id);
     if(DEAD_CODES[code]){ deadIds[song.id] = 1; Store.emit("deadvideo", { songId: song.id, code: code }); }
     stopTimers();
     vidFail = "error";
@@ -3665,9 +3695,10 @@
   function canSwap(){ return inGame() && !!song && !revealed && (!fixedSongs() || !!deadIds[song.id]); }   // Daily 10 and challenges: only for a video that will never play
   function swapButton(){
     if(!vidFail || vidFail === "blocked" || revealed) return "";
-    if((vidFail === "slow" || vidFail === "error") && song && !deadIds[song.id])
-      return '<button class="primary" data-a="play">Retry this track</button>' + (canSwap() ? '<button data-a="random">Try another song</button>' : '');
-    return canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : "";
+    var alt = song && songById(song.id).alternate;
+    return '<button class="primary" data-a="play">Retry song</button>' +
+      (alt && alt.yt && alt.yt!==song.yt ? '<button data-a="altclip">Try another video</button>' : '') +
+      (canSwap() ? '<button data-a="random">Replace song · no penalty</button>' : '') + problemButton();
   }
 
   // ------------------------------------------------------------ data
@@ -3768,6 +3799,7 @@
       if(pool.length) ids = pool;
     }
     if(song) prefer(function(id){ return id !== song.id; });
+    prefer(function(id){ return !failedHere.has(id); });
     ids = undealt(ids);
     var lately = historyIds.slice(0, Math.min(20, Math.floor(ids.length / 2)));   // right after a shuffle, not the songs just heard
     prefer(function(id){ return lately.indexOf(id) < 0; });
@@ -4737,6 +4769,8 @@
       cover.classList.add("tinted");
       cover.innerHTML = '<button class="deck" data-a="record" aria-label="' + label + ' song"><span id="ring"><span class="record"></span></span>' +
         '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : '<span class="playdisc" aria-hidden="true"></span> ') + label) + '</span>' + (len.secs ? '<span class="listenbar" aria-hidden="true"><i></i></span>' : '') + '</span></button>';
+      if(songById(song.id) && songById(song.id).alternate && song.yt===songById(song.id).alternate.yt)
+        cover.querySelector("#coversub").insertAdjacentHTML("afterend","<small> · Backup clip</small>");
       if(playing() || paused) ringProgress();
     }else{
       box.style.background = "";
@@ -4810,7 +4844,7 @@
     var s = songById(id); if(!s) return;
     var old = reports[id], why = old ? old.why.slice() : [], sheet = document.getElementById("sheet");
     sheet.innerHTML = '<div class="sheet"><div class="inner" role="dialog" aria-modal="true" aria-label="What’s wrong with this song?">' +
-      '<div class="answer">What’s wrong?</div><div class="sub">' + esc(s.title) + ' · ' + esc(s.artist) + '</div>' +
+      '<div class="answer">What’s wrong?</div><div class="sub">' + (!revealed && song && song.id===id ? "Mystery song · "+esc(id) : esc(s.title) + ' · ' + esc(s.artist)) + '</div>' +
       '<div class="types">' + PROBLEMS.filter(function(x){ return x[0] !== "drop" || !DATA.songs[id]; }).map(function(x){   // a printed card can't be taken out
         var on = why.indexOf(x[0]) !== -1;
         return '<button data-why="' + x[0] + '" aria-pressed="' + on + '" class="' + (on ? "active" : "") + '">' + x[1] + '</button>';
@@ -5100,7 +5134,7 @@
   function moreLine(){ return '<div class="bonus">Bonus track</div>'; }
   function songStageParts(){
     var len = currentLen(), p = [];
-    if(note) p.push('<div class="note">' + esc(note) + '</div>');
+    if(note) p.push('<div role="status" class="note">' + esc(note) + '</div>');
     if(playing() && (!inGame() || game.mode !== "classic" || peek || revealed)) p.push('<div class="cd" id="cd">' + (len.secs ? clipLeft + "s" : mmss(clipElapsed)) + '</div><div class="sub" id="cdsub">' + (songStarted ? "playing…" : "starting the song…") + '</div>');
     else if(playing()) p.push('<div class="sub">Place your card on the table, then flip.</div>');
     else if(!revealed) p.push('<div class="sub">' + (song.mode === "closest" ? (isSolo() ? "tap Play, then put in your year" : "Press Play, then call out your guesses together.") :
@@ -7483,6 +7517,7 @@
     }
     stage.innerHTML = songStageParts();
     var h = playButtons();
+    if(vidFail && !revealed) h.push(swapButton());
     if(!revealed) h.splice(helloOn() ? 1 : h.length, 0, '<button data-a="reveal">Flip card</button>');
     if(helloOn() && !revealed && !note) stage.innerHTML = "";   // the welcome says it, and Flip card has to be on screen
     h.push('<div class="row3"><button data-a="replay">Replay</button><button class="primary" data-a="random">Random</button><button data-a="next">Next card</button></div>');
@@ -7972,6 +8007,10 @@
         break;
       case "sharedaily": shareSolo(); break;
       case "hear": openHear(b.dataset.id); break;
+      case "altclip":
+        var alt = songById(song.id).alternate;
+        if(alt && alt.yt){ coolDown(); song.yt=alt.yt; song.start=alt.start||0; playClip(); }
+        break;
       case "problem": openProblem(b.dataset.id); break;
       case "copyproblems": sendProblems(false); break;
       case "shareproblems": sendProblems(true); break;
