@@ -10,8 +10,12 @@ window.TrackBand = (function(){
   const star=(x,y)=>path(`M${x} ${y-8}l2 6 6 2-6 2-2 6-2-6-6-2 6-2z`,white,1.5);
   const neck=path("M65 58L88 19 87 12 103 4 108 13 101 25 96 25 76 66Z","#bd714d")+
     path("M82 31l9 5m-14 4 9 5m-14 4 9 5M89 15l-6-4m19 10 6 3",white,2);
-  const hat=path("M31 33L39 13Q42 9 53 13L76 8Q83 6 86 30Z",ink)+path("M38 22L84 17 86 25 36 30Z",red)+path("M22 33Q53 24 94 24L96 30 24 39Z",ink);
+  const fedora=path("M31 33L39 13Q42 9 53 13L76 8Q83 6 86 30Z",ink)+path("M38 22L84 17 86 25 36 30Z",red)+path("M22 33Q53 24 94 24L96 30 24 39Z",ink);
   const bow=path("M60 88L46 81Q41 91 46 98L60 92 75 98Q79 90 75 81Z",red)+dot(60,90,5,gold,2);
+  const cap=path("M25 37Q25 5 61 7Q84 7 92 33L108 39Q113 45 94 45L26 40Z","#4d64dd")+path("M47 39Q48 19 70 28L75 41Z","#83ffdc")+dot(59,7,4,red,2);
+  const cowboy=path("M20 22Q39 40 43 15Q43 6 56 13Q68 4 75 14L79 26 93 21Q91 44 56 42Q19 42 20 22Z","#b56931")+
+      path("M40 27Q58 32 78 26","none",5,"#ffbe37")+star(58,29);
+  const defaults={4:fedora,6:dot(60,11,8,"#d37a40"),7:cap,8:cowboy};
   const bodies=[
     // Riff – double-cut electric guitar
     neck+path("M36 29Q44 45 59 41L75 31Q68 49 96 37Q101 50 87 60Q105 92 68 99Q17 104 23 72Q26 61 34 58Q22 42 36 29Z",red)+path("M34 75Q29 90 49 91M40 43l5 3","none",4,white)+box(47,84,26,6,2,ink)+dot(83,82,4,gold,2),
@@ -25,22 +29,20 @@ window.TrackBand = (function(){
       path("M21 34H99V87Q60 101 21 87Z","#a179ff")+path("M22 43L33 84 43 43M78 43L88 84 98 43","none",3,white)+
       path("M18 27Q60 16 102 27V38Q60 49 18 38Z",gold)+path("M18 27Q60 15 102 27Q60 40 18 27Z",white)+path("M18 81Q60 93 102 81V90Q60 102 18 90Z",gold),
     // Jazzy – curved sax and fedora
-    path("M18 44L25 32Q55 8 76 32L81 74Q95 79 91 53L80 46 108 38Q118 98 82 100Q38 104 35 67L35 39Z",gold)+path("M80 45L110 36","none",6)+path("M89 83Q103 77 101 58","none",4,white)+dot(44,78,4,white,2)+dot(54,87,4,white,2)+hat,
+    path("M18 44L25 32Q55 8 76 32L81 74Q95 79 91 53L80 46 108 38Q118 98 82 100Q38 104 35 67L35 39Z",gold)+path("M80 45L110 36","none",6)+path("M89 83Q103 77 101 58","none",4,white)+dot(44,78,4,white,2)+dot(54,87,4,white,2),
     // Brass – trumpet with three pistons
     box(18,50,76,39,15,"#e69b23")+box(12,44,84,12,6,gold)+path("M71 40Q89 40 100 24V84Q87 68 71 68Z",gold)+box(97,21,10,66,5,"#ffe887")+
       path("M42 40V22M58 40V22M74 40V22","none",7)+box(35,17,14,6,2,white)+box(51,17,14,6,2,white)+box(67,17,14,6,2,white)+box(29,33,56,49,13,"#ffd659")+star(94,12),
     // Viola – scroll, carved waist and necktie
-    path("M55 42V11H65V42Z","#83465e")+dot(60,11,8,"#d37a40")+path("M47 17h26M47 25h26","none",5)+
+    path("M55 42V11H65V42Z","#83465e")+path("M47 17h26M47 25h26","none",5)+
       path("M60 34C23 17 16 51 36 61C8 89 42 106 60 97C78 106 112 89 84 61C104 51 97 17 60 34Z","#eb8955")+
       path("M37 42q-6 4-3 9M84 73q10 11-2 16","none",4,"#ffd4a0")+bow,
     // Bass – padded headphones, backwards cap
     dot(60,58,36,"#8786fb")+path("M20 62Q18 10 60 10Q102 10 100 62","none",9)+
-      box(13,48,18,36,8,"#57eede")+box(89,48,18,36,8,"#57eede")+
-      path("M25 37Q25 5 61 7Q84 7 92 33L108 39Q113 45 94 45L26 40Z","#4d64dd")+path("M47 39Q48 19 70 28L75 41Z","#83ffdc")+dot(59,7,4,red,2),
+      box(13,48,18,36,8,"#57eede")+box(89,48,18,36,8,"#57eede"),
     // Buck – banjo, cowboy hat
     neck+dot(57,64,37,"#b86a36")+dot(57,64,31,"#ffde98",2)+
-      path("M20 22Q39 40 43 15Q43 6 56 13Q68 4 75 14L79 26 93 21Q91 44 56 42Q19 42 20 22Z","#b56931")+
-      path("M40 27Q58 32 78 26","none",5,"#ffbe37")+star(58,29)+box(46,84,22,5,2,ink),
+      box(46,84,22,5,2,ink),
     // Retro – tabletop radio
     path("M32 35L78 7","none",4)+dot(78,7,4,red,2)+box(19,29,82,67,12,"#a7ce46")+box(26,36,68,41,9,"#fff1b2")+
       dot(33,86,6,white,2)+dot(86,86,6,white,2)+path("M46 84h26M46 89h26","none",2)+box(76,22,14,7,2,red),
@@ -54,12 +56,17 @@ window.TrackBand = (function(){
       path("M31 93L36 80H84L89 93Z","#ffc3b7")+dot(43,87,3,ink,0)+dot(77,87,3,ink,0)
   ];
   // Accessories. One each for the head, face and neck; a look is a list like "tophat shades chain".
-  // Head and neck spots are per character: [x, y, size, tilt]. An accessory with no spot, or named in skip, isn't offered to that character.
+  // Hats use [x, y, scale, tilt], necklaces use [x, y, half width]. An accessory with no spot, or named in skip, isn't offered to that character.
   const slots={tophat:"head",party:"head",beanie:"head",shades:"face",hearts:"face",scarf:"neck",bow:"neck",chain:"neck"};
-  const heads=[[46,37,.72,-12],[60,23,.88,0],[60,25,.95,0],[60,27,.95,0],null,[58,19,.8,0],[60,20,.72,0],null,null,[52,30,.95,-4],[60,23,.86,0],[60,28,1,0]];
+  // Local coordinates before the character pose. Each row follows names order.
+  const heads={
+    tophat:[[45,38,.65,-8],[60,23,.86,0],[60,23,.84,0],[60,27,.74,0],[54,23,.78,5],[58,16,.62,0],[60,19,.67,0],[60,17,.78,3],[55,30,.82,-5],[48,30,.82,-3],[61,25,.92,6],[60,28,.89,0]],
+    party:[[45,38,.85,-9],[60,21,.86,0],[60,22,.87,0],[60,26,.8,0],[54,22,.87,4],[58,16,.65,0],[60,18,.78,0],[60,14,.74,0],[56,29,.93,-5],[47,30,.94,-6],[61,24,1,8],[60,27,.94,0]],
+    beanie:[[48,39,.78,-9],[60,24,.96,0],[60,24,.94,0],[60,28,.83,0],[54,25,.91,5],[58,16,.67,0],[60,20,.7,0],[60,18,.86,2],[56,31,.95,-5],[48,31,.92,-3],[61,26,1,5],[60,29,.98,0]]
+  };
   const chains=[[55,72,26],[60,74,32],[60,70,32],[60,72,34],[57,77,20],[57,75,26],[60,72,25],[60,78,30],[57,75,28],[60,76,36],[60,76,34],[60,74,38]];
-  const skip={0:["shades"],5:["party","beanie"],6:["party","beanie"],7:["chain","bow"],11:["shades"]};     // Riff has shades already, Cassie's would vanish on the tape, and Bass's arms hide a chain or bow tie
-  const fits=(i,k)=>!!slots[k]&&!(slots[k]==="head"&&!heads[i])&&!(skip[i]||[]).includes(k);
+  const skip={0:["shades"],7:["chain","bow"],11:["shades"]};     // Riff has shades already, Cassie's would vanish on the tape, and Bass's arms hide a chain or bow tie
+  const fits=(i,k)=>!!slots[k]&&!(slots[k]==="head"&&!heads[k][i])&&!(skip[i]||[]).includes(k);
   // What a character really wears: known, suits it, and only one a slot
   function wearing(i,look){
     const on={};
@@ -67,27 +74,30 @@ window.TrackBand = (function(){
     return on;
   }
   const hats={
-    tophat:path("M-17-2L-19-25Q0-30 19-25L17-2Z","#3b3054")+path("M-17.5-9Q0-5 17.5-9L17-2H-17Z",red,2)+path("M-29-3Q0 5 29-3Q31 4 24 5Q0 10-24 5Q-31 4-29-3Z","#3b3054"),
+    tophat:path("M-15 0L-17-30Q0-35 17-30L15 0Z","#3b3054")+path("M-11-26L-10-15","none",3,"#8673aa")+path("M-16-10Q0-6 16-10L15-2H-15Z",red,2)+path("M-25-4Q0 1 25-4Q28 3 21 4Q0 8-21 4Q-28 3-25-4Z","#3b3054"),
     party:path("M-17 2L1-25 17 2Q0 8-17 2Z","#ff70b8")+path("M-11-6L9-12M-14 1L14-3","none",3.5,"#ffe16b")+path("M-17 2L1-25 17 2Q0 8-17 2Z")+dot(1,-26,4.5,"#6fe3ff",2.5),
     beanie:path("M-24-1Q-25-24 0-24Q25-24 24-1Z","#38b6a5")+path("M-10-22Q-14-12-12-4M10-22Q14-12 12-4M0-24V-4","none",2,"#1f7d74")+box(-27,-6,54,11,5,"#ffe8b8")+dot(0,-25,5,"#ffe8b8",2.5)
   };
   const heart=path("M0 10C-13 2-13-9-6-9Q-1-9 0-4Q1-9 6-9C13-9 13 2 0 10Z","#ff4f8b",2.8)+path("M-7-4q1-2 3-2","none",2,white);
   const lens=path("M-11-7H11Q12 9 0 9T-11-7Z",ink)+path("M-5 2l5-5","none",2,white);
+  const eyeGap=i=>i===11?17:12;
   function eyewear(i,k){
-    const gap=i===11?17:12;
+    const gap=eyeGap(i);
     return [-1,1].map(d=>`<g transform="translate(${d*gap} 0)">${k==="hearts"?heart:lens}</g>`).join("")+
       (k==="hearts"?path(`M${3-gap} -4H${gap-3}`,"none",3):path(`M${-gap-13} -7H${gap+13}`,"none",4));
   }
   function neckwear(i,k){
-    if(k==="bow") return path("M60 81L44 73V90L60 84L76 90V73Z",gold);
-    if(k==="scarf") return path("M36 76Q60 85 84 76L82 85L73 87L84 100L72 103L62 88Q48 89 38 85Z",red);
-    const [x,y,w]=chains[i], d=`M${x-w} ${y}Q${x} ${y+24} ${x+w} ${y}`;
+    const [x,y,w]=chains[i];
+    const wrap=(art,width,offset)=>`<g transform="translate(${x} ${y+offset}) scale(${width} 1) translate(-60 -81)">${art}</g>`;
+    if(k==="bow") return wrap(path("M60 81L44 73V90L60 84L76 90V73Z",gold)+dot(60,82,4,gold,2),Math.min(1,w/24),8);
+    if(k==="scarf") return wrap(path("M36 76Q60 85 84 76L82 85L73 87L84 100L72 103L62 88Q48 89 38 85Z",red),w/30,6);
+    const d=`M${x-w} ${y}Q${x} ${y+24} ${x+w} ${y}`;
     return path(d,"none",8)+path(d,"none",4,gold)+dot(x,y+16,8,gold,2.5)+path(`M${x-1.5} ${y+18.5}V${y+11.5}L${x+4} ${y+13.5}`,"none",2)+dot(x-3,y+18.5,2,ink,0);
   }
   function expression(i,mood,face){
     const joy=mood==="happy"||mood==="win", sad=mood==="sad";
     const x=i===8||i===4?57:60, y=[58,53,45,56,54,49,52,57,56,50,46,56][i];
-    const pair=fn=>[-1,1].map(k=>`<g transform="translate(${k*(i===11?17:12)} 0)">${fn(k)}</g>`).join("");
+    const pair=fn=>[-1,1].map(k=>`<g transform="translate(${k*eyeGap(i)} 0)">${fn(k)}</g>`).join("");
     function eye(k){
       if(i===0 || face) return "";
       if(i===10 && !sad) return path("M0-11L3-4 11-3 5 2 7 10 0 6-7 10-5 2-11-3-3-4Z",gold,2.3);
@@ -127,7 +137,7 @@ window.TrackBand = (function(){
   }
   function crown(i){
     // Align the brim with each instrument, inside the character's victory tilt.
-    const [x,y]=[[54,40],[60,16],[60,22],[60,26],[58,14],[58,23],[60,19],[59,11],[57,17],[59,32],[60,17],[60,29]][i];
+    const [x,y]=[[54,40],[60,16],[60,22],[60,26],[54,23],[58,23],[60,19],[59,11],[55,30],[59,32],[60,17],[60,29]][i];
     return `<g class="crown" transform="translate(${x} ${y})">`+
       path("M-21 0L-26-23 -12-13 0-30 12-13 26-23 21 0Z",gold)+
       box(-22,-6,44,8,3,"#ffdf65")+dot(0,-12,4,red,2)+dot(-15,-10,2.5,red,1)+dot(15,-10,2.5,red,1)+"</g>";
@@ -159,11 +169,13 @@ window.TrackBand = (function(){
       return path("M"+(k?72:48)+" 88L"+x+" "+y,"none",6)+
         `<g transform="translate(${x} ${y}) rotate(${pose[k+3]})"><g class="${k?"toe":""}">${box(-12,-5,24,11,6,ink)+path("M-8 3h16","none",2,white)}</g></g>`;
     }).join("");
-    const on=wearing(i,outfit), hat=on.head&&!win?heads[i]:null;     // the winner's crown goes where the hat was
-    const body=(on.neck?bodies[i].replace(bow,""):bodies[i])+expression(i,mood,on.face)+(on.neck?neckwear(i,on.neck):"")+
+    const on=wearing(i,outfit), hat=on.head&&!win?heads[on.head][i]:null;     // the winner's crown goes where the hat was
+    const body=(on.neck?bodies[i].replace(bow,""):bodies[i])+
+      (hat||win?"":defaults[i]||"")+expression(i,mood,on.face)+(on.neck?neckwear(i,on.neck):"")+
       (hat?`<g transform="translate(${hat[0]} ${hat[1]}) rotate(${hat[3]}) scale(${hat[2]})">${hats[on.head]}</g>`:"")+crossed+(win?crown(i):"");
     const tilt=win?(i%2?1:-1)*(5+i):sad?4+i:pose[2];
-    const size=win?"-8 -25 136 147":"-6 -6 132 130";
+    const top=hat?(sad?23:18):sad?11:6;
+    const size=win?"-8 -32 136 156":`-6 -${top} 132 ${124+top}`;
     return `<svg class="band ${mood||""}" viewBox="${size}" role="img" aria-label="${names[i]}" style="--phase:${-i*0.73}s;--beat:${1.8+i%4*.23}s" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="114" rx="${jump?31:43}" ry="5" stroke="none" fill="#26143030"/><g transform="translate(0 ${jump?-5:0})">${shoes}<g transform="rotate(${tilt} 60 65)"><g class="sway">${arms+body}</g></g></g>${win?star(15,13)+star(105,92):""}</svg>`;
   }
   return {names,colors,draw,slots,fits};
