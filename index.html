@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v151">
+<meta name="build" content="songdeck-v152">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1692,6 +1692,14 @@
   html.tv [data-game="shazam"] #stage > .minibar{font-size:1.45rem;text-wrap:balance}
   html.tv :is([data-game="closest"],[data-game="shazam"]) #stage > .sub{font-size:.95rem;text-wrap:balance}
   body:has(#ytcover:not(.off) #covercd) #stage > :is(#cd,#cdsub){display:none}
+.levels{margin:.6rem auto;text-align:left;width:100%;max-width:44rem}
+.levels summary{cursor:pointer;text-align:center;padding:.55rem;font-weight:700}
+.levels button{display:block;width:100%;margin:.4rem 0;padding:.65rem;font-size:1rem}
+.heartmeter{display:block;width:100%;max-width:10rem;height:7px;border-radius:4px;margin:5px auto;background:linear-gradient(90deg,currentColor var(--fill),#8884 var(--fill));mask:repeating-linear-gradient(90deg,#000 0 calc(var(--step) - 2px),transparent 0 var(--step))}
+.grow.win{box-shadow:inset 5px 0 #318e46}
+#turnclock.hot{border:2px solid currentColor;border-radius:2rem;padding:.15em .6em}
+[data-screen=free] .deck{background:linear-gradient(125deg,#fff3,transparent 60%,#0001);border-radius:inherit}
+.srow button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1724,7 +1732,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v151 · Game modes</strong>
+    <div class="story"><strong>v152 · Tune your game</strong>
+    <p>Open Difficulty presets in group Track Record setup. Try Heavy rotation or Deep cuts, see the stream difference on reveal and track Survival hearts in half-point steps.</p>
+    <strong>v151 · Game modes</strong>
     <p>Pick 1–5 points per heart in Survival under Win. Streams now increase from left to right on wide screens. Look for a larger record in Name That Track and clearer year fields in Closest Year.</p>
     <strong>v150 · Trophy cabinet</strong>
     <p>Open Trophies &amp; stats to see your badges and progress. Choose Stats for your record collection, scores and backups. Game Night has a clearer scoreboard and results controls.</p>
@@ -2152,7 +2162,8 @@
     return all;
   }
   function heartsText(n){ return !n ? "" : n > 3 ? "❤️×" + n : "❤️❤️❤️".slice(0, n * 2); }
-  function halvesText(n){ return (n / 2) + " / " + heartCost(game.survive) + " pts to ❤️"; }
+  function halvesText(n){ var total = heartCost(game.survive)*2;
+    return (n / 2) + " / " + total/2 + " pts to ❤️" + '<span class="heartmeter" aria-hidden="true" style="--fill:'+100*n/total+'%;--step:'+100/total+'%"></span>'; }
   function lifeText(p){
     var st = lives()[p.id], right = ptsText(p.points) + " right";
     if(st.out) return "out in round " + st.out + " · " + right;
@@ -3263,6 +3274,8 @@
   function yearsIn(a, b){ return function(s){ return s.year >= a && s.year <= b; }; }
   function typesIn(){ var g = [].slice.call(arguments); return function(id){ return g.some(function(x){ return hasType(id, x); }); }; }
   var PACKS = [
+    { k:"hits", t:"Heavy rotation", d:"At least 500 million Spotify streams.", c:"#ffbb63", is:function(s){ return +s.streams >= 500000000; } },
+    { k:"deep", t:"Deep cuts", d:"Under 100 million Spotify streams.", c:"#a698de", is:function(s){ return +s.streams > 0 && +s.streams < 100000000; } },
     { k:"80s",      t:"80s only",         d:"Synths, hair and MTV.",             c:"#e58fb4", is: yearsIn(1980, 1989) },
     { k:"90s",      t:"90s only",         d:"Grunge to girl groups.",            c:"#6fb7a8", is: yearsIn(1990, 1999) },
     { k:"2000spop", t:"2000s pop",        d:"Pop, dance and R&B.",               c:"#8fb0ee", is: function(s, id){ return yearsIn(2000, 2009)(s) && typesIn("Pop", "Dance & Electronic", "R&B & Soul")(id); } },
@@ -5199,7 +5212,7 @@
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '<p class="homeline">Hear a song. Guess where it fits in time.</p></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '<p class="homeline">Hear a song. Guess where it fits in time.</p>' + (newHere() ? '<small class="sub">Free to play solo or with friends. No cards or account needed.</small>' : '') + '</div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -5683,7 +5696,11 @@
       if(d.menuTip) say = d.menuTip;
       var tip = d.menuTip || (d.tab ? vinnyTip(d, cur.k) : say);
       h.push('<div class="hubhead"><button class="mobileBack" data-a="stepback" aria-label="Back">‹</button><h2 id="setuphead" tabindex="-1">' + esc(draftName(d)) + '</h2><button data-edit-step="game">Change game</button></div>',
-        d.solo ? roundCards(d) : presetCards(d), d.solo ? "" : '<button class="lineup" data-a="stepback">' + d.players.map(function(p){ return musician(p); }).join(" ") + ' · Edit players</button>' ,
+        d.solo ? roundCards(d) : presetCards(d),
+        !d.solo && !d.survive && d.mode === "timeline" ? '<details class="levels"><summary>Difficulty presets</summary><p class="sub">Replaces song filters, clip length, skips and bonuses. Keep your points target.</p>' +
+          [["Casual","Popular hits · 60s · unlimited skips"],["Classic","All songs · 30s · 2 skips"],["Expert","Deep cuts · 10s · month + year · no skips"]].map(function(pair,i){
+            return '<button data-set="level" data-v="'+i+'"><b>'+pair[0]+'</b> · '+pair[1]+'</button>';
+          }).join("") + '</details>' : "", d.solo ? "" : '<button class="lineup" data-a="stepback">' + d.players.map(function(p){ return musician(p); }).join(" ") + ' · Edit players</button>' ,
         '<div class="hubset"><div class="tabs" role="tablist" aria-label="Settings">' + tabs.map(function(x){
           return '<button role="tab" id="tab-' + x.k + '" data-tab="' + x.k + '" aria-controls="tabpanel" aria-selected="' + (x === cur) + '"' + (x === cur ? ' class="on"' : '') + '><b>' + '<span aria-hidden="true">' + ({ songs:"🎵", rules:"📋", win:"🏆", bonus:"⭐" })[x.k] + '</span>' + x.t + '</b><small>' + esc(x.s) + '</small></button>';
         }).join("") + '</div><div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-' + cur.k + '">' + '<p class="say hint" role="status">' + esc(tip) + '</p>' + (cur.k === "songs" ? pickField(d) : "") + cur.h().join("") + '</div></div>');
@@ -6427,6 +6444,11 @@
       return "You chose " + gapLabel(row,g).replace(/^(Between|Also)/, function(w){ return w.toLowerCase(); }) + ". " + (diff === 1 ? "Just one " + (byMonth() ? "month" : "year") + " out!" :
         diff + (byMonth() ? " months" : " years") + " outside that gap.");
     }
+    if(game.mode === "streams" && (above || below)){
+      var ref = !below || (above && streamsOf(row[i-1])-n <= n-streamsOf(row[i])) ? above : below;
+      var delta = n - Number(ref.streams);
+      return delta ? fmtStreams(Math.abs(delta)) + (delta>0 ? " more" : " fewer") + " streams than " + ref.title + "." : "Tied with " + ref.title + ".";
+    }
     if(above && below) return "It goes between " + above.title + " (" + rowNum(row[i - 1]) + ") and " + below.title + " (" + rowNum(row[i]) + ").";
     if(isChart()){
       if(above) return "Ranks below " + above.title + " (" + chartShort(row[i - 1]) + ").";
@@ -6581,7 +6603,7 @@
         '<div class="tstats">' + yearsText(dailyOff()) + ' off in total</div>' + (squaresKey(dailyMarks()) ? '<div class="tsub">' + squaresKey(dailyMarks()) + '</div>' : '') + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
       (isAttack() ? '<div class="tstats">' + songsText(of) + ' placed</div>' : '') +
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
-      (game.practice && game.practice.weak ? weakResult() : game.practice ? '<div class="tsub">' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
+      (game.practice && game.practice.weak ? weakResult() : game.practice ? '<div class="tsub">' + res.filter(function(r){return r.e.year;}).length + ' mastered this round · ' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
       (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
       unlockCards(s.unlocked || [], game.players[0]) +
       (review ? '<div class="highlight"><span>Biggest surprise · ' + yearsText(review.miss) + ' off</span><b>' + esc(songById(review.song).title) + ' · ' + yearOf(review.song) + '</b></div>' : '') + togHtml + listHtml;
@@ -7677,6 +7699,15 @@
       else if(k === "pick") draft.pick = v;
       else if(k === "by") draft.by = v;
       else if(k === "clip"){ if(v === "custom") return askCustomSecs("", draft.clip, function(c){ draft.clip = c; again(); }); draft.clip = v; }
+      else if(k === "level"){
+        draft.mix = newMix({pack:["hits","","deep"][v]});
+        draft.years = {kind:"all",decades:[]};
+        draft.clip = ["60","30","c10"][v];
+        draft.players.forEach(function(p){ p.clip = null; });
+        draft.by = v==="2" ? "month" : "year";
+        draft.skips = [null,2,0][v]; draft.bonus = "half";
+        draft.customSelected = true; draft.tab = "songs";
+      }
       else if(k === "heartPoints") draft.heartPoints = +v;
       else if(k === "target"){
         if(v === "custom") return askNumberSheet({ title: "Points to win", sub: "First to how many? (1 to " + TARGET_MAX + ")", min: 1, max: TARGET_MAX, value: draft.target || 10, unit: "points" }, function(n){ draft.target = n; again(); });
