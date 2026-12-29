@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v152">
+<meta name="build" content="songdeck-v153">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1700,6 +1700,10 @@
 #turnclock.hot{border:2px solid currentColor;border-radius:2rem;padding:.15em .6em}
 [data-screen=free] .deck{background:linear-gradient(125deg,#fff3,transparent 60%,#0001);border-radius:inherit}
 .srow button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.medals .pin{min-height:44px;padding:5px 10px;font-size:.9rem;margin:4px auto}
+.medals .pin[aria-pressed=true]{background:#ffcf56;color:#281f16}
+.medals .showcase{padding:.8rem;background:var(--field);border-radius:12px;text-align:center;font-weight:700}
+.medals article.badge{height:auto}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1732,7 +1736,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v152 · Tune your game</strong>
+    <div class="story"><strong>v153 · On the shelf</strong>
+    <p>Collect four vinyl tiers and pin three favorites. Newly earned trophies show their dates. Group text shares include game highlights and a link to play.</p>
+    <strong>v152 · Tune your game</strong>
     <p>Open Difficulty presets in group Track Record setup. Try Heavy rotation or Deep cuts, see the stream difference on reveal and track Survival hearts in half-point steps.</p>
     <strong>v151 · Game modes</strong>
     <p>Pick 1–5 points per heart in Survival under Win. Streams now increase from left to right on wide screens. Look for a larger record in Name That Track and clearer year fields in Closest Year.</p>
@@ -3003,6 +3009,10 @@
     var packs = PACKS.map(function(p){ return soloBest("timeline|pack:" + p.k); }).filter(function(b){ return b != null; });
     function songsBy(a){ return by[a] || 0; }
     return [
+      ["Bronze vinyl","Discover 100 different songs",library.count,100,"collection"],
+      ["Silver vinyl","Discover 250 different songs",library.count,250,"collection"],
+      ["Gold vinyl","Discover 500 different songs",library.count,500,"collection"],
+      ["Platinum vinyl","Discover 1,000 different songs",library.count,1000,"collection"],
       ["Beatlemania","Discover 2 Beatles songs",songsBy("The Beatles"),2,"music"],
       ["Mr. Worldwide","Discover artists from 5 countries outside the US" + (library.homes.length ? ". So far: " + library.homes.slice(0, 8).join(", ") + (library.homes.length > 8 ? " and " + (library.homes.length - 8) + " more" : "") : ""),library.homes.length,5,"music"],
       ["Talent scout","Discover 25 artists",library.artists,25,"music"],
@@ -3042,9 +3052,14 @@
     if(!isSolo() || missPractice(game) || isTry()) return;
     var before = game.solo.seenAwards || earnedTrophies();
     game.solo.unlocked = earnedTrophies().filter(function(name){ return before.indexOf(name) === -1; });
+    stampAwards(game.solo.unlocked);
   }
   // Key artwork by trophy name so changing display order keeps the right symbol.
   var medals = {
+    "Bronze vinyl":"M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0",
+    "Silver vinyl":"M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M5 12a7 7 0 0 1 7-7",
+    "Gold vinyl":"M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M5 12a7 7 0 0 1 7-7M19 12a7 7 0 0 1-7 7",
+    "Platinum vinyl":"M12 2a10 10 0 1 0 .01 0M12 5l2 5 5 2-5 2-2 5-2-5-5-2 5-2z",
     "Beatlemania":"M8 7a4 4 0 0 1 8 0M6 8h12v7a6 6 0 0 1-12 0zM12 8v13M3 10h3m12 0h3M3 16h3m12 0h3M9 4 7 2m8 2 2-2",
     "Mr. Worldwide":"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M2 12h20M12 2q-9 10 0 20 9-10 0-20",
     "Talent scout":"M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6M7 10h6M10 7v6",
@@ -3074,13 +3089,24 @@
     "Century club":"M2 9l2-2v10M8 9a2.5 2.5 0 0 1 5 0v6a2.5 2.5 0 0 1-5 0zM17 9a2.5 2.5 0 0 1 5 0v6a2.5 2.5 0 0 1-5 0z"
   };
   var trophyFilter = 'all';
+  function pins(){
+    var saved = Store.getJSON("tr_pins",[]);
+    return Array.isArray(saved) ? saved.filter(function(k){return Object.hasOwn(medals,k);}).slice(0,3) : [];
+  }
+  function stampAwards(names){
+    if(!names.length) return;
+    var dates = Store.getJSON("tr_won",{}) || {};
+    names.forEach(function(k){ if(!dates[k]) dates[k]=Date.now(); });
+    Store.setJSON("tr_won",dates);
+  }
   function trophyCabinet(){
     var awards = trophyList(), count = awards.filter(function(a){ return a[2] >= a[3]; }).length;
-    return '<section class="medals"><div class="casehead">' + modeIcon("cup") + '<h2>Trophy cabinet</h2><b>' + count + ' / ' + awards.length + ' earned</b></div>' +
+    return '<section class="medals"><div class="casehead">' + modeIcon("cup") + '<h2>Trophy cabinet</h2><b>' + count + ' / ' + awards.length + ' · ' + Math.round(count*100/awards.length) + '% earned</b></div>' +
+      '<p class="showcase">' + (pins().length ? '★ ' + pins().map(esc).join(' · ★ ') : 'Pin up to three earned trophies here.') + '</p>' +
       '<div class="filters" role="group" aria-label="Filter trophies">' + [["all","All",awards.length],["won","Earned",count],["locked","Locked",awards.length-count]].map(function(f){
         return '<button data-a="filtermedals" data-filter="' + f[0] + '" aria-pressed="' + (trophyFilter === f[0]) + '"' + (!f[2] ? ' disabled' : '') + '>' + f[1] + ' ' + f[2] + '</button>';
       }).join("") + '</div>' +
-      [["music","Songs to discover","Hear songs in any game."],["play","Scores to beat","Play solo or Daily 10."]].map(function(g){
+      [["collection","Record collector","Every new song counts once."],["music","Songs to discover","Hear songs in any game."],["play","Scores to beat","Play solo or Daily 10."]].map(function(g){
         var group = awards.filter(function(a){
           return a[4] === g[0] && (trophyFilter === "all" || (a[2] >= a[3]) === (trophyFilter === "won"));
         });
@@ -3090,9 +3116,12 @@
   }
   function awardRow(a){
     var earned = a[2] >= a[3], gift = wearGift(a[0]);
+    var pinned = pins().includes(a[0]), date = (Store.getJSON("tr_won",{})||{})[a[0]];
     return '<article class="badge' + (earned ? ' won' : '') + '"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + medals[a[0]] + '"/></svg></i><b>' + esc(a[0]) + '</b><small>' + esc(a[1]) + '</small>' +
       (gift ? '<small class="gift">' + (earned ? "Unlocked " : "Unlocks ") + esc(gift) + '</small>' : '') +
-      '<strong>' + (earned ? '✓ Earned' : ptsText(a[2]) + ' / ' + a[3]) + '</strong><progress aria-label="' + esc(a[0]) + '" value="' + Math.min(a[2],a[3]) + '" max="' + a[3] + '"></progress></article>';
+      '<strong>' + (earned ? '✓ Earned' : ptsText(a[2]) + ' / ' + a[3]) + '</strong><progress aria-label="' + esc(a[0]) + '" value="' + Math.min(a[2],a[3]) + '" max="' + a[3] + '"></progress>' +
+      (earned ? (date ? '<small>'+fullDay(+date)+'</small>' : '') +
+       '<button class="pin" data-a="pinaward" data-award="'+esc(a[0])+'" aria-pressed="'+pinned+'">'+(pinned?'★ Unpin':'☆ Pin')+'</button>' : '') + '</article>';
   }
   var statsDetail = false;
   function renderStats(){
@@ -3697,7 +3726,10 @@
     if(!songById(id) || isTry()) return;
     if(!collection[id]){
       shelfCache = null;
+      var prior = earnedTrophies();
       collection[id] = true;
+      shelfCache = null;
+      stampAwards(earnedTrophies().filter(function(k){return !prior.includes(k);}));
       Store.setJSON("tr_collection",collection);
     }
     if(!fixedSongs() && !(game && game.practice)) markDealt(id);
@@ -6799,6 +6831,7 @@
         row.querySelectorAll("svg").forEach(function(svg){ svg.remove(); });
         return row.textContent.trim();
       })).join("\n");
+    text += "\n" + endStats().slice(0,2).map(function(x){return x.join(" · ");}).concat(shareHome()).join("\n");
     var file, sheet = openSheet("Share results", '<h2>Share results</h2><div class="preview" role="status">Drawing the podium…</div>' +
       '<button data-k="text">Share text</button>', async function(key){
       if(key === "text"){
@@ -6881,7 +6914,7 @@
         label(["×","✓","≈","P"][+mark],x,y+16,48,72,mark==="2"?ink:"#fff");
       });
       label("≈ within " + yearsText(NEAR_YEARS) + (marks.includes("3") ? "     P correct with a peek" : ""),540,862,28,850);
-      label("Can you beat my score?",540,913,34,850);
+      label("Your turn · Can you beat my score?",540,913,34,850);
       label(shareAddress(),540,1040,34,970);
       return canvas;
     }
@@ -7911,6 +7944,14 @@
       case "challenge": shareChallenge(); break;
       case "daily": if(isTry()) goHome(); openDaily(); break;
       case "wardrobe": openWear(b.hasAttribute("data-member") ? +b.dataset.member : null); break;
+      case "pinaward":
+        var nameToPin=b.dataset.award, list=pins();
+        if(!earnedTrophies().includes(nameToPin)) return;
+        if(list.includes(nameToPin)) list=list.filter(function(k){return k!==nameToPin;});
+        else if(list.length===3) return alert("Unpin a trophy first to make space.");
+        else list.push(nameToPin);
+        Store.setJSON("tr_pins",list); renderStats();
+        document.querySelector('[data-award="'+CSS.escape(nameToPin)+'"]').focus({preventScroll:true}); break;
       case "filtermedals":
         trophyFilter = b.dataset.filter; renderStats();
         document.querySelector('.filters [aria-pressed="true"]').focus({preventScroll:true}); break;
