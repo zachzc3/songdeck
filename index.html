@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v117">
+<meta name="build" content="songdeck-v118">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1248,7 +1248,9 @@
   .wearpage{display:grid;gap:14px}
   .wearpage h2{margin:0;font-size:1.5rem}
   .wearbig{display:grid;place-items:center;border-radius:18px;padding:10px;background:linear-gradient(160deg,#fffb,transparent),var(--tone)}
-  .wearbig .band{width:min(180px,26vh);height:auto}
+  .wearbig{position:sticky;top:-20px;z-index:2}
+  .wearbig .band{width:min(150px,20vh);height:auto}
+  .sheet .wearpage .fld > label{min-height:0}
   .wears{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .wears button{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 4px;min-width:0;border:2px solid var(--line);line-height:1.25}
   .wears .band{width:100%;max-width:84px;height:auto}
@@ -1257,7 +1259,7 @@
   .wears button[aria-pressed=true]{border-color:#5b34a3;box-shadow:inset 0 0 0 2px #5b34a3}
   .wears button:disabled{opacity:1;cursor:default}
   .wears button:disabled span{filter:grayscale(1);opacity:.45}
-  .wearpage .sub:empty{display:none}
+  .wearpage .sub{color:var(--muted);font-size:.93rem}
   .gobar{display:flex;gap:10px;width:100%;background:var(--bg)}
   .gobar button{flex:1 1 0;min-width:0;min-height:58px;margin:0}
   .gobar [data-a=quickstart]{border:2px solid var(--accent);padding:6px 8px;line-height:1.25}
@@ -1339,11 +1341,17 @@
   }
   // Back in setup, a name nobody typed is blank again, so it follows a change of character
   function typedName(p){ return p.name === band.names[ICONS.indexOf(p.icon)] || /^Player \d$/.test(p.name) ? "" : p.name; }
-  // Accessories: each character wears its own. tr_costumes is { character number: "scarf" }. Before v117 one outfit (tr_costume) went on the whole band.
+  // Accessories: each character wears its own, one each for the head, face and neck. tr_costumes is { character number: "tophat shades chain" }.
+  // band.js draws them and says who they suit. Before v117 one outfit (tr_costume) went on the whole band. Each is unlocked by a trophy.
   var WEAR = [
-    { k:"", t:"Original" },
-    { k:"scarf", t:"Red scarf", need:25, has:"artists", how:"Discover 25 artists" },
-    { k:"bow", t:"Gold bow tie", need:10, has:"vintage", how:"Discover 10 songs from before 1970" }
+    { k:"party",  t:"Party hat",     trophy:"First spin" },
+    { k:"beanie", t:"Beanie",        trophy:"On repeat" },
+    { k:"tophat", t:"Top hat",       trophy:"Festival headliner" },
+    { k:"shades", t:"Sunglasses",    trophy:"Time traveler" },
+    { k:"hearts", t:"Heart glasses", trophy:"Name dropper" },
+    { k:"scarf",  t:"Red scarf",     trophy:"Talent scout" },
+    { k:"bow",    t:"Gold bow tie",  trophy:"Golden oldies" },
+    { k:"chain",  t:"Gold chain",    trophy:"Chart topper" }
   ];
   function wardrobe(){
     var map = Store.getJSON("tr_costumes", null), old;
@@ -1352,33 +1360,48 @@
     if(old) ICONS.forEach(function(x, n){ map[n] = old; });
     return map;
   }
-  function costume(n){
-    var w = WEAR.find(function(x){ return x.k && x.k === wardrobe()[n]; });
-    return w && discoveries()[w.has] >= w.need ? w.k : "";
+  function saved(n){ return String(wardrobe()[n] || "").split(" ").filter(Boolean); }
+  function costume(n){     // what shows: unlocked, and suits this character
+    var list = saved(n), won = list.length ? earnedTrophies() : [];
+    return list.filter(function(k){
+      var w = WEAR.find(function(x){ return x.k === k; });
+      return w && band.fits(n, k) && won.indexOf(w.trophy) !== -1;
+    }).join(" ");
   }
+  function swapWear(list, k){     // put k on in place of whatever is in that spot
+    return list.filter(function(x){ return band.slots[x] !== band.slots[k]; }).concat(k);
+  }
+  function wearGift(trophy){ var w = WEAR.find(function(x){ return x.trophy === trophy; }); return w ? w.t : ""; }
   function musician(p, mood){
     var n = ICONS.indexOf(p.icon);
     return n < 0 ? "" : band.draw(n, mood, costume(n));
   }
   function wearHtml(n){
-    var lib = discoveries(), on = costume(n);
+    var look = costume(n), on = look.split(" ").filter(Boolean), awards = trophyList();
     return '<div class="wearpage" style="--tone:' + band.colors[n] + '"><h2>' + esc(band.names[n]) + '’s accessories</h2>' +
-      '<div class="wearbig" aria-hidden="true">' + band.draw(n, "happy", on) + '</div><div class="wears" role="group" aria-label="Accessories">' +
-      WEAR.map(function(w){
-        var open = !w.k || lib[w.has] >= w.need;
-        return '<button data-k="wear:' + w.k + '" aria-pressed="' + (on === w.k) + '"' + (open ? '' : ' disabled') + '><span aria-hidden="true">' + band.draw(n, "", w.k) + '</span><b>' + w.t + '</b>' +
-          (open ? '' : '<small>🔒 ' + w.how + '<br>' + lib[w.has] + ' of ' + w.need + '</small>') + '</button>';
-      }).join("") + '</div><button data-k="all">Give the whole band this look</button><div class="sub" role="status"></div></div>';
+      '<div class="wearbig" aria-hidden="true">' + band.draw(n, "", look) + '</div>' +
+      [["head","Hats"],["face","Glasses"],["neck","Around the neck"]].map(function(slot){
+        var list = WEAR.filter(function(w){ return band.slots[w.k] === slot[0] && band.fits(n, w.k); });
+        return !list.length ? "" : '<div class="fld"><label>' + slot[1] + '</label><div class="wears" role="group" aria-label="' + slot[1] + '">' + list.map(function(w){
+          var a = awards.find(function(x){ return x[0] === w.trophy; }), open = a[2] >= a[3];
+          return '<button data-k="wear:' + w.k + '" aria-pressed="' + (on.indexOf(w.k) !== -1) + '"' + (open ? '' : ' disabled') + '><span aria-hidden="true">' + band.draw(n, "", swapWear(on, w.k).join(" ")) + '</span><b>' + w.t + '</b>' +
+            (open ? '' : '<small>🔒 ' + a[1] + '<br>' + a[2] + ' of ' + a[3] + '</small>') + '</button>';
+        }).join("") + '</div></div>';
+      }).join("") +
+      '<div class="sub" role="status">' + (on.length ? 'Tap something again to take it off.' : 'Mix and match one from each group.') + '</div>' +
+      '<div class="row2"><button data-k="all">Match the whole band</button><button data-k="none"' + (on.length ? '' : ' disabled') + '>Take it all off</button></div></div>';
   }
   function openWear(n){
     openSheet(band.names[n] + "’s accessories", wearHtml(n), function(k, sheet){
-      var map = Object.assign({}, wardrobe()), all = k === "all";
-      if(all) ICONS.forEach(function(x, i){ map[i] = costume(n); }); else map[n] = k.slice(5);
+      var map = Object.assign({}, wardrobe()), look = costume(n).split(" ").filter(Boolean), item = k.slice(5);
+      if(k === "all") ICONS.forEach(function(x, i){ map[i] = look.filter(function(w){ return band.fits(i, w); }).join(" "); });
+      else if(k === "none") map[n] = "";
+      else map[n] = (look.indexOf(item) !== -1 ? saved(n).filter(function(x){ return x !== item; }) : swapWear(saved(n), item)).join(" ");
       Store.setJSON("tr_costumes", map);
       readDraftNames(); render();
       sheet.querySelector(".wearpage").outerHTML = wearHtml(n);
-      if(all) sheet.querySelector("[role=status]").textContent = "Done. The whole band matches " + band.names[n] + ".";
-      sheet.querySelector(all ? '[data-k=all]' : '[data-k="' + k + '"]').focus({ preventScroll:true });
+      if(k === "all") sheet.querySelector("[role=status]").textContent = "Done. Everyone’s wearing whatever suits them.";
+      (sheet.querySelector('[data-k="' + k + '"]:not(:disabled)') || sheet.querySelector("[data-k=all]")).focus({ preventScroll:true });
       sheetReturnFocus = document.querySelector('[data-wear="' + n + '"]');
     });
   }
@@ -2401,8 +2424,8 @@
     var library = discoveries();
     var days = dailyResults(), dates = Object.keys(days);
     return [
-      ["Talent scout","Discover 25 artists · unlock red scarves",library.artists,25],
-      ["Golden oldies","Discover 10 pre-1970 songs · unlock gold bow ties",library.vintage,10],
+      ["Talent scout","Discover 25 artists",library.artists,25],
+      ["Golden oldies","Discover 10 pre-1970 songs",library.vintage,10],
       ["Festival headliner","Discover 100 artists",library.artists,100],
       ["First spin","Place a song correctly",placed()[0],1],
       ["Time traveler","Place songs correctly in five decades",Object.keys(stats.dec).filter(function(k){ return stats.dec[k][0] > 0; }).length,5],
@@ -2431,7 +2454,7 @@
     return '<details class="cabinet"><summary>🏆 Trophy cabinet · ' + count + ' of ' + awards.length + '</summary>' +
       '<p>Discover songs in any mode and earn scoring trophies in solo games and Daily 10.</p>' + awards.map(function(a){
         var earned = a[2] >= a[3];
-        return '<div class="award' + (earned ? ' earned' : '') + '"><i aria-hidden="true">★</i><span><b>' + a[0] + '</b><small>' + a[1] +
+        return '<div class="award' + (earned ? ' earned' : '') + '"><i aria-hidden="true">★</i><span><b>' + a[0] + '</b><small>' + a[1] + (wearGift(a[0]) ? ' · unlocks ' + wearGift(a[0]).toLowerCase() : '') +
           '</small></span><strong>' + (earned ? 'Earned' : a[2] + ' / ' + a[3]) + '</strong></div>';
       }).join("") + '</details>';
   }
@@ -5613,7 +5636,7 @@
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon">' + icon + '</div>' +
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
-      (s.unlocked && s.unlocked.length ? '<div class="trophy-unlock">🏆 New ' + (s.unlocked.length === 1 ? 'trophy' : 'trophies') + ': ' + esc(s.unlocked.join(", ")) + '</div>' : '') +
+      (s.unlocked && s.unlocked.length ? '<div class="trophy-unlock">🏆 New ' + (s.unlocked.length === 1 ? 'trophy' : 'trophies') + ': ' + esc(s.unlocked.map(function(name){ return name + (wearGift(name) ? " (" + wearGift(name).toLowerCase() + " unlocked)" : ""); }).join(", ")) + '</div>' : '') +
       (isChallenge() ? '<div class="tsub"><b>' + esc(challengeResult()) + '</b></div>' : '') +
       (isDaily() ? dailyWeek(game.daily.no) + '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' +
         '<div class="tstats">' + yearsText(dailyOff()) + ' off in total</div>' + (squaresKey(dailyMarks()) ? '<div class="tsub">' + squaresKey(dailyMarks()) + '</div>' : '') + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +

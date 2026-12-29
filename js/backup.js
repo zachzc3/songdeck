@@ -2,14 +2,14 @@
  *
  * A backup is one line of text: "TR1." + the data as base64url + "." + a check number. The file and the code you copy are the same
  * text, so either one restores on any device. Nothing is sent anywhere. It holds stats, best scores, Daily 10 results,
- * misses, which songs have been heard, each character's accessory, and player names with the character each one last used.
+ * misses, which songs have been heard, each character's accessories, and player names with the character each one last used.
  *
  * read() trusts nothing. Everything is checked and rebuilt, so a cut-off, edited or made-up backup can't put anything odd on the page.
  * Later versions: keep reading TR1 forever, since people will have old files.
  */
 (function(){
   "use strict";
-  var TAG = "TR1", MAX = 200000;
+  var TAG = "TR1", MAX = 200000, WEARS = ["tophat", "party", "beanie", "shades", "hearts", "scarf", "bow", "chain"];
 
   function b64(bin){ return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64(t){ return atob(t.replace(/-/g, "+").replace(/_/g, "/")); }
@@ -75,11 +75,12 @@
     out.favorites = (Array.isArray(d.favorites) ? d.favorites : []).filter(function(f){
       return Array.isArray(f) && typeof f[0] === "string" && f[0] && f[0].length <= 32 && typeof f[1] === "string" && f[1].length <= 16;
     }).slice(0, 64).map(function(f){ return [f[0], f[1]]; });
-    // { character number: accessory }. v116 backups have one outfit for the whole band.
+    // { character number: "tophat shades chain" }. v116 backups have one outfit for the whole band.
     out.costumes = {};
     for(var c = 0; c < 12; c++){
       var w = d.costumes ? obj(d.costumes)[c] : d.costume;
-      if(w === "scarf" || w === "bow" || (d.costumes && w === "")) out.costumes[c] = w;
+      if(typeof w !== "string" || w.length > 60 || (!d.costumes && !w)) continue;
+      out.costumes[c] = w.split(" ").filter(function(k){ return WEARS.indexOf(k) !== -1; }).slice(0, 3).join(" ");
     }
     return out;
   }

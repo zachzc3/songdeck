@@ -53,12 +53,43 @@ window.TrackBand = (function(){
       box(28,45,64,22,11,ink)+dot(43,56,10,white,1)+dot(77,56,10,white,1)+
       path("M31 93L36 80H84L89 93Z","#ffc3b7")+dot(43,87,3,ink,0)+dot(77,87,3,ink,0)
   ];
-  function expression(i,mood){
+  // Accessories. One each for the head, face and neck; a look is a list like "tophat shades chain".
+  // Head and neck spots are per character: [x, y, size, tilt]. An accessory with no spot, or named in skip, isn't offered to that character.
+  const slots={tophat:"head",party:"head",beanie:"head",shades:"face",hearts:"face",scarf:"neck",bow:"neck",chain:"neck"};
+  const heads=[[46,37,.72,-12],[60,23,.88,0],[60,25,.95,0],[60,27,.95,0],null,[58,19,.8,0],[60,20,.72,0],null,null,[52,30,.95,-4],[60,23,.86,0],[60,28,1,0]];
+  const chains=[[55,72,26],[60,74,32],[60,70,32],[60,72,34],[57,77,20],[57,75,26],[60,72,25],[60,78,30],[57,75,28],[60,76,36],[60,76,34],[60,74,38]];
+  const skip={0:["shades"],5:["party","beanie"],6:["party","beanie"],7:["chain","bow"],11:["shades"]};     // Riff has shades already, Cassie's would vanish on the tape, and Bass's arms hide a chain or bow tie
+  const fits=(i,k)=>!!slots[k]&&!(slots[k]==="head"&&!heads[i])&&!(skip[i]||[]).includes(k);
+  // What a character really wears: known, suits it, and only one a slot
+  function wearing(i,look){
+    const on={};
+    String(look||"").split(" ").forEach(k=>{ if(fits(i,k)) on[slots[k]]=k; });
+    return on;
+  }
+  const hats={
+    tophat:path("M-17-2L-19-25Q0-30 19-25L17-2Z","#3b3054")+path("M-17.5-9Q0-5 17.5-9L17-2H-17Z",red,2)+path("M-29-3Q0 5 29-3Q31 4 24 5Q0 10-24 5Q-31 4-29-3Z","#3b3054"),
+    party:path("M-17 2L1-25 17 2Q0 8-17 2Z","#ff70b8")+path("M-11-6L9-12M-14 1L14-3","none",3.5,"#ffe16b")+path("M-17 2L1-25 17 2Q0 8-17 2Z")+dot(1,-26,4.5,"#6fe3ff",2.5),
+    beanie:path("M-24-1Q-25-24 0-24Q25-24 24-1Z","#38b6a5")+path("M-10-22Q-14-12-12-4M10-22Q14-12 12-4M0-24V-4","none",2,"#1f7d74")+box(-27,-6,54,11,5,"#ffe8b8")+dot(0,-25,5,"#ffe8b8",2.5)
+  };
+  const heart=path("M0 10C-13 2-13-9-6-9Q-1-9 0-4Q1-9 6-9C13-9 13 2 0 10Z","#ff4f8b",2.8)+path("M-7-4q1-2 3-2","none",2,white);
+  const lens=path("M-11-7H11Q12 9 0 9T-11-7Z",ink)+path("M-5 2l5-5","none",2,white);
+  function eyewear(i,k){
+    const gap=i===11?17:12;
+    return [-1,1].map(d=>`<g transform="translate(${d*gap} 0)">${k==="hearts"?heart:lens}</g>`).join("")+
+      (k==="hearts"?path(`M${3-gap} -4H${gap-3}`,"none",3):path(`M${-gap-13} -7H${gap+13}`,"none",4));
+  }
+  function neckwear(i,k){
+    if(k==="bow") return path("M60 81L44 73V90L60 84L76 90V73Z",gold);
+    if(k==="scarf") return path("M36 76Q60 85 84 76L82 85L73 87L84 100L72 103L62 88Q48 89 38 85Z",red);
+    const [x,y,w]=chains[i], d=`M${x-w} ${y}Q${x} ${y+24} ${x+w} ${y}`;
+    return path(d,"none",8)+path(d,"none",4,gold)+dot(x,y+16,8,gold,2.5)+path(`M${x-1.5} ${y+18.5}V${y+11.5}L${x+4} ${y+13.5}`,"none",2)+dot(x-3,y+18.5,2,ink,0);
+  }
+  function expression(i,mood,face){
     const joy=mood==="happy"||mood==="win", sad=mood==="sad";
     const x=i===8||i===4?57:60, y=[58,53,45,56,54,49,52,57,56,50,46,56][i];
     const pair=fn=>[-1,1].map(k=>`<g transform="translate(${k*(i===11?17:12)} 0)">${fn(k)}</g>`).join("");
     function eye(k){
-      if(i===0) return "";
+      if(i===0 || face) return "";
       if(i===10 && !sad) return path("M0-11L3-4 11-3 5 2 7 10 0 6-7 10-5 2-11-3-3-4Z",gold,2.3);
       if(joy || (!sad && (i===5 || (i===1 && k===1)))) return path("M-6 2Q0-9 6 2","none",3.8);
       if(!sad && (i===4 || i===7)){
@@ -70,7 +101,7 @@ window.TrackBand = (function(){
       const pupil=i===3?k*2:i===11?-3:i===8?2:1;
       return dot(0,0,r,white,2)+dot(pupil,0,i===3?2.8:4,ink,0)+dot(pupil+1,-1,1.3,white,0);
     }
-    const glasses=i===0?path("M-25-6H25L22 4Q13 14 5 5L2-2H-2L-5 5Q-14 14-22 4Z",ink)+path("M-17 2l5-5M10 2l5-5","none",2,white):
+    const glasses=face?eyewear(i,face):i===0?path("M-25-6H25L22 4Q13 14 5 5L2-2H-2L-5 5Q-14 14-22 4Z",ink)+path("M-17 2l5-5M10 2l5-5","none",2,white):
       i===2||i===9?pair(()=>i===2?dot(0,0,10,"#effeff"):box(-10,-8,20,16,3,"#e7faff"))+path("M-2 0H2"):"";
     const brows=sad?path("M-22-8L-7-16M7-16L22-8","none",4):
       i===2?path("M-20-12Q-16-18-7-14"):
@@ -128,12 +159,12 @@ window.TrackBand = (function(){
       return path("M"+(k?72:48)+" 88L"+x+" "+y,"none",6)+
         `<g transform="translate(${x} ${y}) rotate(${pose[k+3]})"><g class="${k?"toe":""}">${box(-12,-5,24,11,6,ink)+path("M-8 3h16","none",2,white)}</g></g>`;
     }).join("");
-    const costume=outfit==="bow"?path("M60 81L44 73V90L60 84L76 90V73Z",gold):
-      outfit==="scarf"?path("M36 76Q60 85 84 76L82 85L73 87L84 100L72 103L62 88Q48 89 38 85Z",red):"";
-    const body=bodies[i]+expression(i,mood)+costume+crossed+(win?crown(i):"");
+    const on=wearing(i,outfit), hat=on.head&&!win?heads[i]:null;     // the winner's crown goes where the hat was
+    const body=(on.neck?bodies[i].replace(bow,""):bodies[i])+expression(i,mood,on.face)+(on.neck?neckwear(i,on.neck):"")+
+      (hat?`<g transform="translate(${hat[0]} ${hat[1]}) rotate(${hat[3]}) scale(${hat[2]})">${hats[on.head]}</g>`:"")+crossed+(win?crown(i):"");
     const tilt=win?(i%2?1:-1)*(5+i):sad?4+i:pose[2];
     const size=win?"-8 -25 136 147":"-6 -6 132 130";
     return `<svg class="band ${mood||""}" viewBox="${size}" role="img" aria-label="${names[i]}" style="--phase:${-i*0.73}s;--beat:${1.8+i%4*.23}s" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="114" rx="${jump?31:43}" ry="5" stroke="none" fill="#26143030"/><g transform="translate(0 ${jump?-5:0})">${shoes}<g transform="rotate(${tilt} 60 65)"><g class="sway">${arms+body}</g></g></g>${win?star(15,13)+star(105,92):""}</svg>`;
   }
-  return {names,colors,draw};
+  return {names,colors,draw,slots,fits};
 })();

@@ -632,8 +632,14 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 - Every character on Player select has a bow tie button in its corner that opens its own accessories page (`openWear()`): a preview, each accessory, and what unlocks the locked ones. **Give the whole band this look** copies it to everyone. This replaces the three outfit buttons under the characters.
 - Choices are kept in `tr_costumes` by character number. An outfit picked before this (`tr_costume`) stays on the whole band until something is changed. Backups hold `tr_costumes`, and v116 backups still work.
-- To add an accessory: draw it in `draw()` in `js/band.js`, add it to `WEAR`, and allow its name in `clean()` in `js/backup.js`.
 - **Random starter** is now **Who goes first?**, which is what it does: it picks a random player to take the first turn.
+
+### Hats, glasses and gold chains (Dec 28, 2026, cache `songdeck-v118`)
+
+- New accessories: party hat, beanie, top hat, sunglasses, heart glasses and gold chain. A character can wear one on the head, one on the face and one around the neck at once.
+- Each is unlocked by a trophy (`WEAR` in `index.html`), and the trophy cabinet says which.
+- Not everything suits everyone. Jazzy, Bass and Buck keep their own hats, Riff already has sunglasses, and so on. `heads`, `chains` and `skip` in `js/band.js` hold where things sit and who doesn't get them. The winner's crown takes the place of a hat.
+- To add an accessory: draw it and give it a slot in `js/band.js`, add it to `WEAR`, and add its name to `WEARS` in `js/backup.js`.
 
 ### Game Night Recap and party superlatives (Dec 28, 2026, cache `songdeck-v111`)
 
