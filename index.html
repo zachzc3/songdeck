@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v144">
+<meta name="build" content="songdeck-v145">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1592,6 +1592,26 @@
     @keyframes score-in{0%{transform:scale(.95)}65%{transform:scale(1.02)}}
     @keyframes score-miss{25%{transform:translateX(-4px)}70%{transform:translateX(3px)}}
   }
+  #tvbtn{background:var(--panel);border:1px solid var(--line);width:auto;min-height:36px;margin:0;font:600 14px "DM Sans",sans-serif;padding-inline:12px 6px;cursor:pointer;color:var(--ink)}
+  .bonus{align-self:center;display:inline-block;width:fit-content;background:var(--line);color:var(--muted);padding:.28em .85em;border-radius:2em;font-size:.74rem;letter-spacing:.02em;text-transform:none}
+  .listenbar{width:100%;min-width:124px;height:7px}
+  html.tv .listenbar{min-width:6rem;height:.28rem;margin-top:.38rem}
+  html.tv.desktop{--side:11rem}
+  html.desktop #ytcover .record{width:calc(var(--vw) * .36);height:calc(var(--vw) * .36)}
+  html.desktop #stage .tvflip{padding-block:.35rem}
+  html.desktop .board button{padding:.55rem .6rem;gap:.5rem}
+  html.desktop .board b,html.desktop .board .sc{font-size:.98rem}
+  html.desktop #stage .minibar{font-size:1.45rem}
+  html.desktop .stage .sub,html.desktop .starter-note{font-size:.9rem}
+  html.desktop .tvflip .bonus{font-size:.67rem}
+  html.desktop .tvrow button{white-space:normal}
+  html.desktop #btns{justify-content:center}
+  html.desktop #btns > button:is([data-a=reveal],[data-a=endturn],[data-a=replay]){
+    padding:.48rem .9rem;min-height:max(46px,2.65rem);font-size:1.08rem}
+  html.desktop #btns > button[data-a=reveal]{max-width:22rem}
+  html.desktop #btns > details > summary{font-size:.85rem;color:var(--muted);padding:.5rem .7rem;border-radius:2em;background:var(--panel);border:1px solid var(--line)}
+  html.desktop .tvflip .judge button{min-height:max(44px,2.2rem)}
+  html.desktop #stage .minibar .dot{width:2.1rem;height:2.1rem}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1605,7 +1625,7 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v5"/><circle cx="12" cy="14" r="8"/><path d="M4.6 11h14.8M4.6 17h14.8M12 6c-4.5 4.5-4.5 11.5 0 16M12 6c4.5 4.5 4.5 11.5 0 16"/></svg></button></span></span></div>
+<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><select class="tvbtn" id="tvbtn" aria-label="Game display"><option value="desktop">Desktop view</option><option value="tv">TV view</option><option value="phone">Phone view</option></select><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v5"/><circle cx="12" cy="14" r="8"/><path d="M4.6 11h14.8M4.6 17h14.8M12 6c-4.5 4.5-4.5 11.5 0 16M12 6c4.5 4.5 4.5 11.5 0 16"/></svg></button></span></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -1624,7 +1644,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v144 · Gameplay &amp; reveals</strong>
+    <div class="story"><strong>v145 · Choose your view</strong>
+    <p>Wide screens open in Desktop view. Choose TV for across-the-room play or Phone for a single column. This browser remembers your choice. Narrow screens use Phone automatically.</p>
+    <strong>v144 · Gameplay &amp; reveals</strong>
     <p>Start with a reference record, preview your placement and lock it in. Turn on tap feedback in Settings on supported phones. Look for new awards after a group game and share a spoiler-free Daily 10 scorecard.</p>
     <strong>v143</strong><p>Tap a game below More ways to play to jump straight into setup. Expand the heading for a quick guide to all four games.</p><p>Look for the new blue Play solo card and the Free play and How to play shortcuts below the games.</p></div>
   </details><span id="version"></span></div></footer>
@@ -4655,16 +4677,23 @@
     };
     mountSheet();
   }
-  // ---- Big screen: a game in a wide window gets the TV layout (a solo one without the scoreboard), unless TV view is switched off on this device (tr_tv).
+  // Desktop and TV share the wide grid. Only an explicit choice overrides the wide default.
   var wide = window.matchMedia ? matchMedia("(min-width:960px)") : { matches:false };
   function tvAble(){ return view === "game" && !!game && wide.matches; }
-  function tvOn(){ return tvAble() && Store.getJSON("tr_tv", true) !== false; }
+  function displayMode(){
+    if(!tvAble()) return "phone";
+    var mode = Store.getRaw("tr_display", "");
+    if(["desktop","tv","phone"].includes(mode)) return mode;
+    var legacy = Store.getJSON("tr_tv", null);
+    return legacy === false ? "phone" : legacy === true ? "tv" : "desktop";
+  }
+  function tvOn(){ return displayMode() !== "phone"; }
   function setTv(){
     var c = document.documentElement.classList, on = tvOn();
     c.toggle("tvable", tvAble()); c.toggle("tv", on); c.toggle("tvover", on && !!game.over); c.toggle("tvsolo", on && !game.over && isSolo()); c.toggle("flipped", on && !game.over && !!song && revealed);
     var tvb = document.getElementById("tvbtn");
-    tvb.textContent = on ? "Phone view" : "TV view";
-    tvb.setAttribute("aria-label", on ? "Switch to phone view" : "Switch to TV view");
+    tvb.value = displayMode();
+    c.toggle("desktop", tvb.value === "desktop");
     document.getElementById("fullbtn").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
     document.getElementById("fullbtn").classList.toggle("off", !document.documentElement.requestFullscreen);
   }
@@ -4705,14 +4734,14 @@
       return Object.keys(tops).length;
     }
     if(!row){
-      for(x = 15; x > 10; x--){ d.style.setProperty("--z", x / 10); if(fits()) return; }
+      for(x = c.contains("desktop") ? 12 : 15; x > 10; x--){ d.style.setProperty("--z", x / 10); if(fits()) return; }
       d.style.removeProperty("--z"); return;
     }
     if(!fits()){ c.add("tight1"); if(!fits()) c.add("tight2"); return; }
     var n = lines(), first = !row.querySelector(".yr.open") && row.querySelector(".yr");
     if(first) first.classList.add("open");       // leave room for an open card, so opening one doesn't resize the rest
     c.add("grown");
-    for(x = 22; x > 10; x--){ d.style.setProperty("--g", x / 10); if(fits() && lines() <= n) break; }
+    for(x = c.contains("desktop") ? 17 : 22; x > 10; x--){ d.style.setProperty("--g", x / 10); if(fits() && lines() <= n) break; }
     if(x === 10){ c.remove("grown"); d.style.removeProperty("--g"); }
     if(first) first.classList.remove("open");
   }
@@ -4791,7 +4820,7 @@
   }
   if(wide.addEventListener) wide.addEventListener("change", function(){ if(DATA && view === "game") render(); });
   document.addEventListener("fullscreenchange", setTv);
-  document.getElementById("tvbtn").onclick = function(){ Store.setJSON("tr_tv", !tvOn()); render(); window.scrollTo(0, 0); };
+  document.getElementById("tvbtn").onchange = function(){ Store.setRaw("tr_display", this.value); render(); window.scrollTo(0, 0); };
   document.getElementById("fullbtn").onclick = function(){
     if(document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(function(){ alert("This browser won’t go full screen from here. Try its own full screen, often F11."); });
@@ -4848,7 +4877,7 @@
     if(isDaily() && !peek && !judge.peeked) return '<button data-vid="1">' + (freePeek() ? "Ad playing? Show video" : SQUARES[3] + " Peek (marks this song)") + '</button>';
     return '<button data-vid="1" class="' + (peek ? "active" : "") + '">' + (peek ? "Cover video" : "&#128065; Peek at video") + "</button>";
   }
-  function moreLine(){ return '<div class="bonus">This song doesn’t have a card</div>'; }
+  function moreLine(){ return '<div class="bonus">Bonus track</div>'; }
   function songStageParts(){
     var len = currentLen(), p = [];
     if(note) p.push('<div class="note">' + esc(note) + '</div>');
@@ -6131,7 +6160,7 @@
         '' + (isAttack() ? minsText(soloN()) + ' on the clock. +' + ATTACK_UP + 's when you\'re right, −' + ATTACK_DOWN + 's when you\'re wrong. ' : '') + 'Listen, then place it by ' + rowWord() + (tl2() ? ' on ' + (isSolo() ? 'your' : esc(p.name) + "'s") + ' timeline' : '') + (isAttack() ? '' : ' · ' + (len.secs ? len.label : "full song")) + '</div>' +
         '<div class="tstats">' + esc(statLine(p)) + '</div></div>' +
         (isTimeline() && !byMonth() && !p.turns && rowOf(p).length === 1 ?
-          '<div class="starter-note"><b>Your starting record</b>Use this year as your reference. Place the next song before or after it. Same year? Either side works.</div>' : '') +
+          '<div class="starter-note"><b>Your starting record</b>Is your next song older or newer? Same year? Either side works.</div>' : '') +
         rowHtml(p, {}));
       var wagerButton = rule("double") && !isDraw() && p.points >= 1 ?
         '<button data-a="wager" aria-pressed="' + !!game.wager + '">' + (game.wager ? "✓ " : "") + 'Double or nothing · +2 / −1</button>' : "";
@@ -6141,7 +6170,7 @@
         (isSolo() || surviving() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
     }
-    var parts = ['<div class="minibar"><span class="dot" style="background:' + p.color + '">' + musician(p, revealed && !isDraw() ? (judge.right ? "happy" : "sad") : "") + '</span>' + esc(p.name) + ' · ' + (isSolo() ? soloBanner() : scoreText(p)) + '</div>'];
+    var parts = ['<div class="minibar"><span class="dot" style="background:' + p.color + '">' + musician(p, revealed && !isDraw() ? (judge.right ? "happy" : "sad") : "") + '</span>' + esc(p.name) + (isSolo() ? " · " + soloBanner() : tvOn() ? "’s turn" : " · " + scoreText(p)) + '</div>'];
     if(note) parts.push('<div class="note">' + esc(note) + '</div>');
     if(isAttack() && attackFlash) parts.unshift('<div class="flash ' + (attackFlash.ok ? "ok" : "bad") + '" role="status">' + (attackFlash.ok ? "✓ " : "✗ ") + esc(attackFlash.text) + '</div>');
     if(!revealed){
@@ -6155,7 +6184,7 @@
       var streakNote = judge.right ? streakText(after.streak) : (before.streak >= 2 ? "Streak ends at " + before.streak : "");
       if(!isDraw() && !isTry() && judge.right && after.streak === 3 && before.best < 3)
         streakNote = vinnyNote("Three in a row!");
-      if(isDraw() && isTimeline()) parts.push('<div class="starter-note"><b>Your starting record</b>Compare the next song with this one. Choose an earlier or later spot.</div>');
+      if(isDraw() && isTimeline()) parts.push('<div class="starter-note"><b>Your starting record</b>Is your next song older or newer?</div>');
       else if(isDraw()) parts.push('<div class="pill">First card · starts ' + (isSolo() ? "your " : esc(p.name) + "'s ") + (isTimeline() ? "timeline" : "row") + '</div>');
       else parts.push('<div role="status" class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? (game.wager || surviving() ? "✓ Right spot!" : "✓ Right spot! +1 point") + (judge.fast ? " · ⚡ fast +0.5" : "") : judge.late && judge.gap === null ? "⏳ Out of time" : isDaily() && gapMiss(rowOf(p), judge.gap, timeVal(song.id)) <= NEAR_YEARS ? "🟨 So close" : "✗ Not quite") +
                  '<span class="why">' + esc(resultWhy()) + '</span>' +
