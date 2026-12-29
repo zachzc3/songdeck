@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v116">
+<meta name="build" content="songdeck-v117">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1167,7 +1167,7 @@
     @keyframes bandTap{50%{transform:rotate(-14deg)}}
     .instrument .eyes{transform-box:fill-box;transform-origin:center;animation:bandBlink 5.3s var(--phase) infinite}
     .instrument .sway{transform-origin:60px 90px;animation:bandBob var(--beat) ease-in-out var(--phase) infinite}
-    .instrument:nth-child(3n) .toe{transform-origin:-8px 0;animation:bandTap 1s ease-in-out var(--phase) infinite}
+    .icell:nth-child(3n) .toe{transform-origin:-8px 0;animation:bandTap 1s ease-in-out var(--phase) infinite}
     @keyframes rock{50%{transform:rotate(10deg) translateY(-6%)}}
     @keyframes slump{50%{transform:translateY(7%) rotate(-7deg)}}
     .band.happy,.champ.go .band.win{animation:rock .38s ease-in-out 2}
@@ -1240,6 +1240,24 @@
   .rack i{display:block;width:60px;height:60px;border-radius:50%;margin:0 auto 5px;background:radial-gradient(circle,var(--card) 4%,#ef7549 5% 25%,transparent 26%),repeating-radial-gradient(circle,transparent 0 3px,#9992 3px 4px),conic-gradient(#24222b var(--fill),#92879638 0)}
   .picktools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
   .picktools button{flex:1 1 0;min-width:0;width:auto;min-height:44px;font-size:.86rem;padding:6px}
+  .picktools [data-a]{white-space:nowrap}
+  .icell{position:relative;display:grid;min-width:0}
+  .icell .wear{position:absolute;top:0;right:0;width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;color:#21162a}
+  .icell .wear svg{box-sizing:content-box;padding:3px;border-radius:8px;background:#fffd}
+  .icell .wear:focus-visible{outline:3px solid var(--ink)}
+  .wearpage{display:grid;gap:14px}
+  .wearpage h2{margin:0;font-size:1.5rem}
+  .wearbig{display:grid;place-items:center;border-radius:18px;padding:10px;background:linear-gradient(160deg,#fffb,transparent),var(--tone)}
+  .wearbig .band{width:min(180px,26vh);height:auto}
+  .wears{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .wears button{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 4px;min-width:0;border:2px solid var(--line);line-height:1.25}
+  .wears .band{width:100%;max-width:84px;height:auto}
+  .wears b{font-size:.92rem}
+  .wears small{font-size:.75rem;font-weight:500;color:var(--muted)}
+  .wears button[aria-pressed=true]{border-color:#5b34a3;box-shadow:inset 0 0 0 2px #5b34a3}
+  .wears button:disabled{opacity:1;cursor:default}
+  .wears button:disabled span{filter:grayscale(1);opacity:.45}
+  .wearpage .sub:empty{display:none}
   .gobar{display:flex;gap:10px;width:100%;background:var(--bg)}
   .gobar button{flex:1 1 0;min-width:0;min-height:58px;margin:0}
   .gobar [data-a=quickstart]{border:2px solid var(--accent);padding:6px 8px;line-height:1.25}
@@ -1247,7 +1265,6 @@
   .gobar [data-a=quickstart] small{color:var(--muted);font-weight:600}
   html:not(.djside) .gobar .primary{padding-right:64px}
   @media(min-width:960px){[data-screen=setup] #btns > .gobar{flex:3 1 340px;width:auto}}
-  .picktools [aria-pressed=true]{background:#5b34a3;color:white}
   @media(prefers-reduced-motion:no-preference){
     .grow.bull,.champ.go .spot{animation:riseDeck .5s ease-out backwards}
     .champ.go .s1{animation-delay:.25s}
@@ -1322,15 +1339,48 @@
   }
   // Back in setup, a name nobody typed is blank again, so it follows a change of character
   function typedName(p){ return p.name === band.names[ICONS.indexOf(p.icon)] || /^Player \d$/.test(p.name) ? "" : p.name; }
-  function costume(){
-    var choice = Store.getRaw("tr_costume","");
-    if(!choice) return "";
-    var d = discoveries();
-    return (choice === "scarf" && d.artists >= 25 || choice === "bow" && d.vintage >= 10) ? choice : "";
+  // Accessories: each character wears its own. tr_costumes is { character number: "scarf" }. Before v117 one outfit (tr_costume) went on the whole band.
+  var WEAR = [
+    { k:"", t:"Original" },
+    { k:"scarf", t:"Red scarf", need:25, has:"artists", how:"Discover 25 artists" },
+    { k:"bow", t:"Gold bow tie", need:10, has:"vintage", how:"Discover 10 songs from before 1970" }
+  ];
+  function wardrobe(){
+    var map = Store.getJSON("tr_costumes", null), old;
+    if(map && typeof map === "object") return map;
+    map = {}; old = Store.getRaw("tr_costume", "");
+    if(old) ICONS.forEach(function(x, n){ map[n] = old; });
+    return map;
+  }
+  function costume(n){
+    var w = WEAR.find(function(x){ return x.k && x.k === wardrobe()[n]; });
+    return w && discoveries()[w.has] >= w.need ? w.k : "";
   }
   function musician(p, mood){
     var n = ICONS.indexOf(p.icon);
-    return n < 0 ? "" : band.draw(n, mood, costume());
+    return n < 0 ? "" : band.draw(n, mood, costume(n));
+  }
+  function wearHtml(n){
+    var lib = discoveries(), on = costume(n);
+    return '<div class="wearpage" style="--tone:' + band.colors[n] + '"><h2>' + esc(band.names[n]) + '’s accessories</h2>' +
+      '<div class="wearbig" aria-hidden="true">' + band.draw(n, "happy", on) + '</div><div class="wears" role="group" aria-label="Accessories">' +
+      WEAR.map(function(w){
+        var open = !w.k || lib[w.has] >= w.need;
+        return '<button data-k="wear:' + w.k + '" aria-pressed="' + (on === w.k) + '"' + (open ? '' : ' disabled') + '><span aria-hidden="true">' + band.draw(n, "", w.k) + '</span><b>' + w.t + '</b>' +
+          (open ? '' : '<small>🔒 ' + w.how + '<br>' + lib[w.has] + ' of ' + w.need + '</small>') + '</button>';
+      }).join("") + '</div><button data-k="all">Give the whole band this look</button><div class="sub" role="status"></div></div>';
+  }
+  function openWear(n){
+    openSheet(band.names[n] + "’s accessories", wearHtml(n), function(k, sheet){
+      var map = Object.assign({}, wardrobe()), all = k === "all";
+      if(all) ICONS.forEach(function(x, i){ map[i] = costume(n); }); else map[n] = k.slice(5);
+      Store.setJSON("tr_costumes", map);
+      readDraftNames(); render();
+      sheet.querySelector(".wearpage").outerHTML = wearHtml(n);
+      if(all) sheet.querySelector("[role=status]").textContent = "Done. The whole band matches " + band.names[n] + ".";
+      sheet.querySelector(all ? '[data-k=all]' : '[data-k="' + k + '"]').focus({ preventScroll:true });
+      sheetReturnFocus = document.querySelector('[data-wear="' + n + '"]');
+    });
   }
   // Chip rules: a chip for the title, a chip for the artist, 7 chips trade for a point,
   // 3 chips to steal a card. Points = cards placed right on the timeline.
@@ -2125,11 +2175,11 @@
   // ---- Save and restore stats. js/backup.js makes and checks the text; this is what goes in it, and the two sheets.
   // Restoring uses the backup's totals (adding them up could count a game twice), and keeps whatever else is better or newer on either side:
   // the best of each score, every Daily 10 day, every song heard. What was here before is kept in tr_before, for Undo.
-  var Backup = window.TrackRecordBackup, BACKUP_KEYS = [STATS_KEY, MISS_KEY, DAILY_KEY, BEST_KEY, "tr_collection", "tr_deck", "tr_recent", "tr_favorites", "tr_costume"];
+  var Backup = window.TrackRecordBackup, BACKUP_KEYS = [STATS_KEY, MISS_KEY, DAILY_KEY, BEST_KEY, "tr_collection", "tr_deck", "tr_recent", "tr_favorites", "tr_costumes"];
   function fullDay(t){ var d = new Date(t); return MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
   function mineNow(){
     return { at: Date.now(), stats: stats, misses: misses, daily: dailyResults(), best: Store.getJSON(BEST_KEY, {}) || {}, heard: Object.keys(collection), deck: dealtIds(), recent: historyIds,
-      favorites: Store.getJSON("tr_favorites", []) || [], costume: Store.getRaw("tr_costume", "") };
+      favorites: Store.getJSON("tr_favorites", []) || [], costumes: wardrobe() };
   }
   function statCount(st){   // every song that counted in any solo game
     return Object.keys(st.dec).reduce(function(n, k){ return n + st.dec[k][1]; }, st.hilo[1] + st.shazam[1] + st.closest[1]);
@@ -2224,7 +2274,7 @@
   function openBackup(){
     var text = Backup.write(mineNow()), name = "track-record-backup-" + new Date().toLocaleDateString("en-CA") + ".txt";
     function saved(sheet, words){ Store.setRaw("tr_backup_at", "" + Date.now()); sheet.querySelector("[role=status]").textContent = words; }
-    openSheet("Save a backup", '<div class="answer"><b>Save a backup</b></div><div class="sub">It has your stats, best scores, Daily 10 history, misses, the songs you’ve heard, your band outfit, and the player names you’ve used with their characters. It doesn’t have a game in progress.</div>' +
+    openSheet("Save a backup", '<div class="answer"><b>Save a backup</b></div><div class="sub">It has your stats, best scores, Daily 10 history, misses, the songs you’ve heard, each character’s accessories, and the player names you’ve used with their characters. It doesn’t have a game in progress.</div>' +
       '<button class="primary" data-k="file">Save as a file</button><button data-k="copy">Copy as a code</button><div class="sub" role="status"></div>' +
       '<div class="sub">Keep it somewhere other than this device, such as a message to yourself. To use it, open Your stats on any phone or computer and tap Restore a backup.</div>', async function(k, sheet){
       if(k === "copy"){
@@ -2306,8 +2356,8 @@
     next.tr_favorites = here.favorites.concat(d.favorites.filter(function(b){
       return ICONS.includes(b[1]) && !here.favorites.some(function(a){ return a[0] === b[0]; });
     })).slice(0, 64);
+    next.tr_costumes = Object.assign({}, d.costumes, here.costumes);   // a look picked here stays
     Object.keys(next).forEach(function(k){ next[k] = JSON.stringify(next[k]); });
-    next.tr_costume = before.tr_costume == null ? d.costume : before.tr_costume;   // plain text; an outfit picked here stays
     try{ localStorage.setItem("tr_before", JSON.stringify(before)); }catch(e){ return false; }
     if(!putBack(next)){ putBack(before); localStorage.removeItem("tr_before"); return false; }
     Store.setRaw("tr_newscan", ""); reloadStats(); return true;
@@ -4727,16 +4777,9 @@
       d.guide = { side: "#stage .games", small: "#stage .say", say: say, leaves: true };
     }else if(d.step === "players"){
       h.push(playerCards(d));
-      var lib = discoveries(), suit = costume();
-      h.push('<div class="picktools"><button data-a="surprise">Random character</button>' +
-        (!groupMode(d.mode) && d.players.length > 1 ? '<button data-a="starter">Random starter</button>' : '') + '</div>');
+      h.push('<div class="picktools"><button data-a="surprise">🎲 Random character</button>' +
+        (!groupMode(d.mode) && d.players.length > 1 ? '<button data-a="starter">🎲 Who goes first?</button>' : '') + '</div>');
       h.push('<div id="roster">' + rosterHtml(d) + '</div>');
-      if(lib.artists >= 25 || lib.vintage >= 10){
-        h.push('<div class="picktools" role="group" aria-label="Band outfits">' +
-          [["","Original"],["scarf","Red scarves"],["bow","Gold bow ties"]].filter(function(x){
-            return !x[0] || (x[0] === "scarf" ? lib.artists >= 25 : lib.vintage >= 10);
-          }).map(function(x){ return '<button data-a="outfit" data-suit="' + x[0] + '" aria-pressed="' + (suit === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>');
-      }
       var quick = d.mode === "timeline" && !d.survive && !d.first && !d.fromGame && !d.used && !(d.trail || []).length;
       d.guide = hintGuide(pickTip(d));
       b.push(back, free, '<div class="gobar">' + (quick ? '<button data-a="quickstart"><span>⚡ Quick Play</span><small>First to 5 · 30s</small></button>' : '') + '<button class="primary" data-a="nextplayers">Next →</button></div>');
@@ -4826,8 +4869,9 @@
     var tiles = ICONS.map(function(icon,n){
       var owner = d.players.findIndex(function(p){ return p.icon === icon; });
       var tag = owner < 0 ? "" : '<span class="badge">P' + (owner+1) + '</span>';
-      return '<button class="instrument" style="--tone:' + band.colors[n] + '" data-icon="' + n + '" aria-pressed="' + (owner === d.who) + '"' +
-        (owner >= 0 && owner !== d.who ? ' disabled' : '') + '>' + tag + '<span aria-hidden="true">' + band.draw(n,"",costume()) + '</span><b>' + names[n] + '</b></button>';
+      return '<div class="icell"><button class="instrument" style="--tone:' + band.colors[n] + '" data-icon="' + n + '" aria-pressed="' + (owner === d.who) + '"' +
+        (owner >= 0 && owner !== d.who ? ' disabled' : '') + '>' + tag + '<span aria-hidden="true">' + band.draw(n,"",costume(n)) + '</span><b>' + names[n] + '</b></button>' +
+        '<button class="wear" data-wear="' + n + '" aria-label="' + names[n] + '’s accessories" title="Accessories"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M10 10 3 6v12l7-4M14 10l7-4v12l-7-4M10 9h4v6h-4z"/></svg></button></div>';
     }).join("");
     return '<div class="instruments">' + tiles + '</div><p class="say hint" role="status">' + esc(pickTip(d)) + '</p>';
   }
@@ -6387,6 +6431,8 @@
       again();
       return;
     }
+    var wb = t.closest("button[data-wear]");
+    if(wb && view === "setup") return openWear(+wb.dataset.wear);
     var ib = t.closest("button[data-icon]");
     if(ib && view === "setup"){
       readDraftNames();
@@ -6480,8 +6526,6 @@
         var available = ICONS.filter(function(ic){ return !draft.players.some(function(p){ return p.icon === ic; }); });
         if(available.length) draft.players[draft.who].icon = available[Math.floor(Math.random()*available.length)];
         render(); bouncePlayer(); break;
-      case "outfit":
-        readDraftNames(); Store.setRaw("tr_costume",b.dataset.suit); render(); break;
       case "addplayer":
         readDraftNames();
         var joining = newPlayer(draft.players.length, draft.players.map(function(p){ return p.color; }));

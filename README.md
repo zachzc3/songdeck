@@ -628,6 +628,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - **Quick Play** sits beside **Next** in the bar at the bottom of Player select (`.gobar`). Band outfits moved below the characters, and the tools and cards are shorter so more of the band shows on a phone.
 - Backups now include `tr_favorites` (player names and the character each last used) and `tr_costume`. Restoring keeps what's already on the device and adds what's missing. It's still `TR1`: older backups work, and an older page ignores the new parts.
 
+### Accessories for each character (Dec 28, 2026, cache `songdeck-v117`)
+
+- Every character on Player select has a bow tie button in its corner that opens its own accessories page (`openWear()`): a preview, each accessory, and what unlocks the locked ones. **Give the whole band this look** copies it to everyone. This replaces the three outfit buttons under the characters.
+- Choices are kept in `tr_costumes` by character number. An outfit picked before this (`tr_costume`) stays on the whole band until something is changed. Backups hold `tr_costumes`, and v116 backups still work.
+- To add an accessory: draw it in `draw()` in `js/band.js`, add it to `WEAR`, and allow its name in `clean()` in `js/backup.js`.
+- **Random starter** is now **Who goes first?**, which is what it does: it picks a random player to take the first turn.
+
 ### Game Night Recap and party superlatives (Dec 28, 2026, cache `songdeck-v111`)
 
 - **Finish Game Night** now opens a full **Game Night Recap** (`celebrateNight()`, `nightSummary()`) with crowned champion(s), full standings, night-wide highlights (songs heard, time played, top decade, oldest & newest song), a collapsible game-by-game log, a combined full-night playable playlist, and a **Share Game Night recap** button that renders a 1080×1080 shareable PNG card (`nightImage()`, `shareNightRecap()`).

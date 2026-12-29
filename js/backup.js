@@ -2,7 +2,7 @@
  *
  * A backup is one line of text: "TR1." + the data as base64url + "." + a check number. The file and the code you copy are the same
  * text, so either one restores on any device. Nothing is sent anywhere. It holds stats, best scores, Daily 10 results,
- * misses, which songs have been heard, the band outfit, and player names with the character each one last used.
+ * misses, which songs have been heard, each character's accessory, and player names with the character each one last used.
  *
  * read() trusts nothing. Everything is checked and rebuilt, so a cut-off, edited or made-up backup can't put anything odd on the page.
  * Later versions: keep reading TR1 forever, since people will have old files.
@@ -75,7 +75,12 @@
     out.favorites = (Array.isArray(d.favorites) ? d.favorites : []).filter(function(f){
       return Array.isArray(f) && typeof f[0] === "string" && f[0] && f[0].length <= 32 && typeof f[1] === "string" && f[1].length <= 16;
     }).slice(0, 64).map(function(f){ return [f[0], f[1]]; });
-    out.costume = d.costume === "scarf" || d.costume === "bow" ? d.costume : "";
+    // { character number: accessory }. v116 backups have one outfit for the whole band.
+    out.costumes = {};
+    for(var c = 0; c < 12; c++){
+      var w = d.costumes ? obj(d.costumes)[c] : d.costume;
+      if(w === "scarf" || w === "bow" || (d.costumes && w === "")) out.costumes[c] = w;
+    }
     return out;
   }
 
@@ -85,7 +90,7 @@
   window.TrackRecordBackup = {
     MAX: MAX,
     write: function(d){
-      var body = b64(ascii(JSON.stringify({ at: d.at, stats: d.stats, misses: d.misses, daily: d.daily, best: d.best, heard: pack(d.heard), deck: pack(d.deck), recent: d.recent.slice(0, 20), favorites: d.favorites, costume: d.costume })));
+      var body = b64(ascii(JSON.stringify({ at: d.at, stats: d.stats, misses: d.misses, daily: d.daily, best: d.best, heard: pack(d.heard), deck: pack(d.deck), recent: d.recent.slice(0, 20), favorites: d.favorites, costumes: d.costumes })));
       return TAG + "." + body + "." + check(body);
     },
     // known(id): is this a song on the site? Gives back { data } or { error }, in words to show.
