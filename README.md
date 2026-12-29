@@ -685,6 +685,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Songs in the Game Night recap's playlist can be tapped to hear them. Before, taps did nothing.
 - On a TV, the last screen is fitted a second time once it settles. Solo results used to hide songs there was room for.
 
+### No video in Name That Track (Dec 29, 2026, cache `songdeck-v132`)
+
+- After the answer the video is gone, so nothing covers the card. **Play the whole song** still plays it, and **Open in YouTube** opens it there.
+- **Peek at video** is gone from this game, since the video gives the answer away. If an ad holds the song back, the video still uncovers so Skip can be tapped.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

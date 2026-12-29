@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v131">
+<meta name="build" content="songdeck-v132">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -4294,13 +4294,15 @@
     }
     document.documentElement.classList.toggle("placing",!!(covered && inGame() && (rowGame() || game.mode === "classic")));
     document.documentElement.classList.toggle("learnplace", covered && view === "learn");
-    var parked = !song || (inGame() && rowGame() && revealed && !peek && !playing() && !wantPlay);
+    // Name That Track never shows it after the answer: there's a YouTube link instead. An ad can still uncover it while the clip plays.
+    var naming = !!song && inGame() && game.mode === "shazam";
+    var parked = !song || (naming && revealed) || (inGame() && rowGame() && revealed && !peek && !playing() && !wantPlay);
     document.getElementById("ytbox").inert = parked;
     shield.classList.toggle("off", !(song && !revealed && vidOpen()));
     document.documentElement.classList.toggle("noytbox", parked);
     syncVideo();
     document.documentElement.classList.toggle("spinning", playing());
-    document.documentElement.classList.toggle("scrollvid", !!song && (view === "learn" || (inGame() && (rowGame() || game.mode === "closest"))));
+    document.documentElement.classList.toggle("scrollvid", !!song && (view === "learn" || (inGame() && (rowGame() || groupMode(game.mode)))));
   }
   var wakeLock, requestingWake = false;
   async function updateWake(){
@@ -4525,7 +4527,7 @@
       var flip = document.createElement("div"), a = document.createElement("div"), b = document.createElement("div");
       flip.className = "tvflip"; flip.appendChild(a); flip.appendChild(b);
       stage.querySelectorAll(":scope > .big, :scope > .stream-big, :scope > .stream-full, :scope > .answer, :scope > .sub, :scope > .bonus").forEach(function(e){ a.appendChild(e); });
-      Array.prototype.slice.call(stage.children).forEach(function(e){ if(!e.matches("[data-a=rest],[data-a=stop],.problem")) b.appendChild(e); });
+      Array.prototype.slice.call(stage.children).forEach(function(e){ if(!e.matches("[data-a=rest],[data-a=stop],.oyt,.problem")) b.appendChild(e); });
       if(!groupMode(game.mode)) btns.querySelectorAll(":scope > .judge, :scope > .willscore").forEach(function(e){ b.appendChild(e); });
       var facts = a.querySelectorAll(".sub ~ .sub");   // length, genre and streams on one line
       if(facts.length === 2){ facts[0].innerHTML += " · " + facts[1].innerHTML; facts[1].remove(); }
@@ -4536,7 +4538,7 @@
     }
     if(song && revealed){   // the two buttons under an answer share a line
       var two = document.createElement("div"); two.className = "tvrow";
-      stage.querySelectorAll(":scope > [data-a=rest], :scope > [data-a=stop], :scope > .problem").forEach(function(e){ two.appendChild(e); });
+      stage.querySelectorAll(":scope > [data-a=rest], :scope > [data-a=stop], :scope > .oyt, :scope > .problem").forEach(function(e){ two.appendChild(e); });
       (stage.querySelector(".tvflip > div") || stage).appendChild(two);
     }else if(song && !vidFail){   // the cover has Play on it, and YouTube would show the title to the room
       btns.querySelectorAll(":scope > a.btn" + (game.mode === "closest" && !vidOpen() ? ", :scope > [data-a=play]" : "")).forEach(function(e){ e.remove(); });
@@ -4569,7 +4571,8 @@
     setTv();
     renderView();
     updateStatus();
-    if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", restButton() + problemButton());
+    if(song && revealed && (view === "free" || inGame())) document.getElementById("stage").insertAdjacentHTML("beforeend", restButton() +
+      (inGame() && game.mode === "shazam" ? '<a class="btn oyt" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">Open in YouTube ↗</a>' : "") + problemButton());
     layoutTv(); fillRounds();
     if(view === "learn" && learn) DJZ.show(learn.guide); else if(view === "setup" && draft && draft.guide) DJZ.show(draft.guide); else DJZ.hide();
   }
@@ -4595,6 +4598,7 @@
     return renderFree();
   }
   function videoButton(){
+    if(inGame() && game.mode === "shazam") return "";      // the video would give the answer away
     if(revealed) return inGame() && rowGame() && !playing() ?
       '<button data-vid="1">' + (peek ? 'Hide video' : 'Show video') + '</button>' : "";
     if(adHold) return "";
