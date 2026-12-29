@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v160">
+<meta name="build" content="songdeck-v161">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1777,7 +1777,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v160 · More ways to play</strong>
+    <div class="story"><strong>v161 · Home page touch-ups</strong>
+    <p>The home page says up front that you don’t need an account, and the Timeline card is tidier on phones.</p>
+    <strong>v160 · More ways to play</strong>
     <p>Explore all four extra games on desktop. Your browser remembers the layout separately for wide and narrow screens. Vinny celebrates your Daily scores, streaks and trophies.</p>
     <strong>v159 · Vinny has something to say</strong>
     <p>Once you’ve played, Vinny greets you on the home page with a new line each time you come back. Choose Playful, Family or Off under Chart banter in Settings.</p>
@@ -5398,7 +5400,7 @@
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span> <span>Free to play solo or with friends.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -5417,7 +5419,7 @@
     var returning = !fresh || returningVisitor;
     var timelineBest = soloBest("timeline");
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TIMELINE</span><strong>Play with friends</strong><div class="timeline-intro">Hear a song. Guess where it fits in time.</div><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
+    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TIMELINE</span><strong>Play with friends</strong><div class="timeline-intro">Hear a song. Guess where it fits in time.</div><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length : 2) + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Timeline · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
     h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Explore ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs by decade and genre.</span></span></button>' +
       practiceCard() + '</div>');
