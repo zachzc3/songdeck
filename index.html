@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v156">
+<meta name="build" content="songdeck-v157">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Track Record">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Track Record · Music Timeline Game</title>
+<title>Track Record · Music Trivia Game</title>
 <script>
   (function(){
     function pick(){
@@ -480,6 +480,8 @@
   [data-screen=home] .logo.big{font-size:clamp(2.55rem,9vw,3.2rem)}
   [data-screen=home] .logo .tag{display:none}
   .homeline + .sub{display:block;text-align:center;text-wrap:balance}
+  .homeline + .sub span{display:inline-block}
+  .titlewrap[data-view=home] .homeline{font-size:clamp(1.3rem,1.1rem + .8vw,1.75rem);letter-spacing:-.02em}
   .homeline{margin:14px 0 4px;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
   /* for new players: Vinny, standing still, points at the words. Purple so it isn't lost next to the orange sleeve */
   [data-screen=home] #stage .newhere{position:relative;overflow:hidden;display:block;width:100%;min-height:104px;padding:16px 132px 16px 20px;text-align:left;background:#5b34a3;color:#fff;border:0}
@@ -1723,12 +1725,13 @@
 .shelves .won:has([data-award="Silver vinyl"]) i{background:linear-gradient(135deg,#fafafa,#9facc3)}
 .shelves .won:has([data-award="Platinum vinyl"]) i{background:linear-gradient(135deg,#f4fffd,#9fd7f2,#e6bdff)}
 </style>
-<meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
+<meta name="description" content="You know the songs. Prove it. Guess the year, the streams or the song. Free, solo or with friends.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Track Record">
-<meta property="og:description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
+<meta property="og:description" content="You know the songs. Prove it. Guess the year, the streams or the song. Free, solo or with friends.">
 <meta property="og:url" content="https://zachzc3.github.io/songdeck/">
-<meta property="og:image" content="https://zachzc3.github.io/songdeck/og.jpg">
+<meta property="og:image" content="https://zachzc3.github.io/songdeck/og.jpg?v=157">
+<meta property="og:image:alt" content="Track Record. You know the songs. Prove it.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1749,12 +1752,14 @@
 </main>
 <div id="sheet"></div>
 <aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav"><details name="foot"><summary>About Track Record</summary><div class="story">
-  <p>Listen to a song and place it on your timeline by release year. Play solo or take turns with friends on one device.</p>
+  <p>You know the songs. Prove it. Guess the year, the streams or the song, solo or with friends on one device.</p>
   <p>Have the printed deck? Scan a card’s QR code to hear its song. You can also let the game pick songs for you. Audio streams from YouTube and needs an internet connection.</p>
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v156 · Better song pools</strong>
+    <div class="story"><strong>v157 · You know the songs. Prove it.</strong>
+    <p>Track Record has a new tagline. The original game is now called Timeline, with the same rules. Your scores carry over. Each game has its own catchphrase.</p>
+    <strong>v156 · Better song pools</strong>
     <p>Deep cuts now has over 300 songs instead of 38. Heavy rotation sticks to songs with a billion streams or more.</p>
     <strong>v155 · Take your records with you</strong>
     <p>Browse songs when your timeline reaches four records. Discover new Game Night and hidden trophies. Back up and restore from Settings. Find installation instructions, rules and privacy information in the Game guide. Direct site transfers will open when the new domain launches.</p>
@@ -1937,15 +1942,15 @@
   // 3 chips to steal a card. Points = cards placed right on the timeline.
   // Game modes on the home page. Add a new mode here (and teach setSong how to pick for it).
   var MODES = [
-    { key:"timeline",  name:"Track Record", icon:"📅", desc:"Each team builds its own timeline, on the phone or with the real cards. Place each song by when it came out." },
-    { key:"survival",  name:"Survival", short:"Miss the year and you’re out", icon:"❤️", desc:"Teams take turns placing songs. Miss the year and you’re out. Last team standing wins." },
-    { key:"hilo",      name:"Higher or Lower", short:"Which song has more streams?", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
-    { key:"closest",   name:"Closest Year", short:"Everyone guesses at once", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
-    { key:"shazam",    name:"Name That Track", short:"Name it in seconds", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
+    { key:"timeline",  name:"Timeline", short:"Hear a song. Guess where it fits in time.", icon:"📅", desc:"Each team builds its own timeline, on the phone or with the real cards. Place each song by when it came out." },
+    { key:"survival",  name:"Survival", short:"Last one standing wins.", icon:"❤️", desc:"Teams take turns placing songs. Miss the year and you’re out. Last team standing wins." },
+    { key:"hilo",      name:"Higher or Lower", short:"Which song was bigger?", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
+    { key:"closest",   name:"Closest Year", short:"Every year counts.", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
+    { key:"shazam",    name:"Name That Track", short:"How many seconds do you need?", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
   ];
   // Higher or Lower is one tile with two versions. The game itself still runs (and saves) as "streams" or "billboard".
   var HILO = { streams:"Streams", billboard:"Billboard" };
-  // Track Record has two versions too: "timeline" (kept on the phone) and "classic" (the real cards on the table, judged by hand).
+  // Timeline (called Track Record until v157) has two versions too: "timeline" (kept on the phone) and "classic" (the real cards on the table, judged by hand).
   function tileOf(m){ return HILO[m] ? "hilo" : m === "classic" ? "timeline" : m; }
   function hiloOf(d){ return HILO[d.mode] ? d.mode : d.hilo || "streams"; }
   // Survival is Track Record on the phone with a different way to win, so it runs (and saves) as "timeline" with game.survive set.
@@ -1954,7 +1959,7 @@
   function groupModes(){ return MODES.filter(function(m){ return !m.soloOnly; }); }
   // modes where the whole table plays every song (no one player's turn to guess)
   function groupMode(m){ return m === "closest" || m === "shazam"; }
-  function modeName(m){ if(HILO[m]) return "Higher or Lower · " + HILO[m]; if(m === "classic") return "Track Record · Real cards"; for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Track Record"; }
+  function modeName(m){ if(HILO[m]) return "Higher or Lower · " + HILO[m]; if(m === "classic") return "Timeline · Real cards"; for(var i=0;i<MODES.length;i++) if(MODES[i].key === m) return MODES[i].name; return "Timeline"; }
   // Which songs are in play: "card" (Classic, the songs with a card) or "more" (Buckhouse, those plus the
   // songs in extras.json, which have no card and only come up with Random). A card always plays its own song.
   // Extras can join Month + year once their release month is in dates.json. In Higher or Lower, only those with streams or a chart peak play.
@@ -2470,7 +2475,7 @@
   }
   function dailyCard(){
     var no = dailyNo(), done = dailyResults()[no], g = dailySaved(), on = g && g.daily.no === no && !g.over, run = runText(dailyRun(no));
-    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Continue · Song " + (g.players[0].turns + 1) + " of 10" : "Same 10 songs for everyone. One try.";
+    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Continue · Song " + (g.players[0].turns + 1) + " of 10" : "Ten songs. One shot. Every day.";
     var results = dailyResults(), days = Object.keys(results);
     var best = days.reduce(function(top, n){ return Math.max(top, results[n].right); }, 0);
     return '<button class="modecard" data-a="daily">' + modeIcon("daily") +
@@ -2582,7 +2587,7 @@
   }
   async function shareChallenge(){
     var mine = ptsText(soloScore()) + "/" + ptsText(soloMax()) + (halfPts() ? " points" : ""), their = isChallenge() ? ptsText(game.challenge.score) + "/" + ptsText(soloMax()) : "";
-    var pk = packBy((game.mix || {}).pack), tag = pk ? " (" + pk.t + ")" : game.mode === "timeline" ? "" : " (" + modeName(game.mode) + ")";
+    var pk = packBy((game.mix || {}).pack), tag = pk ? " (" + pk.t + ")" : " (" + modeName(game.mode) + ")";
     var text = (isChallenge() ? "Track Record" + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on Track Record" + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") +
       "\n" + location.origin + location.pathname.replace(/index\.html$/, "") + "?c=" + challengeCode();
     try{
@@ -2750,7 +2755,7 @@
   function openPractice(){
     var n = missIds().length, weak = weakSpots();
     function pick(k, icon, name, text, on){ return '<button class="modecard" data-k="' + k + '"' + (on ? '' : ' disabled') + '>' + modeIcon(icon) + '<span><span class="mname">' + name + '</span><span class="mdesc">' + esc(text) + '</span></span></button>'; }
-    openSheet("Practice", '<h2>Practice</h2><div class="cards">' +
+    openSheet("Practice", '<h2>Practice</h2><p class="sub">Turn yesterday’s misses into today’s hits.</p><div class="cards">' +
       pick("misses", "practice", "My misses", n ? "Songs you got wrong before · " + songsText(n) : "Nothing to fix. Songs you get wrong will show up here.", n) +
       pick("weak", "weak", "Weak spots", weak.length ? "New songs from your toughest: " + spotNames(weak) : "Nothing yet. This needs at least " + WEAK_MIN + " solo songs from the same decade or genre.", weak.length) + '</div>',
       function(key){ closeSheet(); if(key === "misses") startPractice(); else startWeak(); });
@@ -5227,7 +5232,7 @@
     var played = avail.filter(function(x){ return x.best != null; }).length;
     var perfect = avail.filter(function(x){ return x.best != null && x.best >= SOLO_OF; }).length;
     var prog = !played ? "" : '<div class="packs-prog"><div class="sub">' + played + ' of ' + avail.length + ' packs played' + (perfect ? ' · ' + perfect + ' perfected ★' : '') + '</div><div class="packs-bar" aria-hidden="true"><i style="width:' + Math.round(played * 100 / avail.length) + '%"></i></div></div>';
-    document.getElementById("stage").innerHTML = '<div class="sub">Pick a theme. Play it solo for a best score, or with a group.</div>' + prog + '<div class="packs">' + avail.map(function(x){
+    document.getElementById("stage").innerHTML = '<div class="sub">Pick your era. Find your groove. Play solo or with a group.</div>' + prog + '<div class="packs">' + avail.map(function(x){
       var p = x.p, n = x.n, best = x.best;
       return '<button data-a="pack" data-pack="' + p.k + '" style="--pack:' + p.c + '"><b>' + esc(p.t) + '</b><small>' + esc(p.d) + '</small><small class="best">' + (best == null ? songsText(n) : (best >= SOLO_OF ? "★ " : "") + "Best " + ptsText(best) + "/" + SOLO_OF) + '</small></button>';
     }).join("") + '</div>';
@@ -5321,7 +5326,7 @@
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big", "Build your track record") + '<p class="homeline">Hear a song. Guess where it fits in time.</p>' + (newHere() ? '<small class="sub">Free to play solo or with friends. No cards or account needed.</small>' : '') + '</div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year, the streams or the song.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '</div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -5340,8 +5345,8 @@
     var returning = !fresh || returningVisitor;
     var timelineBest = soloBest("timeline");
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TRACK RECORD</span><strong>Play with friends</strong><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
-      '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Track Record · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
+    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TIMELINE</span><strong>Play with friends</strong><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
+      '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Timeline · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
     h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Explore ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs by decade and genre.</span></span></button>' +
       practiceCard() + '</div>');
     var modes = groupModes().filter(function(m){ return m.key !== "timeline"; });
@@ -5377,9 +5382,9 @@
 
   // ------------------------------------------------------------ tutorial
   // One lesson per game, switched with the row at the top. Each turn is two steps: play and answer, then the flip. The last step is how to win.
-  // Track Record has two turns and a page on ways to play; the others have one turn. Each song plays until you lock in.
+  // Timeline has two turns and a page on ways to play; the others have one turn. Each song plays until you lock in.
   // It never touches the game, stats, deck or songs heard.
-  // Track Record: In the Mood (1939) and Hey Jude (1968) are already there. Blinding Lights goes at the newest end, then Thriller between Hey Jude and Blinding Lights.
+  // Timeline: In the Mood (1939) and Hey Jude (1968) are already there. Blinding Lights goes at the newest end, then Thriller between Hey Jude and Blinding Lights.
   // The second song in each list is only for when the first won't play. It has to go in the same spot.
   var LEARN = {
     timeline: { row: ["s004", "s093"], songs: [["s721", "s664"], ["s396", "s340"]], steps: 6 },
@@ -5469,7 +5474,7 @@
     }
     return h.join("") + '<div class="end">▼ ' + (hilo ? "fewest streams" : "newest") + '</div></div>';
   }
-  // what Vinny says and what the page shows, for the games after Track Record
+  // what Vinny says and what the page shows, for the games after Timeline
   var LEARN_SAY = {
     survival: { head: "Don’t miss!", hi: "This is Survival: miss a song and you’re out. <b>Press Play</b> to hear yours.", pick: "Listen. When do you think this song came out? <b>Press your best guess.</b>",
       right: "You’re still in! Every right song stays, so it keeps getting harder.", wrong: "That’s a miss, so you’d be out. This is only practice, so you’re safe with me.",
@@ -5787,7 +5792,7 @@
       h.push('<h2 id="setuphead" tabindex="-1">Pick a game</h2><p class="say his">' + say + '</p>', sameButton(d), '<div class="picks games' + (d.solo ? "" : " five") + '">' + (d.solo ? SOLO_MODES.map(learnGame) : groupModes()).map(function(m){
         var k = m.key, best = d.solo ? soloBest(d.round.kind === "limit" ? "closest|limit:" + (k === "closest" ? d.round.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(d.round.kind, d.round.n) + (halfRound(d) ? "|half" : "") + (d.mix && d.mix.pack ? "|pack:" + d.mix.pack : "")) : null;
         return '<button data-set="mode" data-v="' + k + '" class="t-' + k + (k === draftTile(d) && (d.edit || d.trail.length || d.picked) ? " active" : "") + '">' + modeIcon(k) + (k === "timeline" ? '<i class="record"></i>' : sleeveArt(k)) + '<b>' + esc(m.name) + '</b><small>' +
-          (best == null ? esc(d.solo && k === "closest" ? "Guess the year" : m.short || "Listen. Place it. Flip it.") : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(best, d.round.kind, d.round.n * (halfRound(d) ? perSong(k) : 1)))) + '</small></button>';
+          (best == null ? esc(m.short) : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(best, d.round.kind, d.round.n * (halfRound(d) ? perSong(k) : 1)))) + '</small></button>';
       }).join("") + '</div>');
       b.push(free, back);
       d.guide = { side: "#stage .games", small: "#stage .say", say: say, leaves: true };
@@ -5848,7 +5853,7 @@
   function roundCards(d){
     var kinds = (d.mode === "closest" ? [["limit", "Years off limit", "Guess 1984 for a 1980 song and you add 4. Last as long as you can.", LIMITS, " years"]] : []).concat(
       [["songs", "Number of songs", "Play them all, then see your score.", SOLO_COUNTS, ""], ["race", "Race", "Keep going until you get this many right. Fewer songs is better.", SOLO_COUNTS, ""]],
-      timersFit(d.mode) ? [["attack", "Time attack", "The music never stops. Right adds " + ATTACK_UP + " seconds, wrong takes " + ATTACK_DOWN + ".", ATTACK_TIMES, " min"]] : []);
+      timersFit(d.mode) ? [["attack", "Time attack", "Beat the clock. Keep the music playing. Right adds " + ATTACK_UP + " seconds, wrong takes " + ATTACK_DOWN + ".", ATTACK_TIMES, " min"]] : []);
     return '<div class="picks rounds">' + kinds.map(function(k){
       var mine = d.round.kind === k[0], own = mine && k[3].indexOf(+d.round.n) === -1, at = k[0] === "attack";
       return '<div class="roundcard' + (mine ? " on" : "") + '"><b>' + k[1] + '</b><small>' + k[2] + '</small><div>' + k[3].map(function(n){

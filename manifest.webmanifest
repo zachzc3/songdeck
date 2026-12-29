@@ -1,7 +1,7 @@
 {
   "name": "Track Record",
   "short_name": "Track Record",
-  "description": "Track Record: the music-timeline card game. Scan a card, hear the song, place it on your timeline.",
+  "description": "You know the songs. Prove it. Guess the year, the streams or the song. Free, solo or with friends.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

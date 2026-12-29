@@ -1,6 +1,7 @@
 # Track Record (repo name: songdeck)
 
-Track Record is a music guessing game: hear a song, then work out when it came out.
+Track Record is a music trivia game: guess the year, the streams or the song.
+Tagline: **You know the songs. Prove it.** (since `songdeck-v157`)
 It has two halves that belong together:
 
 - **A printed deck of 963 cards.** Each card has its own QR code.
@@ -12,7 +13,7 @@ You can also play without the cards, since the site can pick songs at random.
 
 | Game | How it works |
 | --- | --- |
-| Track Record | Build a timeline, on the phone or with the real cards. Place each song by when it came out. |
+| Timeline | The original game, called Track Record until v157. Build a timeline, on the phone or with the real cards. Place each song by when it came out. |
 | Higher or Lower | Place each song by Spotify streams or Billboard peak. |
 | Closest year | Everyone guesses the year at once. |
 | Human Shazam | Hear a few seconds. First to name the song wins the card. |
