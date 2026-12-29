@@ -515,7 +515,7 @@ All 378 videos started in the embedded player; nobody has checked them by ear he
 ### "Something's wrong" button (Dec 20, 2026, cache `songdeck-v40`)
 
 - After a flip, in every mode, a small link under the answer opens a sheet: pick what's wrong and/or type a note.
-- Saved on that phone only, in `tr_reports` (song id → reasons, note, time, video at the time). Nothing is sent by itself.
+- Saved on that phone only, in `tr_reports` (song id → reasons, note, time, video at the time). Nothing is sent by itself. Since v1.0.2, "Save and send" opens a filled-in report (see REPORT in index.html).
 - The home screen shows "Song problems" once there's at least one, with Copy, Share, Change and Clear.
   Each copied line has the song id, title, artist, year, problem and video, so it can be fixed from the list.
 - Fixing a card song still follows THE RULE above: its video or an approved year can change, never the song. "Take it out" is for Buckhouse songs.

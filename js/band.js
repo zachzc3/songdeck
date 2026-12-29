@@ -57,7 +57,7 @@ window.TrackBand = (function(){
   ];
   // Accessories. One each for the head, face and neck; a look is a list like "tophat shades chain".
   // Hats use [x, y, scale, tilt], necklaces use [x, y, half width]. An accessory with no spot, or named in skip, isn't offered to that character.
-  const slots={tophat:"head",party:"head",beanie:"head",shades:"face",hearts:"face",scarf:"neck",bow:"neck",chain:"neck"};
+  const slots={tophat:"head",party:"head",beanie:"head",shades:"face",hearts:"face",stars:"face",scarf:"neck",bow:"neck",chain:"neck"};
   // Local coordinates before the character pose. Each row follows names order.
   const heads={
     tophat:[[45,38,.65,-8],[60,23,.86,0],[60,23,.84,0],[60,27,.74,0],[54,23,.78,5],[58,16,.62,0],[60,19,.67,0],[60,17,.78,3],[55,30,.82,-5],[48,30,.82,-3],[61,25,.92,6],[60,28,.89,0]],
@@ -80,11 +80,12 @@ window.TrackBand = (function(){
   };
   const heart=path("M0 10C-13 2-13-9-6-9Q-1-9 0-4Q1-9 6-9C13-9 13 2 0 10Z","#ff4f8b",2.8)+path("M-7-4q1-2 3-2","none",2,white);
   const lens=path("M-11-7H11Q12 9 0 9T-11-7Z",ink)+path("M-5 2l5-5","none",2,white);
+  const starLens=path("M0-11L3.3-4 11-3 5.4 2.4 6.8 10 0 6.4-6.8 10-5.4 2.4-11-3-3.3-4Z",gold,2.6)+path("M-4-2l3-3","none",2,white);
   const eyeGap=i=>i===11?17:12;
   function eyewear(i,k){
     const gap=eyeGap(i);
-    return [-1,1].map(d=>`<g transform="translate(${d*gap} 0)">${k==="hearts"?heart:lens}</g>`).join("")+
-      (k==="hearts"?path(`M${3-gap} -4H${gap-3}`,"none",3):path(`M${-gap-13} -7H${gap+13}`,"none",4));
+    return [-1,1].map(d=>`<g transform="translate(${d*gap} 0)">${k==="hearts"?heart:k==="stars"?starLens:lens}</g>`).join("")+
+      (k!=="shades"?path(`M${3-gap} -4H${gap-3}`,"none",3):path(`M${-gap-13} -7H${gap+13}`,"none",4));
   }
   function neckwear(i,k){
     const [x,y,w]=chains[i];

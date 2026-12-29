@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.0.1">
+<meta name="build" content="songdeck-v1.0.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1758,6 +1758,7 @@
   }
 .feature10{display:block;width:100%;margin:12px auto;padding:16px;background:#bcebdd;color:#152e29;border-radius:16px}
 .feature10 small{display:block;font-weight:500;margin-top:5px}
+#sheet p a{color:var(--accent-text);font-weight:700}
 #sheet textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border-radius:10px}
 </style>
 <meta name="description" content="You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
@@ -1787,7 +1788,9 @@
 <div id="sheet"></div>
 <aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav">
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v1.0.1 · Monthly recap, Weekly 10 and 20 Song packs</strong>
+    <div class="story"><strong>v1.0.2 · Reports and star glasses</strong>
+    <p>Send a bug report or a song problem straight from the game. Challenge a friend with the same songs to earn the Opening act trophy and star glasses for the band. The monthly recap now names your top artist.</p>
+    <strong>v1.0.1 · Monthly recap, Weekly 10 and 20 Song packs</strong>
     <p>Polished the Monthly recap card and save button, widened Weekly 10 to the full 1,454-song library and showed this week’s theme on Home, added #1 hits, R&amp;B &amp; soul and Global beats for an even 20 Song packs, and tidied the solo and challenge finish buttons.</p>
     <strong>v1.0 · Your Track Record</strong><p>Find Weekly 10 in Song packs, challenge a friend and compare scores. Open Trophies &amp; stats for your monthly solo recap. Settings now includes a private bug draft.</p>
     <strong>v165 · Simpler navigation</strong>
@@ -1878,6 +1881,7 @@
     { k:"tophat", t:"Top hat",       trophy:"Festival headliner" },
     { k:"shades", t:"Sunglasses",    trophy:"Time traveler" },
     { k:"hearts", t:"Heart glasses", trophy:"Name dropper" },
+    { k:"stars",  t:"Star glasses",  trophy:"Opening act" },
     { k:"scarf",  t:"Red scarf",     trophy:"Talent scout" },
     { k:"bow",    t:"Gold bow tie",  trophy:"Golden oldies" },
     { k:"chain",  t:"Gold chain",    trophy:"Chart topper" }
@@ -2644,7 +2648,11 @@
     try{
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("Copied. Paste it to a friend."); }
-    }catch(e){ if(e.name !== "AbortError") prompt("Copy your challenge", text); }
+    }catch(e){ if(e.name === "AbortError") return; prompt("Copy your challenge", text); }
+    if(earnedTrophies().indexOf("Opening act") !== -1) return;
+    stampAwards(["Opening act"]);
+    openSheet("New trophy", '<h2>New trophy</h2>' + unlockCards(["Opening act"], game.players[0]).replace('data-a="wardrobe"', 'data-k="dress"'),
+      function(k, sheet){ openWear(+sheet.querySelector("[data-member]").dataset.member); });
   }
   // ---- Timers. Group games where you place songs on the phone can turn on any of three (game.timers):
   // speed: a right spot locked in within FAST_SECS is worth 0.5 more. shot: how many seconds to lock in,
@@ -3118,6 +3126,7 @@
       ["Billions club","Discover 25 songs with a billion streams",n.billion,25,"music"],
       ["Festival headliner","Discover 100 artists",library.artists,100,"music"],
       ["Weekly headliner","Finish a Weekly 10",stamps["Weekly headliner"] ? 1 : 0,1,"play"],
+      ["Opening act","Challenge a friend with the same songs",stamps["Opening act"] ? 1 : 0,1,"play"],
       ["House band","Finish a multiplayer game",stamps["House band"] ? 1 : 0,1,"night"],
       ["Encore","Play three games in one Game Night",stamps.Encore ? 1 : 0,1,"night"],
       ["Deep groove","Make 25 correct placements in one decade",Object.keys(stats.dec).reduce(function(top,d){return Math.max(top,stats.dec[d][0]);},0),25,"play"],
@@ -3151,6 +3160,7 @@
   // Key artwork by trophy name so changing display order keeps the right symbol.
   var medals = {
     "Weekly headliner":"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 15l3 3 5-5",
+    "Opening act":"M9 6a3 3 0 1 0 .01 0M3 20q0-8 6-8 3 0 4.5 2M15 17h6m-3-3 3 3-3 3",
     "House band":"M3 12L12 4l9 8M5 11v10h14V11M14 11v5a2 2 0 1 1-2-2h2",
     "Encore":"M4 9a8 8 0 1 1 0 6M4 4v5h5M10 9l5 3-5 3z",
     "Deep groove":"M3 9h18v11H3zM7 9V4h10v5M7 14h10M7 17h8",
@@ -3277,12 +3287,12 @@
     var lines=[rows.length+" solo songs · "+Math.round(right*100/rows.length)+"% right","Best streak · "+best,"Most played · "+modeName(fav),
       "Trophies to date · "+earnedTrophies().length];
     if(top && low && rate(top)>rate(low)) lines.push("Best · "+top+"    Practice · "+low);
-    if(artist) lines.push("Most correct · "+artist);
+    if(artist) lines.push("Top artist · "+artist);
     var c=document.createElement("canvas"); c.width=1080;c.height=1080;
     var x=c.getContext("2d");
     x.fillStyle="#241d1a";x.fillRect(0,0,1080,1080);
     function line(t,y,size,color){x.fillStyle=color||"#fff6e8";x.font="bold "+size+CARD_FONT;x.fillText(t,72,y,930);}
-    line("TRACK RECORD",110,46,"#ff9062"); line(label+"  /  UTC",168,32,"#e8dfd3");
+    line("TRACK RECORD",110,46,"#ff9062"); line(label,168,32,"#e8dfd3");
     var drewVinny=false;
     try{
       var art=(window.DJZ && (DJZ.relaxed || DJZ.art)) || "";
@@ -3314,11 +3324,27 @@
       }catch(e){if(e.name!=="AbortError") prompt("Copy recap",text);}
     });
   }
+  // Where reports go. With email set, both kinds open the player's mail app. Until then bugs open a public GitHub issue and
+  // safety problems open GitHub's private form (needs Private vulnerability reporting turned on in the repo's settings).
+  // Nothing is sent from here: the player sees the filled-in report and sends it themselves.
+  var REPORT = { email:"", security:"", repo:"https://github.com/zachzc3/songdeck" };
+  var REPORT_HOW = REPORT.email ? "This opens your email app." : "This opens GitHub in a new tab. Reports there are public and need a free GitHub account.";
+  function sendReport(title, body){
+    var most = REPORT.email ? 1500 : 5000, cut = false;       // mail apps and GitHub refuse very long links
+    while(encodeURIComponent(body).length > most){ body = body.slice(0, body.lastIndexOf("\n") > 0 ? body.lastIndexOf("\n") : Math.floor(body.length * .8)); cut = true; }
+    if(cut) body += "\n(Shortened. Use Copy to get all of it.)";
+    var q = encodeURIComponent(title), d = encodeURIComponent(body);
+    if(REPORT.email) location.href = "mailto:" + REPORT.email + "?subject=" + q + "&body=" + d;
+    else window.open(REPORT.repo + "/issues/new?title=" + q + "&body=" + d, "_blank", "noopener");
+  }
   function reportDraft(){
-    openSheet("Report a bug",'<h2>Report a bug</h2><p>This draft stays on your device. Nothing is sent. Leave out personal details, backups and private links.</p><textarea aria-label="Report draft" rows="8" maxlength="3000">Track Record '+esc(buildTag())+'\nMode: '+esc(game?modeName(game.mode):"Home")+'\nSteps:\nExpected:\nWhat happened:</textarea><button data-k="copy">Copy draft</button><small role="status">For security issues, keep your draft private until a reporting address is available.</small>',async function(k,sheet){
-      var field=sheet.querySelector("textarea");
-      try{await navigator.clipboard.writeText(field.value);sheet.querySelector("small").textContent="Copied. Nothing was sent.";}
-      catch(e){field.select();sheet.querySelector("small").textContent="Use Copy to save the selected text.";}
+    var safe = REPORT.security ? "mailto:" + REPORT.security + "?subject=" + encodeURIComponent("Track Record security") : REPORT.repo + "/security/advisories/new";
+    openSheet("Report a bug",'<h2>Report a bug</h2><p>Say what went wrong. ' + REPORT_HOW + ' Leave out names, backups and private links.</p><textarea aria-label="Bug report" rows="8" maxlength="3000">Track Record '+esc(buildTag())+'\nGame: '+esc(game?gameName():"Home")+'\nPhone or browser:\nWhat I did:\nWhat happened:</textarea><button class="primary" data-k="send">Send report</button><button data-k="copy">Copy instead</button><small role="status"></small>' +
+      '<p class="sub">Found a security problem? <a href="' + safe + '" target="_blank" rel="noopener">Report it privately</a>.</p>',async function(k,sheet){
+      var field=sheet.querySelector("textarea"), told=sheet.querySelector("small");
+      if(k==="send"){ sendReport("Bug report", field.value); told.textContent="Finish sending it in the page that opened."; return; }
+      try{await navigator.clipboard.writeText(field.value);told.textContent="Copied. Nothing was sent.";}
+      catch(e){field.select();told.textContent="Use Copy to save the selected text.";}
     });
   }
 
@@ -5027,15 +5053,17 @@
     return '<details class="problems"><summary>Song problems · ' + ids.length + '</summary>' + ids.map(function(id){
       var s = songById(id);
       return '<div class="prow"><span><b>' + esc(s.title) + '</b> · ' + esc(s.artist) + '<small>' + esc(problemText(id)) + '</small></span><button data-a="problem" data-id="' + esc(id) + '">Change</button></div>';
-    }).join("") + '<div class="btns"><button class="primary" data-a="copyproblems">Copy the list</button>' +
+    }).join("") + '<div class="btns"><button class="primary" data-a="sendproblems">Send the list</button><button data-a="copyproblems">Copy the list</button>' +
       (navigator.share ? '<button data-a="shareproblems">Share the list</button>' : "") +
       '<button class="linkbtn" data-a="clearproblems">Clear the list</button></div></details>';
   }
+  function problemLine(id){
+    var s = songById(id);
+    return id + " · " + s.title + " · " + s.artist + " · " + s.year + " · " + problemText(id) + " · https://youtu.be/" + reports[id].yt;
+  }
   async function sendProblems(share){
-    var text = "Track Record song problems\n" + problemIds().map(function(id){
-      var s = songById(id);
-      return id + " · " + s.title + " · " + s.artist + " · " + s.year + " · " + problemText(id) + " · https://youtu.be/" + reports[id].yt;
-    }).join("\n");
+    var text = "Track Record song problems\n" + problemIds().map(problemLine).join("\n");
+    if(share === "send") return sendReport("Song problems", text);
     try{
       if(share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("List copied. Paste it into a message."); }
@@ -5052,7 +5080,7 @@
       }).join("") + '</div>' +
       '<input class="pnote" maxlength="200" aria-label="Note (optional)" placeholder="Note (optional), like: starts at 0:20" value="' + esc(old ? old.note : "") + '">' +
       '<div class="oops" role="alert"></div>' +
-      '<button class="primary" data-p="save">Save</button>' + (old ? '<button data-p="remove">Remove from the list</button>' : "") +
+      '<button class="primary" data-p="send">Save and send</button><button data-p="save">Save for later</button><div class="sub">' + REPORT_HOW + '</div>' + (old ? '<button data-p="remove">Remove from the list</button>' : "") +
       '<button class="linkbtn" data-p="cancel">Cancel</button></div></div>';
     var after = function(){
       var open = view === "home"; render();
@@ -5068,10 +5096,11 @@
         return;
       }
       if(!b) return;   // a tap outside doesn't lose what's typed
-      if(b.dataset.p === "save"){
+      if(b.dataset.p === "save" || b.dataset.p === "send"){
         var text = sheet.querySelector(".pnote").value.trim();
         if(!why.length && !text){ sheet.querySelector(".oops").textContent = "Pick what’s wrong, or type a note."; return; }
         reports[id] = { why: why, note: text, at: Date.now(), yt: s.yt };
+        if(b.dataset.p === "send") sendReport("Song problem: " + id, !revealed && song && song.id === id ? id + " · " + problemText(id) : problemLine(id));   // no title while the song is still a mystery
       }
       if(b.dataset.p === "remove") delete reports[id];
       if(b.dataset.p !== "cancel") Store.setJSON("tr_reports", reports);
@@ -5514,7 +5543,7 @@
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() +
       '<div class="fld"><label>Progress</label><div class="row2"><button data-a="backup">Save a backup</button><button data-a="restore">Restore a backup</button></div></div>' +
-      '<button data-a="reportbug">Report a bug · Local draft</button><button data-a="installgame">Install Track Record</button>' +
+      '<button data-a="reportbug">Report a bug</button><button data-a="installgame">Install Track Record</button>' +
       '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
       '<div class="fld"><label>Deck</label><div class="sub" id="decktext">' + deckText() + '</div><button data-a="reshuffle">Reshuffle deck</button></div></div>', function(){});
   }
@@ -8313,6 +8342,7 @@
         if(alt && alt.yt){ coolDown(); song.yt=alt.yt; song.start=alt.start||0; playClip(); }
         break;
       case "problem": openProblem(b.dataset.id); break;
+      case "sendproblems": sendProblems("send"); break;
       case "copyproblems": sendProblems(false); break;
       case "shareproblems": sendProblems(true); break;
       case "clearproblems":

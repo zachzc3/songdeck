@@ -9,7 +9,7 @@
  */
 (function(){
   "use strict";
-  var TAG = "TR1", MAX = 200000, WEARS = ["tophat", "party", "beanie", "shades", "hearts", "scarf", "bow", "chain"];
+  var TAG = "TR1", MAX = 200000, WEARS = ["tophat", "party", "beanie", "shades", "hearts", "stars", "scarf", "bow", "chain"];
 
   function b64(bin){ return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64(t){ return atob(t.replace(/-/g, "+").replace(/_/g, "/")); }
