@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v143">
+<meta name="build" content="songdeck-v144">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1574,6 +1574,24 @@
   }
   [data-screen=home] :is(button,summary):focus-visible,footer summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   footer .story{max-width:46ch;margin:12px auto;font-size:.94rem;line-height:1.5;text-align:left}
+  .starter-note{display:block;text-align:center;font-size:.9rem;line-height:1.4;padding:9px 12px;background:var(--panel);border-radius:14px}
+  .starter-note b{display:block;color:var(--accent-text)}
+  .listenbar{display:block;height:5px;margin:5px auto 0;width:108px;max-width:100%;border-radius:8px;background:#21191433;overflow:hidden}
+  .listenbar i{display:block;height:100%;background:#211914;transform-origin:left;transform:scaleX(0)}
+  #coversub{display:block;font-size:13px}
+  .placement-disc{display:inline-grid;place-items:center;vertical-align:middle;color:white;background:radial-gradient(#b73c1d 0 42%,#201b20 44%);border-radius:50%;width:30px;height:30px;margin-right:8px}
+  @media(max-width:959px),(pointer:coarse){
+    html:not(.tv) body[data-screen=game] .gap:not(.pick),
+    html:not(.tv) body[data-screen=game] .gap.pick{min-height:48px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .placement-disc{animation:place-in .26s ease-out}
+    .sresult.ok{animation:score-in .32s ease-out}
+    .sresult.bad{animation:score-miss .32s ease-out}
+    @keyframes place-in{from{transform:translateX(-12px) rotate(-90deg);opacity:0}}
+    @keyframes score-in{0%{transform:scale(.95)}65%{transform:scale(1.02)}}
+    @keyframes score-miss{25%{transform:translateX(-4px)}70%{transform:translateX(3px)}}
+  }
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1606,7 +1624,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v143</strong><p>Tap a game below More ways to play to jump straight into setup. Expand the heading for a quick guide to all four games.</p><p>Look for the new blue Play solo card and the Free play and How to play shortcuts below the games.</p></div>
+    <div class="story"><strong>v144 · Gameplay &amp; reveals</strong>
+    <p>Start with a reference record, preview your placement and lock it in. Turn on tap feedback in Settings on supported phones. Look for new awards after a group game and share a spoiler-free Daily 10 scorecard.</p>
+    <strong>v143</strong><p>Tap a game below More ways to play to jump straight into setup. Expand the heading for a quick guide to all four games.</p><p>Look for the new blue Play solo card and the Free play and How to play shortcuts below the games.</p></div>
   </details><span id="version"></span></div></footer>
 
 <script defer src="https://www.youtube.com/iframe_api"></script>
@@ -2249,7 +2269,9 @@
       if(!d.spares.length){ alert("No spare songs left for today. Try Play again, or come back to it later today."); return; }
       d.songs[i] = d.spares.shift(); saveGame();
     }
+    var replacement = !!song;
     showSong(d.songs[i]);
+    if(replacement){ note = "Backup track · Same turn, no penalty."; render(); }
   }
   // Every song joins the timeline in its right spot, hit or miss, so everyone places the same songs against the same timeline.
   // A Daily 10 started before this (no "keep") finishes the way it began.
@@ -2462,7 +2484,7 @@
       }
       else if(timing()){
         if(on && songStarted) judge.started = true;
-        if(judge.started && !(on && !music)){
+        if(judge.started && !vidFail && !wantPlay && !(on && (!music || !songStarted))){
           var x = game.timers, start = currentPlayer().bank || 0;
           judge.t = (judge.t || 0) + d;
           if(judge.done || !on) judge.quiet = (judge.quiet || 0) + d;
@@ -3364,7 +3386,7 @@
     var el = document.getElementById("cd"); if(el && el.textContent !== shown) el.textContent = shown;
     var ce = document.getElementById("covercd"); if(ce && ce.textContent !== shown) ce.textContent = shown;
     var cs = document.getElementById("cdsub"); if(cs) cs.textContent = songStarted ? "playing…" : "starting the song…";
-    var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? "Ⅱ Pause" : "Starting…";
+    var cv = document.getElementById("coversub"); if(cv) cv.textContent = songStarted ? (st === YT.PlayerState.PLAYING ? "Now playing · Ⅱ" : "Buffering…") : "Starting…";
     ringProgress();
     if(len.secs && clipPlayed >= len.secs){ if(judge) judge.done = true; stopTimers(); render(); }
   }
@@ -3382,9 +3404,10 @@
   // Restart timer: back to the start of the song with a full clock
   function restartClip(){
     if(!song || !song.yt) return;
-    if(!playing() || !apiReady){ playClip(); return; }
+    if(vidFail || !playing() || !apiReady){ playClip(); return; }
     try{ player.seekTo(song.start || 0, true); player.playVideo(); }catch(e){}
     startClock();
+    clearWatchdog(); watchdog = setTimeout(slowStart, SLOW_MS);
     render();
   }
   // After the answer: carry on from where the music stopped, with no clip limit
@@ -3440,7 +3463,12 @@
   }
   // the song that's up won't play and nobody has seen the answer: swap it for a random one, same player's turn
   function canSwap(){ return inGame() && !!song && !revealed && (!fixedSongs() || !!deadIds[song.id]); }   // Daily 10 and challenges: only for a video that will never play
-  function swapButton(){ return vidFail && vidFail !== "blocked" && canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : ""; }
+  function swapButton(){
+    if(!vidFail || vidFail === "blocked" || revealed) return "";
+    if((vidFail === "slow" || vidFail === "error") && song && !deadIds[song.id])
+      return '<button class="primary" data-a="play">Retry this track</button>' + (canSwap() ? '<button data-a="random">Try another song</button>' : '');
+    return canSwap() ? '<button class="primary" data-a="random">&#127922; Try another song</button>' : "";
+  }
 
   // ------------------------------------------------------------ data
   function fetchJSON(url){
@@ -4221,7 +4249,7 @@
     if(song && judge && anyTimer()) spendBank(p);
     if(line && line.k === "song" && !shared && judge.fast) line.sp = true;
     var put = !shared && song && judge && rowGame() && !draw && judge.right === false && judge.gap != null ? putText(rowOf(p), judge.gap) : undefined;   // before the song joins a row
-    var miss = isDaily() && song && judge && judge.right === false && judge.gap != null ? Math.max(0, gapMiss(rowOf(p), judge.gap, timeVal(song.id))) : undefined;
+    var miss = !shared && !draw && isTimeline() && !byMonth() && song && judge && judge.right === false && judge.gap != null ? Math.max(0, gapMiss(rowOf(p), judge.gap, timeVal(song.id))) : undefined;
     if(!shared && song && judge && rowGame() && game.rows){
       var taker = keepsMisses() ? p : judge.steal ? game.players.filter(function(x){ return x.id === judge.steal; })[0] : (judge.year || draw ? p : null);
       if(taker){ (game.rows[taker.id] = game.rows[taker.id] || []).push(song.id); }
@@ -4241,7 +4269,7 @@
       if(game.rules && !draw) scoreSideCalls(p);
       if(judge.title)  giveBonus(p, "title");
       if(judge.artist) giveBonus(p, "artist");
-      game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, put: put, miss: miss, peeked: judge.peeked || undefined, predictions: judge.predictions, draw: draw || undefined,
+      game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, put: put, miss: miss, seconds: judge.right && judge.t > 0 ? judge.t : undefined, peeked: judge.peeked || undefined, predictions: judge.predictions, draw: draw || undefined,
                       year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
 
     }
@@ -4410,6 +4438,8 @@
   }
   function ringProgress(){
     var ring = document.getElementById("ring"), secs = currentLen().secs;
+    var fill = document.querySelector(".listenbar i");
+    if(fill && secs) fill.style.transform = "scaleX(" + Math.min(1,clipPlayed/secs) + ")";
     if(ring) ring.style.setProperty("--progress", (secs ? Math.max(0,1-clipPlayed/secs) : 1)*360 + "deg");
   }
   var fxContext;
@@ -4499,7 +4529,7 @@
       box.style.background = tint;
       cover.classList.add("tinted");
       cover.innerHTML = '<button class="deck" data-a="record" aria-label="' + label + ' song"><span id="ring"><span class="record"></span></span>' +
-        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span></span></button>';
+        '<span><b id="covercd">' + t + '</b><span id="coversub">' + (wantPlay ? "Connecting · Cancel" : (playing() ? "Ⅱ " : "▶ ") + label) + '</span>' + (len.secs ? '<span class="listenbar" aria-hidden="true"><i></i></span>' : '') + '</span></button>';
       if(playing() || paused) ringProgress();
     }else{
       box.style.background = "";
@@ -4944,6 +4974,7 @@
   function openPrefs(){
     if(!DATA || !DATA.songs) return;
     openSheet("Settings", '<div class="prefs"><h2>Settings</h2>' +
+      (navigator.vibrate ? '<label class="check"><input type="checkbox" id="tapfx"' + (Store.getJSON("tr_tap",false) ? " checked" : "") + '><span>Vibrate when selecting a spot</span></label>' : '') +
       '<label class="check"><input type="checkbox" id="homefx"' + (Store.getJSON("tr_fx",false) ? " checked" : "") + '><span>Chime and vibrate on correct guesses</span></label>' +
       '<label class="check"><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '><span>Keep the screen awake during games<small>Where the browser supports it</small></span></label>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"auto",t:"Auto"},{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
@@ -5960,7 +5991,7 @@
       if(opts.gaps){
         var picked = judge && judge.gap === i;
         h.push('<button class="gap' + (picked ? " pick" : "") + '" aria-pressed="' + !!picked + '" data-gap="' + i + '">' +
-          (picked ? "✓ " : "") + gapLabel(row,i) + '</button>');
+          (picked ? '<span class="placement-disc" aria-hidden="true">?</span>' : "") + gapLabel(row,i) + '</button>');
       } else if(i === showAt){
         h.push('<div class="slot"></div>' + item(song.id, showCls, showCls === "ghost" ? (keepsMisses() ? "It goes here" : "Right spot · not added") : "") + '<div class="slot"></div>');
       } else if(opts.result === "bad" && judge && judge.gap === i){
@@ -6099,11 +6130,13 @@
         '<div class="tsub">' + (isDraw() ? (surviving() && !secondChance() ? "Draw your first card. It" : "Draw your first card. Name the title and artist for " + (surviving() ? "halves towards a ❤️" : "a bonus") + ", then it") + " starts your " + (isTimeline() ? "timeline" : "row") + " · " + (len.secs ? len.label : "full song") + '</div></div>' :
         '' + (isAttack() ? minsText(soloN()) + ' on the clock. +' + ATTACK_UP + 's when you\'re right, −' + ATTACK_DOWN + 's when you\'re wrong. ' : '') + 'Listen, then place it by ' + rowWord() + (tl2() ? ' on ' + (isSolo() ? 'your' : esc(p.name) + "'s") + ' timeline' : '') + (isAttack() ? '' : ' · ' + (len.secs ? len.label : "full song")) + '</div>' +
         '<div class="tstats">' + esc(statLine(p)) + '</div></div>' +
+        (isTimeline() && !byMonth() && !p.turns && rowOf(p).length === 1 ?
+          '<div class="starter-note"><b>Your starting record</b>Use this year as your reference. Place the next song before or after it. Same year? Either side works.</div>' : '') +
         rowHtml(p, {}));
       var wagerButton = rule("double") && !isDraw() && p.points >= 1 ?
         '<button data-a="wager" aria-pressed="' + !!game.wager + '">' + (game.wager ? "✓ " : "") + 'Double or nothing · +2 / −1</button>' : "";
       btns.innerHTML = wagerButton +
-        '<button class="primary" data-a="random">' + (isAttack() ? "▶ " + (game.players[0].turns ? "Carry on" : "Start the clock") : fixedSongs() || game.practice ? "Next song" : "Random song") + '</button>' +
+        '<button class="primary" data-a="random">' + (isAttack() ? "▶ " + (game.players[0].turns ? "Carry on" : "Start the clock") : fixedSongs() || game.practice ? (p.turns ? "Next song" : "First mystery song") : "Random song") + '</button>' +
         boardHtml() +
         (isSolo() || surviving() ? '' : '<button class="linkbtn" data-a="skipturn">Skip ' + esc(p.name) + "'s turn</button>");
       return;
@@ -6122,8 +6155,9 @@
       var streakNote = judge.right ? streakText(after.streak) : (before.streak >= 2 ? "Streak ends at " + before.streak : "");
       if(!isDraw() && !isTry() && judge.right && after.streak === 3 && before.best < 3)
         streakNote = vinnyNote("Three in a row!");
-      if(isDraw()) parts.push('<div class="pill">First card · starts ' + (isSolo() ? "your " : esc(p.name) + "'s ") + (isTimeline() ? "timeline" : "row") + '</div>');
-      else parts.push('<div class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? (game.wager || surviving() ? "✓ Right spot!" : "✓ Right spot! +1 point") + (judge.fast ? " · ⚡ fast +0.5" : "") : judge.late && judge.gap === null ? "⏳ Out of time" : isDaily() && gapMiss(rowOf(p), judge.gap, timeVal(song.id)) <= NEAR_YEARS ? "🟨 So close" : "✗ Not quite") +
+      if(isDraw() && isTimeline()) parts.push('<div class="starter-note"><b>Your starting record</b>Compare the next song with this one. Choose an earlier or later spot.</div>');
+      else if(isDraw()) parts.push('<div class="pill">First card · starts ' + (isSolo() ? "your " : esc(p.name) + "'s ") + (isTimeline() ? "timeline" : "row") + '</div>');
+      else parts.push('<div role="status" class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? (game.wager || surviving() ? "✓ Right spot!" : "✓ Right spot! +1 point") + (judge.fast ? " · ⚡ fast +0.5" : "") : judge.late && judge.gap === null ? "⏳ Out of time" : isDaily() && gapMiss(rowOf(p), judge.gap, timeVal(song.id)) <= NEAR_YEARS ? "🟨 So close" : "✗ Not quite") +
                  '<span class="why">' + esc(resultWhy()) + '</span>' +
                  '<span class="tally">' + (streakNote ? streakNote + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
       if(!isDraw()) parts.push(sideResult());
@@ -6311,6 +6345,8 @@
         return '<button class="minibar soloitem ' + (r.ok ? "ok" : "bad") + '" data-a="hear" data-id="' + esc(e.song) + '">' + (isDaily() && /[23]/.test(dailyMark(e)) ? SQUARES[dailyMark(e)] + " " : r.ok ? "✓ " : "✗ ") + '<span><b>' + esc(sg.title || "") + '</b> · ' + esc(sg.artist || "") +
                (sg.year ? ' · ' + (byMonth() ? timeText(e.song) : sg.year) : '') + esc(extra) + (e.put ? '<small>' + esc(e.put) + '</small>' : '') + '</span></button>';
       }).join("");
+    var review = res.map(function(r){ return r.e; }).filter(function(e){ return !e.year && e.miss > 0 && songById(e.song); })
+      .sort(function(a,b){ return b.miss - a.miss; })[0];
     var togHtml = !hasTl ? "" : '<div class="solotog" role="tablist" aria-label="Results view">' +
       '<button role="tab" aria-selected="' + (soloView === "order") + '" class="' + (soloView === "order" ? "on" : "") + '" data-a="soloview" data-v="order">Play order</button>' +
       '<button role="tab" aria-selected="' + (soloView === "timeline") + '" class="' + (soloView === "timeline" ? "on" : "") + '" data-a="soloview" data-v="timeline">Your timeline</button></div>';
@@ -6329,7 +6365,8 @@
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
       (game.practice && game.practice.weak ? weakResult() : game.practice ? '<div class="tsub">' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
       (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
-      unlockCards(s.unlocked || [], game.players[0]) + togHtml + listHtml;
+      unlockCards(s.unlocked || [], game.players[0]) +
+      (review ? '<div class="highlight"><span>Biggest surprise · ' + yearsText(review.miss) + ' off</span><b>' + esc(songById(review.song).title) + ' · ' + yearOf(review.song) + '</b></div>' : '') + togHtml + listHtml;
     if(isDaily()){
       document.getElementById("btns").innerHTML = '<button class="primary" data-a="sharedaily">Share your Daily 10</button><div class="sub">A new one starts tomorrow.</div>' + practiceButton() + '<button class="linkbtn" data-a="gohome">Home</button>';
       return;
@@ -6357,6 +6394,29 @@
     if(turns){
       top(function(v){ return v >= .6 ? "🎯 Sharp Shooter" : "Best accuracy"; }, function(p){ var st = streamStats(p), n = st.right + st.wrong; return n ? st.right / n : 0; }, function(v){ return Math.round(v * 100) + "%"; });
       top(function(v){ return v >= 3 ? "🔥 Hot Streak" : "Best streak"; }, function(p){ return streamStats(p).best; }, function(v){ return v + " in a row"; });
+    }
+    if(isTimeline() && !byMonth()){
+      var quickest = log.filter(function(e){ return e.year && e.seconds > 0 && playerById(e.player); })
+        .sort(function(a,b){ return a.seconds - b.seconds; })[0];
+      if(quickest) out.push(["Fastest placement", playerById(quickest.player).name + " · " + quickest.seconds.toFixed(1) + "s"]);
+      var widest = log.filter(function(e){ return !e.year && !e.draw && e.miss > 0 && playerById(e.player) && songById(e.song); })
+        .sort(function(a,b){ return b.miss - a.miss; })[0];
+      if(widest) out.push(["Biggest surprise", playerById(widest.player).name + " · " + songById(widest.song).title + " · " + yearsText(widest.miss) + " off"]);
+      var bestRun = 1, specialists = [];
+      ps.forEach(function(p){
+        var hits = {};
+        log.forEach(function(e){
+          if(e.player !== p.id || !e.year || e.draw || !yearOf(e.song)) return;
+          var decade = Math.floor(yearOf(e.song)/10)*10;
+          hits[decade] = (hits[decade] || 0) + 1;
+        });
+        Object.keys(hits).forEach(function(k){
+          if(hits[k] < 2 || hits[k] < bestRun) return;
+          if(hits[k] > bestRun){ bestRun = hits[k]; specialists = []; }
+          specialists.push(p.name + " (" + k + "s)");
+        });
+      });
+      if(specialists.length) out.push(["Decade specialist",specialists.join(", ") + " · " + bestRun + " right"]);
     }
     if(game.mode === "closest"){
       var offs = function(p){ return log.filter(function(e){ return e.guesses && typeof e.guesses[p.id] === "number" && songById(e.song); }).map(function(e){ return Math.abs(e.guesses[p.id] - songById(e.song).year); }); };
@@ -6485,7 +6545,7 @@
       label(rank,x,y+radius*1.34+18,radius,width-20);
       label(spot.querySelector("small").textContent,x,942,34,width-30);
     });
-    label("zachzc3.github.io/songdeck",540,1040,34,970);
+    label(shareAddress(),540,1040,34,970);
     return canvas;
   }
   async function sharePodium(){
@@ -6526,6 +6586,8 @@
       }
     }catch(e){ if(!preview.querySelector("img")) preview.textContent = "Couldn’t draw the podium. You can still share the scores."; }
   }
+  function shareHome(){ return location.origin + location.pathname.replace(/index\.html$/, ""); }
+  function shareAddress(){ return shareHome().replace(/^https?:\/\//, "").replace(/\/$/, ""); }
   async function soloImage(){
     var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
     canvas.width = 1080; canvas.height = 1080;
@@ -6561,6 +6623,25 @@
     var bw = Math.min(820, ctx.measureText(badge).width + 54);
     box(540 - bw/2, 130, bw, 46, 23, "rgba(34,25,50,.13)");
     label(badge, 540, 162, 25, 780, ink);
+    // Daily cards never include track metadata, even for the reference record.
+    if(isDaily()){
+      var marks = dailyMarks(), run = runText(dailyRun(game.daily.no));
+      label(soloRight() + "/10",540,355,164,900,ink);
+      label([yearsText(dailyOff()) + " off",run].filter(Boolean).join(" · "),540,430,38,880);
+      box(76,492,928,452,32,cream);
+      marks.split("").forEach(function(mark,i){
+        var x = 244 + (i%5)*148, y = 598 + Math.floor(i/5)*142;
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.arc(x,y,61,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = [badCol,okCol,"#ffcb42","#7454a5"][+mark];
+        ctx.beginPath(); ctx.arc(x,y,42,0,Math.PI*2); ctx.fill();
+        label(["×","✓","≈","P"][+mark],x,y+16,48,72,mark==="2"?ink:"#fff");
+      });
+      label("≈ within " + yearsText(NEAR_YEARS) + (marks.includes("3") ? "     P correct with a peek" : ""),540,862,28,850);
+      label("Can you beat my score?",540,913,34,850);
+      label(shareAddress(),540,1040,34,970);
+      return canvas;
+    }
     // soloist avatar
     try{
       var svgMarkup = musician(game.players[0], mood);
@@ -6621,7 +6702,7 @@
       label(t, x + 104, y, 23, 326, "rgba(34,25,50,.84)", "left", "600");
     });
     if(rows.length > maxRows) label("+" + (rows.length - maxRows) + " more songs", 540, 926, 22, 400, "rgba(34,25,50,.58)", "center", "600");
-    label("zachzc3.github.io/songdeck", 540, 1040, 34, 970, ink);
+    label(shareAddress(), 540, 1040, 34, 970, ink);
     return canvas;
   }
   async function shareSolo(){
@@ -6629,16 +6710,17 @@
     var banner = document.querySelector("#stage .turnbanner");
     var headline = banner && banner.querySelector(".winner") ? banner.querySelector(".winner").textContent : (soloScore() + "/" + soloMax());
     var bar = res.map(function(r){ return r.ok ? "🟩" : "🟥"; }).join("");
-    var text = ["Track Record · " + (pk ? pk.t : gameName()), headline, bar].concat(
+    var text = isDaily() ? "" : ["Track Record · " + (pk ? pk.t : gameName()), headline, bar].concat(
       res.map(function(r){
         var sg = songById(r.e.song) || DATA.songs[r.e.card] || {};
         return (r.ok ? "✓ " : "✗ ") + (sg.year || "") + " " + (sg.title || "") + " — " + (sg.artist || "");
       })
-    ).concat(["https://zachzc3.github.io/songdeck/"]).join("\n");
-    var fname = "track-record-" + (pk ? pk.k : "solo") + ".png";
+    ).concat([shareHome()]).join("\n");
+    var fname = "track-record-" + (isDaily() ? "daily-" + game.daily.no : pk ? pk.k : "solo") + ".png";
     var file, sheet = openSheet("Share results", '<h2>Share results</h2><div class="preview" role="status">Drawing your scorecard…</div>' +
       '<button data-k="text">Share text</button>', async function(key){
       if(key === "text"){
+        if(isDaily()) return shareDaily();
         try{
           if(navigator.share) await navigator.share({text:text});
           else { await navigator.clipboard.writeText(text); sheet.querySelector("[data-k=text]").textContent = "Copied!"; }
@@ -6801,7 +6883,7 @@
     if(sum.totalMins > 0) pills.push(sum.totalMins + " min");
     if(sum.topDec) pills.push("Top era: " + sum.topDec.decade);
     label(pills.join(" · "),540,934,32,920);
-    label("zachzc3.github.io/songdeck",540,1040,34,970);
+    label(shareAddress(),540,1040,34,970);
     return canvas;
   }
   async function shareNightRecap(night){
@@ -7438,7 +7520,15 @@
     }
     var gb = t.closest("button[data-gap]");
     if(gb && judge && !revealed && isAttack()){ attackPlace(+gb.dataset.gap); return; }
-    if(gb && judge && !revealed){ var gi = +gb.dataset.gap; judge.gap = judge.gap === gi ? null : gi; render(); return; }
+    if(gb && judge && !revealed){ var gi = +gb.dataset.gap; judge.gap = judge.gap === gi ? null : gi;
+      if(judge.gap !== null && navigator.vibrate && Store.getJSON("tr_tap",false)) navigator.vibrate(15);
+      render();
+      var selected = document.querySelector('#btns button[data-gap="' + gi + '"]');
+      if(selected && selected.offsetWidth){
+        selected.focus({preventScroll:true});
+        selected.scrollIntoView({block:"nearest"});
+      }
+      return; }
     var eb = t.closest("button[data-edit]");
     if(eb && game){ openEdit(+eb.dataset.edit); return; }
 
@@ -7572,7 +7662,7 @@
       case "clearstats":
         if(confirm("Clear your stats and your misses list? Your Daily 10 scores stay.")){ stats = newStats(); misses = {}; saveStats(); render(); }
         break;
-      case "sharedaily": shareDaily(); break;
+      case "sharedaily": shareSolo(); break;
       case "hear": openHear(b.dataset.id); break;
       case "problem": openProblem(b.dataset.id); break;
       case "copyproblems": sendProblems(false); break;
@@ -7640,6 +7730,7 @@
         var tb2 = document.querySelector('[data-timer="' + tk + '"]'); if(tb2) tb2.focus({ preventScroll:true });
       }
     }
+    if(t.id === "tapfx") Store.setJSON("tr_tap",t.checked);
     if(t.id === "effects" || t.id === "homefx") Store.setJSON("tr_fx",t.checked);
     if(t.id === "autoScan") Store.setJSON("tr_auto",t.checked);
     if(t.dataset && t.dataset.yd && draft && view === "setup"){
