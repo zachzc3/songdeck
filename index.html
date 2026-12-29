@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v133">
+<meta name="build" content="songdeck-v134">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1474,8 +1474,8 @@
   html.tvover #stage .tlrecap button.tlrow{font-size:1rem;padding:.35rem .55rem;min-height:38px}
   html.tvover #stage .solotog{margin:0 auto 4px}
   html.tvover .fit.two > .solotog,html.tvover .fit.two > .tlspan,html.tvover .fit.two > .tlrecap{grid-column:1 / -1}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .pair .modecard{flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+  .sheet .modecard{width:100%}
+  .sheet .modecard svg{width:24px;flex:none;color:var(--accent-text)}
   .genres .drow{grid-template-columns:8.5em 1fr 7.6em}
   @media(max-width:480px){.genres .drow{grid-template-columns:7.2em 1fr 7.2em;font-size:.84rem}}
   .listlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0;grid-column:1/-1}
@@ -2474,13 +2474,20 @@
   function pct(a){ return Math.round(100 * a[0] / a[1]) + "%"; }
   function statsCard(){
     var a = placed(), n = missIds().length;
-    var weak = weakSpots(), both = n && weak.length;
-    return (both ? '<div class="pair">' : '') +
-      (n ? '<button class="modecard" data-a="practice">' + modeIcon("practice") + '<span><span class="mname">Practice my misses</span><span class="mdesc">' + songsText(n) + ' to get right</span></span></button>' : '') +
-      (weak.length ? '<button class="modecard" data-a="weak">' + modeIcon("weak") + '<span><span class="mname">Weak spots</span><span class="mdesc">New songs: ' + esc(spotNames(weak)) + '</span></span></button>' : '') + (both ? '</div>' : '') +
+    var weak = weakSpots(), what = [n ? (n === 1 ? "1 miss" : n + " misses") + " to get right" : "", weak.length ? "Weak spots: " + spotNames(weak) : ""].filter(Boolean).join(" · ");
+    return (what ? '<button class="modecard" data-a="practicemenu">' + modeIcon("practice") + '<span><span class="mname">Practice</span><span class="mdesc">' + esc(what) + '</span></span></button>' : '') +
       '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats &amp; trophies</span><span class="mdesc">' + (a[1] ? pct(a) + ' placed right · ' + songsText(a[1]) : 'Fills in as you play solo') + '</span></span></button>';
   }
-  function practiceButton(main){ var n = missIds().length; return n ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practice">Practice my misses · ' + songsText(n) + '</button>' : ''; }
+  // One way in to both kinds of practice. The sheet says what each one is, and what's missing when it can't be played yet.
+  function practiceButton(main){ return missIds().length || weakSpots().length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practicemenu">Practice</button>' : ''; }
+  function openPractice(){
+    var n = missIds().length, weak = weakSpots();
+    function pick(k, icon, name, text, on){ return '<button class="modecard" data-k="' + k + '"' + (on ? '' : ' disabled') + '>' + modeIcon(icon) + '<span><span class="mname">' + name + '</span><span class="mdesc">' + esc(text) + '</span></span></button>'; }
+    openSheet("Practice", '<h2>Practice</h2><div class="cards">' +
+      pick("misses", "practice", "My misses", n ? "Songs you got wrong before · " + songsText(n) : "Nothing to fix. Songs you get wrong will show up here.", n) +
+      pick("weak", "weak", "Weak spots", weak.length ? "New songs from your toughest: " + spotNames(weak) : "Nothing yet. This needs at least " + WEAK_MIN + " solo songs from the same decade or genre.", weak.length) + '</div>',
+      function(key){ closeSheet(); if(key === "misses") startPractice(); else startWeak(); });
+  }
   // ---- Save and restore stats. js/backup.js makes and checks the text; this is what goes in it, and the two sheets.
   // Restoring uses the backup's totals (adding them up could count a game twice), and keeps whatever else is better or newer on either side:
   // the best of each score, every Daily 10 day, every song heard. What was here before is kept in tr_before, for Undo.
@@ -2780,7 +2787,7 @@
     h.push('<div class="sub">Counts solo games and the Daily 10 since ' + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '. Group games and Practice my misses don’t count.</div>');
     h.push(backupField());
     document.getElementById("stage").innerHTML = h.join("");
-    document.getElementById("btns").innerHTML = (practiceButton(true) || '<button class="primary" data-a="solo">Play solo</button>') + weakButton() + '<button data-a="gohome">Home</button>' +
+    document.getElementById("btns").innerHTML = (practiceButton(true) || '<button class="primary" data-a="solo">Play solo</button>') + '<button data-a="gohome">Home</button>' +
       (a[1] || more.length || ids.length ? '<button class="linkbtn" data-a="clearstats">Clear my stats</button>' : '');
   }
   // A solo round made of your misses: placed by year against three starter songs from different times, so it isn't a coin flip.
@@ -2806,7 +2813,7 @@
     Store.emit("game:start", { game: game });
   }
   // ---- Weak spots: the one or two decades or genres you place right least often, from at least WEAK_MIN songs each and no better than your average.
-  var WEAK_MIN = 5;
+  var WEAK_MIN = 10;
   function weakSpots(){
     var a = placed(), avg = a[1] ? a[0] / a[1] : 0;
     function list(from, kind){ return Object.keys(from || {}).map(function(k){ return { kind: kind, k: k, r: from[k][0], n: from[k][1] }; }); }
@@ -2834,7 +2841,6 @@
     if(!ids.length){ alert("You’ve missed every song in your weak spots. Try Practice my misses."); goHome(); return; }
     practiceGame(ids, Math.min(PRACTICE_N, ids.length), function(id){ return !misses[id] && ids.indexOf(id) === -1; }, { weak: spots.map(function(x){ return { kind: x.kind, k: x.k }; }) });
   }
-  function weakButton(main){ var w = weakSpots(); return w.length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="weak">Practice weak spots · ' + esc(spotNames(w)) + '</button>' : ''; }
   function weakResult(){
     return game.practice.weak.map(function(x){
       var hit = soloResults().filter(function(r){ return songById(r.e.song) && spotHas(x, r.e.song); });
@@ -6120,7 +6126,7 @@
       return;
     }
     if(game.practice){
-      document.getElementById("btns").innerHTML = (game.practice.weak ? weakButton(true) + practiceButton(!weakSpots().length) : practiceButton(true) + weakButton()) + '<button data-a="stats">Your stats</button><button class="linkbtn" data-a="gohome">Home</button>';
+      document.getElementById("btns").innerHTML = practiceButton(true) + '<button data-a="stats">Your stats</button><button class="linkbtn" data-a="gohome">Home</button>';
       return;
     }
     document.getElementById("btns").innerHTML =
@@ -7348,8 +7354,7 @@
       case "backup": openBackup(); break;
       case "restore": openRestore(); break;
       case "unrestore": undoRestore(); break;
-      case "practice": startPractice(); break;
-      case "weak": startWeak(); break;
+      case "practicemenu": openPractice(); break;
       case "packs": goHome(); view = "packs"; render(); window.scrollTo(0, 0); break;
       case "pack": openPack(b.dataset.pack); break;
       case "nopack": if(draft){ readDraftNames(); delete draft.mix.pack; render(); } break;

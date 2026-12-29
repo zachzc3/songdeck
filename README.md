@@ -698,6 +698,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - **Song pack challenge links:** `?c=` challenge links now preserve an optional trailing pack key so friends see the pack name (e.g. `Challenge · 90s only`) while staying backwards-compatible with existing links.
 - **Home & celebration polish:** paired **Song packs** and **Dressing Room** side-by-side on desktop Home to keep the landing page tighter above the fold, and cleared any lingering `.confetti` overlay when navigating away from the Winner screen (`clearConfetti()`).
 
+### One Practice button (Dec 29, 2026, cache `songdeck-v134`)
+
+- Practice my misses and Weak spots share one **Practice** card on home, and one button on stats and results. It opens a sheet with **My misses** and **Weak spots** (`openPractice()`). One that can't be played yet says why.
+- A decade or genre now needs 10 songs (`WEAK_MIN`, was 5) before it can be a weak spot.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.
