@@ -663,6 +663,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - **Replay celebration** is hidden for people who ask for less motion, since the celebration doesn't play for them.
 - Solo and Daily 10 results show your character, in their outfit, instead of an emoji: crowned at 80% or a new best, cheering at 50%.
 
+### Polish for Tonight’s standings, Game Night Recap, TV highlights and copy (Dec 28, 2026, cache `songdeck-v129`)
+
+- Widened horizontal column spacing in `.night section` so two-player **Tonight’s standings** rows don't crowd each other.
+- Pinned the action footer (`Share Game Night recap`, `Keep playing this night`, `Close`) in **Game Night recap** below a scrollable `.night-scroll` body so Share and Close stay reachable even when long game logs or playlists are expanded.
+- Balanced odd last highlight cards across both columns on the TV view Winner screen (`html.tvover .recap .highlight:last-child:nth-child(odd)`).
+- Clarified Dressing Room's subtitle (`X of 8 accessories unlocked · Pick a bandmate`), made the Settings **Chart banter** helper text update dynamically per selected mode, and added slightly more right padding on narrow-phone `LET’S PLAY!` buttons to stay clear of Vinny.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v128">
+<meta name="build" content="songdeck-v129">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -293,7 +293,11 @@
   .night-winners{text-align:center;background:#ffdc76;color:#221932;padding:1rem;border-radius:20px;overflow-wrap:anywhere}
   .night-winners .band{width:min(45%,10rem);height:auto;vertical-align:middle}
   .night-winners h2{margin:.5rem 0}
-  .night-recap{display:grid;gap:10px;text-align:left}
+  .sheet .inner:has(.night-recap){overflow:hidden}
+  .sheet .inner:has(.night-recap) > [data-k=close]{flex:none;min-height:36px;padding:2px 6px}
+  .night-recap{display:flex;flex-direction:column;gap:10px;text-align:left;flex:1 1 auto;min-height:0}
+  .night-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:10px;padding-right:2px}
+  .night-foot{flex:none;display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
   .night-rows{display:grid;gap:6px}
   .night-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.92rem}
   .night-row .band{width:2rem;height:2rem;flex:none}
@@ -312,7 +316,7 @@
   .night{margin:.75rem 0;padding:.75rem;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left}
   .night .night-title,.night div{display:flex;align-items:center;gap:.5rem}
   .night .night-title{justify-content:space-between;font-weight:800;margin-bottom:.4rem}
-  .night section{display:grid;gap:.35rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+  .night section{display:grid;gap:.45rem 1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
   .night .band{width:2rem;height:2rem;flex:none}
   .night span{overflow-wrap:anywhere}
   .night b{margin-left:auto;white-space:nowrap}
@@ -1150,6 +1154,7 @@
   html.tvover .rounds > svg{max-height:12rem;margin:0}
   html.tvover .recap{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
   html.tvover .recap .highlight{border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+  html.tvover .recap .highlight:last-child:nth-child(odd){grid-column:1 / -1}
   html.tvover .recap .highlight:nth-child(n+9){display:none}
   html.tvover .fit.two{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .6rem}
   html.tvover .fit.two > .recap{grid-column:1 / -1}
@@ -1290,7 +1295,8 @@
   .say.hint{margin:0;color:var(--muted);font-weight:600;font-size:.94rem;line-height:1.35;text-align:left}
   #roster .hint{margin-top:12px}
   html.djside [data-screen=setup] .hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  html:not(.djside) [data-screen=setup]:is([data-step=main],[data-step=players]) #btns .primary{padding-inline:12px 62px}
+  html:not(.djside) [data-screen=setup]:is([data-step=main],[data-step=players]) #btns .primary{padding-inline:12px 70px}
+  @media(max-width:420px){ [data-step=main] #btns .primary small{font-size:.76rem} }
   .lineup{justify-self:start;padding:6px 12px;font-size:.95rem;background:var(--card);border-radius:14px}
   @media(max-width:700px){
     [data-step=players] #stage{padding:12px 10px;gap:12px}
@@ -1522,7 +1528,7 @@
   function dressingRoom(){
     var won = earnedTrophies();
     var count = WEAR.filter(function(w){ return won.includes(w.trophy); }).length;
-    return '<div class="roomtitle"><h2>Dressing Room</h2><p class="sub">' + count + ' of ' + WEAR.length + ' unlocked · Pick a bandmate</p></div>' +
+    return '<div class="roomtitle"><h2>Dressing Room</h2><p class="sub">' + count + ' of ' + WEAR.length + ' accessories unlocked · Pick a bandmate</p></div>' +
       '<div class="roster">' + band.names.map(function(name,i){
         return '<button data-k="pick:' + i + '" style="--tone:' + band.colors[i] + '">' +
           band.draw(i,"",costume(i)) + esc(name) + '</button>';
@@ -3598,10 +3604,14 @@
     ["Last dance!", "Back on the floor!", "Just a dance break.", "Spotlight’s mine!", "Disco fever!", "Dance-off!", "Everybody dance!"],
     ["Save my good side.", "Rewind that.", "Totally planned.", "Want a replay?", "Put that on tape.", "Copying me?", "Love this mix!"]
   ];
+  function banterHint(v){
+    return v === "off" ? "Hides speech bubbles on the score chart." : v === "family" ? "Keeps the cheers and skips the teasing." : "Characters cheer and trade friendly taunts on the score chart.";
+  }
   function banterSetting(){
+    var cur = Store.getRaw("tr_banter","playful");
     return '<div class="fld"><label>Chart banter</label>' + seg("banter",[
       {v:"playful",t:"Playful"},{v:"family",t:"Family"},{v:"off",t:"Off"}
-    ],Store.getRaw("tr_banter","playful")) + '<div class="sub">Family keeps the cheers and skips the teasing.</div></div>';
+    ],cur) + '<div class="sub" id="banterhint">' + banterHint(cur) + '</div></div>';
   }
   var TAUNT_EVERY = 3;
   function chartTaunt(tot, n, goal, f){
@@ -6216,7 +6226,7 @@
     if(sum.topDec) cards.push(["Top decade", sum.topDec.decade + " · " + songsText(sum.topDec.count)]);
     if(sum.oldest) cards.push(["Oldest song", sum.oldest.title + " · " + sum.oldest.year]);
     if(sum.newest) cards.push(["Newest song", sum.newest.title + " · " + sum.newest.year]);
-    var body = '<div class="night-recap">' +
+    var body = '<div class="night-recap"><div class="night-scroll">' +
       '<div class="night-winners"><b>★ ' + title + ' ★</b><p>' +
       champs.map(function(p){ return musician(p,"win"); }).join("") + '</p><h2>' +
       esc(namesText(champs)) + '</h2>' + best + (best === 1 ? " win" : " wins") +
@@ -6232,9 +6242,10 @@
       (sum.tracks.length ? '<details><summary>Tonight’s full playlist · ' + songsText(sum.tracks.length) + '</summary><div class="recap">' + sum.tracks.map(function(s){
         return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>';
       }).join("") + '</div></details>' : '') +
+      '</div><div class="night-foot">' +
       '<p class="sub" style="margin:0;text-align:center">Your next game starts a new night.</p>' +
       '<button class="primary" data-k="share">Share Game Night recap</button>' +
-      (game && game.over && game.nightOff ? '<button data-k="keep">Keep playing this night</button>' : '') + '</div>';
+      (game && game.over && game.nightOff ? '<button data-k="keep">Keep playing this night</button>' : '') + '</div></div>';
     openSheet("Game Night recap", body, function(key){
       if(key === "share") shareNightRecap(night);
       else if(key === "keep"){ closeSheet(); toggleNight(); }
@@ -6647,6 +6658,7 @@
     if(shuffle){
       if(shuffle.dataset.set === "appearance") window.SongDeckTheme.set(shuffle.dataset.v);
       else Store.setRaw(shuffle.dataset.set === "banter" ? "tr_banter" : "tr_shuffle",shuffle.dataset.v);
+      if(shuffle.dataset.set === "banter"){ var bh = document.getElementById("banterhint"); if(bh) bh.textContent = banterHint(shuffle.dataset.v); }
       shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); button.setAttribute("aria-pressed",button === shuffle); });
       return;
     }
