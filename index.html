@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v139">
+<meta name="build" content="songdeck-v140">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1541,6 +1541,20 @@
     @keyframes riseDeck{from{transform:translateY(18px) scale(.92);opacity:.2}70%{transform:translateY(-4px)}}
     @keyframes slump{50%{transform:translateY(4px) rotate(10deg)}}
   }
+  [data-screen=home] .modecard{position:relative;overflow:hidden;isolation:isolate}
+  .modecard .cardart{position:absolute;right:-9px;top:-9px;width:76px;opacity:.085;transform:rotate(12deg);pointer-events:none;z-index:-1}
+  .bandpeek{display:flex;position:absolute;right:5px;top:3px;pointer-events:none}
+  .bandpeek svg.band{width:clamp(32px,10vw,44px);height:auto;margin-left:-6px}
+  .modehint{display:inline-flex;align-items:center;gap:5px;margin:5px 10px 0 0}
+  .modehint i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;color:#201913}
+  .modehint svg{width:15px}
+  @media(min-width:960px){
+    .bandpeek{top:auto;bottom:-10px;right:12px}
+    .bandpeek svg.band{width:66px;margin-left:-12px}
+    [data-screen=home] .modecard[data-a=wardrobe]{padding-right:135px}
+  }
+  [data-screen=home] :is(button,summary):focus-visible,footer summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  footer .story{max-width:46ch;margin:12px auto;font-size:.94rem;line-height:1.5;text-align:left}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1567,7 +1581,11 @@
   <div id="tvkeys"></div>
 </main>
 <div id="sheet"></div>
-<footer><span id="status">loading&hellip;</span><details><summary>About Track Record</summary><span id="version"></span> · <a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details></footer>
+<footer><span id="status">loading&hellip;</span><details><summary>About Track Record</summary><div class="story">
+  <p>Listen to a song and place it on your timeline by release year. Play solo or take turns with friends on one device.</p>
+  <p>Have the printed deck? Scan a card’s QR code to hear its song. You can also let the game pick songs for you. Audio streams from YouTube and needs an internet connection.</p>
+  <p>Your progress and outfits are saved in this browser.</p>
+</div><span id="version"></span> · <a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details></footer>
 
 <script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
@@ -1729,8 +1747,8 @@
   var MODES = [
     { key:"timeline",  name:"Track Record", icon:"📅", desc:"Each team builds its own timeline, on the phone or with the real cards. Place each song by when it came out." },
     { key:"survival",  name:"Survival", short:"Miss the year and you’re out", icon:"❤️", desc:"Teams take turns placing songs. Miss the year and you’re out. Last team standing wins." },
-    { key:"hilo",      name:"Higher or Lower", short:"More streams, or fewer?", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
-    { key:"closest",   name:"Closest year", short:"Everyone guesses at once", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
+    { key:"hilo",      name:"Higher or Lower", short:"Which song has more streams?", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
+    { key:"closest",   name:"Closest Year", short:"Everyone guesses at once", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
     { key:"shazam",    name:"Name That Track", short:"Name it in seconds", icon:"⚡", desc:"A few seconds of the song. First to name it wins the card." }
   ];
   // Higher or Lower is one tile with two versions. The game itself still runs (and saves) as "streams" or "billboard".
@@ -2254,7 +2272,7 @@
   }
   function dailyCard(){
     var no = dailyNo(), done = dailyResults()[no], g = dailySaved(), on = g && g.daily.no === no && !g.over, run = runText(dailyRun(no));
-    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Song " + (g.players[0].turns + 1) + " of 10 · Carry on" : "Same 10 songs for everyone. One try.";
+    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Continue · Song " + (g.players[0].turns + 1) + " of 10" : "Same 10 songs for everyone. One try.";
     var results = dailyResults(), days = Object.keys(results);
     var best = days.reduce(function(top, n){ return Math.max(top, results[n].right); }, 0);
     return '<button class="modecard" data-a="daily">' + modeIcon("daily") +
@@ -2266,6 +2284,7 @@
     var next = new Date(DAILY_FIRST + no * 864e5);
     var midnight = new Date(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate());
     var mins = Math.ceil((midnight - Date.now()) / 60000);
+    if(mins < 60) return "Resets in " + mins + " min";
     return "Resets in " + Math.floor(mins / 60) + "h " + mins % 60 + "m";
   }
   setInterval(function(){
@@ -2520,12 +2539,12 @@
   function placed(){ return Object.keys(stats.dec).reduce(function(a, k){ return [a[0] + stats.dec[k][0], a[1] + stats.dec[k][1]]; }, [0, 0]); }
   function pct(a){ return Math.round(100 * a[0] / a[1]) + "%"; }
   function practiceCard(){
-    var n = missIds().length, weak = weakSpots(), what = [n ? (n === 1 ? "1 miss" : n + " misses") + " to get right" : "", weak.length ? "Weak spots: " + spotNames(weak) : ""].filter(Boolean).join(" · ");
+    var n = missIds().length, weak = weakSpots(), what = [n ? "Retry " + n + (n === 1 ? " missed song" : " missed songs") : "", weak.length ? "Weak spots: " + spotNames(weak) : ""].filter(Boolean).join(" · ");
     return what ? '<button class="modecard" data-a="practicemenu">' + modeIcon("practice") + '<span><span class="mname">Practice</span><span class="mdesc">' + esc(what) + '</span></span></button>' : '';
   }
   function statsCard(){
     var a = placed();
-    return '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' right · Trophies' : 'Scores and trophies') + '</span></span></button>';
+    return '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' accuracy · Trophies' : 'Scores and trophies') + '</span></span></button>';
   }
   // One way in to both kinds of practice. The sheet says what each one is, and what's missing when it can't be played yet.
   function practiceButton(main){ return missIds().length || weakSpots().length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practicemenu">Practice</button>' : ''; }
@@ -4934,22 +4953,36 @@
     var returning = !fresh || returningVisitor;
     var timelineBest = soloBest("timeline");
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TRACK RECORD</span><strong>Play with friends</strong>' + (lastPlayers() ? 'Same ' + lastPlayers().length : '2') + ' players · First to 5 · 30s<div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
+    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TRACK RECORD</span><strong>Play with friends</strong>' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s<div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Track Record · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
-    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Decades, one-hit wonders and more.</span></span></button>' +
+    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Explore ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs by decade and genre.</span></span></button>' +
       practiceCard() + '</div>');
-    h.push('<details class="moregames"><summary>More ways to play<small>' + groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){ return esc(m.name); }).join(", ") + '</small></summary><div class="tiles4">' +
+    h.push('<details class="moregames"><summary>More ways to play<small>' + groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){ return '<span class="modehint"><i class="t-' + m.key + '">' + modeIcon(m.key) + '</i>' + esc(m.name) + '</span>'; }).join(" ") + '</small></summary><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
       }).join("") + '</div></details>');
-    h.push('<div class="pair">' + '<button class="modecard" data-a="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 3 3v2L2 18h20l-10-7"/></svg><span><span class="mname">Dressing Room</span><span class="mdesc">Dress up the band.</span></span></button>' + statsCard() + '</div>');
+    var cast = (lastPlayers() || []).map(function(p){ return ICONS.indexOf(p.icon); });
+    ICONS.forEach(function(_,i){ if(cast.indexOf(i) < 0) cast.push(i); });
+    var preview = cast.filter(function(i){ return i >= 0; }).map(function(i){
+      return { index:i, wear:costume(i) };
+    }).sort(function(a,b){ return Boolean(b.wear) - Boolean(a.wear); }).slice(0,2);
+    h.push('<div class="pair">' + '<button class="modecard" data-a="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 3 3v2L2 18h20l-10-7"/></svg><span><span class="mname">Dressing Room</span><span class="mdesc">Dress up the band.</span></span><span class="bandpeek" aria-hidden="true">' +
+      preview.map(function(p){ return band.draw(p.index, "", p.wear); }).join("") + '</span></button>' + statsCard() + '</div>');
     h.push(problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
+    document.querySelectorAll("#stage .modecard").forEach(function(card){
+      if(card.dataset.a === "wardrobe") return;
+      var icon = card.querySelector(":scope > svg");
+      if(!icon) return;
+      var art = icon.cloneNode(true);
+      art.classList.add("cardart");
+      card.appendChild(art);
+    });
     document.querySelector(".moregames").addEventListener("toggle", function(){
       var d = this; d.classList.toggle("artgo", d.open);
       setTimeout(function(){ d.classList.remove("artgo"); }, 3200);
     });
-    document.getElementById("btns").innerHTML = returning ? '<div class="homelinks"><button class="linkbtn" data-a="freeplay">Free play, no scores</button><button class="linkbtn" data-a="learn">How to play</button></div>' :
+    document.getElementById("btns").innerHTML = returning ? '<div class="homelinks"><button class="linkbtn" data-a="freeplay">Free play · No scoring</button><button class="linkbtn" data-a="learn">How to play</button></div>' :
       '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
 
