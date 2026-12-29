@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v158">
+<meta name="build" content="songdeck-v159">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -481,6 +481,9 @@
   [data-screen=home] .logo .tag{display:none}
   .homeline + .sub{display:block;text-align:center;text-wrap:balance}
   .homeline + .sub span{display:inline-block}
+  .homesay{text-align:center;margin:6px 0 2px;font-size:.95rem;line-height:1.25}
+  .homesay:empty{display:none}
+  .homesay .vinny-note{text-align:left}
   .titlewrap[data-view=home] .homeline{font-size:clamp(1.3rem,1.1rem + .8vw,1.75rem);letter-spacing:-.02em}
   .homeline{margin:14px 0 4px;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
   /* for new players: Vinny, standing still, points at the words. Purple so it isn't lost next to the orange sleeve */
@@ -1758,7 +1761,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v158 · What’s your Track Record?</strong>
+    <div class="story"><strong>v159 · Vinny has something to say</strong>
+    <p>Once you’ve played, Vinny greets you on the home page with a new line each time you come back. Choose Playful, Family or Off under Chart banter in Settings.</p>
+    <strong>v158 · What’s your Track Record?</strong>
     <p>Shared scores now come with a challenge for your friends, on the picture and in the text. Score pictures have a cleaner look, and shared Game Night recaps include a link to play. Results screens fit properly when reduced motion is on.</p>
     <strong>v157 · You know the songs. Prove it.</strong>
     <p>Track Record has a new tagline. The original game is now called Timeline, with the same rules. Your scores carry over. Each game has its own catchphrase.</p>
@@ -4244,7 +4249,7 @@
     ["Save my good side.", "Rewind that.", "Totally planned.", "Want a replay?", "Put that on tape.", "Copying me?", "Love this mix!"]
   ];
   function banterHint(v){
-    return v === "off" ? "Hides speech bubbles on the score chart." : v === "family" ? "Keeps the cheers and skips the teasing." : "Characters cheer and trade friendly taunts on the score chart.";
+    return v === "off" ? "Hides speech bubbles on the score chart and Vinny’s lines on the home page." : v === "family" ? "Keeps the cheers and skips the teasing." : "Characters trade friendly taunts on the score chart, and Vinny teases you on the home page.";
   }
   function banterSetting(){
     var cur = Store.getRaw("tr_banter","playful");
@@ -5159,6 +5164,7 @@
     var stage = document.getElementById("stage");
     stage.classList.toggle("form", view === "setup" || view === "home" || view === "stats");
     if(view === "home") return renderHome();
+    homeTurn = null;      // Vinny has a new line when they come back. Not set in goHome(): other pages pass through it on their way in.
     if(view === "setup") return renderSetup();
     if(view === "stats") return renderStats();
     if(view === "packs") return renderPacks();
@@ -5307,6 +5313,21 @@
     };
     return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
   }
+  // Vinny's line under the tagline, for people who have played. It moves on each time they come home, never while they're on the page.
+  // Follows Chart banter: Family skips the teasing ones (true), Off hides it.
+  var HOME_LINES = [["Settle the debate. Press play."], ["Was that really 25 years ago?"], ["Your parents might actually win this one.", true], ["Think you know the ’80s?"],
+    ["Can you name it in five seconds?"], ["Your playlist has prepared you for this."], ["Let’s see what you’ve got.", true]], homeTurn = null;
+  function nextHomeLine(){
+    homeTurn = (Math.max(0, parseInt(Store.getRaw("tr_line", ""), 10) || 0)) % 420;      // 420 divides evenly by both lists, so neither skips when it wraps
+    Store.setRaw("tr_line", "" + (homeTurn + 1));
+  }
+  function homeSay(){
+    var style = Store.getRaw("tr_banter", "playful");
+    if(newHere() || style === "off") return "";
+    if(homeTurn === null) nextHomeLine();
+    var lines = HOME_LINES.filter(function(x){ return style !== "family" || !x[1]; });
+    return vinnyNote(lines[homeTurn % lines.length][0]);
+  }
   var LEARN_VISITS = 3, returningVisitor;     // Learn to play stays big for this many visits, or until they finish it or play
   document.getElementById("prefsbtn").onclick = openPrefs;
   if(window.SongDeckTheme) window.SongDeckTheme.apply();
@@ -5329,7 +5350,7 @@
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year, the streams or the song.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '</div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year, the streams or the song.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -7764,7 +7785,7 @@
     if(shuffle){
       if(shuffle.dataset.set === "appearance") window.SongDeckTheme.set(shuffle.dataset.v);
       else Store.setRaw(shuffle.dataset.set === "banter" ? "tr_banter" : "tr_shuffle",shuffle.dataset.v);
-      if(shuffle.dataset.set === "banter"){ var bh = document.getElementById("banterhint"); if(bh) bh.textContent = banterHint(shuffle.dataset.v); }
+      if(shuffle.dataset.set === "banter"){ var bh = document.getElementById("banterhint"); if(bh) bh.textContent = banterHint(shuffle.dataset.v); var hs = document.querySelector(".homesay"); if(hs) hs.innerHTML = homeSay(); }
       shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); button.setAttribute("aria-pressed",button === shuffle); });
       return;
     }
