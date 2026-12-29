@@ -719,6 +719,12 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Survival is now a heart that beats and pops, Closest year's calendar flips to a new page, and Name That Track's microphone has talking lines.
 - The big record on home turned 330° and jumped back 30° every 14 seconds. It now makes a whole turn (`sleeve-spin`), and its shadow is even all round so it doesn't swing.
 
+### More trophies, and a new year on every flip (Dec 29, 2026, cache `songdeck-v139`)
+
+- 16 new trophies, 27 in all, in two groups: songs to discover (Beatlemania, Mr. Worldwide, Swiftie, Superfan...) and scores to beat. They're worked out from songs heard, stats and best scores, so anything already done counts and backups cover them.
+- Mr. Worldwide and British Invasion use `FROM`, a list of where artists outside the US are from. An artist who isn't on it doesn't count.
+- Closest year's calendar shows a different year each time it flips.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

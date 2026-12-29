@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v138">
+<meta name="build" content="songdeck-v139">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -288,6 +288,8 @@
   .award{display:flex;gap:.7rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line)}
   .award i{display:grid;place-items:center;width:2.4rem;height:2.4rem;flex:none;border-radius:50%;background:var(--line);color:var(--muted);font-style:normal}
   .award.earned i{background:#ffcb42;color:#221932;box-shadow:inset 0 0 0 3px #221932,inset 0 0 0 5px #fff4cc}
+  .awards{margin:1.1rem 0 .1rem;font-size:1rem}
+  .cabinet .awards + p{margin:0 0 .5rem}
   .award small{display:block;color:var(--muted);margin-top:.15rem}
   .award strong{margin-left:auto;font-size:.85rem;white-space:nowrap}
   .trophy-unlock{display:inline-block;margin-top:4px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);color:#1b0f0b;font-size:.88rem;font-weight:800}
@@ -2734,10 +2736,44 @@
   }
 
   // Derive progress from the same totals used by backup, restore and Clear my stats.
+  // Where artists outside the US are from, for trophies. An artist who isn't here just doesn't count towards them.
+  var FROM = {
+    "UK": "10cc|A Flock of Seagulls|Adele|Amy Winehouse|Arctic Monkeys|Band Aid|Bastille|Bee Gees|Billy Idol|Black Sabbath|Blur|Bonnie Tyler|Calvin Harris|Cat Stevens|Charli XCX|Chumbawamba|Clean Bandit|Coldplay|Cream|Culture Club|Cutting Crew|David Bowie|Deep Purple|Def Leppard|Depeche Mode|Dexys Midnight Runners|Dido|Dire Straits|Dua Lipa|Dusty Springfield|Ed Sheeran|Electric Light Orchestra|Ellie Goulding|Elton John|Eric Clapton|Estelle|Eurythmics|Fatboy Slim|Fine Young Cannibals|Florence + The Machine|Frankie Goes to Hollywood|Franz Ferdinand|Free|Genesis|George Harrison|George Michael|Gerry Rafferty|Glass Animals|Gorillaz|Harry Styles|Hot Chocolate|James Arthur|James Blunt|Jamiroquai|Jessie J|John Lennon|Kate Bush|Keane|Led Zeppelin|Leona Lewis|Lewis Capaldi|Little Mix|M.I.A.|MIKA|Manfred Mann|Modern English|Mumford & Sons|Mungo Jerry|Muse|Natasha Bedingfield|Oasis|Olivia Dean|One Direction|Ozzy Osbourne|Panjabi MC|Passenger|Paul McCartney|Pet Shop Boys|Phil Collins|Pink Floyd|Queen|Radiohead|Rag'n'Bone Man|Right Said Fred|Robbie Williams|Rod Stewart|Sade|Sam Smith|Sarah Brightman|Seal|Sex Pistols|Simple Minds|Snow Patrol|Soft Cell|Sophie Ellis-Bextor|Spandau Ballet|Spice Girls|Stealers Wheel|Steve Winwood|Supertramp|Sweet|Taio Cruz|Tears For Fears|Tears for Fears|The Animals|The Beatles|The Buggles|The Clash|The Cure|The Darkness|The Foundations|The Hollies|The Human League|The Kinks|The Moody Blues|The Outfield|The Police|The Proclaimers|The Rolling Stones|The Smiths|The Troggs|The Verve|The Who|The Zombies|Tom Jones|Tom Odell|UB40|Vera Lynn|Wham!|When In Rome|Whitesnake|ZAYN",
+    "Ireland": "Enya|Hozier|Sinead O'Connor|The Cranberries|The Script|Thin Lizzy|U2",
+    "Canada": "Alanis Morissette|Alannah Myles|Avril Lavigne|Bachman-Turner Overdrive|Bryan Adams|Carly Rae Jepsen|Celine Dion|Céline Dion|Daniel Powter|Drake|Justin Bieber|Loverboy|MAGIC!|Men Without Hats|Neil Young|Nelly Furtado|Nickelback|Paul Anka|Rush|Shania Twain|Shawn Mendes|Snow|Sum 41|Tate McRae|The Guess Who|The Weeknd|Three Days Grace",
+    "Australia": "AC/DC|Air Supply|Dean Lewis|Gotye|INXS|Iggy Azalea|Jet|Kylie Minogue|Men At Work|Natalie Imbruglia|Olivia Newton-John|Rick Springfield|Savage Garden|Sia|Tame Impala|The Kid LAROI|Tones And I|Vance Joy",
+    "New Zealand": "Kimbra|Lorde",
+    "Sweden": "ABBA|Ace of Base|Avicii|Blue Swede|Eagle-Eye Cherry|Europe|Rednex|Roxette|September|Swedish House Mafia|The Cardigans|Zara Larsson",
+    "Norway": "Alan Walker|a-ha",
+    "Denmark": "Aqua|Lukas Graham",
+    "Finland": "Darude",
+    "Germany": "Alphaville|Boney M.|Haddaway|Lou Bega|Milky Chance|Modern Talking|Nena|Peter Schilling|Sash!|Scorpions|Snap!|Zedd",
+    "France": "DJ Snake|Daft Punk|David Guetta|Edith Piaf|Kaoma|M83|Modjo",
+    "Italy": "Alex Gaudino|Andrea Bocelli|Corona|Eiffel 65|Gala",
+    "Spain": "Enrique Iglesias|Las Ketchup|Los Del Rio",
+    "Belgium": "Stromae|Technotronic",
+    "Austria": "Falco",
+    "Romania": "Alexandra Stan",
+    "Moldova": "O-Zone",
+    "Netherlands": "Afrojack|Alice Deejay",
+    "South Korea": "BLACKPINK|BTS|FIFTY FIFTY|Psy|ROSÉ",
+    "Colombia": "J Balvin|Manuel Turizo|Shakira",
+    "Jamaica": "Bob Marley|Marcia Griffiths|OMI|Sean Paul|Shaggy",
+    "Barbados": "Rihanna",
+    "Bahamas": "Baha Men",
+    "Guyana": "Eddy Grant",
+    "Cuba": "Gente de Zona",
+    "Brazil": "Sérgio Mendes",
+    "India": "Daler Mehndi",
+    "Nigeria": "Rema|Wizkid"
+  }, HOMES = {};
+  Object.keys(FROM).forEach(function(c){ FROM[c].split("|").forEach(function(a){ HOMES[a.normalize("NFC")] = c; }); });
+  // everyone on a song: "Clean Bandit feat. Sean Paul & Anne-Marie" is three, and the whole name is kept for "Mumford & Sons"
+  function namesOn(track){ var a = track.artist.normalize("NFC"); return [a].concat(a.split(/, | & | feat\. | and | \(|\//)).filter(function(n, i, all){ return n && all.indexOf(n) === i; }); }
   var shelfCache;
   function discoveries(){
     if(shelfCache) return shelfCache;
-    var artists = new Set(), vintage = 0, eras = {}, count = 0;
+    var artists = new Set(), vintage = 0, eras = {}, count = 0, by = {}, homes = {}, n = { uk:0, billion:0, metal:0, hiphop:0, lang:0, movie:0, onehit:0, xmas:0 };
     Object.keys(DATA && DATA.songs || {}).concat(Object.keys(EXTRAS || {})).forEach(function(id){
       var track = songById(id);
       if(!track) return;
@@ -2748,8 +2784,16 @@
       count++; row[0]++;
       artists.add(track.artist);
       if(track.year < 1970) vintage++;
+      var from = {};
+      namesOn(track).forEach(function(a){ by[a] = (by[a] || 0) + 1; if(HOMES[a]) from[HOMES[a]] = homes[HOMES[a]] = true; });
+      if(from.UK) n.uk++;
+      if(track.streams >= 1e9) n.billion++;
+      if(hasType(id, "Metal")) n.metal++;
+      if(hasType(id, "Hip-Hop")) n.hiphop++;
+      ["lang","movie","xmas"].forEach(function(k){ if(hasType(id, k)) n[k]++; });
+      if(ONE_HIT.indexOf(id) !== -1) n.onehit++;
     });
-    return shelfCache = {artists:artists.size,vintage:vintage,eras:eras,count:count};
+    return shelfCache = {artists:artists.size,vintage:vintage,eras:eras,count:count,by:by,homes:Object.keys(homes),n:n};
   }
   function recordShelf(){
     var d = discoveries();
@@ -2760,21 +2804,45 @@
         return '<span><i style="--fill:' + 100*pair[0]/pair[1] + '%"></i><b>' + esc(k) + 's</b><br>' + pair.join(" / ") + '</span>';
       }).join("") + '</div></details>';
   }
+  function longestRun(){      // most Daily 10 days in a row
+    var best = 0, run = 0, last = null;
+    Object.keys(dailyResults()).map(Number).sort(function(a, b){ return a - b; }).forEach(function(no){ run = no - 1 === last ? run + 1 : 1; last = no; best = Math.max(best, run); });
+    return best;
+  }
+  // [name, how to get it, how far along, how many it takes, group]. All of it comes from songs heard, stats and best scores, so nothing extra is saved.
   function trophyList(){
-    var library = discoveries();
+    var library = discoveries(), by = library.by, n = library.n;
     var days = dailyResults(), dates = Object.keys(days);
+    var packs = PACKS.map(function(p){ return soloBest("timeline|pack:" + p.k); }).filter(function(b){ return b != null; });
+    function songsBy(a){ return by[a] || 0; }
     return [
-      ["Talent scout","Discover 25 artists",library.artists,25],
-      ["Golden oldies","Discover 10 pre-1970 songs",library.vintage,10],
-      ["Festival headliner","Discover 100 artists",library.artists,100],
-      ["First spin","Place a song correctly",placed()[0],1],
-      ["Time traveler","Place songs correctly in five decades",Object.keys(stats.dec).filter(function(k){ return stats.dec[k][0] > 0; }).length,5],
-      ["On repeat","Finish seven Daily 10 games",dates.length,7],
-      ["Perfect ten","Get all ten right in one Daily 10",dates.reduce(function(best,k){ return Math.max(best,days[k].right); },0),10],
-      ["Chart topper","Get ten Higher or Lower picks right",stats.hilo[0],10],
-      ["Name dropper","Get ten Name That Track picks right",stats.shazam[0],10],
-      ["Timekeeper","Score ten Closest year guesses",stats.closest[1],10],
-      ["Century club","Play 100 scored songs",statCount(stats),100]
+      ["Beatlemania","Discover 2 Beatles songs",songsBy("The Beatles"),2,"music"],
+      ["Mr. Worldwide","Discover artists from 5 countries outside the US" + (library.homes.length ? ". So far: " + library.homes.slice(0, 8).join(", ") + (library.homes.length > 8 ? " and " + (library.homes.length - 8) + " more" : "") : ""),library.homes.length,5,"music"],
+      ["Talent scout","Discover 25 artists",library.artists,25,"music"],
+      ["Golden oldies","Discover 10 pre-1970 songs",library.vintage,10,"music"],
+      ["Moonwalker","Discover 3 Michael Jackson songs",songsBy("Michael Jackson"),3,"music"],
+      ["Swiftie","Discover 3 Taylor Swift songs",songsBy("Taylor Swift"),3,"music"],
+      ["Superfan","Discover 5 songs by the same artist",Object.keys(by).reduce(function(m, a){ return Math.max(m, by[a]); }, 0),5,"music"],
+      ["British Invasion","Discover 10 songs by UK artists",n.uk,10,"music"],
+      ["Lost in translation","Discover 5 songs that aren’t in English",n.lang,5,"music"],
+      ["Popcorn time","Discover 10 songs from movies and TV",n.movie,10,"music"],
+      ["One-hit wonderland","Discover 5 one-hit wonders",n.onehit,5,"music"],
+      ["Headbanger","Discover 5 metal songs",n.metal,5,"music"],
+      ["Hip-hop head","Discover 15 hip-hop songs",n.hiphop,15,"music"],
+      ["Sleigh all day","Discover 3 Christmas songs",n.xmas,3,"music"],
+      ["Billions club","Discover 25 songs with a billion streams",n.billion,25,"music"],
+      ["Festival headliner","Discover 100 artists",library.artists,100,"music"],
+      ["First spin","Place a song correctly",placed()[0],1,"play"],
+      ["Time traveler","Place songs correctly in five decades",Object.keys(stats.dec).filter(function(k){ return stats.dec[k][0] > 0; }).length,5,"play"],
+      ["Pack rat","Finish 5 different song packs solo",packs.length,5,"play"],
+      ["Flawless","Get all ten right in a song pack",packs.reduce(function(m, b){ return Math.max(m, b); }, 0),SOLO_OF,"play"],
+      ["On repeat","Finish seven Daily 10 games",dates.length,7,"play"],
+      ["Creature of habit","Play Daily 10 five days in a row",longestRun(),5,"play"],
+      ["Perfect ten","Get all ten right in one Daily 10",dates.reduce(function(best,k){ return Math.max(best,days[k].right); },0),10,"play"],
+      ["Chart topper","Get ten Higher or Lower picks right",stats.hilo[0],10,"play"],
+      ["Name dropper","Get ten Name That Track picks right",stats.shazam[0],10,"play"],
+      ["Timekeeper","Score ten Closest year guesses",stats.closest[1],10,"play"],
+      ["Century club","Play 100 scored songs",statCount(stats),100,"play"]
     ];
   }
   function earnedTrophies(){
@@ -2792,11 +2860,14 @@
     var awards = trophyList();
     var count = awards.filter(function(a){ return a[2] >= a[3]; }).length;
     return '<details class="cabinet"><summary>🏆 Trophy cabinet · ' + count + ' of ' + awards.length + '</summary>' +
-      '<p>Discover songs in any mode and earn scoring trophies in solo games and Daily 10.</p>' + awards.map(function(a){
-        var earned = a[2] >= a[3];
-        return '<div class="award' + (earned ? ' earned' : '') + '"><i aria-hidden="true">★</i><span><b>' + a[0] + '</b><small>' + a[1] + (wearGift(a[0]) ? ' · unlocks ' + wearGift(a[0]).toLowerCase() : '') +
-          '</small></span><strong>' + (earned ? 'Earned' : a[2] + ' / ' + a[3]) + '</strong></div>';
+      [["music","Songs to discover","Every song you hear counts, in any game."],["play","Scores to beat","From solo games and Daily 10."]].map(function(g){
+        return '<h3 class="awards">' + g[1] + '</h3><p>' + g[2] + '</p>' + awards.filter(function(a){ return a[4] === g[0]; }).map(awardRow).join("");
       }).join("") + '</details>';
+  }
+  function awardRow(a){
+    var earned = a[2] >= a[3];
+    return '<div class="award' + (earned ? ' earned' : '') + '"><i aria-hidden="true">★</i><span><b>' + a[0] + '</b><small>' + a[1] + (wearGift(a[0]) ? ' · unlocks ' + wearGift(a[0]).toLowerCase() : '') +
+      '</small></span><strong>' + (earned ? 'Earned' : ptsText(a[2]) + ' / ' + a[3]) + '</strong></div>';
   }
   function renderStats(){
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Your stats</div></div>';
@@ -4785,6 +4856,14 @@
     window.scrollTo(0, 0);
   }
   function goalText(){ return game.overtime ? " · Overtime" : surviving() ? " · last team standing" : offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
+  var lastPage = 0;
+  function pageYear(){      // a different year each time the calendar flips
+    var y; do{ y = 1950 + Math.floor(Math.random() * (new Date().getFullYear() - 1949)); }while(y === lastPage);
+    return lastPage = y;
+  }
+  ["animationiteration","animationend"].forEach(function(k){      // both happen while the days page covers the year
+    document.addEventListener(k, function(e){ if(e.animationName === "art-page2") e.target.querySelector("text").textContent = pageYear(); });
+  });
   function sleeveArt(key){
     var drawings = {
       survival: '<path class="heart" d="M40 70C18 54 8 42 8 28a16 16 0 0 1 32-5a16 16 0 0 1 32 5c0 14-10 26-32 42z"/><path class="bits" stroke-width="5" stroke-linecap="round" d="M40 12V2M61 21l7-8M70 42h9M61 62l7 8M40 72v7M19 62l-7 8M10 42H1M19 21l-7-8"/>',
@@ -4793,7 +4872,7 @@
       closest: (function(){
         var days = '<path stroke-width="8" stroke-dasharray="8 6" d="M22 40h38M22 55h38"/>';
         function page(cls, on){ return '<g class="page ' + cls + '"><rect x="11" y="30" width="58" height="36" rx="5"/>' + on + '<path stroke-width="3" vector-effect="non-scaling-stroke" d="M11 66.5h58"/></g>'; }
-        return days + page("p2", '<text x="40" y="57">1984</text>') + page("p1", days) + '<rect x="9" y="13" width="62" height="55" rx="7"/><path d="M9 28h62M24 7v13M56 7v13"/>';
+        return days + page("p2", '<text x="40" y="57">' + pageYear() + '</text>') + page("p1", days) + '<rect x="9" y="13" width="62" height="55" rx="7"/><path d="M9 28h62M24 7v13M56 7v13"/>';
       })(),
       shazam: '<rect x="25" y="5" width="30" height="46" rx="15"/><path d="M16 34a24 24 0 0 0 48 0M40 58v14M24 72h32M25 22h10m10 0h10M25 30h10m10 0h10M25 38h10m10 0h10"/>' + ['M12 14q-7 11 0 22','M1 8q-11 17 0 34','M-10 2q-15 23 0 46'].map(function(d, i){ return '<path class="say" stroke-linecap="round" style="--i:' + i + '" d="' + d + '"/>'; }).join("")
     };
