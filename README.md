@@ -714,6 +714,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Survival's record spins, Higher or Lower's bars bounce, Closest year's calendar flips and Name That Track's microphone wiggles while you point at the tile, on home and in setup. Opening **More ways to play** runs each one once, which is what phones get. Reduced motion keeps them still.
 - Dressing Room and Your stats line up with the cards above on computers.
 
+### New tile animations, smooth record (Dec 29, 2026, cache `songdeck-v138`)
+
+- Survival is now a heart that beats and pops, Closest year's calendar flips to a new page, and Name That Track's microphone has talking lines.
+- The big record on home turned 330° and jumped back 30° every 14 seconds. It now makes a whole turn (`sleeve-spin`), and its shadow is even all round so it doesn't swing.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.
