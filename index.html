@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.0">
+<meta name="build" content="songdeck-v1.0.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1787,7 +1787,9 @@
 <div id="sheet"></div>
 <aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav">
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v1.0 · Your Track Record</strong><p>Find Weekly 10 in Song packs, challenge a friend and compare scores. Open Trophies &amp; stats for your monthly solo recap. Settings now includes a private bug draft.</p>
+    <div class="story"><strong>v1.0.1 · Monthly recap, Weekly 10 and 20 Song packs</strong>
+    <p>Polished the Monthly recap card and save button, widened Weekly 10 to the full 1,454-song library and showed this week’s theme on Home, added #1 hits, R&amp;B &amp; soul and Global beats for an even 20 Song packs, and tidied the solo and challenge finish buttons.</p>
+    <strong>v1.0 · Your Track Record</strong><p>Find Weekly 10 in Song packs, challenge a friend and compare scores. Open Trophies &amp; stats for your monthly solo recap. Settings now includes a private bug draft.</p>
     <strong>v165 · Simpler navigation</strong>
     <p>Find the game guide, privacy information and release notes together in the footer.</p>
     <strong>v164 · Small touch-ups</strong>
@@ -3227,7 +3229,8 @@
   function weeklySet(){
     var week = Math.floor((Date.now()/864e5 + 3)/7), seed = week;
     var pack = packBy(["hits","80s","90s","deep","rock","2010s","70s"][week%7]);
-    var ids = Object.keys(DATA.songs).filter(function(id){return songById(id).yt && inPack(pack,id);}).sort();
+    var pool = Object.keys(DATA.songs).concat(Object.keys(EXTRAS).filter(function(id){ return !DATA.songs[id]; }));
+    var ids = pool.filter(function(id){ return songById(id).yt && inPack(pack,id); }).sort();
     for(var i=ids.length-1;i>0;i--){
       seed = seed*16807%2147483647;
       var j = seed%(i+1), tmp = ids[i]; ids[i]=ids[j]; ids[j]=tmp;
@@ -3249,14 +3252,15 @@
     if(rows.length>200) rows.shift();
     Object.keys(months).sort().slice(0,-12).forEach(function(k){delete months[k];});
   }
-  function monthRecap(key){
+  async function monthRecap(key){
     var months=stats.months||{}, keys=Object.keys(months).sort().reverse();
     key=key||keys[0];
-    if(!key) return openSheet("Monthly recap",'<h2>Your Track Record</h2><p>Play a scored solo song to start your monthly recap. Tracking starts with version 1.0.</p>',function(){});
-    var rows=months[key], modes={}, decades={}, artists=new Map(), right=0, run=0, best=0;
+    var raw=key && Array.isArray(months[key]) ? months[key] : [];
+    var rows=raw.filter(function(row){ return !!songById(row[0]); });
+    if(!key || !rows.length) return openSheet("Monthly recap",'<h2>Your Track Record</h2><p>Play a scored solo song to start your monthly recap. Tracking starts with version 1.0.</p>',function(){});
+    var modes={}, decades={}, artists=new Map(), right=0, run=0, best=0;
     rows.forEach(function(row){
       var s=songById(row[0]), ok=row[2], m=row[1];
-      if(!s) return;
       right+=ok; run=ok?run+1:0; best=Math.max(best,run);
       modes[m]=(modes[m]||0)+1;
       var d=Math.floor(s.year/10)*10+"s", a=decades[d]||(decades[d]=[0,0]);
@@ -3265,32 +3269,46 @@
     });
     function rate(d){return decades[d][0]/decades[d][1];}
     var eras=Object.keys(decades).sort(function(a,b){return rate(b)-rate(a)||decades[b][1]-decades[a][1];});
-    var top=eras[0], low=eras[eras.length-1], fav=Object.keys(modes).sort(function(a,b){return modes[b]-modes[a];})[0];
+    var top=eras[0], low=eras[eras.length-1], fav=Object.keys(modes).sort(function(a,b){return modes[b]-modes[a];})[0] || "timeline";
     var artist=Array.from(artists.keys()).sort(function(a,b){return artists.get(b)-artists.get(a);})[0];
-    var title=right>=rows.length*.9?"The Walking Jukebox":fav==="shazam"?"The Track Detective":fav==="streams"||fav==="billboard"?"The Chart Chaser":right && decades[top][0]>=3?"The "+top+" Expert":"The Time Traveler";
+    var title=right>=rows.length*.9?"The Walking Jukebox":fav==="shazam"?"The Track Detective":fav==="streams"||fav==="billboard"?"The Chart Chaser":right && top && decades[top][0]>=3?"The "+top+" Expert":"The Time Traveler";
     var label=new Date(key+"-01T00:00Z").toLocaleDateString("en",{month:"long",year:"numeric",timeZone:"UTC"});
-    var url=location.origin+location.pathname.replace(/index\.html$/,"");
+    var url=shareHome();
     var lines=[rows.length+" solo songs · "+Math.round(right*100/rows.length)+"% right","Best streak · "+best,"Most played · "+modeName(fav),
       "Trophies to date · "+earnedTrophies().length];
-    if(top && rate(top)>rate(low)) lines.push("Best · "+top+"    Practice · "+low);
+    if(top && low && rate(top)>rate(low)) lines.push("Best · "+top+"    Practice · "+low);
     if(artist) lines.push("Most correct · "+artist);
     var c=document.createElement("canvas"); c.width=1080;c.height=1080;
     var x=c.getContext("2d");
     x.fillStyle="#241d1a";x.fillRect(0,0,1080,1080);
-    function line(t,y,size,color){x.fillStyle=color||"#fff6e8";x.font="bold "+size+"px sans-serif";x.fillText(t,72,y,930);}
-    line("TRACK RECORD",110,48,"#ff9062"); line(label+"  /  UTC",171,34);
-    x.fillStyle="#ff9062";x.beginPath();x.arc(920,132,92,0,7);x.fill();
-    x.fillStyle="#241d1a";x.fillRect(856,109,128,28);x.beginPath();x.arc(920,147,35,.25,2.89);x.strokeStyle="#241d1a";x.lineWidth=8;x.stroke();
-    line(title,310,76,"#b9ecda");
-    lines.forEach(function(t,i){line(t,421+i*78,46);});
-    line("What’s your Track Record?",954,48,"#ff9062");line(url,1017,32);
-    var img=c.toDataURL(), text=[label,title].concat(lines,url).join("\n");
-    openSheet("Your Track Record",'<h2>Your Track Record</h2><img style="width:100%;max-width:380px;margin:auto" alt="'+esc(text)+'" src="'+img+'"><small>Last 200 scored solo songs per month · 12 active months on this device</small><a download="track-record-'+key+'.png" href="'+img+'">Save recap image</a><button class="primary" data-k="share">Share recap</button>'+keys.filter(function(k){return k!==key;}).map(function(k){return '<button data-k="'+k+'">'+k+'</button>';}).join(""),async function(k){
+    function line(t,y,size,color){x.fillStyle=color||"#fff6e8";x.font="bold "+size+CARD_FONT;x.fillText(t,72,y,930);}
+    line("TRACK RECORD",110,46,"#ff9062"); line(label+"  /  UTC",168,32,"#e8dfd3");
+    var drewVinny=false;
+    try{
+      var art=(window.DJZ && (DJZ.relaxed || DJZ.art)) || "";
+      if(art){
+        if(art.indexOf("xmlns=")===-1) art=art.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
+        var vimg=new Image();
+        vimg.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art);
+        await vimg.decode();
+        x.drawImage(vimg,804,54,200,188);
+        drewVinny=true;
+      }
+    }catch(e){}
+    if(!drewVinny){
+      x.fillStyle="#ff9062";x.beginPath();x.arc(920,132,86,0,7);x.fill();
+      x.fillStyle="#241d1a";x.fillRect(860,111,120,24);x.beginPath();x.arc(920,145,32,.25,2.89);x.strokeStyle="#241d1a";x.lineWidth=8;x.stroke();
+    }
+    line(title,310,74,"#b9ecda");
+    lines.forEach(function(t,i){line(t,420+i*76,44);});
+    line(DARE,954,46,"#ff9062");line(shareAddress(),1014,30,"#e8dfd3");
+    var img=c.toDataURL(), text=[label,title].concat(lines,DARE,url).join("\n");
+    openSheet("Your Track Record",'<h2>Your Track Record</h2><img class="share-card" alt="'+esc(text)+'" src="'+img+'"><div class="sub">Last 200 scored solo songs per month · 12 active months on this device</div><button class="primary" data-k="share">Share recap</button><a class="btn" download="track-record-'+key+'.png" href="'+img+'">Save recap image</a>'+keys.filter(function(k){return k!==key;}).map(function(k){return '<button data-k="'+k+'">'+k+'</button>';}).join(""),async function(k){
       if(k!=="share") return monthRecap(k);
       try{
         if(navigator.share){
-          var file=new File([await new Promise(function(done){c.toBlob(done);})],"track-record.png",{type:"image/png"});
-          return await navigator.share(navigator.canShare && navigator.canShare({files:[file]})?{files:[file],text:url}:{text:text});
+          var file=new File([await new Promise(function(done){c.toBlob(done);})],"track-record-"+key+".png",{type:"image/png"});
+          return await navigator.share(navigator.canShare && navigator.canShare({files:[file]})?{files:[file],text:DARE+" "+url}:{text:text});
         }
         await navigator.clipboard.writeText(text);alert("Recap copied.");
       }catch(e){if(e.name!=="AbortError") prompt("Copy recap",text);}
@@ -3484,23 +3502,26 @@
   function yearsIn(a, b){ return function(s){ return s.year >= a && s.year <= b; }; }
   function typesIn(){ var g = [].slice.call(arguments); return function(id){ return g.some(function(x){ return hasType(id, x); }); }; }
   var PACKS = [
-    { k:"hits", t:"Heavy rotation", d:"At least 1 billion Spotify streams.", c:"#ffbb63", is:function(s){ return +s.streams >= 1000000000; } },
-    { k:"deep", t:"Deep cuts", d:"Under 400 million Spotify streams.", c:"#a698de", is:function(s){ return +s.streams > 0 && +s.streams < 400000000; } },
-    { k:"80s",      t:"80s only",         d:"Synths, hair and MTV.",             c:"#e58fb4", is: yearsIn(1980, 1989) },
-    { k:"90s",      t:"90s only",         d:"Grunge to girl groups.",            c:"#6fb7a8", is: yearsIn(1990, 1999) },
-    { k:"2000spop", t:"2000s pop",        d:"Pop, dance and R&B.",               c:"#8fb0ee", is: function(s, id){ return yearsIn(2000, 2009)(s) && typesIn("Pop", "Dance & Electronic", "R&B & Soul")(id); } },
-    { k:"2010s",    t:"2010s hits",       d:"Streaming era and big pop.",        c:"#7ac5d8", is: yearsIn(2010, 2019) },
-    { k:"2020s",    t:"2020s so far",     d:"New anthems and viral hits.",       c:"#c79be0", is: function(s){ return s.year >= 2020; } },
-    { k:"70s",      t:"70s only",         d:"Disco, arena rock and AM gold.",    c:"#e6b974", is: yearsIn(1970, 1979) },
-    { k:"oldies",   t:"Before 1970",      d:"Rock & roll and earlier.",          c:"#a9b665", is: function(s, id){ return s.year < 1970 && !hasType(id, "xmas"); } },
-    { k:"rock",     t:"Classic rock",     d:"Rock from the 60s, 70s and 80s.",   c:"#e07a5f", is: function(s, id){ return yearsIn(1960, 1989)(s) && typesIn("Rock", "Metal")(id); } },
-    { k:"alt",      t:"Indie & alt",      d:"Alternative, grunge and indie.",    c:"#84c995", is: function(s, id){ return typesIn("Alternative")(id); } },
-    { k:"hiphop",   t:"Hip-hop history",  d:"From the first hits to now.",       c:"#ab8bcb", is: function(s, id){ return typesIn("Hip-Hop")(id); } },
-    { k:"soul",     t:"Soul and disco",   d:"Motown to the dance floor.",        c:"#eb9a4a", is: function(s, id){ return s.year < 1990 && typesIn("R&B & Soul", "Disco & Funk")(id); } },
-    { k:"dance",    t:"Dance floor",      d:"Club anthems, electronic and funk.",c:"#ee8f8f", is: function(s, id){ return typesIn("Dance & Electronic", "Disco & Funk")(id); } },
-    { k:"country",  t:"Country roads",    d:"Boots, trucks and heartbreak.",     c:"#c9a26b", is: function(s, id){ return typesIn("Country")(id); } },
-    { k:"movies",   t:"Movie night",      d:"Songs from film and TV.",           c:"#6fa4ca", is: function(s, id){ return hasType(id, "movie") && !hasType(id, "xmas"); } },
-    { k:"onehit",   t:"One-hit wonders",  d:"One big hit, then gone.",           c:"#e5af3d", is: function(s, id){ return ONE_HIT.indexOf(id) !== -1; } }
+    { k:"hits",     t:"Heavy rotation",   d:"At least 1 billion Spotify streams.", c:"#ffbb63", is: function(s){ return +s.streams >= 1000000000; } },
+    { k:"no1",      t:"#1 hits",          d:"Songs that topped the Hot 100.",      c:"#f29f6d", is: function(s, id){ var c = chartOf(id); return !!c && c.peak === 1; } },
+    { k:"deep",     t:"Deep cuts",        d:"Under 400 million Spotify streams.",  c:"#a698de", is: function(s){ return +s.streams > 0 && +s.streams < 400000000; } },
+    { k:"80s",      t:"80s only",         d:"Synths, hair and MTV.",               c:"#e58fb4", is: yearsIn(1980, 1989) },
+    { k:"90s",      t:"90s only",         d:"Grunge to girl groups.",              c:"#6fb7a8", is: yearsIn(1990, 1999) },
+    { k:"2000spop", t:"2000s pop",        d:"Pop, dance and R&B.",                 c:"#8fb0ee", is: function(s, id){ return yearsIn(2000, 2009)(s) && typesIn("Pop", "Dance & Electronic", "R&B & Soul")(id); } },
+    { k:"2010s",    t:"2010s hits",       d:"Streaming era and big pop.",          c:"#7ac5d8", is: yearsIn(2010, 2019) },
+    { k:"2020s",    t:"2020s so far",     d:"New anthems and viral hits.",         c:"#c79be0", is: function(s){ return s.year >= 2020; } },
+    { k:"70s",      t:"70s only",         d:"Disco, arena rock and AM gold.",      c:"#e6b974", is: yearsIn(1970, 1979) },
+    { k:"oldies",   t:"Before 1970",      d:"Rock & roll and earlier.",            c:"#a9b665", is: function(s, id){ return s.year < 1970 && !hasType(id, "xmas"); } },
+    { k:"rock",     t:"Classic rock",     d:"Rock from the 60s, 70s and 80s.",     c:"#e07a5f", is: function(s, id){ return yearsIn(1960, 1989)(s) && typesIn("Rock", "Metal")(id); } },
+    { k:"alt",      t:"Indie & alt",      d:"Alternative, grunge and indie.",      c:"#84c995", is: function(s, id){ return typesIn("Alternative")(id); } },
+    { k:"hiphop",   t:"Hip-hop history",  d:"From the first hits to now.",         c:"#ab8bcb", is: function(s, id){ return typesIn("Hip-Hop")(id); } },
+    { k:"rnb",      t:"R&B & soul",       d:"Smooth vocals from every era.",       c:"#d48fb9", is: function(s, id){ return typesIn("R&B & Soul")(id); } },
+    { k:"soul",     t:"Soul and disco",   d:"Motown to the dance floor.",          c:"#eb9a4a", is: function(s, id){ return s.year < 1990 && typesIn("R&B & Soul", "Disco & Funk")(id); } },
+    { k:"dance",    t:"Dance floor",      d:"Club anthems, electronic and funk.",  c:"#ee8f8f", is: function(s, id){ return typesIn("Dance & Electronic", "Disco & Funk")(id); } },
+    { k:"country",  t:"Country roads",    d:"Boots, trucks and heartbreak.",       c:"#c9a26b", is: function(s, id){ return typesIn("Country")(id); } },
+    { k:"world",    t:"Global beats",     d:"Latin, reggae and beyond English.",   c:"#7cc7b0", is: function(s, id){ return typesIn("Latin", "Reggae & Caribbean", "lang")(id); } },
+    { k:"movies",   t:"Movie night",      d:"Songs from film and TV.",             c:"#6fa4ca", is: function(s, id){ return hasType(id, "movie") && !hasType(id, "xmas"); } },
+    { k:"onehit",   t:"One-hit wonders",  d:"One big hit, then gone.",             c:"#e5af3d", is: function(s, id){ return ONE_HIT.indexOf(id) !== -1; } }
   ];
   function packBy(k){ return PACKS.filter(function(p){ return p.k === k; })[0] || null; }
   function inPack(p, id){ var s = songById(id); return !!s && !!s.year && p.is(s, id); }
@@ -5169,7 +5190,12 @@
     var table = ri.querySelector(".rtable"); if(table) table.remove();
     if(!ri.textContent.trim() && !ri.querySelector("svg")) r.className += " empty";
     stage.appendChild(l); stage.appendChild(r);
-    if(!isDaily()) btns.insertAdjacentHTML("beforeend", (table ? '<button class="side" data-a="allrounds">Scores by round</button>' : '') + '<button class="side" data-a="playlist">Playlist</button><button class="side" data-a="share">Share results</button>');
+    if(!isDaily()){
+      var sideHtml = (table ? '<button class="side" data-a="allrounds">Scores by round</button>' : '') + '<button class="side" data-a="playlist">Playlist</button><button class="side" data-a="share">Share results</button>';
+      var homeBtn = btns.querySelector("[data-a=gohome]");
+      if(homeBtn) homeBtn.insertAdjacentHTML("beforebegin", sideHtml);
+      else btns.insertAdjacentHTML("beforeend", sideHtml);
+    }
     if(!solo){
       var labels = {setup:"New game",replayceleb:"Replay celebration",undo:"Undo turn",allrounds:"Scores",playlist:"Playlist",share:"Share results"};
       btns.classList.add("results-actions");
@@ -5527,7 +5553,7 @@
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TIMELINE</span><strong>Play with friends</strong><div class="timeline-intro">Hear a song. Guess where it fits in time.</div><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length : 2) + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Timeline · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
-    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs · Weekly 10</span><span class="mdesc">Explore ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs by decade and genre.</span></span></button>' +
+    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs · Weekly 10</span><span class="mdesc">This week: ' + esc(packBy(weeklySet().pack).t) + ' · ' + PACKS.length + ' themed packs.</span></span></button>' +
       practiceCard() + '</div>');
     var modes = groupModes().filter(function(m){ return m.key !== "timeline"; });
     h.push('<div><details class="moregames"><summary>More ways to play</summary><div class="tiles4">' +
@@ -6901,7 +6927,7 @@
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon soloist" data-mood="' + mood + '" aria-hidden="true">' + musician(game.players[0], mood) + '</div>' +
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
       (trophies.length ? '<div class="trophy-unlock">🏆 New ' + (trophies.length === 1 ? 'trophy' : 'trophies') + ' · ' + esc(trophies.join(", ")) + '</div>' : '') +
-      (game.week ? '<b>Weekly 10 complete · Weekly headliner</b>' : isChallenge() ? '<div class="row2"><b>You · '+ptsText(soloScore())+'</b><b>Friend · '+ptsText(game.challenge.score)+'</b></div><div class="tsub"><b>' + esc(challengeResult()) + '</b></div>' : '') +
+      (game.week ? '<div class="tsub"><b>Weekly 10 · ' + esc(mixLabel(game.mix)) + ' complete</b></div>' : isChallenge() ? '<div class="row2"><b>You · '+ptsText(soloScore())+'</b><b>Friend · '+ptsText(game.challenge.score)+'</b></div><div class="tsub"><b>' + esc(challengeResult()) + '</b></div>' : '') +
       (isDaily() ? dailyWeek(game.daily.no) + '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' +
         '<div class="tstats">' + yearsText(dailyOff()) + ' off in total</div>' + (squaresKey(dailyMarks()) ? '<div class="tsub">' + squaresKey(dailyMarks()) + '</div>' : '') + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
       (isAttack() ? '<div class="tstats">' + songsText(of) + ' placed</div>' : '') +
@@ -6920,7 +6946,7 @@
     }
     document.getElementById("btns").innerHTML =
       (isChallenge() ? '<button class="primary" data-a="challenge">' + (game.week?'Challenge a friend':'Send your score back') + '</button><button data-a="solo">Play solo</button>' + practiceButton() + '<button class="linkbtn" data-a="gohome">Home</button>' :
-      '<button class="primary" data-a="rematch">Play again</button>' + (canChallenge() ? '<button class="primary" data-a="challenge">Challenge a friend · Same songs</button>' : '') + practiceButton() +
+      '<button class="primary" data-a="rematch">Play again</button>' + (canChallenge() ? '<button data-a="challenge">Challenge a friend · Same songs</button>' : '') + practiceButton() +
       '<button data-a="setup">Change game, round or years</button>' +
       '<button class="linkbtn" data-a="gohome">Home</button>');
   }
