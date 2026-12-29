@@ -690,6 +690,14 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - After the answer the video is gone, so nothing covers the card. **Play the whole song** still plays it, and **Open in YouTube** opens it there.
 - **Peek at video** is gone from this game, since the video gives the answer away. If an ad holds the song back, the video still uncovers so Skip can be tapped.
 
+### Post-game timeline view, solo scorecards, more song packs and polish (Dec 29, 2026, cache `songdeck-v133`)
+
+- **Your timeline view** on Track Record solo finish screens: toggle between `Play order` and `Your timeline` to see the starter card, nailed placements and misses sorted chronologically with where misses were placed.
+- **1080×1080 solo & Song Pack scorecard PNG** (`soloImage()`, `shareSolo()`): tapping **Share results** after a solo or Song Pack run now draws a shareable image card with your bandmate, score, pack colour, mini timeline bar and song summary alongside **Share text**.
+- **Five more Song packs** (`70s only`, `2010s hits`, `2020s so far`, `Indie & alt`, `Dance floor` — 15 packs total, keeping all existing keys unchanged) plus a progress header (`X of 15 packs played · Y perfected ★`) once you finish a pack.
+- **Song pack challenge links:** `?c=` challenge links now preserve an optional trailing pack key so friends see the pack name (e.g. `Challenge · 90s only`) while staying backwards-compatible with existing links.
+- **Home & celebration polish:** paired **Song packs** and **Dressing Room** side-by-side on desktop Home to keep the landing page tighter above the fold, and cleared any lingering `.confetti` overlay when navigating away from the Winner screen (`clearConfetti()`).
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.
