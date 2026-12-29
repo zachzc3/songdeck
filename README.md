@@ -641,6 +641,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Not everything suits everyone. Jazzy, Bass and Buck keep their own hats, Riff already has sunglasses, and so on. `heads`, `chains` and `skip` in `js/band.js` hold where things sit and who doesn't get them. The winner's crown takes the place of a hat.
 - To add an accessory: draw it and give it a slot in `js/band.js`, add it to `WEAR`, and add its name to `WEARS` in `js/backup.js`.
 
+### Mobile sheet scroll-lock and roomier accessories grid (Dec 28, 2026, cache `songdeck-v120`)
+
+- Locked document scrolling while a `.sheet` modal is open so mobile dialogs no longer show nested vertical scrollbars.
+- Switched the `.wears` accessories grid to two columns on narrow phones (`max-width: 480px`) with slightly roomier card padding.
+
 ### Game Night Recap and party superlatives (Dec 28, 2026, cache `songdeck-v111`)
 
 - **Finish Game Night** now opens a full **Game Night Recap** (`celebrateNight()`, `nightSummary()`) with crowned champion(s), full standings, night-wide highlights (songs heard, time played, top decade, oldest & newest song), a collapsible game-by-game log, a combined full-night playable playlist, and a **Share Game Night recap** button that renders a 1080×1080 shareable PNG card (`nightImage()`, `shareNightRecap()`).
