@@ -725,6 +725,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Mr. Worldwide and British Invasion use `FROM`, a list of where artists outside the US are from. An artist who isn't on it doesn't count.
 - Closest year's calendar shows a different year each time it flips.
 
+### Polish for mobile hero, desktop Trophy cabinet, Dressing Room preview and artist parsing (Dec 29, 2026, cache `songdeck-v141`)
+
+- Kept the Home hero subtitle (`2 returning players · First to 5 · 30s`) clear of the spinning vinyl edge on narrow phones (`390px`).
+- Expanded **Trophy cabinet** now spans full width (`column-span: all`) on desktop **Your stats** with a balanced 2-column trophy grid.
+- Vertically centered the desktop **Dressing Room** bandmate preview (`56px`) so characters' shoes aren't clipped at the bottom edge of the card.
+- Trimmed trailing `)` from parenthesized featured artists in `namesOn()` so international/artist trophies match properly, and added a color fallback in `quickPlay()` and `useLast()`.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

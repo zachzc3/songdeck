@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v140">
+<meta name="build" content="songdeck-v141">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -461,15 +461,17 @@
   .modecard svg{width:24px;flex:none;color:var(--accent-text)}
   .sleeve{position:relative;overflow:hidden;text-align:left;background:#ed713e;color:#211914;border:0;padding:18px 20px;font-size:14px}
   .sleeve:after,.record{content:"";border-radius:50%;background:radial-gradient(circle,#f9edce 3%,#c44926 4% 20%,#ffb085 21% 22%,transparent 23%),conic-gradient(#171719,#65646988,#18181a,#19191d,#79787d88,#19191c),repeating-radial-gradient(#0b0a0b 0 2px,#686868 3px 4px)}
-  .sleeve:after{position:absolute;width:188px;height:188px;top:-10px;left:max(234px,72%);transform:rotate(30deg);box-shadow:0 0 16px #51200980}
+  .sleeve:after{position:absolute;width:188px;height:188px;top:-10px;left:max(246px,74%);transform:rotate(30deg);box-shadow:0 0 16px #51200980}
   .sleeve span{letter-spacing:.18em;font-size:11px}
   .sleeve strong{display:block;font-size:clamp(23px,7vw,31px);letter-spacing:-.04em}
+  .sleeve-sub{margin:2px 0 0;position:relative;z-index:1}
   .starts{display:flex;gap:6px;margin-top:12px;position:relative;z-index:1}
   .starts button{background:#211914;color:#fff8e8;border:0;border-radius:30px;font-size:clamp(13px,3.6vw,16px);padding:10px 12px;min-height:44px;width:auto;margin:0}
   .starts button + button{background:#fff8e8;color:#211914}
   .sleeve{border-radius:15px;font-weight:600}
   .sleeve:after{pointer-events:none}
-  @media(max-width:959px){.sleeve strong{font-size:min(6.4vw,28px)}}
+  @media(max-width:959px){.sleeve strong{font-size:min(6.4vw,28px)}.sleeve-sub{max-width:calc(100% - 86px)}}
+  @media(max-width:420px){.sleeve-sub{font-size:13px}}
   @media(min-width:960px){[data-screen=home] #stage .sleeve strong{font-size:min(3.2vw,42px)}}
 
   summary{cursor:pointer;font-weight:700;padding:11px 3px}
@@ -960,6 +962,8 @@
     [data-screen=setup] #stage,[data-screen=stats] #stage{display:block;columns:2;column-gap:32px;padding:22px 24px}
     [data-screen=setup] #stage > *,[data-screen=stats] #stage > *{margin-bottom:16px;break-inside:avoid}
     [data-screen=setup] #stage > details{break-inside:auto}
+    [data-screen=stats] .cabinet.trophies[open]{column-span:all}
+    [data-screen=stats] .cabinet.trophies[open] .awardgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
     [data-screen=setup] #stage > :last-child{break-before:column}
     [data-screen=setup] #btns{display:flex;flex-wrap:wrap;justify-content:center;position:sticky;bottom:0;padding:12px 0;background:var(--bg);z-index:3}
     [data-screen=setup] #btns > button{flex:1 1 200px}
@@ -1549,9 +1553,9 @@
   .modehint i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;color:#201913}
   .modehint svg{width:15px}
   @media(min-width:960px){
-    .bandpeek{top:auto;bottom:-10px;right:12px}
-    .bandpeek svg.band{width:66px;margin-left:-12px}
-    [data-screen=home] .modecard[data-a=wardrobe]{padding-right:135px}
+    .bandpeek{top:50%;bottom:auto;right:14px;transform:translateY(-50%)}
+    .bandpeek svg.band{width:56px;margin-left:-10px}
+    [data-screen=home] .modecard[data-a=wardrobe]{padding-right:124px}
   }
   [data-screen=home] :is(button,summary):focus-visible,footer summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   footer .story{max-width:46ch;margin:12px auto;font-size:.94rem;line-height:1.5;text-align:left}
@@ -2788,7 +2792,7 @@
   }, HOMES = {};
   Object.keys(FROM).forEach(function(c){ FROM[c].split("|").forEach(function(a){ HOMES[a.normalize("NFC")] = c; }); });
   // everyone on a song: "Clean Bandit feat. Sean Paul & Anne-Marie" is three, and the whole name is kept for "Mumford & Sons"
-  function namesOn(track){ var a = track.artist.normalize("NFC"); return [a].concat(a.split(/, | & | feat\. | and | \(|\//)).filter(function(n, i, all){ return n && all.indexOf(n) === i; }); }
+  function namesOn(track){ var a = track.artist.normalize("NFC"); return [a].concat(a.split(/, | & | feat\. | and | \(|\//i).map(function(n){ return n.replace(/^feat\.?\s+/i, "").replace(/\)+$/g, "").trim(); })).filter(function(n, i, all){ return n && all.indexOf(n) === i; }); }
   var shelfCache;
   function discoveries(){
     if(shelfCache) return shelfCache;
@@ -2878,9 +2882,9 @@
   function trophyCabinet(){
     var awards = trophyList();
     var count = awards.filter(function(a){ return a[2] >= a[3]; }).length;
-    return '<details class="cabinet"><summary>🏆 Trophy cabinet · ' + count + ' of ' + awards.length + '</summary>' +
+    return '<details class="cabinet trophies"><summary>🏆 Trophy cabinet · ' + count + ' of ' + awards.length + '</summary>' +
       [["music","Songs to discover","Every song you hear counts, in any game."],["play","Scores to beat","From solo games and Daily 10."]].map(function(g){
-        return '<h3 class="awards">' + g[1] + '</h3><p>' + g[2] + '</p>' + awards.filter(function(a){ return a[4] === g[0]; }).map(awardRow).join("");
+        return '<h3 class="awards">' + g[1] + '</h3><p>' + g[2] + '</p><div class="awardgrid">' + awards.filter(function(a){ return a[4] === g[0]; }).map(awardRow).join("") + '</div>';
       }).join("") + '</details>';
   }
   function awardRow(a){
@@ -4953,7 +4957,7 @@
     var returning = !fresh || returningVisitor;
     var timelineBest = soloBest("timeline");
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TRACK RECORD</span><strong>Play with friends</strong>' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s<div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
+    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TRACK RECORD</span><strong>Play with friends</strong><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Track Record · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
     h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Explore ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs by decade and genre.</span></span></button>' +
       practiceCard() + '</div>');
@@ -5289,7 +5293,7 @@
   function useLast(){
     var o = lastDraft(draft); if(!o) return;
     Object.assign(draft, savedSettings(o), { mix: newMix(o.mix), timers: newTimers(o.timers) });
-    if(!draft.solo) draft.players.forEach(function(p){ p.color = band.colors[ICONS.indexOf(p.icon)]; });
+    if(!draft.solo) draft.players.forEach(function(p, i){ p.color = band.colors[ICONS.indexOf(p.icon)] || p.color || COLORS[i % COLORS.length]; });
     draft.used = true; draft.customPreset = null; draft.customSelected = false; draft.menuTip = "";
     if(draft.step === "main") render(); else goStep(draft.solo ? "main" : "players");
   }
@@ -5303,7 +5307,7 @@
       return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ quickPlay(true); });
     var who = lastPlayers();
     startSetup(false);
-    if(who){ draft.players = who; who.forEach(function(p){ p.color = band.colors[ICONS.indexOf(p.icon)]; }); }
+    if(who){ draft.players = who; who.forEach(function(p, i){ p.color = band.colors[ICONS.indexOf(p.icon)] || p.color || COLORS[i % COLORS.length]; }); }
     Object.assign(draft, { mode: "timeline", pick: "more", target: 5, clip: "30", timers: newTimers({}) });
     render();   // the name boxes on the page have to match these players before startGame reads them
     startGame(true, true);
