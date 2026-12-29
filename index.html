@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v164">
+<meta name="build" content="songdeck-v165">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1765,7 +1765,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script>if(location.hostname==="zachzc3.github.io"){const projects=document.createElement("script");projects.src="/projects.js";projects.dataset.project="Tk";document.head.append(projects);}</script>
 </head>
 <body>
 <div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><select class="tvbtn" id="tvbtn" aria-label="Game display"><option value="desktop">Desktop view</option><option value="tv">TV view</option><option value="phone">Phone view</option></select><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v5"/><circle cx="12" cy="14" r="8"/><path d="M4.6 11h14.8M4.6 17h14.8M12 6c-4.5 4.5-4.5 11.5 0 16M12 6c4.5 4.5 4.5 11.5 0 16"/></svg></button></span></span></div>
@@ -1781,13 +1780,11 @@
   <div id="tvkeys"></div>
 </main>
 <div id="sheet"></div>
-<aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav"><details name="foot"><summary>About Track Record</summary><div class="story">
-  <p>You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Play solo or with friends on one device.</p>
-  <p>Have the printed deck? Scan a card’s QR code to hear its song. You can also let the game pick songs for you. Audio streams from YouTube and needs an internet connection.</p>
-  <p>Your progress and outfits are saved in this browser.</p>
-</div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
+<aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav">
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v164 · Small touch-ups</strong>
+    <div class="story"><strong>v165 · Simpler navigation</strong>
+    <p>Find the game guide, privacy information and release notes together in the footer.</p>
+    <strong>v164 · Small touch-ups</strong>
     <p>The Trophies &amp; stats card says what its percentage means, and the “page not found” page follows your Dark or Party theme.</p>
     <strong>v163 · Polish for desktop, mobile and Dark/Party guide pages</strong>
     <p>Fixed the Desktop view dropdown alignment, made the Game in progress banner compact on desktop Home, matched the Game guide and Release notes pages to your Dark or Party theme, tightened the mobile Trophies &amp; stats card and added the Track Record dare to every shared text result.</p>
@@ -3491,7 +3488,7 @@
   function rowGame(){ return !!game && (game.mode === "streams" || isTimeline() || game.mode === "billboard"); }
   function isTimeline(){ return !!game && game.mode === "timeline"; }
   function tl2(){ return isTimeline(); }
-  // Billboard (charts.json, from Zach's music-through-the-decades Hot 100 data): best peak at the top;
+  // Billboard Hot 100 (charts.json): best peak at the top;
   // same peak, more weeks at that peak ranks higher; then more weeks on the chart. Songs that never
   // made the Hot 100 (or came out before it began in Aug 1958) have no entry and are left out.
   function isChart(){ return !!game && game.mode === "billboard"; }
