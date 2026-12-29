@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v127">
+<meta name="build" content="songdeck-v128">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -320,7 +320,7 @@
   html.tv .night .linkbtn{font-size:1rem}
   .share-card{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:12px}
   .rounds .axis{font-size:10px;fill:var(--muted)}
-  .rounds .taunt > rect,.rounds .taunt > path{fill:var(--panel);stroke-width:1.4;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14))}
+  .rounds .taunt > rect{fill:var(--panel);stroke-width:1.4;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14))}
   .rounds .taunt text{font-family:"DM Sans",system-ui,sans-serif;font-size:9.2px;font-weight:700;fill:var(--ink)}
   @media(prefers-reduced-motion:no-preference){
     .rounds svg.anim .seg-new{stroke-dasharray:1;stroke-dashoffset:1;animation:segdraw .55s cubic-bezier(.22,1,.36,1) .08s forwards}
@@ -670,11 +670,43 @@
   #celeb{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;user-select:none;color:#fff;font-family:"Space Grotesk","DM Sans",system-ui,sans-serif;animation:celebIn .28s ease-out both}
   #celeb.out{animation:celebOut .36s ease-in forwards;pointer-events:none}
   #celeb .c-bg{position:absolute;inset:0;pointer-events:none}
-  #celeb .c-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center;max-width:min(92vw,720px)}
+  #celeb .c-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(96vw,860px);box-sizing:border-box;padding:8px;gap:min(1.7vh,12px)}
   #celeb .c-kicker{font-size:clamp(2.2rem,8vw,4.8rem);font-weight:900;letter-spacing:.04em;line-height:.95;text-transform:uppercase;color:#ffde59;text-shadow:0 5px 0 #221932,0 10px 28px rgba(0,0,0,.55);animation:cBanner .55s cubic-bezier(.2,1.4,.35,1) .28s both}
-  #celeb .c-who{display:flex;align-items:center;justify-content:center;gap:12px;position:relative;min-height:clamp(150px,30vh,260px)}
-  #celeb .c-who .band{width:clamp(140px,28vh,235px);height:auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.45))}
-  #celeb .c-who.multi .band{width:clamp(110px,22vh,185px)}
+  #celeb .c-who{display:flex;align-items:center;justify-content:center;gap:12px;position:relative;min-height:0}
+  #celeb .c-who .band{width:clamp(140px,28vh,235px);height:auto;overflow:visible;filter:drop-shadow(0 0 1px white) drop-shadow(0 0 1px #fff9) drop-shadow(0 8px 9px #0006)}
+  #celeb .c-who.multi{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:1vmin;width:min(79vw,calc(var(--cols) * 185px),calc(var(--cols) * 31vh / var(--rows)))}
+  #celeb .c-who.multi .band{width:100%}
+  #celeb .c-who.multi + .c-name{font-size:clamp(15px,3.8vmin,30px);border-radius:20px;padding:6px 12px;line-height:1.15;overflow-wrap:anywhere}
+  #celeb .c-stage .c-name,#celeb .c-stage .c-sub{max-width:100%;overflow-wrap:anywhere}
+  #celeb .c-ball svg{height:min(148px,18vh);width:auto}
+  #celeb.sc-disco{padding-top:12vh;box-sizing:border-box}
+  @media(max-height:540px){
+    #celeb .c-stage .c-kicker{font-size:7vh}
+    #celeb .c-stage .c-who:not(.multi) .band{width:32vh}
+    #celeb .c-stage .c-name{font-size:4vh;padding:3px 10px}
+    #celeb .c-stage .c-sub{font-size:3.5vh}
+    #celeb .c-ball{left:10%}
+    #celeb.sc-disco{padding-top:0}
+    #celeb .c-skip{bottom:5px;font-size:10px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    #celeb .sway{transform-origin:60px 88px;animation:var(--move) var(--tempo) ease-in-out .72s infinite}
+    #celeb .toe{transform-origin:-9px 0;animation:bandTap var(--tempo) ease-in-out .72s infinite}
+    @keyframes riffRock{25%{transform:rotate(-13deg)}75%{transform:rotate(10deg) translateY(-4px)}}
+    @keyframes echoDip{30%,70%{transform:scaleY(.86)}50%{transform:translateY(-5px)}}
+    @keyframes keysSlide{25%{transform:translateX(-8px) skewX(-5deg)}75%{transform:translateX(8px) skewX(5deg)}}
+    @keyframes boomRoll{20%,60%{transform:scale(1.08,.84)}40%,80%{transform:scale(.97,1.06)}}
+    @keyframes jazzLean{35%,55%{transform:rotate(15deg) translateY(-3px)}80%{transform:rotate(-6deg)}}
+    @keyframes brassLift{30%{transform:translateY(4px)}60%{transform:translateY(-7px) rotate(-10deg)}}
+    @keyframes violaWaltz{33%{transform:rotate(-10deg) scale(.94)}66%{transform:rotate(10deg) scale(1.03)}}
+    @keyframes bassNod{20%,55%{transform:skewX(6deg) scaleY(.88)}40%{transform:skewX(-4deg)}}
+    @keyframes buckStep{25%{transform:translate(-5px,-5px) rotate(-7deg)}75%{transform:translate(5px,-5px) rotate(7deg)}}
+    @keyframes retroRobot{20%,40%{transform:translateX(-6px) rotate(-8deg)}60%,80%{transform:translateX(6px) rotate(8deg)}}
+    @keyframes discoTwist{25%{transform:rotate(17deg) scaleX(.83)}75%{transform:rotate(-17deg) scaleX(.83)}}
+    @keyframes cassetteRewind{35%{transform:skewX(-12deg)}50%{transform:translateY(-6px)}65%{transform:skewX(12deg)}}
+    #celeb .mirror{animation:glint 1.25s ease-in-out infinite alternate}
+    @keyframes glint{to{opacity:.52}}
+  }
   #celeb .c-name{font-size:clamp(1.5rem,4.5vw,2.7rem);font-weight:850;padding:8px 22px;border-radius:999px;background:rgba(20,12,34,.72);border:2px solid rgba(255,255,255,.32);backdrop-filter:blur(6px);text-shadow:0 2px 8px rgba(0,0,0,.4);animation:cPop .42s cubic-bezier(.2,1.35,.35,1) .55s both}
   #celeb .c-sub{font-size:clamp(.95rem,2.4vw,1.25rem);font-weight:700;opacity:.92;text-shadow:0 2px 8px rgba(0,0,0,.5);animation:cFade .4s ease-out .72s both}
   #celeb .c-skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.7;z-index:3}
@@ -996,6 +1028,13 @@
   html.tv .tvrow button{white-space:nowrap}
   html.tv .stage .problem{font-size:.8rem;padding:.2rem;margin:0}
   html.tv .judge{gap:.4rem}
+  html.tv .judge .row2:has([data-j="artist"]){container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.tv .judge button:is([data-j="title"],[data-j="artist"]){
+    white-space:nowrap;padding-inline:.15em;font-size:min(1.15rem,5.6cqi)
+  }
+  @container (width < 250px){
+    html.tv .judge button:is([data-j="title"],[data-j="artist"]){grid-column:1/-1;font-size:min(1rem,10cqi)}
+  }
   /* the timeline: oldest at the left, wrapping like lines of text so a long one stays on screen */
   html.tv #tvline .srow{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:.4rem}
   html.tv .brk{flex:0 0 100%;height:0}
@@ -3670,12 +3709,9 @@
         spot = tauntSpot(paths, tw + 18 * z, bh, area, at);
         if(spot && spot.far > 26){ face = 17 * z; spot = tauntSpot(paths, tw + 18 * z + face, bh, area, at); }
         if(spot){
-          var bw = tw + 18 * z + face, bx = spot.x, by = spot.y, tailX = bx + bw, tailY = Math.max(by + 7, Math.min(by + bh - 7, te.y));
-          var dx = at[0] - tailX, dy = te.y - tailY, reach = Math.min(1, 11 / Math.max(1, Math.hypot(dx, dy)));
+          var bw = tw + 18 * z + face, bx = spot.x, by = spot.y;
           h += '<g class="taunt" aria-hidden="true"><rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="' + 8 * z + '" stroke="' + tp.color + '"/>' +
-            (face ? musician(tp).replace('<svg ', '<svg x="' + (bx + 5 * z).toFixed(1) + '" y="' + (by + 1.5 * z).toFixed(1) + '" width="' + 17 * z + '" height="' + 17 * z + '" ') :
-              '<path d="M' + (tailX - 1) + ' ' + (tailY - 3.5) + ' L' + (tailX + dx * reach).toFixed(1) + ' ' + (tailY + dy * reach).toFixed(1) + ' L' + (tailX - 1) + ' ' + (tailY + 3.5) + ' Z" stroke="' + tp.color + '"/>' +
-              '<rect x="' + (tailX - 3) + '" y="' + (tailY - 2.8) + '" width="3.4" height="5.6" style="stroke:none;filter:none"/>') +
+            (face ? musician(tp).replace('<svg ', '<svg x="' + (bx + 5 * z).toFixed(1) + '" y="' + (by + 1.5 * z).toFixed(1) + '" width="' + 17 * z + '" height="' + 17 * z + '" ') : '') +
             '<text x="' + (bx + face + (bw - face) / 2).toFixed(1) + '" y="' + (by + 13.2 * z).toFixed(1) + '" style="font-size:' + (9.2 * z).toFixed(1) + 'px" text-anchor="middle">' + esc(taunt.text) + '</text></g>';
         }
       }
@@ -4904,13 +4940,13 @@
     return d.mode === "streams" ? "Rank songs by streams. The most played goes first." : "Rank chart peaks. A number one beats a number two!";
   }
   // In setup Vinny stands by the big button and points at it. With room at the side he says the hint; on a phone the page shows it (.hint).
-  function hintGuide(tip){ return { side: "#btns .primary", small: "#btns .primary", say: esc(tip) }; }
+  function hintGuide(tip){ return { relaxed:true, side: "#btns .primary", small: "#btns .primary", say: esc(tip) }; }
   function pickTip(d){ return "Player " + (d.who + 1) + ", choose your bandmate. Press Next when everyone’s ready!"; }
   function vinnyNote(message){
-    return '<span class="vinny-note"><span aria-hidden="true">' + DJZ.art + '</span>' + esc(message) + '</span>';
+    return '<span class="vinny-note"><span aria-hidden="true">' + DJZ.relaxed + '</span>' + esc(message) + '</span>';
   }
   function hostCard(tip){
-    return '<div class="host" role="status"><div class="bubble">' + esc(tip) + '</div><span class="dj" aria-hidden="true">' + DJZ.art + '</span></div>';
+    return '<div class="host" role="status"><div class="bubble">' + esc(tip) + '</div><span class="dj" aria-hidden="true">' + DJZ.relaxed + '</span></div>';
   }
   function estimate(d){
     var q = d.round, shared = groupMode(d.mode);
@@ -6303,6 +6339,19 @@
     document.documentElement.appendChild(box);
     setTimeout(function(){ box.remove(); }, 5600);
   }
+  function mirrorTiles(){
+    var palette = ["#85faff","#fff","#e8aaff","#ff94c6","#fff3a2","#9caaff"], tiles = "";
+    for(var y=0;y<10;y++) for(var x=0;x<10;x++){
+      tiles += '<rect x="' + (12+x*8.4) + '" y="' + (54+y*8.4) + '" width="7.5" height="7.5" rx="1" fill="' + palette[(x*x+y*3+x*y)%palette.length] + '" opacity="' + (.3+(x+3*y)%5*.13) + '"/>';
+    }
+    return '<clipPath id="mirrorEdge"><circle cx="54" cy="96" r="42"/></clipPath><g class="mirror" clip-path="url(#mirrorEdge)">' + tiles + '</g>';
+  }
+  // Matches the saved ICONS order. Animate the torso independently of each scene entrance.
+  var dances = ["riffRock","echoDip","keysSlide","boomRoll","jazzLean","brassLift","violaWaltz","bassNod","buckStep","retroRobot","discoTwist","cassetteRewind"];
+  function dancer(p){
+    var i = ICONS.indexOf(p.icon);
+    return '<span style="display:contents;--move:' + dances[i] + ';--tempo:' + (640+i*38) + 'ms">' + musician(p,"win") + '</span>';
+  }
   function showCelebration(winners, sub, cycle){
     if(matchMedia("(prefers-reduced-motion: reduce)").matches || !winners || !winners.length) return;
     if(celebClose) celebClose(true);
@@ -6310,12 +6359,13 @@
     if(!cycle && idx === celebPick) idx = (idx + 1) % CELEBS.length;
     celebPick = idx;
     var sc = CELEBS[idx], lead = winners[0], isTie = winners.length > 1;
-    var kicker = isTie ? sc.tie : sc.kicker;
+    var cols = winners.length === 4 ? 2 : winners.length > 4 ? Math.ceil(winners.length/2) : winners.length;
+    var kicker = winners.length > 2 ? winners.length + "-WAY TIE!" : isTie ? sc.tie : sc.kicker;
     var headline = isTie ? namesText(winners) + " tie!" : lead.name + " wins!";
     var extra = "";
     if(sc.id === "vinyl") extra = '<div class="c-vinyl-disc" aria-hidden="true"></div>';
     else if(sc.id === "disco") extra = '<div class="c-beam b1" aria-hidden="true"></div><div class="c-beam b2" aria-hidden="true"></div>' +
-      '<div class="c-ball" aria-hidden="true"><svg width="108" height="148" viewBox="0 0 108 148" fill="none"><line x1="54" y1="0" x2="54" y2="52" stroke="#e2d9f3" stroke-width="3"/><circle cx="54" cy="96" r="46" fill="#d9d2ec" stroke="#221932" stroke-width="4"/><circle cx="54" cy="96" r="42" fill="url(#dg)"/><defs><radialGradient id="dg" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#c9bee8"/><stop offset="100%" stop-color="#695294"/></radialGradient></defs><path d="M54 50v92M10 96h88M18 72q36 10 72 0M18 120q36-10 72 0M54 50q-26 46 0 92M54 50q26 46 0 92" stroke="#221932" stroke-width="2" opacity=".55"/><path d="M22 66l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" fill="#ffde59"/></svg></div>';
+      '<div class="c-ball" aria-hidden="true"><svg width="108" height="148" viewBox="0 0 108 148" fill="none"><line x1="54" y1="0" x2="54" y2="52" stroke="#e2d9f3" stroke-width="3"/><circle cx="54" cy="96" r="46" fill="#d9d2ec" stroke="#221932" stroke-width="4"/><circle cx="54" cy="96" r="42" fill="url(#dg)"/><defs><radialGradient id="dg" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#c9bee8"/><stop offset="100%" stop-color="#695294"/></radialGradient></defs>' + mirrorTiles() + '<path d="M22 66l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" fill="#ffde59"/></svg></div>';
     else if(sc.id === "slam") extra = '<div class="c-ring" aria-hidden="true"></div><div class="c-ring r2" aria-hidden="true"></div>';
     else if(sc.id === "encore") extra = '<div class="c-spot s1" aria-hidden="true"></div><div class="c-spot s2" aria-hidden="true"></div>';
     else if(sc.id === "rocket") extra = '<div class="c-num1" aria-hidden="true">#1</div>';
@@ -6326,17 +6376,23 @@
       return '<span class="c-spark" aria-hidden="true" style="--tx:' + tx + ';--ty:' + ty + ';--rot:' + ((i % 2 ? 1 : -1) * (140 + i * 22)) + 'deg;--d:' + (.22 + (i % 4) * .08).toFixed(2) + 's;color:' + col + '">' + g + '</span>';
     }).join("");
     var ov = document.createElement("div");
+    ov.style.setProperty("--cols",cols);
+    ov.style.setProperty("--rows",Math.ceil(winners.length/cols));
     ov.id = "celeb"; ov.className = "sc-" + sc.id;
     ov.setAttribute("role", "status"); ov.setAttribute("aria-live", "polite");
     ov.style.setProperty("--win", lead.color || "#ef7549");
     ov.innerHTML = '<div class="c-bg"></div>' + extra +
       '<div class="c-stage">' + sparks +
       '<div class="c-kicker">' + esc(kicker) + '</div>' +
-      '<div class="c-who' + (winners.length > 1 ? ' multi' : '') + '">' + winners.slice(0, 3).map(function(p){ return musician(p, "win"); }).join("") + '</div>' +
+      '<div class="c-who' + (winners.length > 1 ? ' multi' : '') + '">' + winners.map(dancer).join("") + '</div>' +
       '<div class="c-name">' + esc(headline) + '</div>' +
       (sub ? '<div class="c-sub">' + esc(sub) + '</div>' : '') +
       '</div><div class="c-skip">Tap anywhere to skip</div>';
     document.documentElement.appendChild(ov);
+    // Reserve space for the skip hint and the disco ball even with eight long names.
+    var stage = ov.querySelector(".c-stage");
+    var available = ov.clientHeight - parseFloat(getComputedStyle(ov).paddingTop) - 72;
+    if(stage.offsetHeight > available) stage.style.zoom = Math.max(.5, available / stage.offsetHeight);
     var done = false, tAuto = null, tOut = null;
     function dismiss(instant){
       if(done) return;
