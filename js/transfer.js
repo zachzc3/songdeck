@@ -11,7 +11,7 @@
     return;
   }
   if(self !== top) return;
-  const keys = ("sd_cliplen sd_game sd_mode_streams sd_solo_best sd_theme sd_undo tr_auto tr_banter tr_bonus tr_collection tr_compact tr_costume tr_costumes tr_daily tr_daily_game tr_daily_open tr_deck tr_display tr_favorites tr_fx tr_hello_off tr_home_seen tr_last_group tr_last_solo tr_learned tr_misses tr_mix tr_newscan tr_night tr_pending tr_pending_daily tr_pins tr_recent tr_shuffle tr_source tr_stats tr_tap tr_timers tr_tried tr_tv tr_wake tr_won").split(" ");
+  const keys = ("sd_cliplen sd_game sd_mode_streams sd_solo_best sd_theme sd_undo tr_auto tr_banter tr_bonus tr_collection tr_compact tr_costume tr_costumes tr_daily tr_daily_game tr_daily_open tr_deck tr_display tr_favorites tr_fx tr_hello_off tr_home_seen tr_modes_wide tr_modes_phone tr_last_group tr_last_solo tr_learned tr_misses tr_mix tr_newscan tr_night tr_pending tr_pending_daily tr_pins tr_recent tr_shuffle tr_source tr_stats tr_tap tr_timers tr_tried tr_tv tr_wake tr_won").split(" ");
   function read(){return Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));}
   function write(data){
     for(const k of keys) if(data[k]===null) localStorage.removeItem(k);

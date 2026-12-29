@@ -2,12 +2,13 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v159">
+<meta name="build" content="songdeck-v160">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./icons/vinny.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Track Record">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1728,11 +1729,26 @@
 .shelves .won:has([data-award="Bronze vinyl"]) i{background:linear-gradient(135deg,#ffdcaf,#b97145)}
 .shelves .won:has([data-award="Silver vinyl"]) i{background:linear-gradient(135deg,#fafafa,#9facc3)}
 .shelves .won:has([data-award="Platinum vinyl"]) i{background:linear-gradient(135deg,#f4fffd,#9fd7f2,#e6bdff)}
+  @media(max-width:365px){
+    [data-screen=home] #stage .newhere{padding-right:102px}
+    .newhere strong{font-size:1.42rem}
+    .newhere .dj{width:88px;height:83px}
+  }
+  .timeline-intro{margin:5px 0 7px;font-weight:500;line-height:1.25;max-width:58%;text-wrap:balance}
+  .sleeve-sub{font-weight:750}
+  @media(max-width:959px){
+    .timeline-intro,.sleeve-sub{max-width:min(68%,calc(100% - 72px))}
+    .sleeve:after{top:50%;margin-top:-94px}
+  }
+  @media(min-width:960px){
+    [data-screen=home] .sleeve:after{top:50%;margin-top:-135px}
+    .sleeve-sub{max-width:60%}
+  }
 </style>
-<meta name="description" content="You know the songs. Prove it. Guess the year, the streams or the song. Free, solo or with friends.">
+<meta name="description" content="You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Track Record">
-<meta property="og:description" content="You know the songs. Prove it. Guess the year, the streams or the song. Free, solo or with friends.">
+<meta property="og:description" content="You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
 <meta property="og:url" content="https://zachzc3.github.io/songdeck/">
 <meta property="og:image" content="https://zachzc3.github.io/songdeck/og.jpg?v=157">
 <meta property="og:image:alt" content="Track Record. You know the songs. Prove it.">
@@ -1756,12 +1772,14 @@
 </main>
 <div id="sheet"></div>
 <aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav"><details name="foot"><summary>About Track Record</summary><div class="story">
-  <p>You know the songs. Prove it. Guess the year, the streams or the song, solo or with friends on one device.</p>
+  <p>You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Play solo or with friends on one device.</p>
   <p>Have the printed deck? Scan a card’s QR code to hear its song. You can also let the game pick songs for you. Audio streams from YouTube and needs an internet connection.</p>
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v159 · Vinny has something to say</strong>
+    <div class="story"><strong>v160 · More ways to play</strong>
+    <p>Explore all four extra games on desktop. Your browser remembers the layout separately for wide and narrow screens. Vinny celebrates your Daily scores, streaks and trophies.</p>
+    <strong>v159 · Vinny has something to say</strong>
     <p>Once you’ve played, Vinny greets you on the home page with a new line each time you come back. Choose Playful, Family or Off under Chart banter in Settings.</p>
     <strong>v158 · What’s your Track Record?</strong>
     <p>Shared scores now come with a challenge for your friends, on the picture and in the text. Score pictures have a cleaner look, and shared Game Night recaps include a link to play. Results screens fit properly when reduced motion is on.</p>
@@ -5318,15 +5336,37 @@
   var HOME_LINES = [["Settle the debate. Press play."], ["Was that really 25 years ago?"], ["Your parents might actually win this one.", true], ["Think you know the ’80s?"],
     ["Can you name it in five seconds?"], ["Your playlist has prepared you for this."], ["Let’s see what you’ve got.", true]], homeTurn = null;
   function nextHomeLine(){
-    homeTurn = (Math.max(0, parseInt(Store.getRaw("tr_line", ""), 10) || 0)) % 420;      // 420 divides evenly by both lists, so neither skips when it wraps
-    Store.setRaw("tr_line", "" + (homeTurn + 1));
+    var no=dailyNo(), result=dailyResults()[no], run=dailyRun(no), now=Date.now();
+    var away=now-Number(Store.getRaw("tr_last_home",now));
+    Store.setRaw("tr_last_home",String(now));
+    var dates=Store.getJSON("tr_won",{}) || {};
+    var latest=Math.max(0,...Object.values(dates));
+    function once(key,id,family,playful){
+      if(Store.getRaw(key,"")===String(id)) return false;
+      Store.setRaw(key,String(id));
+      homeTurn={family:family,playful:playful||family}; return true;
+    }
+    if(away>=7*86400000){
+      homeTurn={family:"Welcome back to the charts!",playful:"Well, look who’s back on the charts."}; return;
+    }
+    if(result && result.right===10 && once("tr_score_line",no,"A perfect ten! Take a bow.","Ten out of ten. Okay, who gave you the answers?")) return;
+    if(result && result.right===9 && once("tr_score_line",no,"Nine out of ten! One away from a perfect score.","Nine out of ten. I bet you know which one.")) return;
+    if(run>=5 && run%5===0 && once("tr_run_line", (result?no:no-1),run+" days straight. Keep it going!",run+" days straight. Somebody’s hooked.")) return;
+    if(now-latest<86400000 && once("tr_trophy_line",latest,"Something shiny just landed in your cabinet!")) return;
+    var index=Number(Store.getRaw("tr_line",0))||0;
+    Store.setRaw("tr_line",String(index+1));
+    if(index%6===4 && missIds().length){
+      homeTurn={family:"Your practice songs are ready for another spin.",playful:"Those songs you missed want a rematch."}; return;
+    }
+    homeTurn={index:index};
   }
   function homeSay(){
     var style = Store.getRaw("tr_banter", "playful");
     if(newHere() || style === "off") return "";
     if(homeTurn === null) nextHomeLine();
+    if(homeTurn.family) return vinnyNote(style==="family" ? homeTurn.family : homeTurn.playful);
     var lines = HOME_LINES.filter(function(x){ return style !== "family" || !x[1]; });
-    return vinnyNote(lines[homeTurn % lines.length][0]);
+    return vinnyNote(lines[homeTurn.index % lines.length][0]);
   }
   var LEARN_VISITS = 3, returningVisitor;     // Learn to play stays big for this many visits, or until they finish it or play
   document.getElementById("prefsbtn").onclick = openPrefs;
@@ -5344,13 +5384,21 @@
       '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
       '<div class="fld"><label>Deck</label><div class="sub" id="decktext">' + deckText() + '</div><button data-a="reshuffle">Reshuffle deck</button></div></div>', function(){});
   }
+  function restoreModes(){
+    var list=document.querySelector(".moregames");
+    if(!list) return;
+    list.dataset.pref=wide.matches ? "tr_modes_wide" : "tr_modes_phone";
+    list.open=Store.getJSON(list.dataset.pref,wide.matches);
+    list.dataset.defaultOpen=String(list.open);
+  }
+  if(wide.addEventListener) wide.addEventListener("change",restoreModes);
   function renderHome(){
     if(returningVisitor === undefined){
       var visits = +Store.getRaw("tr_home_seen", "") || 0;
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year, the streams or the song.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span> <span>Free to play solo or with friends.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -5369,7 +5417,7 @@
     var returning = !fresh || returningVisitor;
     var timelineBest = soloBest("timeline");
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TIMELINE</span><strong>Play with friends</strong><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
+    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TIMELINE</span><strong>Play with friends</strong><div class="timeline-intro">Hear a song. Guess where it fits in time.</div><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length + ' returning' : '2') + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Timeline · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
     h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">Explore ' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs by decade and genre.</span></span></button>' +
       practiceCard() + '</div>');
@@ -5397,7 +5445,13 @@
       art.classList.add("cardart");
       card.appendChild(art);
     });
+    restoreModes();
     document.querySelector(".moregames").addEventListener("toggle", function(){
+      if(!this.isConnected) return;
+      if(this.open !== (this.dataset.defaultOpen==="true")){
+        Store.setJSON(this.dataset.pref,this.open);
+        this.dataset.defaultOpen=String(this.open);
+      }
       var d = this; d.classList.toggle("artgo", d.open);
       setTimeout(function(){ d.classList.remove("artgo"); }, 3200);
     });

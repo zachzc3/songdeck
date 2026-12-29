@@ -1,7 +1,7 @@
 {
   "name": "Track Record",
   "short_name": "Track Record",
-  "description": "You know the songs. Prove it. Guess the year, the streams or the song. Free, solo or with friends.",
+  "description": "You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
