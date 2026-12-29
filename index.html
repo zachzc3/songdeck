@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v125">
+<meta name="build" content="songdeck-v126">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -22,6 +22,7 @@
       document.documentElement.setAttribute("data-theme", t);
       var m = document.querySelector('meta[name="theme-color"]');
       if(m) m.setAttribute("content", t === "light" ? "#f7f3eb" : t === "party" ? "#170e25" : "#0f1115");
+      document.querySelectorAll("#themebtn button[data-t]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
     }
     window.SongDeckTheme = { apply: apply,
       pick: function(){ try{ return localStorage.getItem("sd_theme") || "auto"; }catch(e){ return "auto"; } },
@@ -204,10 +205,12 @@
   .modecard .mdesc{display:block;color:var(--muted);font-size:.9rem;font-weight:500}
   .homerow{justify-content:flex-start}
   #themebtn{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
-  #themebtn span{width:32px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.45}
-  html:not([data-theme=light]) #themebtn span{opacity:.68}
-  :root[data-theme=light] #themebtn span[data-t=light],
-  :root[data-theme=dark] #themebtn span[data-t=dark]{background:var(--chip);opacity:1}
+  #themebtn button{width:30px;height:28px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.48;cursor:pointer}
+  html:not([data-theme=light]) #themebtn button{opacity:.68}
+  :root[data-theme=light] #themebtn button[data-t=light],
+  :root[data-theme=dark] #themebtn button[data-t=dark],
+  :root[data-theme=party] #themebtn button[data-t=party]{background:var(--chip);opacity:1}
+  :root[data-theme=party] #themebtn button[data-t=party]{color:var(--accent)}
   .linkbtn{min-height:44px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px;font-weight:600;font-size:14px}
   .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
   .sheet .inner{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:520px;
@@ -555,7 +558,6 @@
   [data-theme=party] body{background:radial-gradient(ellipse at top,#462049,transparent 440px),var(--bg)}
   [data-theme=party] .sleeve{background:linear-gradient(125deg,#ffbd77,#ff7e91)}
   [data-theme=party] .gap.pick{box-shadow:0 0 14px #ff6e8055}
-  [data-theme=party] #themebtn [data-t=dark]{opacity:1;background:var(--chip)}
   /* home: the spinning hero record, two-up cards and colour tiles */
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .duo .modecard{flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
@@ -664,6 +666,67 @@
   .minibar.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30}
   .confetti i{position:absolute;top:0;display:block}
+  /* Bowling-alley-style winner celebration overlay (mounted on <html>, outside zoomed body) */
+  #celeb{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;user-select:none;color:#fff;font-family:"Space Grotesk","DM Sans",system-ui,sans-serif;animation:celebIn .28s ease-out both}
+  #celeb.out{animation:celebOut .36s ease-in forwards;pointer-events:none}
+  #celeb .c-bg{position:absolute;inset:0;pointer-events:none}
+  #celeb .c-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center;max-width:min(92vw,720px)}
+  #celeb .c-kicker{font-size:clamp(2.2rem,8vw,4.8rem);font-weight:900;letter-spacing:.04em;line-height:.95;text-transform:uppercase;color:#ffde59;text-shadow:0 5px 0 #221932,0 10px 28px rgba(0,0,0,.55);animation:cBanner .55s cubic-bezier(.2,1.4,.35,1) .28s both}
+  #celeb .c-who{display:flex;align-items:center;justify-content:center;gap:12px;position:relative;min-height:clamp(150px,30vh,260px)}
+  #celeb .c-who .band{width:clamp(140px,28vh,235px);height:auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.45))}
+  #celeb .c-who.multi .band{width:clamp(110px,22vh,185px)}
+  #celeb .c-name{font-size:clamp(1.5rem,4.5vw,2.7rem);font-weight:850;padding:8px 22px;border-radius:999px;background:rgba(20,12,34,.72);border:2px solid rgba(255,255,255,.32);backdrop-filter:blur(6px);text-shadow:0 2px 8px rgba(0,0,0,.4);animation:cPop .42s cubic-bezier(.2,1.35,.35,1) .55s both}
+  #celeb .c-sub{font-size:clamp(.95rem,2.4vw,1.25rem);font-weight:700;opacity:.92;text-shadow:0 2px 8px rgba(0,0,0,.5);animation:cFade .4s ease-out .72s both}
+  #celeb .c-skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.7;z-index:3}
+  #celeb .c-spark{position:absolute;left:50%;top:50%;font-size:clamp(18px,3.2vw,32px);font-weight:900;pointer-events:none;z-index:1;animation:cBurst 1.35s cubic-bezier(.16,.85,.35,1) var(--d,.2s) both}
+  /* Scene 1: Platinum Hit — vinyl rolls across the lane and character pops out */
+  #celeb.sc-vinyl .c-bg{background:radial-gradient(circle at 50% 45%,#3c235c 0%,#150c24 72%)}
+  #celeb .c-vinyl-disc{position:absolute;width:clamp(210px,38vh,320px);height:clamp(210px,38vh,320px);border-radius:50%;background:radial-gradient(circle,var(--win,#ef7549) 0 28%,#221932 29% 33%,#4b415e 34% 36%,#1c1629 37% 50%,#4b415e 51% 53%,#1c1629 54% 68%,#5c5070 69% 71%,#171122 72% 96%,#d8d3e3 97%);box-shadow:0 16px 40px rgba(0,0,0,.55);animation:cVinylRoll .95s cubic-bezier(.18,.95,.32,1.08) both}
+  #celeb.sc-vinyl .c-who .band{animation:cVinylPop .65s cubic-bezier(.22,1.45,.36,1) .48s both}
+  /* Scene 2: Disco Fever — disco ball drops from top with sweeping beams */
+  #celeb.sc-disco .c-bg{background:radial-gradient(circle at 50% 22%,#591e6b 0%,#170926 70%)}
+  #celeb .c-ball{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2;animation:cBallDrop .7s cubic-bezier(.2,1.25,.35,1) both}
+  #celeb .c-beam{position:absolute;top:110px;left:50%;width:140px;height:120vh;transform-origin:top center;background:linear-gradient(180deg,rgba(255,222,89,.38),transparent 78%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);pointer-events:none;z-index:1}
+  #celeb .c-beam.b1{animation:cSweep1 1.6s ease-in-out infinite alternate}
+  #celeb .c-beam.b2{background:linear-gradient(180deg,rgba(255,112,166,.35),transparent 78%);animation:cSweep2 1.8s ease-in-out infinite alternate}
+  #celeb.sc-disco .c-who .band{animation:cGroove .55s ease-in-out .25s infinite alternate}
+  /* Scene 3: Drop the Mic — slam landing + shockwave + bounce */
+  #celeb.sc-slam .c-bg{background:radial-gradient(circle at 50% 52%,color-mix(in srgb,var(--win,#ef7549) 55%,#1b102c) 0%,#140c21 72%)}
+  #celeb.sc-slam .c-stage{animation:cShake .35s ease-out .42s both}
+  #celeb.sc-slam .c-who .band{animation:cSlam .7s cubic-bezier(.3,0,.4,1) both}
+  #celeb .c-ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:6px solid #ffde59;opacity:0;pointer-events:none;animation:cRing .85s ease-out .4s both}
+  #celeb .c-ring.r2{border-color:#fff;animation-delay:.54s}
+  /* Scene 4: Encore — concert stage pyro fountains & crossing spotlights */
+  #celeb.sc-encore .c-bg{background:linear-gradient(180deg,#1a1030 0%,#2d1444 58%,#4c1c3e 100%)}
+  #celeb .c-spot{position:absolute;bottom:-10%;width:220px;height:130vh;transform-origin:bottom center;background:linear-gradient(0deg,rgba(255,209,102,.32),transparent 75%);clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);pointer-events:none;z-index:1}
+  #celeb .c-spot.s1{left:10%;animation:cSpotL 1.5s ease-in-out infinite alternate}
+  #celeb .c-spot.s2{right:10%;background:linear-gradient(0deg,rgba(88,219,205,.3),transparent 75%);animation:cSpotR 1.5s ease-in-out infinite alternate}
+  #celeb.sc-encore .c-who .band{animation:cRocketUp .68s cubic-bezier(.2,1.38,.35,1) .15s both, cJump .5s ease-in-out .85s infinite alternate}
+  /* Scene 5: Chart Topper — flashing retro #1 marquee + diagonal swoop */
+  #celeb.sc-rocket .c-bg{background:radial-gradient(circle at 50% 50%,#311f57 0%,#120b24 72%)}
+  #celeb .c-num1{position:absolute;font-size:clamp(14rem,42vh,26rem);font-weight:950;line-height:1;color:rgba(255,222,89,.16);-webkit-text-stroke:3px rgba(255,222,89,.35);pointer-events:none;z-index:1;animation:cNumPulse .65s ease-in-out infinite alternate}
+  #celeb.sc-rocket .c-who .band{animation:cSwoop .78s cubic-bezier(.16,1.2,.32,1) both}
+  @keyframes celebIn{from{opacity:0}to{opacity:1}}
+  @keyframes celebOut{to{opacity:0;transform:scale(1.03)}}
+  @keyframes cBanner{0%{opacity:0;transform:scale(.4) rotate(-8deg)}65%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+  @keyframes cPop{0%{opacity:0;transform:translateY(22px) scale(.85)}100%{opacity:1;transform:none}}
+  @keyframes cFade{from{opacity:0;transform:translateY(8px)}to{opacity:.92;transform:none}}
+  @keyframes cBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) rotate(var(--rot)) scale(1.15)}}
+  @keyframes cVinylRoll{0%{transform:translateX(-70vw) rotate(-540deg);opacity:.2}72%{transform:translateX(14px) rotate(18deg);opacity:1}100%{transform:translateX(0) rotate(0);opacity:.9}}
+  @keyframes cVinylPop{0%{opacity:0;transform:scale(.15) translateY(40px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes cBallDrop{0%{transform:translate(-50%,-160px)}100%{transform:translate(-50%,0)}}
+  @keyframes cSweep1{from{transform:translateX(-50%) rotate(-34deg)}to{transform:translateX(-50%) rotate(28deg)}}
+  @keyframes cSweep2{from{transform:translateX(-50%) rotate(34deg)}to{transform:translateX(-50%) rotate(-28deg)}}
+  @keyframes cGroove{from{transform:translateX(-14px) rotate(-9deg)}to{transform:translateX(14px) rotate(9deg)}}
+  @keyframes cSlam{0%{opacity:0;transform:translateY(-60vh) scale(.85,1.25)}55%{opacity:1;transform:translateY(10px) scale(1.22,.78)}76%{transform:translateY(-18px) scale(.94,1.08)}100%{transform:none}}
+  @keyframes cShake{0%,100%{transform:none}20%{transform:translate(-8px,6px)}45%{transform:translate(8px,-5px)}70%{transform:translate(-5px,3px)}}
+  @keyframes cRing{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(5.2)}}
+  @keyframes cSpotL{from{transform:rotate(-22deg)}to{transform:rotate(24deg)}}
+  @keyframes cSpotR{from{transform:rotate(22deg)}to{transform:rotate(-24deg)}}
+  @keyframes cRocketUp{0%{opacity:0;transform:translateY(55vh) scale(.7)}100%{opacity:1;transform:none}}
+  @keyframes cJump{from{transform:translateY(4px) rotate(-4deg)}to{transform:translateY(-14px) rotate(4deg)}}
+  @keyframes cNumPulse{from{transform:scale(.95);opacity:.75}to{transform:scale(1.06);opacity:1}}
+  @keyframes cSwoop{0%{opacity:0;transform:translate(-48vw,30vh) rotate(-22deg) scale(.65)}70%{opacity:1;transform:translate(10px,-8px) rotate(6deg) scale(1.08)}100%{opacity:1;transform:none}}
   .champ.go .spot{animation:podiumRise .48s cubic-bezier(.22,.9,.32,1) backwards}
   .champ.go .s2{animation-delay:.14s}
   .champ.go .s1{animation-delay:.38s}
@@ -1326,7 +1389,7 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><button id="themebtn" aria-label="Switch light or dark"><span data-t="light"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span data-t="dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></span></button></span></div>
+<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M12 5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M12 5v15M4.5 12.5h15M6 8.5q6 1.5 12 0M6 16.5q6-1.5 12 0M12 5q-4 7.5 0 15M12 5q4 7.5 0 15M4 5l1.2 1.2M19.5 18.5l1.2 1.2M20 5l-1 1"/></svg></button></span></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -4438,6 +4501,7 @@
   }
   var LEARN_VISITS = 3, returningVisitor;     // Learn to play stays big for this many visits, or until they finish it or play
   document.getElementById("prefsbtn").onclick = openPrefs;
+  if(window.SongDeckTheme) window.SongDeckTheme.apply();
   function openPrefs(){
     if(!DATA || !DATA.songs) return;
     openSheet("Settings", '<div class="prefs"><h2>Settings</h2>' +
@@ -6135,7 +6199,10 @@
       if(key === "share") shareNightRecap(night);
       else if(key === "keep"){ closeSheet(); toggleNight(); }
     });
-    if(!quiet) fanfare();
+    if(!quiet){
+      fanfare();
+      dropConfetti((champs[0] && champs[0].color) || "#ffcb42");
+    }
   }
   function standings(night, playingNow){
     if(game.players.length < 2) return "";
@@ -6203,17 +6270,23 @@
       }).join("") + roundsHtml(tvOn() ? "" : unfolded ? "open" : "shut");
     document.getElementById("btns").innerHTML =
       '<button data-a="setup">New game setup</button>' +
+      '<button class="linkbtn" data-a="replayceleb">🎉 Replay celebration</button>' +
       (canUndo() ? '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>' : '');
-    party(w);
+    var winList = tied.length ? tied.map(playerById).filter(Boolean) : [w];
+    party(w, winList, summary);
   }
-  // Once for each win: the crowned winner lands and paper falls in the winner's colour. Nothing moves for people who ask for less motion.
-  var partied = "";
-  function party(w){
-    var key = game.started + ":" + game.winner; if(partied === key) return;
-    partied = key; fanfare();
+  // Bowling-alley-style winner celebration scenes, starring the winning bandmate(s). Tap/click/Esc skips immediately.
+  var CELEBS = [
+    { id:"vinyl",  kicker:"PLATINUM HIT!",  tie:"PLATINUM TIE!" },
+    { id:"disco",  kicker:"DISCO FEVER!",   tie:"DISCO DUO!" },
+    { id:"slam",   kicker:"DROP THE MIC!",  tie:"DOUBLE SLAM!" },
+    { id:"encore", kicker:"ENCORE!",        tie:"CO-HEADLINERS!" },
+    { id:"rocket", kicker:"CHART TOPPER!",  tie:"TIED AT #1!" }
+  ];
+  var celebPick = -1, celebClose = null;
+  function dropConfetti(color){
     if(matchMedia("(prefers-reduced-motion: reduce)").matches || !document.body.animate) return;
-    document.querySelector("#stage .champ").classList.add("go");
-    var box = document.createElement("div"), W = window.innerWidth, H = window.innerHeight, cols = [w.color, w.color, "#f2c230", "#e0623f", "#7c4dcc", "#2fc4b2", "#fff6e8"];
+    var box = document.createElement("div"), W = window.innerWidth, H = window.innerHeight, cols = [color, color, "#f2c230", "#e0623f", "#7c4dcc", "#2fc4b2", "#fff6e8"];
     box.className = "confetti"; box.setAttribute("aria-hidden", "true");
     var pieces = W < 600 ? 68 : 110;
     for(var i = 0; i < pieces; i++){
@@ -6225,6 +6298,68 @@
     }
     document.documentElement.appendChild(box);
     setTimeout(function(){ box.remove(); }, 5600);
+  }
+  function showCelebration(winners, sub, cycle){
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches || !winners || !winners.length) return;
+    if(celebClose) celebClose(true);
+    var idx = cycle ? (celebPick + 1) % CELEBS.length : Math.floor(Math.random() * CELEBS.length);
+    if(!cycle && idx === celebPick) idx = (idx + 1) % CELEBS.length;
+    celebPick = idx;
+    var sc = CELEBS[idx], lead = winners[0], isTie = winners.length > 1;
+    var kicker = isTie ? sc.tie : sc.kicker;
+    var headline = isTie ? namesText(winners) + " tie!" : lead.name + " wins!";
+    var extra = "";
+    if(sc.id === "vinyl") extra = '<div class="c-vinyl-disc" aria-hidden="true"></div>';
+    else if(sc.id === "disco") extra = '<div class="c-beam b1" aria-hidden="true"></div><div class="c-beam b2" aria-hidden="true"></div>' +
+      '<div class="c-ball" aria-hidden="true"><svg width="108" height="148" viewBox="0 0 108 148" fill="none"><line x1="54" y1="0" x2="54" y2="52" stroke="#e2d9f3" stroke-width="3"/><circle cx="54" cy="96" r="46" fill="#d9d2ec" stroke="#221932" stroke-width="4"/><circle cx="54" cy="96" r="42" fill="url(#dg)"/><defs><radialGradient id="dg" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#c9bee8"/><stop offset="100%" stop-color="#695294"/></radialGradient></defs><path d="M54 50v92M10 96h88M18 72q36 10 72 0M18 120q36-10 72 0M54 50q-26 46 0 92M54 50q26 46 0 92" stroke="#221932" stroke-width="2" opacity=".55"/><path d="M22 66l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" fill="#ffde59"/></svg></div>';
+    else if(sc.id === "slam") extra = '<div class="c-ring" aria-hidden="true"></div><div class="c-ring r2" aria-hidden="true"></div>';
+    else if(sc.id === "encore") extra = '<div class="c-spot s1" aria-hidden="true"></div><div class="c-spot s2" aria-hidden="true"></div>';
+    else if(sc.id === "rocket") extra = '<div class="c-num1" aria-hidden="true">#1</div>';
+    var glyphs = ["★","♪","♫","✦","★","♪","♫","✦","★","♪","♫","✦"], sparks = glyphs.map(function(g, i){
+      var ang = (i / glyphs.length) * Math.PI * 2 + (i % 2 ? .2 : -.1), dist = 120 + (i % 3) * 75;
+      var tx = Math.round(Math.cos(ang) * dist) + "px", ty = Math.round(Math.sin(ang) * dist) + "px";
+      var col = [lead.color, "#ffde59", "#fff", "#ff7eb6", "#58dbcd"][i % 5];
+      return '<span class="c-spark" aria-hidden="true" style="--tx:' + tx + ';--ty:' + ty + ';--rot:' + ((i % 2 ? 1 : -1) * (140 + i * 22)) + 'deg;--d:' + (.22 + (i % 4) * .08).toFixed(2) + 's;color:' + col + '">' + g + '</span>';
+    }).join("");
+    var ov = document.createElement("div");
+    ov.id = "celeb"; ov.className = "sc-" + sc.id;
+    ov.setAttribute("role", "status"); ov.setAttribute("aria-live", "polite");
+    ov.style.setProperty("--win", lead.color || "#ef7549");
+    ov.innerHTML = '<div class="c-bg"></div>' + extra +
+      '<div class="c-stage">' + sparks +
+      '<div class="c-kicker">' + esc(kicker) + '</div>' +
+      '<div class="c-who' + (winners.length > 1 ? ' multi' : '') + '">' + winners.slice(0, 3).map(function(p){ return musician(p, "win"); }).join("") + '</div>' +
+      '<div class="c-name">' + esc(headline) + '</div>' +
+      (sub ? '<div class="c-sub">' + esc(sub) + '</div>' : '') +
+      '</div><div class="c-skip">Tap anywhere to skip</div>';
+    document.documentElement.appendChild(ov);
+    var done = false, tAuto = null, tOut = null;
+    function dismiss(instant){
+      if(done) return;
+      done = true; clearTimeout(tAuto); clearTimeout(tOut);
+      document.removeEventListener("keydown", onKey, true);
+      if(celebClose === dismiss) celebClose = null;
+      if(instant){ ov.remove(); return; }
+      ov.classList.add("out");
+      tOut = setTimeout(function(){ ov.remove(); }, 370);
+    }
+    function onKey(e){
+      if(e.key === "Escape" || e.key === " " || e.key === "Enter"){ e.preventDefault(); dismiss(false); }
+    }
+    ov.onclick = function(){ dismiss(false); };
+    document.addEventListener("keydown", onKey, true);
+    celebClose = dismiss;
+    tAuto = setTimeout(function(){ dismiss(false); }, 3000);
+  }
+  // Once for each win: bowling-alley winner celebration + crowned podium drop + confetti. Nothing moves for people who ask for less motion.
+  var partied = "";
+  function party(w, winners, summary){
+    var key = game.started + ":" + game.winner; if(partied === key) return;
+    partied = key; fanfare();
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches || !document.body.animate) return;
+    var champ = document.querySelector("#stage .champ"); if(champ) champ.classList.add("go");
+    showCelebration(winners || [w], summary || "", false);
+    dropConfetti(w.color);
   }
 
   // ------------------------------------------------------------ render: free play (the old screen)
@@ -6408,9 +6543,9 @@
   document.addEventListener("click", function(e){
     if(e.target.closest("#sheet") && !e.target.closest("#sheet .passes,#sheet .prefs")) return; // sheets handle their own taps, but for lists the page already knows
     var t = e.target;
-    if(t.closest("#themebtn")){
-      // sun / moon: flip to the other look and remember it on this phone
-      var nv = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    var tb = t.closest("#themebtn button[data-t]");
+    if(tb){
+      var nv = tb.dataset.t;
       window.SongDeckTheme.set(nv); Store.emit("theme", { theme: nv }); return;
     }
     var mb = t.closest("button[data-mode]");
@@ -6734,6 +6869,14 @@
       case "rematch": rematch(); break;
       case "newnight": toggleNight(); break;
       case "nightrecap": celebrateNight(nightScore(), true); break;
+      case "replayceleb":
+        if(game && game.over && !isSolo()){
+          var og = offGame(), tied = og && game.tied || [], w = game.players.filter(function(p){ return p.id === game.winner; })[0] || game.players[0];
+          var wl = tied.length ? tied.map(playerById).filter(Boolean) : [w];
+          var sub = document.querySelector("#stage .turnbanner .tsub");
+          fanfare(); showCelebration(wl, sub ? sub.textContent : "", true); dropConfetti(w.color);
+        }
+        break;
       case "gohome": goHome(); break;
       case "solo": if(isTry()) goHome(); startSetup(false); draft.mode = "timeline"; draft.solo = true; draft.bonus = "chips"; draft.tol = 2;
                    draft.round = { kind: "songs", n: SOLO_OF }; render(); break;

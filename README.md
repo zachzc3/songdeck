@@ -651,6 +651,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Changed `.sheet .inner` from `max-height: 92dvh` to `max-height: 92%` so modals no longer overflow past the top of zoomed desktop screens (`1920×1080`+), and centered sheets cleanly on wide screens.
 - Pinned the live character preview (`.wearbig`) at the top of the Accessories modal above a dedicated scrollable `.wearscroll` list (preserving scroll position on toggle), and switched selected-item outlines to `var(--accent)` so active accessories stand out clearly in Dark and Party modes.
 
+### Disco Ball Party toggle and bowling-alley winner celebrations (Dec 28, 2026, cache `songdeck-v126`)
+
+- Turned the top-right `#themebtn` into a 3-way **Light / Dark / Party** pill with a custom Disco Ball icon so Party mode can be turned on or off in one tap from any screen.
+- Added 5 randomized bowling-alley-style full-screen winner celebration animations (`showCelebration()`): **Platinum Hit!** (vinyl roll-in), **Disco Fever!** (disco ball drop & sweeping beams), **Drop the Mic!** (slam + shockwave), **Encore!** (concert spotlights), and **Chart Topper!** (flashing `#1` swoop), starring the crowned winning bandmate(s) with their accessories, tap/key-to-skip, reduced-motion respect, a **Replay celebration** button to cycle scenes, and confetti on Game Night champion reveals.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.
