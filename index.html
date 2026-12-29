@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v161">
+<meta name="build" content="songdeck-v162">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1053,7 +1053,8 @@
   .tvbtn,#tvside,#tvline,#tvkeys{display:none}
   .tbright{display:flex;align-items:center;gap:8px}
   .tvbtn{padding:0 14px;height:36px;border-radius:999px;font-size:14px;color:var(--muted)}
-  html.tvable .tvbtn{display:block}
+  html.tvable .tvbtn{display:inline-flex;align-items:center}
+  html.tvable select.tvbtn{display:inline-block}
   html.tv{font-size:clamp(15px,min(1.25vw + .35vh,2.7vh),60px);--side:13rem;--pad:1.4rem;--z:1;--g:1;--vw:min(30vw * var(--z),40vw,42vh * var(--z))}
   html.tv body{font-size:1rem}
   html.tv footer{display:none}
@@ -1635,7 +1636,16 @@
     @keyframes score-miss{25%{transform:translateX(-4px)}70%{transform:translateX(3px)}}
   }
   #tvbtn,#fullbtn{background-color:var(--panel);color:var(--ink);font:650 14px/1 "DM Sans",sans-serif;min-height:36px;height:36px;border:1px solid var(--line);padding:0 14px;margin:0;width:auto}
-  #tvbtn{appearance:none;text-align:center;text-align-last:center;padding:0 25px 0 9px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%237c8491' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:12px;background-position:right 10px center}
+  #tvbtn{-webkit-appearance:none;appearance:none;white-space:nowrap;line-height:34px;text-align:left;text-align-last:left;padding:0 28px 0 13px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%237c8491' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:12px;background-position:right 10px center}
+  #tvbtn::picker-icon{display:none}
+  [data-screen=home] .liveplayers{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+  [data-screen=home] .liveplayers .homerow{min-height:0;padding:2px 0;justify-content:flex-start}
+  @media(max-width:440px){[data-screen=home] .pair .mname{font-size:.96rem}}
+  @media(min-width:960px){
+    [data-screen=home] .livecard{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left}
+    [data-screen=home] .liveinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+    [data-screen=home] .livecard > [data-a=resume]{width:auto;flex:none;padding:12px 22px;border-radius:999px;margin:0;white-space:nowrap}
+  }
   html.tvover #moderow .pill{font-weight:750;letter-spacing:.04em}
   html.tvover .podium{margin-top:-.25rem}
   html.tvover .night section{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),max-content));column-gap:2rem}
@@ -1777,7 +1787,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v161 · Home page touch-ups</strong>
+    <div class="story"><strong>v162 · Polish for desktop, mobile and Dark/Party guide pages</strong>
+    <p>Fixed the Desktop view dropdown alignment, made the Game in progress banner compact on desktop Home, matched the Game guide and Release notes pages to your Dark or Party theme, tightened the mobile Trophies &amp; stats card and added the Track Record dare to every shared text result.</p>
+    <strong>v161 · Home page touch-ups</strong>
     <p>The home page says up front that you don’t need an account, and the Timeline card is tidier on phones.</p>
     <strong>v160 · More ways to play</strong>
     <p>Explore all four extra games on desktop. Your browser remembers the layout separately for wide and narrow screens. Vinny celebrates your Daily scores, streaks and trophies.</p>
@@ -2776,7 +2788,7 @@
   function statsCard(){
     var a = placed(), names = earnedTrophies(), earned = names.length, dates = Store.getJSON("tr_won",{}) || {};
     var latest = names.sort(function(a,b){return (dates[b]||0)-(dates[a]||0);})[0];
-    return '<button class="modecard" data-a="stats">' + modeIcon("cup") + '<span><span class="mname">Trophies &amp; stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' accuracy · ' : '') + earned + (earned === 1 ? ' badge' : ' badges') + ' earned' + (latest && dates[latest]>Date.now()-86400000 ? '<br>★ '+esc(latest) : '') + '</span></span></button>';
+    return '<button class="modecard" data-a="stats">' + modeIcon("cup") + '<span><span class="mname">Trophies &amp; stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' · ' : '') + earned + (earned === 1 ? ' badge' : ' badges') + (a[1] ? '' : ' earned') + (latest && dates[latest]>Date.now()-86400000 ? '<br>★ '+esc(latest) : '') + '</span></span></button>';
   }
   // One way in to both kinds of practice. The sheet says what each one is, and what's missing when it can't be played yet.
   function practiceButton(main){ return missIds().length || weakSpots().length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practicemenu">Practice</button>' : ''; }
@@ -5404,14 +5416,14 @@
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
-      h.push('<div class="fld"><label>Game in progress</label>' +
+      h.push('<div class="fld livecard"><div class="liveinfo"><label>Game in progress</label>' +
         '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game) +
           (isSolo() ? ' · ' + (isAttack() ? 'time attack · ' + soloRight() + ' right · ' + mmss(Math.ceil(game.left)) + ' left' : soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + (game.show === "end" ? game.round - 1 : game.round) + goalText()) + '</div>' +
-        (isSolo() ? [] : game.players).map(function(p){
+        (isSolo() ? '' : '<div class="liveplayers">' + game.players.map(function(p){
           return '<div class="minibar homerow"><span class="dot" style="background:' + p.color + '">' + musician(p) + '</span>' + esc(p.name) + ' · ' + scoreText(p) +
                  ((game.mode === "streams" || game.mode === "billboard") ? ' · ' + streamStats(p).wrong + ' wrong' : '') + '</div>';
-        }).join("") +
-        '<button class="primary" data-a="resume">Resume game</button></div>');
+        }).join("") + '</div>') +
+        '</div><button class="primary" data-a="resume">Resume game</button></div>');
     }
     h.push(inviteCard());
     var learned = Store.getRaw("tr_learned", "");
@@ -7207,7 +7219,7 @@
     // the message is the final score, not the whole table, the drawings or the buttons
     var skip = document.querySelectorAll("#stage .rounds, #stage .podium, #stage [data-a=rematch], #stage [data-a=share], #stage .vinny-note svg");
     skip.forEach(function(e){ e.style.display = "none"; });
-    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ").trim() + "\n" + shareHome();
+    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ").trim() + "\n" + DARE + "\n" + shareHome();
     skip.forEach(function(e){ e.style.display = ""; });
     try{
       if(navigator.share) await navigator.share({text:result});
