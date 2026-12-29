@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v146">
+<meta name="build" content="songdeck-v147">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1597,7 +1597,13 @@
   .bonus{align-self:center;display:inline-block;width:fit-content;background:var(--line);color:var(--muted);padding:.28em .85em;border-radius:2em;font-size:.74rem;letter-spacing:.02em;text-transform:none}
   .listenbar{width:100%;min-width:124px;height:7px}
   html.tv .listenbar{min-width:6rem;height:.28rem;margin-top:.38rem}
-  html.tv.desktop{--side:11rem}
+  /* Desktop: sized for someone at a computer, so text stops growing with the window and the page keeps to a readable width */
+  html.tv.desktop{font-size:clamp(15px,min(.35vw + 11.5px,2.7vh),20px);--side:13rem;--pad:max(1.4rem,(100vw - 76rem) / 2);--vw:min(30vw * var(--z),40vw,42vh * var(--z),21rem * var(--z))}
+  html.tv.desktop:is(.tvsolo,.tvover){--pad:1.4rem}     /* these pages set their own width */
+  html.desktop.oneline #tvline .srow{justify-content:center}
+  html.tv.desktop #btns > button.primary{max-width:32rem}
+  html.tv.desktop #tvkeys{align-self:start}
+  html.desktop .turnbanner .tsub{text-wrap:balance}
   html.desktop #ytcover .record{width:calc(var(--vw) * .36);height:calc(var(--vw) * .36)}
   html.desktop #stage .tvflip{padding-block:.35rem}
   html.desktop .board button{padding:.55rem .6rem;gap:.5rem}
@@ -1645,7 +1651,8 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v146</strong><p>The mystery record now marks the spot you picked in Desktop and TV views, just like on a phone.</p>
+    <div class="story"><strong>v147</strong><p>Desktop view is now sized for a computer: smaller text and buttons, with more room for your timeline. TV view stays big.</p>
+    <strong>v146</strong><p>The mystery record now marks the spot you picked in Desktop and TV views, just like on a phone.</p>
     <strong>v145 · Choose your view</strong>
     <p>Wide screens open in Desktop view. Choose TV for across-the-room play or Phone for a single column. This browser remembers your choice. Narrow screens use Phone automatically.</p>
     <strong>v144 · Gameplay &amp; reveals</strong>
@@ -4726,7 +4733,7 @@
   // room (--g) and shrink when there isn't (tight1, tight2).
   function fitTv(){
     var d = document.documentElement, c = d.classList, row = document.querySelector("#tvline .srow"), x;
-    c.remove("tight1", "tight2", "grown"); d.style.removeProperty("--z"); d.style.removeProperty("--g");
+    c.remove("tight1", "tight2", "grown", "oneline"); d.style.removeProperty("--z"); d.style.removeProperty("--g");
     var chart = roundsScreen(); c.toggle("rscores", !!chart); c.remove("rtight"); chart = chart && chart.querySelector(":scope > svg"); if(chart) chart.style.height = "200px";
     if(!tvOn()) return;
     if(game.over) return fitOver();
@@ -4743,9 +4750,10 @@
     var n = lines(), first = !row.querySelector(".yr.open") && row.querySelector(".yr");
     if(first) first.classList.add("open");       // leave room for an open card, so opening one doesn't resize the rest
     c.add("grown");
-    for(x = c.contains("desktop") ? 17 : 22; x > 10; x--){ d.style.setProperty("--g", x / 10); if(fits() && lines() <= n) break; }
+    for(x = c.contains("desktop") ? 15 : 22; x > 10; x--){ d.style.setProperty("--g", x / 10); if(fits() && lines() <= n) break; }
     if(x === 10){ c.remove("grown"); d.style.removeProperty("--g"); }
     if(first) first.classList.remove("open");
+    c.toggle("oneline", lines() === 1);      // Desktop centers a timeline that fits on one line
   }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(DATA){ fitTv(); fillRounds(); } });
   addEventListener("resize", function(){ fitTv(); fillRounds(); });
