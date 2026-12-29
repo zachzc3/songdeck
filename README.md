@@ -709,6 +709,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Home: Practice sits with Song packs, Dressing Room and Your stats share a row, and How to play is a link at the bottom once you've played.
 - Results say "9-year span" and "You put it in 1975".
 
+### Moving art on the game tiles (Dec 29, 2026, cache `songdeck-v137`)
+
+- Survival's record spins, Higher or Lower's bars bounce, Closest year's calendar flips and Name That Track's microphone wiggles while you point at the tile, on home and in setup. Opening **More ways to play** runs each one once, which is what phones get. Reduced motion keeps them still.
+- Dressing Room and Your stats line up with the cards above on computers.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

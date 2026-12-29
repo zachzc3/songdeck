@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v136">
+<meta name="build" content="songdeck-v137">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -587,9 +587,26 @@
   .tiles4 .print{position:absolute;right:-8px;top:-13px;width:78px;transform:rotate(14deg);opacity:.32;pointer-events:none}
   .tiles4 button{color:#150f0b}
   .tiles4 b,.tiles4 small{position:relative}
-  @media(hover:hover) and (prefers-reduced-motion:no-preference){
-    .tiles4 .print{transition:transform .24s}
-    .tiles4 button:hover .print{transform:rotate(4deg) translateX(-5px)}
+  /* The art on each game's tile moves while it's pointed at, and once each, in turn, when More ways to play opens (.artgo, set in renderHome). */
+  @keyframes art-spin{from{transform:rotate(14deg)} to{transform:rotate(374deg)}}
+  @keyframes art-bar{0%,100%{transform:none} 25%{transform:scaleY(.45)} 60%{transform:scaleY(1.2)}}
+  @keyframes art-page{0%,12%{transform:rotate(14deg) perspective(240px) rotateX(0)} 45%{transform:rotate(14deg) perspective(240px) rotateX(-90deg)} 45.1%{transform:rotate(14deg) perspective(240px) rotateX(90deg)} 80%,100%{transform:rotate(14deg) perspective(240px) rotateX(0)}}
+  @keyframes art-mic{0%,60%,100%{transform:rotate(14deg)} 12%,36%{transform:rotate(0)} 24%,48%{transform:rotate(26deg)}}
+  .print .bar{transform-box:view-box;transform-origin:0 66px}
+  .t-shazam .print{transform-origin:50% 90%}
+  @media(prefers-reduced-motion:no-preference){
+    .artgo .t-survival .print{animation:art-spin 1.1s ease-in-out}
+    .artgo .t-hilo .bar{animation:art-bar .7s calc(.35s + var(--i)*.07s) ease-in-out}
+    .artgo .t-closest .print{animation:art-page .9s .7s ease-in-out}
+    .artgo .t-shazam .print{animation:art-mic .9s 1.05s ease-in-out}
+    @media(hover:hover){
+      .t-survival:hover .print{animation:art-spin 3s linear infinite}
+      .t-hilo:hover .bar{animation:art-bar .8s calc(var(--i)*-.31s) ease-in-out infinite}
+      .t-hilo:hover .bar:nth-child(3n){animation-duration:1.1s}
+      .t-hilo:hover .bar:nth-child(3n+1){animation-duration:.65s}
+      .t-closest:hover .print{animation:art-page 1.6s ease-in-out infinite}
+      .t-shazam:hover .print{animation:art-mic 1.2s ease-in-out infinite}
+    }
   }
   .tiles4 button > svg:not(.print){width:34px;height:34px;padding:6px;border-radius:50%;background:#fff9;margin-bottom:auto}
   @media(min-width:900px) and (min-height:740px){
@@ -920,6 +937,7 @@
     [data-screen=home] .sleeve:after{width:270px;height:270px;top:-24px;left:62%}
     [data-screen=home] #stage > .sleeve.returning{grid-column:span 8;min-height:228px}
     [data-screen=home] #stage > .returning + .duo{grid-column:span 4}
+    .pair{gap:14px}
     .tiles4{grid-template-columns:repeat(4,1fr);gap:14px}
     .cards{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
     [data-screen=setup] main,[data-screen=stats] main{max-width:1000px}
@@ -4756,7 +4774,7 @@
   function sleeveArt(key){
     var drawings = {
       survival: '<circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="29"/><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="12"/><circle cx="40" cy="40" r="3"/><path stroke="#da6255" stroke-width="7" d="M30 2l13 12-9 6 10 9"/><path d="M30 2l13 12-9 6 10 9"/>',
-      hilo: '<path stroke-width="8" stroke-dasharray="4 2" d="M10 66V44m12 22V30m12 36V38m12 28V20m12 46V8m12 58V25"/>',
+      hilo: '<g stroke-width="8" stroke-dasharray="4 2">' + [44,30,38,20,8,25].map(function(top, i){ return '<path class="bar" style="--i:' + i + '" d="M' + (10 + 12 * i) + ' 66V' + top + '"/>'; }).join("") + '</g>',
       closest: '<rect x="9" y="13" width="62" height="55" rx="7"/><path d="M9 28h62M24 7v13M56 7v13"/><path stroke-width="8" stroke-dasharray="8 6" d="M22 40h38M22 55h38"/>',
       shazam: '<rect x="25" y="5" width="30" height="46" rx="15"/><path d="M16 34a24 24 0 0 0 48 0M40 58v14M24 72h32M25 22h10m10 0h10M25 30h10m10 0h10M25 38h10m10 0h10"/>'
     };
@@ -4829,6 +4847,10 @@
     h.push('<div class="pair">' + '<button class="modecard" data-a="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 3 3v2L2 18h20l-10-7"/></svg><span><span class="mname">Dressing Room</span><span class="mdesc">Dress up the band.</span></span></button>' + statsCard() + '</div>');
     h.push(problemsHome());
     document.getElementById("stage").innerHTML = h.join("");
+    document.querySelector(".moregames").addEventListener("toggle", function(){
+      var d = this; d.classList.toggle("artgo", d.open);
+      setTimeout(function(){ d.classList.remove("artgo"); }, 2100);
+    });
     document.getElementById("btns").innerHTML = returning ? '<div class="homelinks"><button class="linkbtn" data-a="freeplay">Free play, no scores</button><button class="linkbtn" data-a="learn">How to play</button></div>' :
       '<button class="linkbtn" data-a="freeplay">Free play: just play songs, no scores</button>';
   }
