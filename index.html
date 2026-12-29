@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v162">
+<meta name="build" content="songdeck-v163">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1642,7 +1642,7 @@
   [data-screen=home] .liveplayers .homerow{min-height:0;padding:2px 0;justify-content:flex-start}
   @media(max-width:440px){[data-screen=home] .pair .mname{font-size:.96rem}}
   @media(min-width:960px){
-    [data-screen=home] .livecard{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left}
+    [data-screen=home] .livecard{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left}
     [data-screen=home] .liveinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
     [data-screen=home] .livecard > [data-a=resume]{width:auto;flex:none;padding:12px 22px;border-radius:999px;margin:0;white-space:nowrap}
   }
@@ -1787,7 +1787,7 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v162 · Polish for desktop, mobile and Dark/Party guide pages</strong>
+    <div class="story"><strong>v163 · Polish for desktop, mobile and Dark/Party guide pages</strong>
     <p>Fixed the Desktop view dropdown alignment, made the Game in progress banner compact on desktop Home, matched the Game guide and Release notes pages to your Dark or Party theme, tightened the mobile Trophies &amp; stats card and added the Track Record dare to every shared text result.</p>
     <strong>v161 · Home page touch-ups</strong>
     <p>The home page says up front that you don’t need an account, and the Timeline card is tidier on phones.</p>
@@ -5416,7 +5416,7 @@
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
-      h.push('<div class="fld livecard"><div class="liveinfo"><label>Game in progress</label>' +
+      h.push('<div class="fld livecard"><div class="liveinfo"><label class="lbl">Game in progress</label>' +
         '<div class="sub">' + (isSolo() ? 'Solo · ' : '') + gameName() + limitsText(game) +
           (isSolo() ? ' · ' + (isAttack() ? 'time attack · ' + soloRight() + ' right · ' + mmss(Math.ceil(game.left)) + ' left' : soloLeft() ? 'song ' + soloSongNo() + ' · ' + soloSoFar() : soloRace() ? 'song ' + soloSongNo() + ' · ' + ptsText(soloScore()) + ' of ' + soloN() + ' ' + soloUnit(soloN()) : 'song ' + soloSongNo() + ' of ' + soloN() + ' · ' + ptsText(soloScore()) + ' ' + soloUnit(soloScore())) : ' · Round ' + (game.show === "end" ? game.round - 1 : game.round) + goalText()) + '</div>' +
         (isSolo() ? '' : '<div class="liveplayers">' + game.players.map(function(p){
