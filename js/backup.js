@@ -52,6 +52,15 @@
     d = obj(d);
     var st = obj(d.stats), out = { at: when(d.at), stats: { since: when(st.since), dec: {} }, misses: {}, daily: {}, best: {} };
     Object.keys(obj(st.dec)).forEach(function(k){ var p = pair(st.dec[k], true); if(/^(19|20)\d0$/.test(k) && p[1]) out.stats.dec[k] = p; });
+    out.stats.months = {};
+    Object.keys(obj(st.months)).filter(function(k){return /^20\d\d-(0[1-9]|1[012])$/.test(k);}).sort().slice(-12).forEach(function(k){
+      if(!Array.isArray(st.months[k])) return;
+      var rows = st.months[k].slice(-200).filter(function(a){
+        return Array.isArray(a) && a.length===3 && typeof a[0]==="string" && /^[sx]\d{3,4}$/.test(a[0]) && known(a[0]) &&
+          ["timeline","closest","shazam","streams","billboard"].includes(a[1]) && (a[2]===0 || a[2]===1);
+      });
+      if(rows.length) out.stats.months[k]=rows;
+    });
     out.stats.gen = {};      // by genre, since v131. Older backups have none
     Object.keys(obj(st.gen)).slice(0, 40).forEach(function(k){ var p = pair(st.gen[k], true); if(/^[A-Z][A-Za-z& -]{1,23}$/.test(k) && p[1]) out.stats.gen[k] = p; });
     ["title", "artist", "hilo", "shazam"].forEach(function(k){ out.stats[k] = pair(st[k], true); });

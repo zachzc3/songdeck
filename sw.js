@@ -4,7 +4,7 @@
  * they're online, and the cached copy is the fallback when there's no signal.
  * Note: audio still streams from YouTube and needs a connection to play.
  */
-const CACHE = "songdeck-v165";
+const CACHE = "songdeck-v1.0";
 const SHELL = [
   "./icons/vinny.svg",
   "./guide.html", "./launch.css", "./news.html", "./transfer.html", "./js/transfer.js",
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request, { cache: "no-cache" })   // GitHub lets browsers keep a page for 10 minutes: always ask if there's a newer one
       .then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && !url.search) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
