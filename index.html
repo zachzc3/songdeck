@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v163">
+<meta name="build" content="songdeck-v164">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1640,7 +1640,7 @@
   #tvbtn::picker-icon{display:none}
   [data-screen=home] .liveplayers{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
   [data-screen=home] .liveplayers .homerow{min-height:0;padding:2px 0;justify-content:flex-start}
-  @media(max-width:440px){[data-screen=home] .pair .mname{font-size:.96rem}}
+  @media(max-width:440px){[data-screen=home] .pair .mname{font-size:.96rem} [data-screen=home] .pair .mdesc{font-size:.82rem}}
   @media(min-width:960px){
     [data-screen=home] .livecard{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left}
     [data-screen=home] .liveinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
@@ -1787,7 +1787,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v163 · Polish for desktop, mobile and Dark/Party guide pages</strong>
+    <div class="story"><strong>v164 · Small touch-ups</strong>
+    <p>The Trophies &amp; stats card says what its percentage means, and the “page not found” page follows your Dark or Party theme.</p>
+    <strong>v163 · Polish for desktop, mobile and Dark/Party guide pages</strong>
     <p>Fixed the Desktop view dropdown alignment, made the Game in progress banner compact on desktop Home, matched the Game guide and Release notes pages to your Dark or Party theme, tightened the mobile Trophies &amp; stats card and added the Track Record dare to every shared text result.</p>
     <strong>v161 · Home page touch-ups</strong>
     <p>The home page says up front that you don’t need an account, and the Timeline card is tidier on phones.</p>
@@ -2788,7 +2790,7 @@
   function statsCard(){
     var a = placed(), names = earnedTrophies(), earned = names.length, dates = Store.getJSON("tr_won",{}) || {};
     var latest = names.sort(function(a,b){return (dates[b]||0)-(dates[a]||0);})[0];
-    return '<button class="modecard" data-a="stats">' + modeIcon("cup") + '<span><span class="mname">Trophies &amp; stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' · ' : '') + earned + (earned === 1 ? ' badge' : ' badges') + (a[1] ? '' : ' earned') + (latest && dates[latest]>Date.now()-86400000 ? '<br>★ '+esc(latest) : '') + '</span></span></button>';
+    return '<button class="modecard" data-a="stats">' + modeIcon("cup") + '<span><span class="mname">Trophies &amp; stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' right · ' : '') + earned + (earned === 1 ? '&nbsp;badge' : '&nbsp;badges') + (a[1] ? '' : ' earned') + (latest && dates[latest]>Date.now()-86400000 ? '<br>★ '+esc(latest) : '') + '</span></span></button>';
   }
   // One way in to both kinds of practice. The sheet says what each one is, and what's missing when it can't be played yet.
   function practiceButton(main){ return missIds().length || weakSpots().length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practicemenu">Practice</button>' : ''; }
@@ -7217,7 +7219,7 @@
     if(isSolo()) return shareSolo();
     if(!isSolo() && document.querySelector("#stage .podium")) return sharePodium();
     // the message is the final score, not the whole table, the drawings or the buttons
-    var skip = document.querySelectorAll("#stage .rounds, #stage .podium, #stage [data-a=rematch], #stage [data-a=share], #stage .vinny-note svg");
+    var skip = document.querySelectorAll("#stage .rounds, #stage .podium, #stage [data-a=rematch], #stage [data-a=share], #stage .dare, #stage .vinny-note svg");
     skip.forEach(function(e){ e.style.display = "none"; });
     var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ").trim() + "\n" + DARE + "\n" + shareHome();
     skip.forEach(function(e){ e.style.display = ""; });
