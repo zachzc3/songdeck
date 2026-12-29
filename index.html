@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v155">
+<meta name="build" content="songdeck-v156">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -479,6 +479,7 @@
   [data-screen=home] .stage{border:0;background:none;padding:0;gap:10px}
   [data-screen=home] .logo.big{font-size:clamp(2.55rem,9vw,3.2rem)}
   [data-screen=home] .logo .tag{display:none}
+  .homeline + .sub{display:block;text-align:center;text-wrap:balance}
   .homeline{margin:14px 0 4px;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
   /* for new players: Vinny, standing still, points at the words. Purple so it isn't lost next to the orange sleeve */
   [data-screen=home] #stage .newhere{position:relative;overflow:hidden;display:block;width:100%;min-height:104px;padding:16px 132px 16px 20px;text-align:left;background:#5b34a3;color:#fff;border:0}
@@ -1173,6 +1174,8 @@
   html.tv.tight1 #tvline .yr.ghost:not(.open) .st{display:none}
   html.tv.tight1 #tvline .yours{padding:.1rem .3rem;line-height:1.1}
   html.tv.tight2 #tvline .srow{gap:.25rem}
+  html.desktop.tight2 #tvline .inspect-row{min-height:32px}
+  html.desktop.tight2 #tvkeys{display:none}     /* a long timeline in a small window needs the room more */
   html.tv.tight2 #tvline .yr.open{padding:.2rem .5rem;gap:.1rem;min-height:0}
   html.tv.tight2 #tvline .yr.open .tt{-webkit-line-clamp:1}
   html.tv.tight2 #tvline .yr:not(.open){min-height:2.5rem;min-width:3.6rem;padding:.1rem .3rem;border-top-width:.25rem}
@@ -1751,7 +1754,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v155 · Take your records with you</strong>
+    <div class="story"><strong>v156 · Better song pools</strong>
+    <p>Deep cuts now has over 300 songs instead of 38. Heavy rotation sticks to songs with a billion streams or more.</p>
+    <strong>v155 · Take your records with you</strong>
     <p>Browse songs when your timeline reaches four records. Discover new Game Night and hidden trophies. Back up and restore from Settings. Find installation instructions, rules and privacy information in the Game guide. Direct site transfers will open when the new domain launches.</p>
     <strong>v154 · Keep the turn</strong>
     <p>Retry a stalled video or report it without seeing the answer. Replace unavailable tracks without losing a turn. Look for the offline notice when your connection drops.</p>
@@ -1772,7 +1777,7 @@
     <strong>v144 · Gameplay &amp; reveals</strong>
     <p>Start with a reference record, preview your placement and lock it in. Turn on tap feedback in Settings on supported phones. Look for new awards after a group game and share a spoiler-free Daily 10 scorecard.</p>
     <strong>v143</strong><p>Tap a game below More ways to play to jump straight into setup. Expand the heading for a quick guide to all four games.</p><p>Look for the new blue Play solo card and the Free play and How to play shortcuts below the games.</p></div>
-  </details><a href="./guide.html">Game guide</a><a href="./transfer.html">Move progress</a><a href="./guide.html#privacy">Privacy</a><span id="version"></span></div></footer>
+  </details><a href="./guide.html">Game guide</a><a href="./guide.html#privacy">Privacy</a><span id="version"></span></div></footer>
 
 <script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
@@ -3342,8 +3347,8 @@
   function yearsIn(a, b){ return function(s){ return s.year >= a && s.year <= b; }; }
   function typesIn(){ var g = [].slice.call(arguments); return function(id){ return g.some(function(x){ return hasType(id, x); }); }; }
   var PACKS = [
-    { k:"hits", t:"Heavy rotation", d:"At least 500 million Spotify streams.", c:"#ffbb63", is:function(s){ return +s.streams >= 500000000; } },
-    { k:"deep", t:"Deep cuts", d:"Under 100 million Spotify streams.", c:"#a698de", is:function(s){ return +s.streams > 0 && +s.streams < 100000000; } },
+    { k:"hits", t:"Heavy rotation", d:"At least 1 billion Spotify streams.", c:"#ffbb63", is:function(s){ return +s.streams >= 1000000000; } },
+    { k:"deep", t:"Deep cuts", d:"Under 400 million Spotify streams.", c:"#a698de", is:function(s){ return +s.streams > 0 && +s.streams < 400000000; } },
     { k:"80s",      t:"80s only",         d:"Synths, hair and MTV.",             c:"#e58fb4", is: yearsIn(1980, 1989) },
     { k:"90s",      t:"90s only",         d:"Grunge to girl groups.",            c:"#6fb7a8", is: yearsIn(1990, 1999) },
     { k:"2000spop", t:"2000s pop",        d:"Pop, dance and R&B.",               c:"#8fb0ee", is: function(s, id){ return yearsIn(2000, 2009)(s) && typesIn("Pop", "Dance & Electronic", "R&B & Soul")(id); } },
@@ -5305,7 +5310,7 @@
       '<label class="check"><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '><span>Keep the screen awake during games<small>Where the browser supports it</small></span></label>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() +
-      '<div class="fld"><label>Progress</label><div class="row2"><button data-a="backup">Save a backup</button><button data-a="restore">Restore a backup</button></div><a href="./transfer.html">Move progress</a></div>' +
+      '<div class="fld"><label>Progress</label><div class="row2"><button data-a="backup">Save a backup</button><button data-a="restore">Restore a backup</button></div></div>' +
       '<button data-a="installgame">Install Track Record</button>' +
       '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
       '<div class="fld"><label>Deck</label><div class="sub" id="decktext">' + deckText() + '</div><button data-a="reshuffle">Reshuffle deck</button></div></div>', function(){});
