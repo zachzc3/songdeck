@@ -84,6 +84,8 @@
       if(typeof w !== "string" || w.length > 60 || (!d.costumes && !w)) continue;
       out.costumes[c] = w.split(" ").filter(function(k){ return WEARS.indexOf(k) !== -1; }).slice(0, 3).join(" ");
     }
+    out.pins = Array.isArray(d.pins) ? d.pins.filter(function(k){return typeof k==="string" && k.length<80;}).slice(0,3) : [];
+    out.won = obj(d.won);
     return out;
   }
 
@@ -93,7 +95,7 @@
   window.TrackRecordBackup = {
     MAX: MAX,
     write: function(d){
-      var body = b64(ascii(JSON.stringify({ at: d.at, stats: d.stats, misses: d.misses, daily: d.daily, best: d.best, heard: pack(d.heard), deck: pack(d.deck), recent: d.recent.slice(0, 20), favorites: d.favorites, costumes: d.costumes })));
+      var body = b64(ascii(JSON.stringify({ at: d.at, stats: d.stats, misses: d.misses, daily: d.daily, best: d.best, heard: pack(d.heard), deck: pack(d.deck), recent: d.recent.slice(0, 20), favorites: d.favorites, pins:d.pins, won:d.won, costumes: d.costumes })));
       return TAG + "." + body + "." + check(body);
     },
     // known(id): is this a song on the site? Gives back { data } or { error }, in words to show.

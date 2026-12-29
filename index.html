@@ -2,16 +2,16 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v154">
+<meta name="build" content="songdeck-v155">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Track Record">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Track Record</title>
+<title>Track Record · Music Timeline Game</title>
 <script>
   (function(){
     function pick(){
@@ -1707,6 +1707,18 @@
 #connection{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:#312739;color:white;z-index:30;width:max-content;max-width:96vw;pointer-events:none}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.footnav a,.prefs a,.updateNote a{color:inherit;font-weight:700}
+.footnav a{display:inline-flex;align-items:center;min-height:44px}
+.opening{display:grid;justify-items:center;gap:14px;font-weight:800}
+.updateNote{text-align:center;margin:0;font-size:.95rem}
+.prefs .row2 button{font-size:.95rem;padding:10px}
+.srow .shead .inspect-row{min-height:44px;padding:.35em .75em;font-size:clamp(14px,.8rem,24px);flex-shrink:0}
+.songbrowser p{padding:10px 0;margin:0}
+.songbrowser button{width:100%;font-size:1rem;min-height:44px;border:2px dashed var(--muted)}
+.songbrowser button[aria-pressed=true]{background:#ffca5b;color:#241f1b}
+.shelves .won:has([data-award="Bronze vinyl"]) i{background:linear-gradient(135deg,#ffdcaf,#b97145)}
+.shelves .won:has([data-award="Silver vinyl"]) i{background:linear-gradient(135deg,#fafafa,#9facc3)}
+.shelves .won:has([data-award="Platinum vinyl"]) i{background:linear-gradient(135deg,#f4fffd,#9fd7f2,#e6bdff)}
 </style>
 <meta name="description" content="Hear a song with the title hidden and place it on the timeline by year, Spotify streams or Billboard peak. Plus Closest year, Name That Track and a solo mode.">
 <meta property="og:type" content="website">
@@ -1717,7 +1729,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script defer src="/projects.js" data-project="Tk"></script>
+<script>if(location.hostname==="zachzc3.github.io"){const projects=document.createElement("script");projects.src="/projects.js";projects.dataset.project="Tk";document.head.append(projects);}</script>
 </head>
 <body>
 <div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><select class="tvbtn" id="tvbtn" aria-label="Game display"><option value="desktop">Desktop view</option><option value="tv">TV view</option><option value="phone">Phone view</option></select><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v5"/><circle cx="12" cy="14" r="8"/><path d="M4.6 11h14.8M4.6 17h14.8M12 6c-4.5 4.5-4.5 11.5 0 16M12 6c4.5 4.5 4.5 11.5 0 16"/></svg></button></span></span></div>
@@ -1727,7 +1739,7 @@
   <div class="moderow" id="moderow"></div>
   <div class="lenrow" id="lenrow"></div>
   <div id="tvside"></div>
-  <div class="stage" id="stage"></div>
+  <div class="stage" id="stage"><div role="status" class="opening"><span class="record"></span>Opening Track Record…</div></div>
   <div id="tvline"></div>
   <div class="btns" id="btns"></div>
   <div id="tvkeys"></div>
@@ -1738,8 +1750,10 @@
   <p>Have the printed deck? Scan a card’s QR code to hear its song. You can also let the game pick songs for you. Audio streams from YouTube and needs an internet connection.</p>
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
-  <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v154 · Keep the turn</strong>
+  <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
+    <div class="story"><strong>v155 · Take your records with you</strong>
+    <p>Browse songs when your timeline reaches four records. Discover new Game Night and hidden trophies. Back up and restore from Settings. Find installation instructions, rules and privacy information in the Game guide. Direct site transfers will open when the new domain launches.</p>
+    <strong>v154 · Keep the turn</strong>
     <p>Retry a stalled video or report it without seeing the answer. Replace unavailable tracks without losing a turn. Look for the offline notice when your connection drops.</p>
     <strong>v153 · On the shelf</strong>
     <p>Collect four vinyl tiers and pin three favorites. Newly earned trophies show their dates. Group text shares include game highlights and a link to play.</p>
@@ -1758,7 +1772,7 @@
     <strong>v144 · Gameplay &amp; reveals</strong>
     <p>Start with a reference record, preview your placement and lock it in. Turn on tap feedback in Settings on supported phones. Look for new awards after a group game and share a spoiler-free Daily 10 scorecard.</p>
     <strong>v143</strong><p>Tap a game below More ways to play to jump straight into setup. Expand the heading for a quick guide to all four games.</p><p>Look for the new blue Play solo card and the Free play and How to play shortcuts below the games.</p></div>
-  </details><span id="version"></span></div></footer>
+  </details><a href="./guide.html">Game guide</a><a href="./transfer.html">Move progress</a><a href="./guide.html#privacy">Privacy</a><span id="version"></span></div></footer>
 
 <script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
@@ -2722,8 +2736,9 @@
     return what ? '<button class="modecard" data-a="practicemenu">' + modeIcon("practice") + '<span><span class="mname">Practice</span><span class="mdesc">' + esc(what) + '</span></span></button>' : '';
   }
   function statsCard(){
-    var a = placed(), earned = earnedTrophies().length;
-    return '<button class="modecard" data-a="stats">' + modeIcon("cup") + '<span><span class="mname">Trophies &amp; stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' accuracy · ' : '') + earned + (earned === 1 ? ' badge' : ' badges') + ' earned</span></span></button>';
+    var a = placed(), names = earnedTrophies(), earned = names.length, dates = Store.getJSON("tr_won",{}) || {};
+    var latest = names.sort(function(a,b){return (dates[b]||0)-(dates[a]||0);})[0];
+    return '<button class="modecard" data-a="stats">' + modeIcon("cup") + '<span><span class="mname">Trophies &amp; stats</span><span class="mdesc">' + (a[1] ? pct(a) + ' accuracy · ' : '') + earned + (earned === 1 ? ' badge' : ' badges') + ' earned' + (latest && dates[latest]>Date.now()-86400000 ? '<br>★ '+esc(latest) : '') + '</span></span></button>';
   }
   // One way in to both kinds of practice. The sheet says what each one is, and what's missing when it can't be played yet.
   function practiceButton(main){ return missIds().length || weakSpots().length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practicemenu">Practice</button>' : ''; }
@@ -2738,11 +2753,11 @@
   // ---- Save and restore stats. js/backup.js makes and checks the text; this is what goes in it, and the two sheets.
   // Restoring uses the backup's totals (adding them up could count a game twice), and keeps whatever else is better or newer on either side:
   // the best of each score, every Daily 10 day, every song heard. What was here before is kept in tr_before, for Undo.
-  var Backup = window.TrackRecordBackup, BACKUP_KEYS = [STATS_KEY, MISS_KEY, DAILY_KEY, BEST_KEY, "tr_collection", "tr_deck", "tr_recent", "tr_favorites", "tr_costumes"];
+  var Backup = window.TrackRecordBackup, BACKUP_KEYS = [STATS_KEY, MISS_KEY, DAILY_KEY, BEST_KEY, "tr_collection", "tr_deck", "tr_recent", "tr_favorites", "tr_costumes", "tr_won", "tr_pins"];
   function fullDay(t){ var d = new Date(t); return MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
   function mineNow(){
     return { at: Date.now(), stats: stats, misses: misses, daily: dailyResults(), best: Store.getJSON(BEST_KEY, {}) || {}, heard: Object.keys(collection), deck: dealtIds(), recent: historyIds,
-      favorites: Store.getJSON("tr_favorites", []) || [], costumes: wardrobe() };
+      favorites: Store.getJSON("tr_favorites", []) || [], costumes: wardrobe(), pins:pins(), won:Store.getJSON("tr_won",{}) };
   }
   function statCount(st){   // every song that counted in any solo game
     return Object.keys(st.dec).reduce(function(n, k){ return n + st.dec[k][1]; }, st.hilo[1] + st.shazam[1] + st.closest[1]);
@@ -2919,6 +2934,12 @@
     next.tr_favorites = here.favorites.concat(d.favorites.filter(function(b){
       return ICONS.includes(b[1]) && !here.favorites.some(function(a){ return a[0] === b[0]; });
     })).slice(0, 64);
+    next.tr_pins = Array.from(new Set(here.pins.concat(d.pins||[]))).filter(function(k){return Object.prototype.hasOwnProperty.call(medals,k);}).slice(0,3);
+    next.tr_won = Object.assign({},here.won);
+    Object.keys(medals).forEach(function(k){
+      var at = d.won && d.won[k];
+      if(Number.isFinite(at) && at>0 && at<=Date.now()+86400000) next.tr_won[k]=Math.min(next.tr_won[k]||at,at);
+    });
     next.tr_costumes = Object.assign({}, d.costumes, here.costumes);   // a look picked here stays
     Object.keys(next).forEach(function(k){ next[k] = JSON.stringify(next[k]); });
     try{ localStorage.setItem("tr_before", JSON.stringify(before)); }catch(e){ return false; }
@@ -3009,6 +3030,7 @@
   }
   // [name, how to get it, how far along, how many it takes, group]. All of it comes from songs heard, stats and best scores, so nothing extra is saved.
   function trophyList(){
+    var stamps = Store.getJSON("tr_won",{}) || {};
     var library = discoveries(), by = library.by, n = library.n;
     var days = dailyResults(), dates = Object.keys(days);
     var packs = PACKS.map(function(p){ return soloBest("timeline|pack:" + p.k); }).filter(function(b){ return b != null; });
@@ -3034,6 +3056,11 @@
       ["Sleigh all day","Discover 3 Christmas songs",n.xmas,3,"music"],
       ["Billions club","Discover 25 songs with a billion streams",n.billion,25,"music"],
       ["Festival headliner","Discover 100 artists",library.artists,100,"music"],
+      ["House band","Finish a multiplayer game",stamps["House band"] ? 1 : 0,1,"night"],
+      ["Encore","Play three games in one Game Night",stamps.Encore ? 1 : 0,1,"night"],
+      ["Deep groove","Make 25 correct placements in one decade",Object.keys(stats.dec).reduce(function(top,d){return Math.max(top,stats.dec[d][0]);},0),25,"play"],
+      ["Around the dial","Discover songs from eight decades",Object.keys(library.eras).filter(function(k){return library.eras[k][0];}).length,8,"secret"],
+      ["Monthly regular","Play Daily 10 for 30 days in a row",longestRun(),30,"play"],
       ["First spin","Place a song correctly",placed()[0],1,"play"],
       ["Time traveler","Place songs correctly in five decades",Object.keys(stats.dec).filter(function(k){ return stats.dec[k][0] > 0; }).length,5,"play"],
       ["Pack rat","Finish 5 different song packs solo",packs.length,5,"play"],
@@ -3061,6 +3088,11 @@
   }
   // Key artwork by trophy name so changing display order keeps the right symbol.
   var medals = {
+    "House band":"M3 12L12 4l9 8M5 11v10h14V11M14 11v5a2 2 0 1 1-2-2h2",
+    "Encore":"M4 9a8 8 0 1 1 0 6M4 4v5h5M10 9l5 3-5 3z",
+    "Deep groove":"M3 9h18v11H3zM7 9V4h10v5M7 14h10M7 17h8",
+    "Around the dial":"M4 19a10 10 0 1 1 16 0M12 14l5-5M12 13a2 2 0 1 0 .01 0",
+    "Monthly regular":"M3 6h18v15H3zM7 3v5m10-5v5M7 15l3 3 6-6",
     "Bronze vinyl":"M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0",
     "Silver vinyl":"M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M5 12a7 7 0 0 1 7-7",
     "Gold vinyl":"M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M5 12a7 7 0 0 1 7-7M19 12a7 7 0 0 1-7 7",
@@ -3096,11 +3128,12 @@
   var trophyFilter = 'all';
   function pins(){
     var saved = Store.getJSON("tr_pins",[]);
-    return Array.isArray(saved) ? saved.filter(function(k){return Object.hasOwn(medals,k);}).slice(0,3) : [];
+    return Array.isArray(saved) ? saved.filter(function(k){return Object.prototype.hasOwnProperty.call(medals,k);}).slice(0,3) : [];
   }
   function stampAwards(names){
     if(!names.length) return;
     var dates = Store.getJSON("tr_won",{}) || {};
+    if(names.every(function(k){return dates[k];})) return;
     names.forEach(function(k){ if(!dates[k]) dates[k]=Date.now(); });
     Store.setJSON("tr_won",dates);
   }
@@ -3111,7 +3144,7 @@
       '<div class="filters" role="group" aria-label="Filter trophies">' + [["all","All",awards.length],["won","Earned",count],["locked","Locked",awards.length-count]].map(function(f){
         return '<button data-a="filtermedals" data-filter="' + f[0] + '" aria-pressed="' + (trophyFilter === f[0]) + '"' + (!f[2] ? ' disabled' : '') + '>' + f[1] + ' ' + f[2] + '</button>';
       }).join("") + '</div>' +
-      [["collection","Record collector","Every new song counts once."],["music","Songs to discover","Hear songs in any game."],["play","Scores to beat","Play solo or Daily 10."]].map(function(g){
+      [["collection","Record collector","Every new song counts once."],["music","Songs to discover","Hear songs in any game."],["play","Scores to beat","Play solo or Daily 10."],["night","Game Night","Share a screen with friends."],["secret","Hidden tracks","Explore the catalog to uncover a surprise."]].map(function(g){
         var group = awards.filter(function(a){
           return a[4] === g[0] && (trophyFilter === "all" || (a[2] >= a[3]) === (trophyFilter === "won"));
         });
@@ -3121,6 +3154,7 @@
   }
   function awardRow(a){
     var earned = a[2] >= a[3], gift = wearGift(a[0]);
+    if(!earned && a[4]==="secret") return '<article class="badge"><i aria-hidden="true">?</i><b>Secret trophy</b><small>Think across the decades.</small></article>';
     var pinned = pins().includes(a[0]), date = (Store.getJSON("tr_won",{})||{})[a[0]];
     return '<article class="badge' + (earned ? ' won' : '') + '"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + medals[a[0]] + '"/></svg></i><b>' + esc(a[0]) + '</b><small>' + esc(a[1]) + '</small>' +
       (gift ? '<small class="gift">' + (earned ? "Unlocked " : "Unlocks ") + esc(gift) + '</small>' : '') +
@@ -3552,7 +3586,7 @@
     if(!navigator.onLine && song){
       stopTimers(); vidFail="offline"; note="Reconnect to play this song."; render(); return;
     }
-    if(song) delete deadIds[song.id];
+    if(song && navigator.onLine) delete deadIds[song.id];
     if(!song || !song.yt) return;
     if(warm && warm.id === song.id && loadedId === song.id) return playWarm();
     stopTimers();
@@ -3608,6 +3642,8 @@
       lastT = null;                                // paused, buffering or an ad: the clock waits
     }
     checkHold(st);
+    if(!revealed && judge && inGame() && game.mode==="shazam" && clipPlayed>0)
+      judge.listened = Math.max(judge.listened||0, Math.min(shazamAllowed(),Math.ceil(clipPlayed)));
     clipElapsed = Math.floor(clipPlayed);
     clipLeft = len.secs ? Math.max(0, Math.ceil(len.secs - clipPlayed)) : 0;
     var shown = len.secs ? clipLeft + "s" : mmss(clipElapsed);
@@ -3694,8 +3730,8 @@
   // the song that's up won't play and nobody has seen the answer: swap it for a random one, same player's turn
   function canSwap(){ return inGame() && !!song && !revealed && (!fixedSongs() || !!deadIds[song.id]); }   // Daily 10 and challenges: only for a video that will never play
   function swapButton(){
-    if(!vidFail || vidFail === "blocked" || revealed) return "";
-    var alt = song && songById(song.id).alternate;
+    if(!vidFail || vidFail === "blocked" || revealed || !song) return "";
+    var alt = (songById(song.id)||{}).alternate;
     return '<button class="primary" data-a="play">Retry song</button>' +
       (alt && alt.yt && alt.yt!==song.yt ? '<button data-a="altclip">Try another video</button>' : '') +
       (canSwap() ? '<button data-a="random">Replace song · no penalty</button>' : '') + problemButton();
@@ -4567,7 +4603,7 @@
     if(a) giveBonus(a, "artist");
     game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, mode: game.mode,
                     guesses: game.mode === "closest" ? judge.guesses : undefined,
-                    heard: game.mode === "shazam" ? shazamAllowed() : undefined,
+                    heard: game.mode === "shazam" ? judge.listened : undefined,
                     winners: winners.map(function(w){ return w.id; }), title: judge.title || null, artist: judge.artist || null });
 
   }
@@ -5269,6 +5305,8 @@
       '<label class="check"><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '><span>Keep the screen awake during games<small>Where the browser supports it</small></span></label>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() +
+      '<div class="fld"><label>Progress</label><div class="row2"><button data-a="backup">Save a backup</button><button data-a="restore">Restore a backup</button></div><a href="./transfer.html">Move progress</a></div>' +
+      '<button data-a="installgame">Install Track Record</button>' +
       '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
       '<div class="fld"><label>Deck</label><div class="sub" id="decktext">' + deckText() + '</div><button data-a="reshuffle">Reshuffle deck</button></div></div>', function(){});
   }
@@ -6171,7 +6209,7 @@
     var head = '<div class="minibar">' + (isSolo() ? (closest ? "🎯 Guess the year · " + (soloLeft() ? soloSoFar() : tolText(soloTol()) + " counts") : "⚡ Name it as fast as you can")
                                                    : closest ? "🎯 Guess the year" : "⚡ First to name it wins the card") + '</div>';
     var parts = [head, songStageParts()];
-    if(!closest && (judge.extra || revealed)) parts.push('<div class="heard">Heard ' + shazamAllowed() + ' seconds</div>');
+    if(!closest && judge.listened && revealed) parts.push('<div class="heard">Heard '+judge.listened+'s before the flip</div>');
     stage.innerHTML = parts.join("");
     var h = [swapButton()];
     if(!revealed){
@@ -6276,7 +6314,8 @@
     var shown = row.length + (opts.result === "ok" || (opts.result && keepsMisses()) ? 1 : 0);
     var missed = {};
     if(keepsMisses()) game.log.forEach(function(e){ if(!e.year) missed[e.song] = 1; });
-    h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + (tl ? " timeline · " : " row · ") + shown + ' song' + (shown === 1 ? "" : "s") + '</span><span>' + (tl ? (byMonth() ? "month" : "year") : isChart() ? "peak · wks at peak" : "streams") + '</span></div>');
+    h.push('<div class="shead"><span>' + (isSolo() ? "Your" : esc(p.name) + "'s") + (tl ? " timeline · " : " row · ") + shown + ' song' + (shown === 1 ? "" : "s") + '</span>' +
+      (opts.gaps && row.length>=4 && !isAttack() ? '<button class="inspect-row" data-a="inspectrow">Browse songs</button>' : '') + '<span>' + (tl ? (byMonth() ? "month" : "year") : isChart() ? "peak · wks at peak" : "streams") + '</span></div>');
     if(row.length > 1 && !isTry()) h.push('<button class="density" data-a="density">' + (Store.getJSON("tr_compact",row.length >= 6) ? "Show artists" : "Compact view") + '</button>');
     h.push('<div class="end">' + (tl ? "▲ oldest" : isChart() ? "▲ highest peak" : "▲ most streams") + '</div>');
     var showAt = -1, showCls = "";
@@ -6515,6 +6554,8 @@
       var delta = n - Number(ref.streams);
       return delta ? fmtStreams(Math.abs(delta)) + (delta>0 ? " more" : " fewer") + " streams than " + ref.title + "." : "Tied with " + ref.title + ".";
     }
+    if(isChart() && [row[i-1],row[i]].some(function(id){return id && chartOf(id) && chartOf(song.id) && chartOf(id).peak===chartOf(song.id).peak;}))
+      return "Same peak. More weeks at the peak wins, then total weeks on the chart.";
     if(above && below) return "It goes between " + above.title + " (" + rowNum(row[i - 1]) + ") and " + below.title + " (" + rowNum(row[i]) + ").";
     if(isChart()){
       if(above) return "Ranks below " + above.title + " (" + chartShort(row[i - 1]) + ").";
@@ -6646,7 +6687,7 @@
       res.map(function(r){
         var e = r.e, sg = songById(e.song) || DATA.songs[e.card] || {}, extra = "";
         if(game.mode === "closest"){ var g = e.guesses && e.guesses[game.players[0].id]; extra = typeof g === "number" ? " · you said " + g : " · no guess"; if(e.off) extra += " · +" + e.off[game.players[0].id]; }
-        if(game.mode === "shazam") extra = " · heard " + (e.heard || "") + "s";
+        if(game.mode === "shazam" && e.heard) extra = " · heard " + e.heard + "s";
         if(half) extra += " · +" + ptsText(entryPts(r));
         return '<button class="minibar soloitem ' + (r.ok ? "ok" : "bad") + '" data-a="hear" data-id="' + esc(e.song) + '">' + (isDaily() && /[23]/.test(dailyMark(e)) ? SQUARES[dailyMark(e)] + " " : r.ok ? "✓ " : "✗ ") + '<span><b>' + esc(sg.title || "") + '</b> · ' + esc(sg.artist || "") +
                (sg.year ? ' · ' + (byMonth() ? timeText(e.song) : sg.year) : '') + esc(extra) + (e.put ? '<small>' + esc(e.put) + '</small>' : '') + '</span></button>';
@@ -6696,6 +6737,10 @@
       var who = ps.filter(function(p){ return measure(p) === best; });
       var title = typeof label === "function" ? label(best) : label;
       out.push([title, (who.length > 3 ? who.length + " players" : namesText(who)) + " · " + (text ? text(best, who[0]) : best)]);
+    }
+    if(game.mode==="shazam"){
+      var fastest=log.filter(function(e){return e.heard && e.winners && e.winners.length && playerById(e.winners[0]);}).sort(function(a,b){return a.heard-b.heard;})[0];
+      if(fastest) out.push(["Quickest recognition",playerById(fastest.winners[0]).name+" · "+fastest.heard+"s"]);
     }
     if(turns){
       top(function(v){ return v >= .6 ? "🎯 Sharp Shooter" : "Best accuracy"; }, function(p){ var st = streamStats(p), n = st.right + st.wrong; return n ? st.right / n : 0; }, function(v){ return Math.round(v * 100) + "%"; });
@@ -7108,6 +7153,7 @@
   // a fixed score or an undone turn never leaves an extra win behind.
   function saveNight(){
     if(!game || game.solo || game.daily || isTry() || game.players.length < 2) return;
+    if(game.over && (game.winner || (game.tied && game.tied.length))) stampAwards((game.night && game.night.games>=2) ? ["House band","Encore"] : ["House band"]);
     Store.setJSON(NIGHT_KEY, !game.over ? game.night || null : game.nightOff ? null : Object.assign(nightScore(), { at: Date.now() }));
   }
   // It goes on if at least two of the same players are in the next game and the last one ended within NIGHT_HOURS.
@@ -7864,6 +7910,23 @@
     var b = t.closest("button[data-a]");
     if(!b) return;
     switch(b.dataset.a){
+      case "inspectrow":
+        var ordered = rowOf(currentPlayer()), entries = [];
+        for(var pos=0;pos<=ordered.length;pos++){
+          entries.push('<button data-k="'+pos+'" aria-pressed="'+(judge.gap===pos)+'">'+esc(gapLabel(ordered,pos))+'</button>');
+          if(pos<ordered.length){
+            var sid=ordered[pos], track=songById(sid);
+            entries.push('<p><b>'+esc(rowNum(sid)+" · "+track.title)+'</b><br>'+esc(track.artist)+'</p>');
+          }
+        }
+        if(game.mode==="streams" && tvOn()) entries.reverse();
+        openSheet("Browse songs",'<h2>Choose a spot</h2><div class="songbrowser">'+entries.join("")+'</div>',function(k){
+          closeSheet();
+          judge.gap=+k;render();
+          var lock = document.querySelector('[data-a="lock"]');
+          if(lock) lock.focus();
+        });
+        break;
       case "density": Store.setJSON("tr_compact",!b.closest(".srow").classList.contains("compact")); render(); break;
       case "record": toggleRecord(); break;
       case "play": case "replay": note = ""; whole = null; playClip(); break;
@@ -7994,6 +8057,10 @@
         statsDetail = b.dataset.a === "detailscores"; renderStats();
         document.querySelector('.statnav [aria-pressed="true"]').focus({preventScroll:true}); break;
       case "stats": trophyFilter = "all"; statsDetail = b.hasAttribute("data-detail"); goHome(); view = "stats"; render(); window.scrollTo(0, 0); break;
+      case "installgame":
+        if(installEvent){ var ev=installEvent; installEvent=null; ev.prompt(); }
+        else openSheet("Install Track Record",'<h2>Install Track Record</h2><p>On iPhone or iPad, open this game in Safari, tap Share and choose Add to Home Screen.</p><p>On Android or desktop, open your browser menu and choose Install app or Add to Home screen if available.</p><p>Music still needs an internet connection.</p>',function(){});
+        break;
       case "backup": openBackup(); break;
       case "restore": openRestore(); break;
       case "unrestore": undoRestore(); break;
@@ -8089,6 +8156,9 @@
 
   // ---- Updates. A tab left open looks for a newer page when you come back to it and when you go home, and switches to it on the home screen only,
   // so a turn or the tutorial is never cut off. The build in the <meta> at the top must match CACHE in sw.js (build/check_deck.py checks).
+  var installEvent=null;
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvent=e;});
+  window.addEventListener("appinstalled",function(){installEvent=null;});
   var swReg = null, lookedAt = Date.now(), newer = false;
   function useNewer(){ if(newer && view === "home" && !document.getElementById("sheet").innerHTML){ try{ sessionStorage.setItem("tr_updated", "1"); }catch(e){} location.replace(location.pathname); } }
   function lookForNewer(){
@@ -8121,7 +8191,10 @@
     if(q) return openCard(q);
     var updated = false;   // the page just switched to a newer version from the home screen: stay there, even with a game to resume
     try{ updated = !!sessionStorage.getItem("tr_updated"); sessionStorage.removeItem("tr_updated"); }catch(e){}
-    if(updated) return goHome();
+    if(new URLSearchParams(location.search).has("backup")){
+      history.replaceState(null,"",location.pathname); goHome(); openPrefs(); return;
+    }
+    if(updated){goHome(); document.getElementById("stage").insertAdjacentHTML("afterbegin",'<p class="updateNote" role="status">Updated to '+esc(buildTag())+' · <a href="./news.html">See what’s new</a></p>');return;}
     var c = new URLSearchParams(location.search).get("c");   // a challenge from a friend
     if(c){
       history.replaceState(null, "", location.pathname);

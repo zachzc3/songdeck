@@ -4,8 +4,9 @@
  * they're online, and the cached copy is the fallback when there's no signal.
  * Note: audio still streams from YouTube and needs a connection to play.
  */
-const CACHE = "songdeck-v154";
+const CACHE = "songdeck-v155";
 const SHELL = [
+  "./guide.html", "./launch.css", "./news.html", "./transfer.html", "./js/transfer.js",
   "./vendor/fonts/dm-sans.woff2", "./vendor/fonts/space-grotesk.woff2", "./vendor/fonts/ibm-plex-mono.woff2",
   "./", "./index.html", "./manifest.webmanifest",
   "./js/store.js", "./js/scanner.js", "./js/local-save.js", "./js/backup.js", "./js/djz.js", "./js/band.js", "./vendor/jsQR.js",
@@ -25,7 +26,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("songdeck-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
