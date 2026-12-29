@@ -670,6 +670,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Balanced odd last highlight cards across both columns on the TV view Winner screen (`html.tvover .recap .highlight:last-child:nth-child(odd)`).
 - Clarified Dressing Room's subtitle (`X of 8 accessories unlocked · Pick a bandmate`), made the Settings **Chart banter** helper text update dynamically per selected mode, and added slightly more right padding on narrow-phone `LET’S PLAY!` buttons to stay clear of Vinny.
 
+### No empty score chart, and player select sideways (Dec 28, 2026, cache `songdeck-v130`)
+
+- When a round ends and nobody has a point or chip yet (usually Round 1, when everyone only draws a first card), the game goes straight to the next round (`scoreless()`). **Scores by round** still opens the chart. Years off and Survival always show it.
+- Player select is slimmer on a phone held sideways, so characters show without scrolling.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.
