@@ -646,6 +646,11 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Locked document scrolling while a `.sheet` modal is open so mobile dialogs no longer show nested vertical scrollbars.
 - Switched the `.wears` accessories grid to two columns on narrow phones (`max-width: 480px`) with slightly roomier card padding.
 
+### Keep character preview always visible in Accessories (Dec 28, 2026, cache `songdeck-v121`)
+
+- Changed `.sheet .inner` from `max-height: 92dvh` to `max-height: 92%` so modals no longer overflow past the top of zoomed desktop screens (`1920×1080`+), and centered sheets cleanly on wide screens.
+- Pinned the live character preview (`.wearbig`) at the top of the Accessories modal above a dedicated scrollable `.wearscroll` list (preserving scroll position on toggle), and switched selected-item outlines to `var(--accent)` so active accessories stand out clearly in Dark and Party modes.
+
 ### Game Night Recap and party superlatives (Dec 28, 2026, cache `songdeck-v111`)
 
 - **Finish Game Night** now opens a full **Game Night Recap** (`celebrateNight()`, `nightSummary()`) with crowned champion(s), full standings, night-wide highlights (songs heard, time played, top decade, oldest & newest song), a collapsible game-by-game log, a combined full-night playable playlist, and a **Share Game Night recap** button that renders a 1080×1080 shareable PNG card (`nightImage()`, `shareNightRecap()`).
