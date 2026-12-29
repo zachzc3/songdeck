@@ -52,6 +52,8 @@
     d = obj(d);
     var st = obj(d.stats), out = { at: when(d.at), stats: { since: when(st.since), dec: {} }, misses: {}, daily: {}, best: {} };
     Object.keys(obj(st.dec)).forEach(function(k){ var p = pair(st.dec[k], true); if(/^(19|20)\d0$/.test(k) && p[1]) out.stats.dec[k] = p; });
+    out.stats.gen = {};      // by genre, since v131. Older backups have none
+    Object.keys(obj(st.gen)).slice(0, 40).forEach(function(k){ var p = pair(st.gen[k], true); if(/^[A-Z][A-Za-z& -]{1,23}$/.test(k) && p[1]) out.stats.gen[k] = p; });
     ["title", "artist", "hilo", "shazam"].forEach(function(k){ out.stats[k] = pair(st[k], true); });
     ["off", "closest"].forEach(function(k){ out.stats[k] = pair(st[k], false); });
     Object.keys(obj(d.misses)).forEach(function(id){
@@ -67,7 +69,7 @@
       out.daily[k] = day;
     });
     Object.keys(obj(d.best)).forEach(function(k){
-      if(/^(timeline|streams|billboard|closest|shazam)(:[a-z0-9]{1,6})?(\|[a-z]{1,8}:\d{1,4})?(\|half)?$/.test(k) && num(d.best[k], 1e5) !== null) out.best[k] = d.best[k];
+      if(/^(timeline|streams|billboard|closest|shazam)(:[a-z0-9]{1,6})?(\|[a-z]{1,8}:\d{1,4})?(\|half)?(\|pack:[a-z0-9]{1,12})?$/.test(k) && num(d.best[k], 1e5) !== null) out.best[k] = d.best[k];
     });
     out.heard = unpack(d.heard).filter(known);
     out.deck = unpack(d.deck).filter(known);

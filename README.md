@@ -675,6 +675,16 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - When a round ends and nobody has a point or chip yet (usually Round 1, when everyone only draws a first card), the game goes straight to the next round (`scoreless()`). **Scores by round** still opens the chart. Years off and Survival always show it.
 - Player select is slimmer on a phone held sideways, so characters show without scrolling.
 
+### Song packs, weak spots and a playlist link (Dec 29, 2026, cache `songdeck-v131`)
+
+- **Song packs** (home): ten themes in `PACKS`, played solo (10 songs, with a best score for each) or with a group. The pack is `mix.pack`, so `mixOk()` applies it wherever song types apply. Packs use the Expanded Library. Best scores are saved as `timeline|pack:90s`, so don't rename a pack's `k`.
+- **One-hit wonders** is a hand-picked list (`ONE_HIT`): artists with one big US hit. It's a judgment call, so edit it freely.
+- **Weak spots** (home, stats and after practice): up to 10 songs from the one or two decades or genres you get right least, once each has at least 5 songs (`WEAK_MIN`). It leaves out your misses, which have their own practice. These are new songs, so unlike Practice my misses they count in your stats.
+- Stats now count genres too (`tr_stats.gen`), from this version on. Backups carry genres and pack scores; older backups still restore.
+- **Play all on YouTube** and **Share playlist link** are in Tonight's playlist and the Game Night recap. They use YouTube's `watch_videos?video_ids=` address, 50 songs a link. YouTube doesn't document it, so it could stop working.
+- Songs in the Game Night recap's playlist can be tapped to hear them. Before, taps did nothing.
+- On a TV, the last screen is fitted a second time once it settles. Solo results used to hide songs there was room for.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.

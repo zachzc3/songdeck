@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v130">
+<meta name="build" content="songdeck-v131">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1433,6 +1433,20 @@
     [data-step=players] .racers{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   .wearpage .sub{color:var(--muted);font-size:.93rem}
+  .packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;text-align:left}
+  .packs button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:112px;padding:14px;border:0;text-align:left;background:var(--pack);color:#150f0b}
+  .packs b{font-family:"Space Grotesk",sans-serif;font-size:1.08rem;line-height:1.2}
+  .packs small{font-size:.86rem;font-weight:500;line-height:1.3}
+  .packs .best{margin-top:auto;font-weight:700}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair .modecard{flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+  .genres .drow{grid-template-columns:8.5em 1fr 7.6em}
+  @media(max-width:480px){.genres .drow{grid-template-columns:7.2em 1fr 7.2em;font-size:.84rem}}
+  .listlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0;grid-column:1/-1}
+  @media(min-width:960px){
+    [data-screen=packs] main{max-width:1000px}
+    .packs{grid-template-columns:repeat(5,1fr)}
+  }
   .gobar{display:flex;gap:10px;width:100%;background:var(--bg)}
   .gobar button{flex:1 1 0;min-width:0;min-height:58px;margin:0}
   .gobar [data-a=quickstart]{border:2px solid var(--accent);padding:6px 8px;line-height:1.25}
@@ -1659,7 +1673,7 @@
   function canMore(m){ return BUCKHOUSE && m !== "classic"; }
   function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode); }
   function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
-  function gameName(){ return isTry() ? "Practice turn" : isDaily() ? "Daily 10" : game.practice ? "Practice my misses" : (game.challenge ? "Challenge · " : "") + (surviving() ? "Survival" : modeName(game.mode)) + (moreOn(game) ? " · More songs" : ""); }
+  function gameName(){ return isTry() ? "Practice turn" : isDaily() ? "Daily 10" : game.practice ? (game.practice.weak ? "Weak spots" : "Practice my misses") : (game.challenge ? "Challenge · " : "") + (surviving() ? "Survival" : modeName(game.mode)) + (moreOn(game) && !packBy((game.mix || {}).pack) ? " · More songs" : ""); }
   // Streams, Closest year, Name That Track and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var NIGHT_KEY = "tr_night", NIGHT_HOURS = 12;
   var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
@@ -1999,7 +2013,7 @@
   // best-score keys: "streams", "closest:2" are the old 10-song bests; other rounds add "|songs:5" or "|race:10"
   function roundKey(kind, n){ return kind === "limit" ? "|limit:" + n : kind === "race" ? "|race:" + n : kind === "attack" ? "|attack:" + n : (+n === SOLO_OF ? "" : "|songs:" + n); }
   function modeKey(m, tol, by){ return m + (m === "closest" ? ":" + (tol == null ? 2 : tol) : m === "timeline" && by === "month" ? ":month" : ""); }
-  function soloKey(){ return soloLeft() ? "closest|limit:" + soloN() : modeKey(game.mode, soloTol(), game.by) + roundKey(game.solo.kind, soloN()) + (halfPts() ? "|half" : ""); }
+  function soloKey(){ return soloLeft() ? "closest|limit:" + soloN() : modeKey(game.mode, soloTol(), game.by) + roundKey(game.solo.kind, soloN()) + (halfPts() ? "|half" : "") + (packBy((game.mix || {}).pack) ? "|pack:" + game.mix.pack : ""); }
   function soloDone(){
     var played = game.players[0].turns;
     if(soloLeft()) return isOut(game.players[0]) || (played > 0 && songsGone());
@@ -2367,10 +2381,11 @@
   // ---- Your stats, and Practice my misses. Solo games and the Daily 10 only: in a group game the phone can't tell which player is you.
   // tr_stats: totals as [right, songs]. tr_misses: songs whose year you got wrong, until you get them right: { id: { n, at } }.
   var STATS_KEY = "tr_stats", MISS_KEY = "tr_misses", CLOSE_YEARS = 5, PRACTICE_N = 10;
-  function newStats(){ return { since: Date.now(), dec: {}, off: [0, 0], title: [0, 0], artist: [0, 0], hilo: [0, 0], shazam: [0, 0], closest: [0, 0] }; }
+  function newStats(){ return { since: Date.now(), dec: {}, gen: {}, off: [0, 0], title: [0, 0], artist: [0, 0], hilo: [0, 0], shazam: [0, 0], closest: [0, 0] }; }
   var stats = Store.getJSON(STATS_KEY, null), misses = Store.getJSON(MISS_KEY, {}) || {};
   function missIds(){ return Object.keys(misses).filter(songById).sort(function(a, b){ return misses[b].n - misses[a].n || misses[b].at - misses[a].at; }); }
   // one scored solo song. g is its game, e its line in the game's log.
+  function missPractice(g){ return !!g.practice && !g.practice.weak; }   // going over the same misses again doesn't count. Weak spots are new songs, so they do.
   function countSong(g, e){
     var s = songById(e.song), me = g.players[0].id; if(!s) return;
     function add(pair, ok){ pair[1] += 1; if(ok) pair[0] += 1; }
@@ -2379,9 +2394,11 @@
       ok = !!e.year; miss = !ok;
       var m = /(\d+) (year|month)s? off/.exec(e.put || ""), years = m ? (m[2] === "year" ? +m[1] : +m[1] / 12) : 0;
       if(m && years < 1) miss = null;    // month games: right year, wrong month isn't one to practice
-      if(!g.practice){
+      if(!missPractice(g)){
         var dc = Math.floor(s.year / 10) * 10;
         add(stats.dec[dc] = stats.dec[dc] || [0, 0], ok);
+        var gn = (TAGS[e.song] || {}).g, gs = stats.gen || (stats.gen = {});      // counted since v131
+        if(gn) add(gs[gn] = gs[gn] || [0, 0], ok);
         if(m){ stats.off[0] += years; stats.off[1] += 1; }
       }
     }
@@ -2415,7 +2432,10 @@
   function pct(a){ return Math.round(100 * a[0] / a[1]) + "%"; }
   function statsCard(){
     var a = placed(), n = missIds().length;
-    return (n ? '<button class="modecard" data-a="practice">' + modeIcon("practice") + '<span><span class="mname">Practice my misses</span><span class="mdesc">' + songsText(n) + ' to get right</span></span></button>' : '') +
+    var weak = weakSpots(), both = n && weak.length;
+    return (both ? '<div class="pair">' : '') +
+      (n ? '<button class="modecard" data-a="practice">' + modeIcon("practice") + '<span><span class="mname">Practice my misses</span><span class="mdesc">' + songsText(n) + ' to get right</span></span></button>' : '') +
+      (weak.length ? '<button class="modecard" data-a="weak">' + modeIcon("weak") + '<span><span class="mname">Weak spots</span><span class="mdesc">New songs: ' + esc(spotNames(weak)) + '</span></span></button>' : '') + (both ? '</div>' : '') +
       '<button class="modecard" data-a="stats">' + modeIcon("stats") + '<span><span class="mname">Your stats &amp; trophies</span><span class="mdesc">' + (a[1] ? pct(a) + ' placed right · ' + songsText(a[1]) : 'Fills in as you play solo') + '</span></span></button>';
   }
   function practiceButton(main){ var n = missIds().length; return n ? '<button' + (main ? ' class="primary"' : '') + ' data-a="practice">Practice my misses · ' + songsText(n) + '</button>' : ''; }
@@ -2665,10 +2685,10 @@
     return trophyList().filter(function(a){ return a[2] >= a[3]; }).map(function(a){ return a[0]; });
   }
   function snapshotTrophies(){
-    if(isSolo() && !game.practice && !isTry() && !game.solo.seenAwards) game.solo.seenAwards = earnedTrophies();
+    if(isSolo() && !missPractice(game) && !isTry() && !game.solo.seenAwards) game.solo.seenAwards = earnedTrophies();
   }
   function noteUnlockedTrophies(){
-    if(!isSolo() || game.practice || isTry()) return;
+    if(!isSolo() || missPractice(game) || isTry()) return;
     var before = game.solo.seenAwards || earnedTrophies();
     game.solo.unlocked = earnedTrophies().filter(function(name){ return before.indexOf(name) === -1; });
   }
@@ -2695,6 +2715,8 @@
       var best = big[0], worst = big[big.length - 1], rate = function(d){ return stats.dec[d][0] / stats.dec[d][1]; };
       h.push('<div class="fld"><label>Placed right by decade</label>' + (big.length > 1 && rate(best) > rate(worst) ? '<div class="sub">Your best is the ' + best + 's. The ' + worst + 's are your toughest.</div>' : '') +
         decs.map(function(d){ var x = stats.dec[d]; return '<div class="drow"><b>' + d + 's</b><div class="bar" aria-hidden="true"><i style="width:' + 100 * x[0] / x[1] + '%"></i></div><span class="num">' + of(x) + '</span></div>'; }).join("") + '</div>');
+      var gens = Object.keys(stats.gen || {}).sort(function(x, y){ return stats.gen[y][1] - stats.gen[x][1]; }).slice(0, 8);
+      if(gens.length) h.push('<div class="fld genres"><label>Placed right by genre</label>' + gens.map(function(g){ var x = stats.gen[g]; return '<div class="drow"><b>' + esc(spotName({ k: g })) + '</b><div class="bar" aria-hidden="true"><i style="width:' + 100 * x[0] / x[1] + '%"></i></div><span class="num">' + of(x) + '</span></div>'; }).join("") + '</div>');
     } else h.push('<div class="sub">Nothing here yet. Play Track Record solo or the Daily 10, and this shows how you do in each decade.</div>');
     var more = [];
     if(stats.title[1]) more.push(line("Titles named", of(stats.title)));
@@ -2713,10 +2735,10 @@
         return '<button class="minibar soloitem" data-a="hear" data-id="' + esc(id) + '"><span><b>' + esc(s.title) + '</b> · ' + esc(s.artist) + ' · ' + s.year + (n > 1 ? '<small>Missed ' + n + ' times</small>' : '') + '</span></button>';
       }).join("") + (ids.length > 10 ? '<div class="sub">and ' + (ids.length - 10) + ' more</div>' : '') + '</div>');
     var d = new Date(stats.since);
-    h.push('<div class="sub">Counts solo games and the Daily 10 since ' + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '. Group games and practice don’t count.</div>');
+    h.push('<div class="sub">Counts solo games and the Daily 10 since ' + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '. Group games and Practice my misses don’t count.</div>');
     h.push(backupField());
     document.getElementById("stage").innerHTML = h.join("");
-    document.getElementById("btns").innerHTML = (practiceButton(true) || '<button class="primary" data-a="solo">Play solo</button>') + '<button data-a="gohome">Home</button>' +
+    document.getElementById("btns").innerHTML = (practiceButton(true) || '<button class="primary" data-a="solo">Play solo</button>') + weakButton() + '<button data-a="gohome">Home</button>' +
       (a[1] || more.length || ids.length ? '<button class="linkbtn" data-a="clearstats">Clear my stats</button>' : '');
   }
   // A solo round made of your misses: placed by year against three starter songs from different times, so it isn't a coin flip.
@@ -2727,21 +2749,61 @@
     if(!sure && game && !game.over){
       return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ startPractice(true); }, function(){ goHome(); });
     }
+    practiceGame(ids, Math.min(PRACTICE_N, ids.length), function(id){ return !misses[id]; });
+  }
+  // ok says which songs can be one of the three starters. extra goes in game.practice.
+  function practiceGame(ids, of, ok, extra){
     stopTimers(); song = null; judge = null; draft = null; deadIds = {}; setUndo(null);
-    var deck = Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].year && !misses[id]; }).sort(function(a, b){ return DATA.songs[a].year - DATA.songs[b].year; });
+    var deck = Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].year && ok(id); }).sort(function(a, b){ return DATA.songs[a].year - DATA.songs[b].year; });
     var third = Math.floor(deck.length / 3), starters = [0, 1, 2].map(function(i){ return deck[i * third + Math.floor(Math.random() * third)]; });
     var id = "p" + Date.now().toString(36) + "s", rows = {}; rows[id] = starters.slice();
     game = { started: Date.now(), mode: "timeline", pick: "card", bonus: "chips", by: "year", clip: "60", target: 999, snip: "5", years: freezeYears({ kind:"all" }), mix: newMix(),
       players: [{ id: id, name: "You", color: band.colors[7], icon: "🎧", clip: null, points: 0, chips: 0, turns: 0 }], turn: 0, round: 1, over: false, winner: null, log: [], used: starters.slice(), rows: rows,
-      solo: { of: Math.min(PRACTICE_N, ids.length), kind: "songs", tol: 0 }, practice: { songs: ids } };
+      solo: { of: of, kind: "songs", tol: 0 }, practice: Object.assign({ songs: ids }, extra) };
     Store.setJSON(pendingKey(), null); saveGame(); resumeGame(); window.scrollTo(0, 0);
     Store.emit("game:start", { game: game });
   }
+  // ---- Weak spots: the one or two decades or genres you place right least often, from at least WEAK_MIN songs each and no better than your average.
+  var WEAK_MIN = 5;
+  function weakSpots(){
+    var a = placed(), avg = a[1] ? a[0] / a[1] : 0;
+    function list(from, kind){ return Object.keys(from || {}).map(function(k){ return { kind: kind, k: k, r: from[k][0], n: from[k][1] }; }); }
+    return list(stats.dec, "dec").concat(list(stats.gen, "gen")).filter(function(x){ return x.n >= WEAK_MIN && x.r < x.n && x.r / x.n <= avg; })
+      .sort(function(x, y){ return x.r / x.n - y.r / y.n || y.n - x.n; }).slice(0, 2);
+  }
+  function spotName(x){ return x.kind === "dec" ? x.k + "s" : x.k === "Holiday" ? "Christmas" : x.k; }
+  function spotHas(x, id){ return x.kind === "dec" ? Math.floor(songById(id).year / 10) * 10 === +x.k : hasType(id, x.k); }
+  function spotNames(list){ return list.map(spotName).join(" and "); }
+  function mixUp(list){ for(var i = list.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; } return list; }
+  function startWeak(sure){
+    leaveDaily();
+    var spots = weakSpots();
+    if(!spots.length){ alert("No weak spots yet. Play a few more solo songs first."); goHome(); return; }
+    if(!sure && game && !game.over)
+      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ startWeak(true); }, function(){ goHome(); });
+    // Songs you've missed are left to Practice my misses. Ones heard lately go to the back.
+    var piles = spots.map(function(x){
+      var all = mixUp(Object.keys(DATA.songs).filter(function(id){ return DATA.songs[id].yt && DATA.songs[id].year && !misses[id] && spotHas(x, id); }));
+      return all.filter(function(id){ return historyIds.indexOf(id) === -1; }).concat(all.filter(function(id){ return historyIds.indexOf(id) !== -1; }));
+    }), ids = [];
+    while(ids.length < PRACTICE_N + 5 && piles.some(function(p){ return p.length; })) piles.forEach(function(p){   // the last 5 are spares for videos that won't play
+      var id = p.shift(); if(id && ids.indexOf(id) === -1) ids.push(id);
+    });
+    if(!ids.length){ alert("You’ve missed every song in your weak spots. Try Practice my misses."); goHome(); return; }
+    practiceGame(ids, Math.min(PRACTICE_N, ids.length), function(id){ return !misses[id] && ids.indexOf(id) === -1; }, { weak: spots.map(function(x){ return { kind: x.kind, k: x.k }; }) });
+  }
+  function weakButton(main){ var w = weakSpots(); return w.length ? '<button' + (main ? ' class="primary"' : '') + ' data-a="weak">Practice weak spots · ' + esc(spotNames(w)) + '</button>' : ''; }
+  function weakResult(){
+    return game.practice.weak.map(function(x){
+      var hit = soloResults().filter(function(r){ return songById(r.e.song) && spotHas(x, r.e.song); });
+      return hit.length ? '<div class="tsub"><b>' + esc(spotName(x)) + '</b> · ' + hit.filter(function(r){ return r.ok; }).length + ' of ' + hit.length + ' right</div>' : '';
+    }).join("");
+  }
   function practiceSong(){
     var ids = game.practice.songs.filter(function(id){ return songById(id) && game.used.indexOf(id) === -1 && !deadIds[id] && !(song && song.id === id); });
-    if(ids.length) return showSong(ids[Math.floor(Math.random() * ids.length)]);
+    if(ids.length) return showSong(ids[game.practice.weak ? 0 : Math.floor(Math.random() * ids.length)]);
     if(song && !deadIds[song.id]){ alert("That's the last song in this round."); return; }
-    alert("The rest of your misses won't play right now, so this round ends here.");
+    alert("The rest of these songs won't play right now, so this round ends here.");
     stopTimers(); song = null; judge = null; Store.setJSON(pendingKey(), null);
     var played = game.players[0].turns;
     if(!played){ game = null; Store.setJSON(GAME_KEY, null); goHome(); return; }
@@ -2807,20 +2869,49 @@
   // A mix is { kind:"all"|"out"|"only", out:[types], only:[types] }. A type is a kind below or a genre.
   var KINDS = [["xmas", "Christmas"], ["movie", "Movie & TV"], ["lang", "Other languages"]];
   var GENRES = ["Pop", "Rock", "Alternative", "Hip-Hop", "R&B & Soul", "Country", "Dance & Electronic", "Disco & Funk", "Rock & Roll", "Jazz & Standards", "Metal", "Latin", "Reggae & Caribbean", "Folk"];
-  function newMix(m){ m = m || {}; return { kind: m.kind || "all", out: (m.out || []).slice(), only: (m.only || []).slice() }; }
+  // ---- Song packs: ready-made themes. A pack goes in the mix as mix.pack, so every game and pool that respects song types respects it too.
+  // is(song, id) says what's in it. Keys go in saved games and best scores ("timeline|pack:90s"), so keep them: letters and digits, 12 at most.
+  // ONE_HIT is picked by hand: artists with one big US hit. It's a judgment call, so edit it freely.
+  var ONE_HIT = "s081 s278 s285 s334 s312 s395 s410 s418 s451 s455 s472 s388 s499 s564 s542 s568 s562 s559 s786 s826 s855 s857 s858 s859 s860 s913 s917 s926 s934 s938 s923 s545 x0102 x0132 x0281 x0305 x0331 x0319 x0301 x0540 x0550 x0432 x0428 x0409 x0490 x0599 x0520 s823 s737 x0607 x0603 s697 s663 x0085 x0160 x0530".split(" ");
+  function yearsIn(a, b){ return function(s){ return s.year >= a && s.year <= b; }; }
+  function typesIn(){ var g = [].slice.call(arguments); return function(id){ return g.some(function(x){ return hasType(id, x); }); }; }
+  var PACKS = [
+    { k:"80s",      t:"80s only",         d:"Synths, hair and MTV.",             c:"#e58fb4", is: yearsIn(1980, 1989) },
+    { k:"90s",      t:"90s only",         d:"Grunge to girl groups.",            c:"#6fb7a8", is: yearsIn(1990, 1999) },
+    { k:"2000spop", t:"2000s pop",        d:"Pop, dance and R&B.",               c:"#8fb0ee", is: function(s, id){ return yearsIn(2000, 2009)(s) && typesIn("Pop", "Dance & Electronic", "R&B & Soul")(id); } },
+    { k:"onehit",   t:"One-hit wonders",  d:"One big hit, then gone.",           c:"#e5af3d", is: function(s, id){ return ONE_HIT.indexOf(id) !== -1; } },
+    { k:"hiphop",   t:"Hip-hop history",  d:"From the first hits to now.",       c:"#ab8bcb", is: function(s, id){ return typesIn("Hip-Hop")(id); } },
+    { k:"rock",     t:"Classic rock",     d:"Rock from the 60s, 70s and 80s.",   c:"#e07a5f", is: function(s, id){ return yearsIn(1960, 1989)(s) && typesIn("Rock", "Metal")(id); } },
+    { k:"soul",     t:"Soul and disco",   d:"Motown to the dance floor.",        c:"#eb9a4a", is: function(s, id){ return s.year < 1990 && typesIn("R&B & Soul", "Disco & Funk")(id); } },
+    { k:"country",  t:"Country roads",    d:"Boots, trucks and heartbreak.",     c:"#c9a26b", is: function(s, id){ return typesIn("Country")(id); } },
+    { k:"movies",   t:"Movie night",      d:"Songs from film and TV.", c:"#6fa4ca", is: function(s, id){ return hasType(id, "movie") && !hasType(id, "xmas"); } },
+    { k:"oldies",   t:"Before 1970",      d:"Rock & roll and earlier.",         c:"#a9b665", is: function(s, id){ return s.year < 1970 && !hasType(id, "xmas"); } }
+  ];
+  function packBy(k){ return PACKS.filter(function(p){ return p.k === k; })[0] || null; }
+  function inPack(p, id){ var s = songById(id); return !!s && !!s.year && p.is(s, id); }
+  function packSize(p){ return Object.keys(DATA.songs).concat(Object.keys(EXTRAS).filter(function(id){ return !DATA.songs[id]; })).filter(function(id){ return songById(id).yt && inPack(p, id); }).length; }
+  function newMix(m){
+    m = m || {};
+    var o = { kind: m.kind || "all", out: (m.out || []).slice(), only: (m.only || []).slice() };
+    if(packBy(m.pack)) o.pack = m.pack;
+    return o;
+  }
   var freeMix = newMix(Store.getJSON("tr_mix", null));   // free play's own choice
   var mixOff = false;        // true while counting how many songs each type has
   function activeMix(){ return inGame() ? game.mix : view === "setup" && draft ? draft.mix : view === "free" ? freeMix : null; }
   function mixList(m){ return (m && m.kind !== "all" && m[m.kind]) || []; }
   function hasType(id, type){ var t = TAGS[id]; return !!t && (t.g === type || (t.k || []).indexOf(type) !== -1); }
   function mixOk(id){
-    var m = activeMix(), list = mixOff || !Object.keys(TAGS).length ? [] : mixList(m);
+    var m = activeMix(), pack = !mixOff && m && packBy(m.pack);
+    if(pack) return inPack(pack, id);
+    var list = mixOff || !Object.keys(TAGS).length ? [] : mixList(m);
     if(!list.length) return true;
     var hit = list.some(function(type){ return hasType(id, type); });
     return m.kind === "only" ? hit : !hit;
   }
   function typeName(type){ for(var i=0;i<KINDS.length;i++) if(KINDS[i][0] === type) return KINDS[i][1]; return type; }
   function mixLabel(m){
+    var pack = m && packBy(m.pack); if(pack) return pack.t;
     var list = mixList(m); if(!list.length) return "";
     if(list.length > 2) return m.kind === "only" ? "Only " + list.length + " song types" : list.length + " song types left out";
     return (m.kind === "only" ? "Only " : "No ") + list.map(typeName).join(m.kind === "only" ? " + " : " or ");
@@ -4059,7 +4150,7 @@
     return top.length === 1 ? top[0] : null;
   }
   function rematch(){
-    if(game.practice) return startPractice(true);
+    if(game.practice) return game.practice.weak ? startWeak(true) : startPractice(true);
     if(!game.solo){ saveNight(); game.night = carryNight(game.players); delete game.nightOff; }
     setUndo(null);
     delete game.wager;
@@ -4396,6 +4487,11 @@
     stage.appendChild(l); stage.appendChild(r);
     if(!isDaily()) btns.insertAdjacentHTML("beforeend", (table ? '<button class="side" data-a="allrounds">Scores by round</button>' : '') + '<button class="side" data-a="playlist">Playlist</button><button class="side" data-a="share">Share results</button>');
     fitOver();
+    // Again once the page has settled and its entrance has played: measured while it moves, songs that fit would stay hidden.
+    requestAnimationFrame(function(){
+      var moving = !document.getAnimations ? [] : document.getAnimations().filter(function(a){ return a.effect && isFinite(a.effect.getComputedTiming().endTime); });
+      Promise.all(moving.map(function(a){ return a.finished.catch(function(){}); })).then(function(){ if(tvOn() && game && game.over) fitOver(); });
+    });
   }
   function fitOver(){
     document.querySelectorAll("#stage .fit").forEach(function(box){
@@ -4487,6 +4583,7 @@
     if(view === "home") return renderHome();
     if(view === "setup") return renderSetup();
     if(view === "stats") return renderStats();
+    if(view === "packs") return renderPacks();
     if(view === "learn" && learn) return renderLearn();
     if(view === "invite") return renderInvite();
     if(view === "game" && game){
@@ -4551,6 +4648,33 @@
     leaveTry(); leaveDaily(); updateStatus();
     view = "home"; closeSheet(); render(); lookForNewer();
   }
+  // ------------------------------------------------------------ song packs
+  function renderPacks(){
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">Song packs</div></div>';
+    document.getElementById("lenrow").innerHTML = "";
+    document.getElementById("stage").innerHTML = '<div class="sub">Pick a theme. Play it solo for a best score, or with a group.</div><div class="packs">' + PACKS.map(function(p){
+      var n = packSize(p), best = soloBest("timeline|pack:" + p.k);
+      return n < SOLO_OF + 1 ? "" : '<button data-a="pack" data-pack="' + p.k + '" style="--pack:' + p.c + '"><b>' + esc(p.t) + '</b><small>' + esc(p.d) + '</small><small class="best">' + (best == null ? songsText(n) : (best >= SOLO_OF ? "★ " : "") + "Best " + ptsText(best) + "/" + SOLO_OF) + '</small></button>';
+    }).join("") + '</div>';
+    document.getElementById("btns").innerHTML = '<button class="linkbtn" data-a="gohome">Home</button>';
+  }
+  function openPack(k){
+    var p = packBy(k); if(!p) return;
+    var best = soloBest("timeline|pack:" + k);
+    openSheet(p.t, '<h2>' + esc(p.t) + '</h2><div class="sub">' + esc(p.d) + ' ' + songsText(packSize(p)) + ' to draw from, placed by year.' + (best == null ? '' : '<br><b>Your best: ' + ptsText(best) + ' out of ' + SOLO_OF + '</b>') + '</div>' +
+      '<button class="primary" data-k="solo">Play solo · ' + SOLO_OF + ' songs</button><button data-k="group">Play with a group</button>', function(key){ closeSheet(); playPack(k, key === "solo"); });
+  }
+  function playPack(k, solo, sure){
+    if(solo && !sure && game && !game.over)
+      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ playPack(k, true, true); });
+    startSetup(false);
+    draft.mode = "timeline"; draft.pick = "more"; draft.mix = newMix({ pack: k });
+    if(solo){
+      draft.solo = true; draft.bonus = "chips"; draft.tol = 2; draft.round = { kind: "songs", n: SOLO_OF };
+      startGame(true, true);
+    }else{ enterAt("main"); render(); }
+    window.scrollTo(0, 0);
+  }
   function goalText(){ return game.overtime ? " · Overtime" : surviving() ? " · last team standing" : offGame() ? " · out past " + yearsText(offLimit()) + " off" : " · first to " + game.target; }
   function sleeveArt(key){
     var drawings = {
@@ -4564,6 +4688,8 @@
   function modeIcon(key){
     var paths = {
       "try":"M7 4v16l13-8z",
+      packs:"M4 9h16v11H4zM6 6h12M8 3h8M12 12.2a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 0 0 0-4.6",
+      weak:"M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 1v4M12 19v4M1 12h4M19 12h4",
       timeline:"M3 12h18M7 8v8M12 5v14M17 8v8",
       survival:"M12 20.5 4.2 12.8a4.9 4.9 0 0 1 7-6.9l.8.8.8-.8a4.9 4.9 0 0 1 7 6.9z",
       challenge:"M5 21V4h13l-3 4.5 3 4.5H5",
@@ -4617,6 +4743,7 @@
     if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
     h.push('<button class="sleeve' + (returning ? ' returning' : '') + '" data-newmode="timeline"><span>GROUP GAME</span><strong>Track Record</strong>Listen. Place it. Flip it.<b>Start a game →</b></button>' +
       '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Track Record · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
+    h.push('<button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">90s only, one-hit wonders, hip-hop history and more.</span></span></button>');
     h.push('<details class="moregames"><summary>More ways to play<small>' + groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){ return esc(m.name); }).join(", ") + '</small></summary><div class="tiles4">' +
       groupModes().filter(function(m){ return m.key !== "timeline"; }).map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
@@ -5023,7 +5150,7 @@
     if(d.step === "game"){
       say = d.solo ? "Just you and me. What are we playing?" : "What are we playing? I’ll handle the music.";
       h.push('<h2 id="setuphead" tabindex="-1">Pick a game</h2><p class="say his">' + say + '</p>', sameButton(d), '<div class="picks games' + (d.solo ? "" : " five") + '">' + (d.solo ? SOLO_MODES.map(learnGame) : groupModes()).map(function(m){
-        var k = m.key, best = d.solo ? soloBest(d.round.kind === "limit" ? "closest|limit:" + (k === "closest" ? d.round.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(d.round.kind, d.round.n) + (halfRound(d) ? "|half" : "")) : null;
+        var k = m.key, best = d.solo ? soloBest(d.round.kind === "limit" ? "closest|limit:" + (k === "closest" ? d.round.n : "") : modeKey(k === "hilo" ? hiloOf(d) : k, d.tol, d.by) + roundKey(d.round.kind, d.round.n) + (halfRound(d) ? "|half" : "") + (d.mix && d.mix.pack ? "|pack:" + d.mix.pack : "")) : null;
         return '<button data-set="mode" data-v="' + k + '" class="t-' + k + (k === draftTile(d) && (d.edit || d.trail.length || d.picked) ? " active" : "") + '">' + modeIcon(k) + (k === "timeline" ? '<i class="record"></i>' : sleeveArt(k)) + '<b>' + esc(m.name) + '</b><small>' +
           (best == null ? esc(d.solo && k === "closest" ? "Guess the year" : m.short || "Listen. Place it. Flip it.") : esc((k === "hilo" ? HILO[hiloOf(d)] + " · " : "") + bestText(best, d.round.kind, d.round.n * (halfRound(d) ? perSong(k) : 1)))) + '</small></button>';
       }).join("") + '</div>');
@@ -5115,7 +5242,7 @@
         '<span class="badge">P' + (i+1) + '</span><input data-pname="' + i + '" maxlength="16" placeholder="' + esc(playerName({ icon: p.icon }, i)) + '" aria-label="Player ' + (i+1) + ' name" value="' + esc(p.name) + '">' +
         (d.players.length > (d.survive ? 2 : 1) ? '<button class="rm" data-rm="' + i + '" aria-label="Remove player ' + (i+1) + '">✕</button>' : '') + '</div>';
     }).join("");
-    return '<div class="selectHead"><h2 id="setuphead" tabindex="-1">Player select</h2><span>' + esc(draftName(d)) + '</span></div>' +
+    return '<div class="selectHead"><h2 id="setuphead" tabindex="-1">Player select</h2><span>' + esc(draftName(d) + (d.mix && d.mix.pack ? " · " + mixLabel(d.mix) : "")) + '</span></div>' +
       recall + '<div class="racers' + (d.players.length > 4 ? ' many' : '') + '">' + slots + (d.players.length < MAX_PLAYERS ? '<button class="racer add" data-a="addplayer">＋ Add player</button>' : '') + '</div>';
   }
   function rosterHtml(d){
@@ -5269,6 +5396,7 @@
       (note ? '<div class="sub">' + note + '</div>' : '') + '</div>';
   }
   function mixField(m){
+    if(m.pack) return '<div class="fld"><label>Song pack</label><div class="sub"><b>' + esc(mixLabel(m)) + '</b> · ' + songsText(songsIn(view === "setup" ? freezeYears(draft.years).ranges : null).length) + '</div><button data-a="nopack">Use all songs instead</button></div>';
     if(!Object.keys(TAGS).length) return "";
     var ranges = view === "setup" ? freezeYears(draft.years).ranges : null, n = songsIn(ranges).length;
     var h = '<div class="fld"><label>Song types</label>' + seg("mix", [{ v:"all", t:"All songs" }, { v:"out", t:"Leave some out" }, { v:"only", t:"Only these" }], m.kind);
@@ -5863,7 +5991,7 @@
                             : (s.prevBest != null ? "Your best is " + unit(s.prevBest) : "");
     document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<div class="pill">' + (isDaily() ? 'Daily 10 · #' + game.daily.no + ' · ' + dayText(game.daily.no) + '</div></div>' : 'Solo · ' + esc(gameName()) +
       (soloLeft() ? '' : game.mode === "closest" ? ' · ' + esc(tolText(soloTol())) : game.mode === "timeline" && byMonth() ? ' by month' : '') + ' · ' + (soloLeft() ? 'out past ' + yearsText(goal) + ' off' : isAttack() ? 'time attack' : race ? 'race to ' + goal + ' ' + soloUnit(goal) : goal + ' songs') +
-      (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>');
+      (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + (packBy((game.mix || {}).pack) ? ' · ' + esc(mixLabel(game.mix)) : '') + '</div></div>');
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon soloist" data-mood="' + mood + '" aria-hidden="true">' + musician(game.players[0], mood) + '</div>' +
@@ -5874,7 +6002,7 @@
         '<div class="tstats">' + yearsText(dailyOff()) + ' off in total</div>' + (squaresKey(dailyMarks()) ? '<div class="tsub">' + squaresKey(dailyMarks()) + '</div>' : '') + (runText(dailyRun(game.daily.no)) ? '<div class="tstats">' + runText(dailyRun(game.daily.no)) + '</div>' : '') : '') +
       (isAttack() ? '<div class="tstats">' + songsText(of) + ' placed</div>' : '') +
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
-      (game.practice ? '<div class="tsub">' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
+      (game.practice && game.practice.weak ? weakResult() : game.practice ? '<div class="tsub">' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
       (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
       unlockCards(s.unlocked || [], game.players[0]) +
       (warm ? '<button class="minibar soloitem" data-a="hear" data-id="' + esc(warm.song) + '">🎴 <span><b>' + esc((songById(warm.song) || {}).title || "") + '</b> · ' + esc((songById(warm.song) || {}).artist || "") + ' · warm-up · +' + (ptsText(entryPts({ e: warm })) || "0") + '</span></button>' : '') +
@@ -5891,7 +6019,7 @@
       return;
     }
     if(game.practice){
-      document.getElementById("btns").innerHTML = practiceButton(true) + '<button data-a="stats">Your stats</button><button class="linkbtn" data-a="gohome">Home</button>';
+      document.getElementById("btns").innerHTML = (game.practice.weak ? weakButton(true) + practiceButton(!weakSpots().length) : practiceButton(true) + weakButton()) + '<button data-a="stats">Your stats</button><button class="linkbtn" data-a="gohome">Home</button>';
       return;
     }
     document.getElementById("btns").innerHTML =
@@ -5964,8 +6092,28 @@
     if(mins > 0 && mins < 360) out.push(["Time played", mins + " min · " + songsText(songs.length)]);
     return out;
   }
+  // YouTube makes a temporary playlist from a list of video ids. It isn't a documented feature, so nothing else depends on it. LIST_MAX at a time.
+  var LIST_MAX = 50;
+  function listLinks(tracks){
+    var ids = tracks.map(function(s){ return s.yt; }).filter(function(v, i, all){ return /^[\w-]{11}$/.test(v || "") && all.indexOf(v) === i; }), out = [];
+    for(var i = 0; i < ids.length; i += LIST_MAX) out.push("https://www.youtube.com/watch_videos?video_ids=" + ids.slice(i, i + LIST_MAX).join(","));
+    return out;
+  }
+  function listButtons(tracks){
+    var links = listLinks(tracks);
+    return !links.length ? "" : '<div class="listlinks">' + links.map(function(u, i){
+      return '<a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">Play all on YouTube' + (links.length > 1 ? " · part " + (i + 1) : "") + ' ↗</a>'; }).join("") +
+      '<button data-a="sharelist" data-links="' + esc(links.join(" ")) + '">Share playlist link</button></div>';
+  }
+  async function shareList(b){
+    var text = "Our Track Record playlist\n" + b.dataset.links.split(" ").join("\n");
+    try{
+      if(navigator.share) await navigator.share({ text: text });
+      else { await navigator.clipboard.writeText(text); b.textContent = "Link copied!"; }
+    }catch(e){ if(e.name !== "AbortError") prompt("Copy the playlist link", text.split("\n").slice(1).join(" ")); }
+  }
   function openPlaylist(){
-    openSheet("Tonight’s playlist", '<div class="answer">Tonight’s playlist</div><div class="recap passes">' + playedSongs().map(function(s){
+    openSheet("Tonight’s playlist", '<div class="answer">Tonight’s playlist</div><div class="recap passes">' + listButtons(playedSongs()) + playedSongs().map(function(s){
       return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>'; }).join("") + '</div>', function(){});
   }
   function recap(){
@@ -5974,7 +6122,7 @@
     var tracks = playedSongs();
     if(tvOn()) return '<div class="recap">' + html + '</div>';      // the buttons do the rest there
     return '<div class="recap">' + html +
-      '<details><summary>Tonight’s playlist · ' + songsText(tracks.length) + '</summary>' +
+      '<details><summary>Tonight’s playlist · ' + songsText(tracks.length) + '</summary>' + listButtons(tracks) +
       tracks.map(function(s){
         return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>';
       }).join("") + '</details>' + (isSolo() ? '<button data-a="share">Share results</button>' : '') + '</div>';      // a group game has Share beside Rematch
@@ -6267,7 +6415,7 @@
       (sum.history.length ? '<details><summary>Game-by-game · ' + sum.history.length + (sum.history.length === 1 ? ' game' : ' games') + '</summary><div class="night-rows">' + sum.history.map(function(g){
         return '<div class="night-row"><span><b>Game ' + g.no + ' · ' + esc(g.mode) + '</b><small>' + esc(g.winners && g.winners.length ? g.winners.join(" & ") + " won" : "Finished") + (g.songs && g.songs.length ? " · " + songsText(g.songs.length) : "") + '</small></span></div>';
       }).join("") + '</div></details>' : '') +
-      (sum.tracks.length ? '<details><summary>Tonight’s full playlist · ' + songsText(sum.tracks.length) + '</summary><div class="recap">' + sum.tracks.map(function(s){
+      (sum.tracks.length ? '<details><summary>Tonight’s full playlist · ' + songsText(sum.tracks.length) + '</summary><div class="recap passes">' + listButtons(sum.tracks) + sum.tracks.map(function(s){
         return '<button class="track" data-a="hear" data-id="' + esc(s.id) + '">' + esc(s.title) + '<small>' + esc(s.artist) + ' · ' + s.year + '</small></button>';
       }).join("") + '</div></details>' : '') +
       '</div><div class="night-foot">' +
@@ -6954,6 +7102,11 @@
       case "restore": openRestore(); break;
       case "unrestore": undoRestore(); break;
       case "practice": startPractice(); break;
+      case "weak": startWeak(); break;
+      case "packs": goHome(); view = "packs"; render(); window.scrollTo(0, 0); break;
+      case "pack": openPack(b.dataset.pack); break;
+      case "nopack": if(draft){ readDraftNames(); delete draft.mix.pack; render(); } break;
+      case "sharelist": shareList(b); break;
       case "clearstats":
         if(confirm("Clear your stats and your misses list? Your Daily 10 scores stay.")){ stats = newStats(); misses = {}; saveStats(); render(); }
         break;
