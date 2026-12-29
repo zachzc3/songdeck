@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v145">
+<meta name="build" content="songdeck-v146">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1122,7 +1122,7 @@
   html.tv.grown #tvline .yr .tag{font-size:calc(.42rem + .2rem * var(--g))}
   html.tv.grown #tvline :is(.gap,.gap.pick){width:calc(1.4rem + 2rem * var(--g))}
   html.tv.grown #tvline .gap:not(.pick):before{font-size:calc(1.7rem * var(--g))}
-  html.tv.grown #tvline .gap.pick:before{font-size:calc(.7rem + .3rem * var(--g))}
+  html.tv.grown #tvline .placement-disc{font-size:calc(.7rem + .7rem * var(--g))}
   html.tv.grown #tvline .yours{width:calc(2.7rem + 1.5rem * var(--g));font-size:calc(.5rem + .25rem * var(--g))}
   /* after the flip: a smaller answer, so the timeline fits under it */
   html.tv.flipped main{gap:.6rem 1.2rem}
@@ -1148,11 +1148,12 @@
   html.tv.tight2 #tvline .yr .sn{font-size:1.1rem}
   html.tv.tight2 #tvline .gap{min-height:2.5rem;width:1.7rem}
   html.tv.tight2 #tvline .gap.pick{width:2.8rem}
-  html.tv.tight2 #tvline .gap.pick:before{font-size:.8rem}
+  html.tv.tight2 #tvline .placement-disc{font-size:1.05rem}
   html.tv .gap,html.tv .gap.pick{width:2.4rem;min-height:4.6rem;margin:0;padding:0;font-size:0;border-width:2px;border-color:var(--muted)}
   html.tv .gap:before{content:"+";font-size:1.7rem}
   html.tv .gap.pick{width:3.6rem;border-color:var(--accent)}
-  html.tv .gap.pick:before{content:"HERE";font-size:1rem;font-weight:800}
+  html.tv .gap.pick:before{content:none}
+  html.tv .gap .placement-disc{width:2em;height:2em;margin:0;font-size:1.4rem;font-weight:800;line-height:1}   /* the mystery record marks the spot, same as on a phone */
   html.tv .yours{display:flex;align-items:center;margin:0;width:4.2rem;font-size:.75rem;padding:.3rem}
   /* buttons and guesses */
   html.tv #btns > *{margin:0}
@@ -1644,7 +1645,8 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary>
-    <div class="story"><strong>v145 · Choose your view</strong>
+    <div class="story"><strong>v146</strong><p>The mystery record now marks the spot you picked in Desktop and TV views, just like on a phone.</p>
+    <strong>v145 · Choose your view</strong>
     <p>Wide screens open in Desktop view. Choose TV for across-the-room play or Phone for a single column. This browser remembers your choice. Narrow screens use Phone automatically.</p>
     <strong>v144 · Gameplay &amp; reveals</strong>
     <p>Start with a reference record, preview your placement and lock it in. Turn on tap feedback in Settings on supported phones. Look for new awards after a group game and share a spoiler-free Daily 10 scorecard.</p>
