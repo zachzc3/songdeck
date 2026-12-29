@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v126">
+<meta name="build" content="songdeck-v127">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1342,6 +1342,7 @@
   .wears b{font-size:.92rem}
   .wears small{font-size:.75rem;font-weight:500;color:var(--muted)}
   .wears button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+  .wears button > span{width:100%;display:grid;place-items:center;border-radius:10px;background:linear-gradient(160deg,#fffb,transparent),var(--tone)}     /* their own colour, or dark legs vanish on a dark theme */
   .wears .locked[aria-pressed=false] span{filter:grayscale(.7);opacity:.68}
   .roomtitle h2,.roomtitle p{margin:0}
   .roomtitle p{font-size:.9rem}
@@ -1350,6 +1351,7 @@
   .roster .band{display:block;width:min(100%,9vh);height:auto;margin:auto}
   .wearpage h2{display:flex;align-items:center;justify-content:space-between}
   .wearpage h2 button{font-size:.9rem;min-height:38px;padding:4px 10px}
+  .ticon.soloist .band{width:112px;height:auto;display:block;margin:auto}
   .newgift{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px 16px}
   .newgift .band{width:76px;height:auto;flex:none}
   .newgift small{display:block;font-weight:600}
@@ -1389,7 +1391,7 @@
 <script defer src="/projects.js" data-project="Tk"></script>
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M12 5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M12 5v15M4.5 12.5h15M6 8.5q6 1.5 12 0M6 16.5q6-1.5 12 0M12 5q-4 7.5 0 15M12 5q4 7.5 0 15M4 5l1.2 1.2M19.5 18.5l1.2 1.2M20 5l-1 1"/></svg></button></span></span></div>
+<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><button class="tvbtn" id="tvbtn">TV view</button><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v5"/><circle cx="12" cy="14" r="8"/><path d="M4.6 11h14.8M4.6 17h14.8M12 6c-4.5 4.5-4.5 11.5 0 16M12 6c4.5 4.5 4.5 11.5 0 16"/></svg></button></span></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
@@ -1541,6 +1543,8 @@
           else return;
           preview = null;
           Store.setJSON("tr_costumes", map);
+          var star = document.querySelector("#stage .soloist");     // the results page behind shows the new look too
+          if(star && game) star.innerHTML = musician(game.players[0], star.dataset.mood);
           if(view === "setup"){
             readDraftNames(); render();
             sheetReturnFocus = document.querySelector('[data-wear="' + origin + '"]');
@@ -5776,7 +5780,7 @@
     var trophies = (game.solo.unlocked || []).filter(function(name){ return !wearGift(name); });
     var half = halfPts(), n = soloScore(), res = soloResults(), of = res.length, s = game.solo, race = soloRace(), goal = soloN(), max = soloMax();
     var warm = (game.log || []).filter(function(e){ return e.draw; })[0];
-    var ratio = soloLeft() ? (s.newBest ? 1 : .5) : of ? n / (half ? of * perSong(game.mode) : of) : 0, icon = ratio >= .8 ? "🏆" : ratio >= .5 ? "🎉" : "🎧";
+    var ratio = soloLeft() ? (s.newBest ? 1 : .5) : of ? n / (half ? of * perSong(game.mode) : of) : 0, mood = ratio >= .8 ? "win" : ratio >= .5 ? "happy" : "";
     var unit = function(v){ return isAttack() ? v + " right" : soloLeft() ? songsText(v) : race ? v + " songs" : ptsText(v) + "/" + ptsText(max); };
     var headline = race ? (n >= goal ? ptsText(n) + " " + soloUnit(n) + " in " + of + " songs" : "Stopped at " + of + " songs · " + ptsText(n) + " " + soloUnit(n)) : half ? ptsText(n) + " out of " + ptsText(max) + " points" : n + " out of " + of;
     if(isAttack()) headline = n + " right in " + minsText(goal);
@@ -5788,7 +5792,7 @@
       (game.years && game.years.kind !== "all" ? ' · ' + esc(yearsShort(game.years)) : '') + '</div></div>');
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML =
-      '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon">' + icon + '</div>' +
+      '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon soloist" data-mood="' + mood + '" aria-hidden="true">' + musician(game.players[0], mood) + '</div>' +
       '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
       (trophies.length ? '<div class="trophy-unlock">🏆 New ' + (trophies.length === 1 ? 'trophy' : 'trophies') + ' · ' + esc(trophies.join(", ")) + '</div>' : '') +
       (isChallenge() ? '<div class="tsub"><b>' + esc(challengeResult()) + '</b></div>' : '') +
@@ -6270,7 +6274,7 @@
       }).join("") + roundsHtml(tvOn() ? "" : unfolded ? "open" : "shut");
     document.getElementById("btns").innerHTML =
       '<button data-a="setup">New game setup</button>' +
-      '<button class="linkbtn" data-a="replayceleb">🎉 Replay celebration</button>' +
+      (matchMedia("(prefers-reduced-motion: reduce)").matches ? '' : '<button class="linkbtn" data-a="replayceleb">🎉 Replay celebration</button>') +
       (canUndo() ? '<button class="linkbtn" data-a="undo">&#8630; ' + undoLabel() + '</button>' : '');
     var winList = tied.length ? tied.map(playerById).filter(Boolean) : [w];
     party(w, winList, summary);

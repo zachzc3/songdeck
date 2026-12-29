@@ -656,6 +656,13 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 - Turned the top-right `#themebtn` into a 3-way **Light / Dark / Party** pill with a custom Disco Ball icon so Party mode can be turned on or off in one tap from any screen.
 - Added 5 randomized bowling-alley-style full-screen winner celebration animations (`showCelebration()`): **Platinum Hit!** (vinyl roll-in), **Disco Fever!** (disco ball drop & sweeping beams), **Drop the Mic!** (slam + shockwave), **Encore!** (concert spotlights), and **Chart Topper!** (flashing `#1` swoop), starring the crowned winning bandmate(s) with their accessories, tap/key-to-skip, reduced-motion respect, a **Replay celebration** button to cycle scenes, and confetti on Game Night champion reveals.
 
+### Clearer disco icon, visible legs and Bass on results (Dec 28, 2026, cache `songdeck-v127`)
+
+- The disco theme button is a plain mirror ball on a string.
+- Accessory tiles have the character's own colour behind them, so dark arms and legs show in the dark and disco themes.
+- **Replay celebration** is hidden for people who ask for less motion, since the celebration doesn't play for them.
+- Solo and Daily 10 results show your character, in their outfit, instead of an emoji: crowned at 80% or a new best, cheering at 50%.
+
 ### Roomier accessories list and even Daily 10 bars (Dec 28, 2026, cache `songdeck-v123`)
 
 - On short screens the accessories page has a smaller preview, slimmer buttons and three across, so more of the list shows.
