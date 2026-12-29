@@ -2,7 +2,7 @@
 <html lang="en" class="noytbox">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="songdeck-v157">
+<meta name="build" content="songdeck-v158">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -851,6 +851,7 @@
   .champ.go .s1{animation-delay:.38s}
   @keyframes podiumRise{from{transform:translateY(105%)}to{transform:none}}
   .result-note{text-align:center;margin:.45rem 0}
+  .dare{font:700 1.15rem/1.25 "Space Grotesk",sans-serif;letter-spacing:-.02em;color:var(--accent-text)}
   .turnbanner + [data-a=rematch],.turnbanner + .again{margin-top:.75rem}
   .again{display:flex;gap:10px}
   .again button{flex:1 1 auto;min-width:0;padding-inline:10px}
@@ -1711,7 +1712,7 @@
 .medals article.badge{height:auto}
 #connection{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:#312739;color:white;z-index:30;width:max-content;max-width:96vw;pointer-events:none}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 .footnav a,.prefs a,.updateNote a{color:inherit;font-weight:700}
 .footnav a{display:inline-flex;align-items:center;min-height:44px}
 .opening{display:grid;justify-items:center;gap:14px;font-weight:800}
@@ -1757,7 +1758,9 @@
   <p>Your progress and outfits are saved in this browser.</p>
 </div><a href="https://zachzc3.github.io/" style="color:inherit">All projects</a></details>
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v157 · You know the songs. Prove it.</strong>
+    <div class="story"><strong>v158 · What’s your Track Record?</strong>
+    <p>Shared scores now come with a challenge for your friends, on the picture and in the text. Score pictures have a cleaner look, and shared Game Night recaps include a link to play. Results screens fit properly when reduced motion is on.</p>
+    <strong>v157 · You know the songs. Prove it.</strong>
     <p>Track Record has a new tagline. The original game is now called Timeline, with the same rules. Your scores carry over. Each game has its own catchphrase.</p>
     <strong>v156 · Better song pools</strong>
     <p>Deep cuts now has over 300 songs instead of 38. Heavy rotation sticks to songs with a billion streams or more.</p>
@@ -2500,7 +2503,7 @@
   async function shareDaily(){
     var n = game.daily.no, run = runText(dailyRun(n));
     var marks = dailyMarks();
-    var text = "Track Record Daily 10 · #" + n + "\n" + squares(marks.slice(0,5)) + "\n" + squares(marks.slice(5)) + "\n" + soloRight() + "/10 · " + yearsText(dailyOff()) + " off" + (/3/.test(dailyMarks()) ? "\n👁️ = peeked" : "") + (run ? "\n" + run : "") + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
+    var text = "Track Record Daily 10 · #" + n + "\n" + squares(marks.slice(0,5)) + "\n" + squares(marks.slice(5)) + "\n" + soloRight() + "/10 · " + yearsText(dailyOff()) + " off" + (/3/.test(dailyMarks()) ? "\n👁️ = peeked" : "") + (run ? "\n" + run : "") + "\n" + DARE + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
     try{
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("Copied. Paste it into your group chat."); }
@@ -2588,7 +2591,7 @@
   async function shareChallenge(){
     var mine = ptsText(soloScore()) + "/" + ptsText(soloMax()) + (halfPts() ? " points" : ""), their = isChallenge() ? ptsText(game.challenge.score) + "/" + ptsText(soloMax()) : "";
     var pk = packBy((game.mix || {}).pack), tag = pk ? " (" + pk.t + ")" : " (" + modeName(game.mode) + ")";
-    var text = (isChallenge() ? "Track Record" + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on Track Record" + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") +
+    var text = (isChallenge() ? "Track Record" + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on Track Record" + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") + " " + DARE +
       "\n" + location.origin + location.pathname.replace(/index\.html$/, "") + "?c=" + challengeCode();
     try{
       if(navigator.share) await navigator.share({ text: text });
@@ -3174,7 +3177,7 @@
   }
   var statsDetail = false;
   function renderStats(){
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '</div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<p class="homeline">' + DARE + '</p></div>';
     document.getElementById("lenrow").innerHTML = "";
     var tabs = '<div class="statnav" role="group" aria-label="Your progress"><button data-a="cabinet" aria-pressed="' + !statsDetail + '">Trophies</button><button data-a="detailscores" aria-pressed="' + statsDetail + '">Stats</button></div>';
     if(!statsDetail){
@@ -6721,7 +6724,7 @@
       (isAttack() ? '<div class="tstats">' + songsText(of) + ' placed</div>' : '') +
       (soloLeft() ? '<div class="tstats">' + (isOut(game.players[0]) ? 'Song ' + of + ' took you to ' + yearsText(offOf(game.players[0])) + ' off' : 'You played every song with ' + yearsText(offOf(game.players[0])) + ' off!') + '</div>' : '') +
       (game.practice && game.practice.weak ? weakResult() : game.practice ? '<div class="tsub">' + res.filter(function(r){return r.e.year;}).length + ' mastered this round · ' + (missIds().length ? songsText(missIds().length) + ' left to get right' : 'Your misses list is clear!') + '</div>' : '') +
-      (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' +
+      (rowGame() ? '<div class="tstats">Best streak ' + streamStats(game.players[0]).best + ' in a row</div>' : '') + '</div>' + dareLine() +
       unlockCards(s.unlocked || [], game.players[0]) +
       (review ? '<div class="highlight"><span>Biggest surprise · ' + yearsText(review.miss) + ' off</span><b>' + esc(songById(review.song).title) + ' · ' + yearOf(review.song) + '</b></div>' : '') + togHtml + listHtml;
     if(isDaily()){
@@ -6876,7 +6879,7 @@
       ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill();
     }
     function label(text,x,y,size,width,color){
-      ctx.font = "bold " + size + "px sans-serif";
+      ctx.font = "bold " + size + CARD_FONT;
       ctx.textAlign = "center"; ctx.fillStyle = color || ink;
       ctx.fillText(text,x,y,width);
     }
@@ -6909,7 +6912,7 @@
       label(rank,x,y+radius*1.34+18,radius,width-20);
       label(spot.querySelector("small").textContent,x,942,34,width-30);
     });
-    label(shareAddress(),540,1040,34,970);
+    cardFoot(ctx);
     return canvas;
   }
   async function sharePodium(){
@@ -6920,7 +6923,7 @@
         row.querySelectorAll("svg").forEach(function(svg){ svg.remove(); });
         return row.textContent.trim();
       })).join("\n");
-    text += "\n" + endStats().slice(0,2).map(function(x){return x.join(" · ");}).concat(shareHome()).join("\n");
+    text += "\n" + endStats().slice(0,2).map(function(x){return x.join(" · ");}).concat(DARE, shareHome()).join("\n");
     var file, sheet = openSheet("Share results", '<h2>Share results</h2><div class="preview" role="status">Drawing the podium…</div>' +
       '<button data-k="text">Share text</button>', async function(key){
       if(key === "text"){
@@ -6953,6 +6956,14 @@
   }
   function shareHome(){ return location.origin + location.pathname.replace(/index\.html$/, ""); }
   function shareAddress(){ return shareHome().replace(/^https?:\/\//, "").replace(/\/$/, ""); }
+  // The dare under every shared score, on the picture and in the words.
+  var DARE = "What’s your Track Record?", CARD_FONT = 'px "Space Grotesk","DM Sans",sans-serif';
+  function cardFoot(ctx){
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#b13f1b"; ctx.font = "bold 46" + CARD_FONT; ctx.fillText(DARE, 540, 1024, 970);
+    ctx.fillStyle = "#221932"; ctx.font = "bold 26" + CARD_FONT; ctx.fillText(shareAddress(), 540, 1062, 970);
+  }
+  function dareLine(){ return '<p class="result-note dare">' + DARE + '</p>'; }
   async function soloImage(){
     var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
     canvas.width = 1080; canvas.height = 1080;
@@ -6976,7 +6987,7 @@
       ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill();
     }
     function label(text,x,y,size,width,color,align,weight){
-      ctx.font = (weight || "bold") + " " + size + "px sans-serif";
+      ctx.font = (weight || "bold") + " " + size + CARD_FONT;
       ctx.textAlign = align || "center"; ctx.fillStyle = color || ink;
       ctx.fillText(text,x,y,width);
     }
@@ -6984,7 +6995,7 @@
     label("TRACK RECORD",540,74,44,900,ink);
     box(36,104,1008,874,52,pk ? pk.c : game.players[0].color);
     // mode/pack badge pill
-    ctx.font = "bold 25px sans-serif";
+    ctx.font = "bold 25" + CARD_FONT;
     var bw = Math.min(820, ctx.measureText(badge).width + 54);
     box(540 - bw/2, 130, bw, 46, 23, "rgba(34,25,50,.13)");
     label(badge, 540, 162, 25, 780, ink);
@@ -7004,7 +7015,7 @@
       });
       label("≈ within " + yearsText(NEAR_YEARS) + (marks.includes("3") ? "     P correct with a peek" : ""),540,862,28,850);
       label("Your turn · Can you beat my score?",540,913,34,850);
-      label(shareAddress(),540,1040,34,970);
+      cardFoot(ctx);
       return canvas;
     }
     // soloist avatar
@@ -7067,7 +7078,7 @@
       label(t, x + 104, y, 23, 326, "rgba(34,25,50,.84)", "left", "600");
     });
     if(rows.length > maxRows) label("+" + (rows.length - maxRows) + " more songs", 540, 926, 22, 400, "rgba(34,25,50,.58)", "center", "600");
-    label(shareAddress(), 540, 1040, 34, 970, ink);
+    cardFoot(ctx);
     return canvas;
   }
   async function shareSolo(){
@@ -7080,7 +7091,7 @@
         var sg = songById(r.e.song) || DATA.songs[r.e.card] || {};
         return (r.ok ? "✓ " : "✗ ") + (sg.year || "") + " " + (sg.title || "") + " — " + (sg.artist || "");
       })
-    ).concat([shareHome()]).join("\n");
+    ).concat([DARE, shareHome()]).join("\n");
     var fname = "track-record-" + (isDaily() ? "daily-" + game.daily.no : pk ? pk.k : "solo") + ".png";
     var file, sheet = openSheet("Share results", '<h2>Share results</h2><div class="preview" role="status">Drawing your scorecard…</div>' +
       '<button data-k="text">Share text</button>', async function(key){
@@ -7119,7 +7130,7 @@
     // the message is the final score, not the whole table, the drawings or the buttons
     var skip = document.querySelectorAll("#stage .rounds, #stage .podium, #stage [data-a=rematch], #stage [data-a=share], #stage .vinny-note svg");
     skip.forEach(function(e){ e.style.display = "none"; });
-    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ");
+    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ").trim() + "\n" + shareHome();
     skip.forEach(function(e){ e.style.display = ""; });
     try{
       if(navigator.share) await navigator.share({text:result});
@@ -7211,7 +7222,7 @@
     var ink = "#221932", cream = "#fff9ec", gold = "#ffdc76", panel = "#fffdf6";
     function box(x,y,w,h,r,color){ ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill(); }
     function label(text,x,y,size,width,color,align){
-      ctx.font = "bold " + size + "px sans-serif";
+      ctx.font = "bold " + size + CARD_FONT;
       ctx.textAlign = align || "center"; ctx.fillStyle = color || ink;
       ctx.fillText(text,x,y,width);
     }
@@ -7249,7 +7260,7 @@
     if(sum.totalMins > 0) pills.push(sum.totalMins + " min");
     if(sum.topDec) pills.push("Top era: " + sum.topDec.decade);
     label(pills.join(" · "),540,934,32,920);
-    label(shareAddress(),540,1040,34,970);
+    cardFoot(ctx);
     return canvas;
   }
   async function shareNightRecap(night){
@@ -7264,6 +7275,7 @@
     if(sum.history.length) lines.push("", "Games played:" , sum.history.map(function(g){ return "Game " + g.no + " (" + g.mode + "): " + (g.winners && g.winners.length ? g.winners.join(" & ") : "Finished"); }).join("\n"));
     var statsLine = [sum.tracks.length ? songsText(sum.tracks.length) : "", sum.totalMins > 0 ? sum.totalMins + " min" : "", sum.topDec ? "Top decade: " + sum.topDec.decade : ""].filter(Boolean).join(" · ");
     if(statsLine) lines.push("", statsLine);
+    lines.push("", DARE, shareHome());
     var text = lines.join("\n");
     var file, sheet = openSheet("Share Game Night recap", '<h2>Share Game Night recap</h2><div class="preview" role="status">Drawing the recap…</div>' +
       '<button data-k="text">Share text</button><button data-k="back">Back to recap</button>', async function(key){
@@ -7398,7 +7410,7 @@
     }
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + w.color + '">' +
-      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + summary + '</div>' + podium(sorted.slice(0, top), place, tied) + '</div>' +
+      '<div class="winner">' + (tied.length ? esc(tied.map(function(id){ return playerById(id).name; }).join(" and ")) + ' tie!' : esc(w.name) + ' wins!') + '</div><div class="tsub">' + summary + '</div>' + podium(sorted.slice(0, top), place, tied) + '</div>' + dareLine() +
       (tvOn() ? '<button class="primary" data-a="rematch">Rematch</button>' :      // on a TV, Share is in the bottom row
         '<div class="again"><button class="primary" data-a="rematch">Rematch</button><button data-a="share">Share</button></div>') +
       (reaction ? '<div class="result-note">' + vinnyNote(reaction) + '</div>' : '') +
