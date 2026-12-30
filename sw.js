@@ -1,15 +1,15 @@
 /* Know That Beat (Song Deck) service worker — makes the page + data work with no signal.
- * Bump CACHE, and the build in index.html's <meta> to match, when you change the page. That clears old copies and tells open tabs to update.
+ * Bump CACHE, and the build in game.html's and index.html's <meta> to match, when you change the page. That clears old copies and tells open tabs to update.
  * Same-origin requests are network-first: phones get the newest page whenever
  * they're online, and the cached copy is the fallback when there's no signal.
  * Note: audio still streams from YouTube and needs a connection to play.
  */
-const CACHE = "songdeck-v1.1.0";
+const CACHE = "songdeck-v1.2.0";
 const SHELL = [
   "./icons/vinny.svg",
   "./guide.html", "./launch.css", "./news.html", "./transfer.html", "./js/transfer.js",
   "./vendor/fonts/dm-sans.woff2", "./vendor/fonts/space-grotesk.woff2", "./vendor/fonts/ibm-plex-mono.woff2",
-  "./", "./index.html", "./manifest.webmanifest",
+  "./", "./index.html", "./game.html", "./manifest.webmanifest",
   "./cards.html", "./manifest-cards.webmanifest",
   "./js/store.js", "./js/scanner.js", "./js/local-save.js", "./js/backup.js", "./js/djz.js", "./js/band.js", "./vendor/jsQR.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",

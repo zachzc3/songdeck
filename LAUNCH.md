@@ -1,6 +1,8 @@
 # Moving Know That Beat to knowthatbeat.com
 
-Planned Dec 30, 2026. Nothing has been switched yet.
+Planned Dec 30, 2026. Steps 1 to 5 are done: knowthatbeat.com is live from the `knowthatbeat` repo. Step 6 (v1.2.0, the forwarding) is ready but not published.
+
+**To publish step 6:** push this to `main`, run Sync and publish in `knowthatbeat`, point the main site's Know That Beat tile at the new address, then scan real cards.
 
 **Never set the custom domain on this repo (songdeck).** The printed QR codes open `zachzc3.github.io/songdeck/?s=...`, so this repo keeps that address for good. The public game gets a second repo with the custom domain.
 
@@ -25,7 +27,7 @@ Planned Dec 30, 2026. Nothing has been switched yet.
 5. Test the new site on real phones. The old address still runs the game as before.
 6. Switch the old address, scan real cards at once, and update the main site's link.
 
-Undo step 6 by restoring the old `index.html`. Saved games at the old address are never deleted.
+Undo step 6 by reverting its commit and raising the build and cache version again. Saved games at the old address are never deleted.
 
 ## Rehearsed
 With both addresses simulated in Chromium: cards s001, s250, s500, s750 and s963 opened the right songs, a challenge link kept its code, a new visitor was sent on, and saved data moved with the original kept. Not covered: real phones, installed home-screen apps, offline use, YouTube playback, camera.

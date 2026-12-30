@@ -24,17 +24,19 @@ You can also play without the cards, since the site can pick songs at random.
 
 ## Two sites, one game (since `songdeck-v1.0.3`)
 
+Since v1.2.0 the game is `game.html`. Notes below from before that call it `index.html`, which now only sorts visitors: `?s=` goes to `cards.html`, `?c=` and new visitors go to knowthatbeat.com, and players with saved scores choose to bring them.
+
 | Site | For | What's different |
 | --- | --- | --- |
-| https://zachzc3.github.io/songdeck/ | Everyone. This is the link to share. | Nothing about printed cards, QR codes or bonus songs. Every game uses all the songs. |
+| https://knowthatbeat.com/ | Everyone. This is the link to share. | Nothing about printed cards, QR codes or bonus songs. Every game uses all the songs. |
 | https://zachzc3.github.io/songdeck/cards.html | Zach, with the printed deck | Scanner, Real cards, chips, card numbers, Original Deck / Expanded Library |
 
-- `cards.html` is a small page that loads `index.html` at its own address. In `index.html`, `CARDS` is true there.
-  Change the game once and both sites get it. Anything about the printed cards goes behind `CARDS`.
+- `cards.html` is a small page that loads `game.html` at its own address. In `game.html`, `CARDS` is true there.
+  Change the game here once and both sites get it. The [knowthatbeat](https://github.com/zachzc3/knowthatbeat) repo copies it every day; run **Sync and publish** there to do it right away. Anything about the printed cards goes behind `CARDS`.
 - The printed QR codes still open the first address with `?s=`. `index.html` sends those straight to `cards.html`.
 - The public site never links to `cards.html`, and search engines are asked to skip it. It isn't private: anyone with
   the link, or who scans a card, can open it.
-- On one browser, both share trophies, stats and settings. Each has its own game in progress (`sd_game`, `tr_cards_game`).
+- The two sites have separate storage, so scores aren’t shared between them. `transfer.html` copies them from the old address to the new one.
 - Links and scores shared from either site point to the public one.
 
 ## THE RULE: every QR code must always open its own card
@@ -47,6 +49,7 @@ Never:
 
 - change, reuse, swap, renumber or remove a card number (`s001` to `s963`)
 - point a card number at a different song, or change its title or artist
+- set a custom domain on this repo (knowthatbeat.com belongs to the `knowthatbeat` repo)
 - change the web address: the GitHub username, the repo name `songdeck`, or the `?s=` link format
 - rename or remove `cards.html`, or the line in `index.html` that sends `?s=` links to it
 - make the repo private, turn off GitHub Pages, or otherwise take the site down
@@ -903,7 +906,7 @@ A phone game already in progress changes over if nobody has a chip yet; otherwis
 
 ### Pages update themselves (Dec 28, 2026, cache `songdeck-v63`)
 
-- For every change to the page, raise the version in two places: `CACHE` in `sw.js` and `<meta name="build">` in `index.html`. `build/check_deck.py` fails if they differ.
+- For every change to the page, raise the version in three places: `CACHE` in `sw.js` and `<meta name="build">` in `game.html` and `index.html`. `build/check_deck.py` fails if they differ.
 - A tab left open looks for a new version when you come back to it or go home, and switches on the home screen only, so a turn is never cut off. Loading the page always asks for the newest one.
 
 ### Save and restore stats (Dec 28, 2026, cache `songdeck-v58`)

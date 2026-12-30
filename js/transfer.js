@@ -3,7 +3,7 @@
 (function(){
   "use strict";
   const oldSite = "https://zachzc3.github.io/songdeck/";
-  const newSite = "";
+  const newSite = "https://knowthatbeat.com/";
   const status = document.getElementById("status"), button = document.getElementById("move");
   const here = new URL("./", location.href).href;
   if(!newSite || !newSite.startsWith("https://") || ![oldSite,newSite].includes(here)){
@@ -32,7 +32,9 @@
         try{child.postMessage({type:"progress",data:read()},origin);}
         catch(err){status.textContent="Unable to read this browser’s storage.";}
       }
-      if(e.data==="done"){status.textContent="Transfer complete. You can close this tab.";child=null;}
+      if(e.data==="done"){
+        try{localStorage.setItem("tr_moved","1");}catch(err){}   /* so index.html stops asking */
+        status.textContent="Transfer complete. You can close this tab.";child=null;}
     });
   }else{
     const origin=new URL(oldSite).origin;
