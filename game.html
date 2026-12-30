@@ -110,6 +110,10 @@
   .modetog button.active{background:var(--ink);color:var(--bg)}
   .newgame{padding:8px 12px;font-size:12px;border-radius:999px;color:var(--muted)}
   .bonus{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
+  .applecredit a{display:inline-flex;align-items:center;gap:.4em;font-size:.8rem;color:var(--muted);text-decoration:none}
+  .applecredit a:hover{color:var(--ink)}
+  .appledot{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;border-radius:.3em;background:#000;flex:none}
+  .appledot svg{width:.8em;height:.8em;fill:#fff}
   .note{color:var(--accent-text);font-size:.9rem}
   .note.finish{text-align:center;font-weight:650}
   .betatag{text-transform:none;color:var(--accent-text);font-weight:700}
@@ -2157,6 +2161,11 @@
   var DATA = null, EXTRAS = {}, DATES = {}, NO_MONTH = {}, PLAY_MONTH = {}, CHARTS = {}, TAGS = {};
   var player = null, apiReady = false, wantPlay = false;
   var song = null, revealed = false, clipLeft = 0, clipElapsed = 0, cdTimer = null, clipTimer = null;
+  // Quick clips (Stage 1 prototype): Apple 30-second previews as an alternate music source.
+  // Hidden unless the page is opened with ?clips=1, until CLIPS_FOR_ALL opens it for everyone.
+  // YouTube stays the default and the fallback for any song without a good clip.
+  var CLIPS_FOR_ALL = false;
+  var CLIPS_UNLOCKED = CLIPS_FOR_ALL || /[?&]clips=1(&|$)/.test(location.search);
   var note = "", deadIds = {}, watchdog = null;
 
   var view = "home";         // "home" | "setup" | "game" | "free" | "stats" | "invite"
@@ -2176,6 +2185,7 @@
   function endHold(){ heldFrom = 0; if(!adHold) return false; adHold = false; clearFail(); return true; }
   function checkHold(st){
     if(st === 1 || st === 3 || songStarted){ if(endHold()) renderTyping(); return; }   // playing or loading the song itself
+    if(clipActive()) return;   // an Apple clip has no ad to skip; its error and slow paths cover a stall
     var attack = inGame() && isAttack();
     if(st !== -1 || adHold || !song || revealed || (peek && !attack)) return;
     if(!heldFrom) heldFrom = performance.now();
@@ -2201,7 +2211,7 @@
   var loadedId = null;       // the song the player was last told to load
 
   window.onYouTubeIframeAPIReady = function(){
-    player = new YT.Player("yt", {
+    player = clipShim(new YT.Player("yt", {
       width:"100%", height:"100%",
       playerVars:{ controls:1, modestbranding:1, playsinline:1, rel:0, fs:1 },
       events:{
@@ -2232,8 +2242,173 @@
           render();
         }
       }
-    });
+    }));
   };
+
+  // ------------------------------------------------------------ Quick clips (Stage 1 prototype)
+  // Apple 30-second previews looked up from the player's own browser and remembered in
+  // localStorage (the match, never the audio — it always streams from Apple's URL).
+  // The game keeps calling player.*; the shim below routes each call to the real YouTube
+  // player or to one reused <audio> element, reporting the same state numbers
+  // (-1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering).
+  var CLIP_SILENT = "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+  var clipAudio = null;        // the one <audio> element for Apple previews
+  var clipSrc = null;          // what "player" is pointed at right now: "yt" | "clip"
+  var clipLookup = {};         // songId -> { status: "pending"|"found"|"none"|"fail", p, l, secs }
+  var clipWaitFor = null, clipUsedFor = null, lastClipAsk = 0;
+
+  function clipsOn(){
+    if(!CLIPS_UNLOCKED || CARDS || !song) return false;
+    if(Store.getRaw("tr_music", "full") !== "clips") return false;
+    if(view === "learn" || isTry()) return false;
+    if(inGame() && game.mode === "shazam") return false;   // Name That Track: the intro is the game
+    return true;
+  }
+  function clipActive(){ return clipSrc === "clip"; }
+  function clipReady(s){ var c = s && clipLookup[s.id]; return clipsOn() && c && c.status === "found" && c.p; }
+
+  function clipShim(real){
+    return {
+      loadVideoById:function(o){ setClipSrc("yt"); real.loadVideoById(o); },
+      cueVideoById:function(o){ setClipSrc("yt"); real.cueVideoById(o); },
+      playVideo:function(){ if(clipSrc === "clip"){ if(clipAudio) clipAudio.play().catch(function(){}); } else real.playVideo(); },
+      pauseVideo:function(){ if(clipSrc === "clip"){ if(clipAudio) clipAudio.pause(); } else real.pauseVideo(); },
+      seekTo:function(t, allow){ if(clipSrc === "clip"){ if(clipAudio) clipAudio.currentTime = t; } else real.seekTo(t, allow); },
+      getPlayerState:function(){ if(clipSrc === "clip") return clipPlayerState(); return real.getPlayerState(); },
+      getCurrentTime:function(){ if(clipSrc === "clip") return clipAudio ? clipAudio.currentTime : 0; return real.getCurrentTime(); },
+      mute:function(){ if(clipSrc === "clip"){ if(clipAudio) clipAudio.muted = true; } else real.mute(); },
+      unMute:function(){ if(clipSrc === "clip"){ if(clipAudio) clipAudio.muted = false; } else real.unMute(); }
+    };
+  }
+  function setClipSrc(s){
+    if(clipSrc === s) return;
+    if(clipSrc === "clip" && clipAudio){ try{ clipAudio.pause(); }catch(e){} }
+    clipSrc = s;
+  }
+  function clipPlayerState(){
+    var a = clipAudio;
+    if(!a) return -1;
+    if(a.ended) return 0;
+    if(a.paused) return (a.currentTime > 0 || a.readyState >= 2) ? 2 : -1;
+    if(a.readyState < 3) return 3;
+    return 1;
+  }
+  function clipPlayer(){
+    if(!clipAudio){
+      clipAudio = document.createElement("audio");
+      clipAudio.preload = "auto";
+      clipAudio.setAttribute("playsinline", "");
+      clipAudio.addEventListener("ended", function(){
+        if(clipSrc !== "clip" || !song) return;
+        if(inGame() && isAttack()){ playClip(); return; }   // the music never stops in Time attack
+        if(judge) judge.done = true;
+        stopTimers(); render();
+      });
+      clipAudio.addEventListener("error", function(){
+        if(clipSrc !== "clip" || !song) return;
+        clipLookup[song.id] = { status: "fail" };   // this clip is broken; don't cache it, YouTube now
+        stopTimers();
+        vidFail = "error";
+        note = "The clip won't play, so this song plays on YouTube.";
+        startYouTube();
+      });
+      clipAudio.addEventListener("loadedmetadata", function(){
+        if(clipSrc !== "clip" || !song) return;
+        var cs = clipLookup[song.id];
+        if(cs && cs.status === "found" && isFinite(clipAudio.duration) && clipAudio.duration > 0) cs.secs = Math.max(5, Math.round(clipAudio.duration));
+      });
+    }
+    return clipAudio;
+  }
+
+  // Matching and lookup, carried over from clip-test.html. A confident match is a same-artist,
+  // same-title candidate that is not a known odd version and is within 25s of our length.
+  function clipNorm(t){ return String(t).toLowerCase().replace(/&/g,"and").replace(/\(.*?\)|\[.*?\]| - .*|\bfeat.*|\bft\.*/g,"").replace(/[^a-z0-9]/g,""); }
+  var CLIP_BAD = /karaoke|tribute|originally performed|in the style of|made famous|instrumental|\blive\b|remix|\bmix\b|acoustic|re-?record|cover|sped up|slowed|demo|8-bit|lullaby|workout|taylor.s version|a cappella/i;
+  function clipLead(a){ return String(a).split(/,| feat| & | and /)[0]; }
+  function clipMatch(x, res){
+    var best = null, a0 = clipNorm(clipLead(x.a)), w = clipNorm(x.t),
+        pp = String(x.len).split(":").map(Number), L = (pp[0] || 0)*60 + (pp[1] || 0);
+    (res || []).forEach(function(q){
+      if(!q.previewUrl || !q.trackName) return;
+      var a = clipNorm(q.artistName);
+      if(!(a && a0 && (a.indexOf(a0) !== -1 || a0.indexOf(a) !== -1)) || clipNorm(q.trackName) !== w) return;
+      var f = [], txt = q.trackName + " " + (q.collectionName || ""),
+          odd = CLIP_BAD.test(txt) && !CLIP_BAD.test(x.t),
+          d = L ? Math.abs(q.trackTimeMillis/1000 - L) : 0;
+      if(odd) f.push("different version");
+      if(d > 25) f.push("length differs");
+      var sc = (odd ? 100 : 0) + d;
+      if(!best || sc < best.sc) best = { sc: sc, p: q.previewUrl, l: q.trackViewUrl, flags: f };
+    });
+    return best;
+  }
+  function clipAsk(x){
+    return new Promise(function(ok, no){
+      var cb = "itcb" + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36),
+          s = document.createElement("script"), done = false;
+      function end(results){
+        if(done) return; done = true;
+        clearTimeout(t); window[cb] = function(){};
+        if(s.parentNode) s.parentNode.removeChild(s);
+        if(results) ok(results); else no(new Error("clip lookup failed"));
+      }
+      var t = setTimeout(function(){ end(null); }, 4500);   // no confident match in about 4s: use YouTube
+      window[cb] = function(d){ end((d && d.results) || null); };
+      s.onerror = function(){ end(null); };
+      s.src = "https://itunes.apple.com/search?" + new URLSearchParams({ term: clipLead(x.a) + " " + String(x.t).replace(/\(.*?\)/g, ""), entity: "song", limit: "25", country: "US", callback: cb });
+      document.head.appendChild(s);
+    });
+  }
+  function clipCacheSet(id, val){
+    var c = Store.getJSON("tr_clips", {}) || {};
+    c[id] = val;
+    Store.setJSON("tr_clips", c);
+  }
+  // Start the lookup as soon as the song is drawn, so Play usually just plays what was found.
+  function clipMaybe(id){
+    if(!CLIPS_UNLOCKED || CARDS) return;
+    if(Store.getRaw("tr_music", "full") !== "clips") return;
+    if(view === "learn" || isTry()) return;
+    if(inGame() && game && game.mode === "shazam") return;
+    if(!songById(id) || clipLookup[id]) return;
+    var c = Store.getJSON("tr_clips", {}) || {};
+    if(c[id]){
+      clipLookup[id] = c[id].none ? { status: "none" } : (c[id].p ? { status: "found", p: c[id].p, l: c[id].l } : { status: "fail" });
+      return;
+    }
+    clipLookup[id] = { status: "pending" };
+    var wait = Math.max(0, 3000 - (Date.now() - lastClipAsk));   // stay well inside Apple's ~20 calls a minute
+    setTimeout(function(){
+      if(!clipLookup[id] || clipLookup[id].status !== "pending") return;
+      lastClipAsk = Date.now();
+      var s = songById(id);
+      clipAsk({ t: s.title, a: s.artist, y: s.year, len: s.length })
+        .then(function(res){
+          if(!clipLookup[id] || clipLookup[id].status !== "pending") return;
+          var best = clipMatch({ t: s.title, a: s.artist, y: s.year, len: s.length }, res);
+          if(best && !best.flags.length){   // confident: same song, a sane version, close length
+            clipLookup[id] = { status: "found", p: best.p, l: best.l };
+            clipCacheSet(id, { p: best.p, l: best.l });
+            if(song && song.id === id && !playing()) render();   // the cover shows the real clip length
+          }else{
+            clipLookup[id] = { status: "none" };   // Apple answered, nothing good: remember it
+            clipCacheSet(id, { none: 1 });
+          }
+        })
+        .catch(function(){
+          if(!clipLookup[id] || clipLookup[id].status !== "pending") return;
+          clipLookup[id] = { status: "fail" };   // network trouble: YouTube for this song, never cached
+        });
+    }, wait);
+  }
+  function clipWaitThen(cb, ms){   // re-read the lookup every tick: it is replaced when it resolves
+    if(!song) return;
+    var id = song.id, done = false,
+        iv = setInterval(function(){ var c = clipLookup[id]; if(c && c.status !== "pending"){ clear(); cb(c.status === "found"); } }, 100);
+    setTimeout(function(){ var c = clipLookup[id]; clear(); cb(!!(c && c.status === "found")); }, ms);
+    function clear(){ if(done) return; done = true; clearInterval(iv); }
+  }
 
   // ------------------------------------------------------------ helpers
   function lenByKey(k){
@@ -2262,7 +2437,18 @@
     askSecs("Song length" + (who ? " for " + who : ""), lenByKey(clip).secs, function(n){ onPick(customLen(n)); }, onCancel);
   }
   function currentPlayer(){ return inGame() ? game.players[game.turn] : null; }
-  function currentLen(){
+  function currentLen(){ return clipCap(currentLen0()); }
+  // A clip ends when the preview ends, even if the game is set to 1 minute or Full; a shorter
+  // setting still stops early. The preview's real length is ~30s until the audio tells us.
+  function clipCap(len){
+    if(!len.secs || wholeSong()) return len;
+    var cs = song && clipLookup[song.id];
+    if(!cs || cs.status !== "found" || !clipsOn()) return len;
+    var secs = cs.secs || 30;
+    if(secs >= len.secs) return len;
+    return { key: "clip", label: mmss(secs), secs: secs };
+  }
+  function currentLen0(){
     if(view === "learn" && learn.mode === "shazam"){ var ls = learnTurn().secs; return { key:"snip", label: ls + "s", secs: ls }; }
     if(view === "learn") return lenByKey("60");
     if(wholeSong()) return lenByKey("full");
@@ -2599,7 +2785,7 @@
   function dailyPeek(){ if(peek && isDaily() && song && judge && !revealed && !judge.peeked && !freePeek()) peek = false; }
   function saveDaily(){
     var all = dailyResults();
-    all[game.daily.no] = { right: soloRight(), marks: dailyMarks(), off: dailyOff() };
+    all[game.daily.no] = { right: soloRight(), marks: dailyMarks(), off: dailyOff(), music: CLIPS_UNLOCKED ? Store.getRaw("tr_music","full") : "full" };   // a missing value in old saves reads as Full songs
     Store.setJSON(DAILY_KEY, all);
   }
   var SQUARES = { 0:"❌", 1:"✅", 2:"🟨", 3:"👁️" };
@@ -2660,7 +2846,7 @@
   async function shareDaily(){
     var n = game.daily.no, run = runText(dailyRun(n));
     var marks = dailyMarks();
-    var text = NAME + " Daily 10 · #" + n + "\n" + squares(marks.slice(0,5)) + "\n" + squares(marks.slice(5)) + "\n" + soloRight() + "/10 · " + yearsText(dailyOff()) + " off" + (/3/.test(dailyMarks()) ? "\n👁️ = peeked" : "") + (run ? "\n" + run : "") + "\n" + DARE + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
+    var text = NAME + " Daily 10 · #" + n + "\n" + squares(marks.slice(0,5)) + "\n" + squares(marks.slice(5)) + "\n" + soloRight() + "/10 · " + yearsText(dailyOff()) + " off" + (/3/.test(dailyMarks()) ? "\n👁️ = peeked" : "") + ((dailyResults()[n]||{}).music === "clips" ? " · Quick clips" : "") + (run ? "\n" + run : "") + "\n" + DARE + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
     try{
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("Copied. Paste it into your group chat."); }
@@ -2752,7 +2938,7 @@
   async function shareChallenge(){
     var mine = ptsText(soloScore()) + "/" + ptsText(soloMax()) + (halfPts() ? " points" : ""), their = isChallenge() && !game.week ? ptsText(game.challenge.score) + "/" + ptsText(soloMax()) : "";
     var pk = packBy((game.mix || {}).pack), tag = pk ? " (" + pk.t + ")" : " (" + modeName(game.mode) + ")";
-    var text = (their ? NAME + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on " + NAME + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") + " " + DARE +
+    var text = (their ? NAME + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on " + NAME + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") + (game.week && game.week.music === "clips" ? " · Quick clips" : "") + " " + DARE +
       "\n" + shareHome() + "?c=" + challengeCode();
     try{
       if(navigator.share) await navigator.share({ text: text });
@@ -3813,6 +3999,7 @@
     var pending = Store.getJSON(pendingKey(),null);
     if(pending && pending.key === turnKey() && pending.judge && songById(pending.id)){
       song = makeSong(pending.id,pending.id,songMode());
+      clipMaybe(pending.id);   // a restored song gets a lookup if it has no clip yet
       judge = pending.judge;
       // A restored clip has no reliable playhead. Replay the earned length first.
       if(game.mode === "shazam" && !pending.revealed) judge.played = false;
@@ -3889,6 +4076,54 @@
     if(warm && warm.id === song.id && loadedId === song.id) return playWarm();
     stopTimers();
     vidFail = ""; note = "";
+    if(clipReady(song)){ startClip(); return; }
+    var lk = clipLookup[song.id];
+    if(clipsOn() && lk && lk.status === "pending"){
+      // The lookup started when the song was drawn; give it a moment, then use YouTube.
+      clipWaitFor = song.id;
+      try{ var ua = clipPlayer(); ua.src = CLIP_SILENT; ua.play().catch(function(){}); }catch(e){}   // iOS: the audio must start inside this tap, then the clip swaps in
+      watchdog = setTimeout(slowStart, SLOW_MS);
+      render();
+      clipWaitThen(function(found){
+        if(!song || song.id !== clipWaitFor) return;   // the song changed while we waited
+        clipWaitFor = null;
+        if(found){ startClip(); }
+        else { note = ""; startYouTube(); }
+      }, 1500);
+      return;
+    }
+    startYouTube();
+  }
+  // The song the clip came for: stream it from Apple's URL, always from 0, and start the clock.
+  function startClip(){
+    if(!song) return;
+    var cs = clipLookup[song.id];
+    if(!cs || cs.status !== "found" || !cs.p) return;
+    setClipSrc("clip");   // point the player shim at the <audio> element, not YouTube
+    loadedId = song.id;
+    clipUsedFor = song.id;
+    var a = clipPlayer();
+    a.muted = !!Store.getRaw("tr_muted", "");
+    try{
+      a.src = cs.p;
+      a.currentTime = 0;   // song.start is a YouTube time; a clip always starts at 0
+      a.play().catch(function(){ clipBlocked(); });
+    }catch(e){ clipBlocked(); }
+    watchdog = setTimeout(slowStart, SLOW_MS);
+    Store.emit("play", { songId: song.id, cardId: song.cardId, mode: song.mode, player: currentPlayer() });
+    if(judge) judge.played = true;
+    startClock();
+    render();
+  }
+  function clipBlocked(){
+    if(!song || clipSrc !== "clip") return;
+    stopTimers();
+    vidFail = "blocked";
+    note = "Your browser blocked the audio. Tap Play again to start the song.";
+    render();
+  }
+  function startYouTube(){
+    if(!song) return;
     watchdog = setTimeout(slowStart, SLOW_MS);
     if(!apiReady){ wantPlay = true; render(); return; }
     loadedId = song.id;
@@ -3967,7 +4202,7 @@
   function restartClip(){
     if(!song || !song.yt) return;
     if(vidFail || !playing() || !apiReady){ playClip(); return; }
-    try{ player.seekTo(song.start || 0, true); player.playVideo(); }catch(e){}
+    try{ player.seekTo(clipActive() ? 0 : song.start || 0, true); player.playVideo(); }catch(e){}
     startClock();
     clearWatchdog(); watchdog = setTimeout(slowStart, SLOW_MS);
     render();
@@ -3979,7 +4214,7 @@
   function playRest(){
     if(!song || !song.yt || !revealed) return;
     whole = song.id;
-    if(!apiReady || loadedId !== song.id){ playClip(); return; }
+    if(!apiReady || loadedId !== song.id || clipActive()){ startYouTube(); return; }   // after a clip, the rest of the song is always YouTube
     clearFail(); clearWatchdog(); paused = false;
     try{ if(songEnded()) player.seekTo(song.start || 0, true); player.playVideo(); }catch(e){}
     startClock();
@@ -3989,7 +4224,7 @@
   function restButton(){
     if(!song.yt || deadIds[song.id]) return "";
     if(wholeSong() && (playing() || wantPlay)) return document.querySelector('#btns [data-a="stop"]') ? "" : '<button data-a="stop">&#9632; Stop</button>';
-    return '<button data-a="rest">&#9654; ' + (loadedId === song.id && songStarted && !songEnded() ? "Continue song" : "Play full song") + '</button>';
+    return '<button data-a="rest">&#9654; ' + (loadedId === song.id && clipUsedFor !== song.id && songStarted && !songEnded() ? "Continue song" : "Play full song") + '</button>';   // a song that started as a clip always offers the full song
   }
   function stopTimers(){
     stalledAt=0;
@@ -3997,6 +4232,7 @@
     paused = false;
     adHold = false; heldFrom = 0;
     wantPlay = false;   // a delayed YouTube callback must not restart a stopped clip
+    clipWaitFor = null;   // a pending clip lookup must not start playing after a Stop or a new song
     document.documentElement.classList.remove("spinning");
     clearWatchdog();
     if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
@@ -4022,7 +4258,7 @@
     watchdog = null;
     if(!song || (!wantPlay && (!playing() || songStarted))) return;
     vidFail = "slow";
-    note = (wantPlay ? "YouTube isn't loading. Check your connection." : "The song hasn't started yet. Still trying.") + swapHint();
+    note = (clipActive() ? "The clip hasn't started yet. Still trying." : wantPlay ? "YouTube isn't loading. Check your connection." : "The song hasn't started yet. Still trying.") + swapHint();
     render();
   }
   // the song that's up won't play and nobody has seen the answer: swap it for a random one, same player's turn
@@ -4220,6 +4456,7 @@
     songStarted = false;
     note = ""; vidFail = ""; wantPlay = false;
     song = makeSong(id, id, songMode());
+    clipMaybe(id);   // start the Apple lookup now, so it is ready by the time Play is tapped
     if(!inGame() && moreSongs()) Store.markPlayed(id);
     revealed = false; peek = false;
     judge = (inGame() && groupMode(game.mode))
@@ -4873,7 +5110,7 @@
       Store.setJSON(pendingKey(),null);
       if(isDaily()){ snapshotTrophies(); saveDaily(); }
       else if(isSolo() && !game.practice && !game.challenge) game.solo.newBest = saveSoloBest();
-      if(game.week) stampAwards(["Weekly headliner"]);
+      if(game.week){ game.week.music = CLIPS_UNLOCKED ? Store.getRaw("tr_music","full") : "full"; stampAwards(["Weekly headliner"]); }
       noteUnlockedTrophies();
       game.over = true; game.winner = leader.id; saveGame();
       Store.emit("game:end", { winner: leader, game: game });
@@ -5093,7 +5330,7 @@
   }
   function syncVideo(){
     maskFrame();
-    if(!apiReady || !song || loadedId === song.id || (!peek && !revealed)) return;
+    if(!apiReady || !song || (loadedId === song.id && !clipActive()) || (!peek && !revealed)) return;
     if(document.documentElement.classList.contains("noytbox")) return;
     try{
       player.cueVideoById({videoId:song.yt,startSeconds:song.start || 0});
@@ -5498,6 +5735,7 @@
   }
   function videoButton(){
     if(inGame() && game.mode === "shazam") return "";      // the video would give the answer away
+    if(clipActive() && !revealed) return "";               // while a clip is up there is no video to peek at
     if(revealed) return inGame() && rowGame() && !playing() ?
       '<button data-vid="1">' + (peek ? 'Hide video' : 'Show video') + '</button>' : "";
     if(adHold) return "";
@@ -5521,6 +5759,10 @@
       p.push('<div class="sub">' + [song.length, genreOf(song), !CARDS || song.bonus || (inGame() && game.mode !== "classic") ? "" : song.id].filter(Boolean).map(esc).join(" · ") + '</div>');
       if(song.streams) p.push('<div class="sub">&#127925; ' + fmtNum(song.streams) + ' Spotify streams</div>');
       if(song.bonus) p.push(moreLine());
+      if(clipUsedFor === song.id){   // Apple asks for a store badge and this credit next to its previews
+        var cs = clipLookup[song.id];
+        if(cs && cs.l) p.push('<div class="applecredit"><a href="' + esc(cs.l) + '" target="_blank" rel="noopener"><span class="appledot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span>Preview provided courtesy of iTunes</a></div>');
+      }
     }
     return p.join("");
   }
@@ -5682,6 +5924,7 @@
       '<label class="check"><input id="wake" type="checkbox"' + (Store.getJSON("tr_wake",false) ? " checked" : "") + '><span>Keep the screen awake during games<small>Where the browser supports it</small></span></label>' +
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() +
+      (CLIPS_UNLOCKED ? '<div class="fld"><label>Music</label>' + seg("music",[{v:"full",t:"Full songs"},{v:"clips",t:"Quick clips"}], Store.getRaw("tr_music","full")) + '<p class="sub">Quick clips are 30 seconds with no YouTube ads, and usually start mid-song.</p></div>' : '') +
       '<div class="fld"><label>Progress</label><div class="row2"><button data-a="backup">Save a backup</button><button data-a="restore">Restore a backup</button></div></div>' +
       '<button data-a="reportbug">Report a bug</button><button data-a="installgame">Install ' + NAME + '</button>' +
       '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
@@ -8187,10 +8430,10 @@
     if(lb){ clipKey = lb.dataset.len; Store.setRaw("sd_cliplen", clipKey); render(); return; }
 
     // setup screen
-    var shuffle = t.closest('[data-set="shuffle"],[data-set="appearance"],[data-set="banter"]');
+    var shuffle = t.closest('[data-set="shuffle"],[data-set="appearance"],[data-set="banter"],[data-set="music"]');
     if(shuffle){
       if(shuffle.dataset.set === "appearance") window.SongDeckTheme.set(shuffle.dataset.v);
-      else Store.setRaw(shuffle.dataset.set === "banter" ? "tr_banter" : "tr_shuffle",shuffle.dataset.v);
+      else Store.setRaw({ shuffle:"tr_shuffle", banter:"tr_banter", music:"tr_music" }[shuffle.dataset.set],shuffle.dataset.v);
       if(shuffle.dataset.set === "banter"){ var bh = document.getElementById("banterhint"); if(bh) bh.textContent = banterHint(shuffle.dataset.v); var hs = document.querySelector(".homesay"); if(hs) hs.innerHTML = homeSay(); }
       shuffle.parentNode.querySelectorAll("button").forEach(function(button){ button.classList.toggle("active",button === shuffle); button.setAttribute("aria-pressed",button === shuffle); });
       return;
