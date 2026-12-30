@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.3.2">
+<meta name="build" content="songdeck-v1.3.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -959,7 +959,7 @@
   .roundcard{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);text-align:left}
   .roundcard.on{border:2px solid var(--accent)}
   .roundcard div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
-  .roundcard button{min-width:0;min-height:46px;padding:0 4px;font-size:1.05rem}
+  .roundcard button{min-width:0;min-height:46px;padding:0 6px;font-size:.95rem}
   .roundcard .active{background:var(--accent);border-color:var(--accent);color:#1b0f0b}
   .racers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .racer{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 10px;border:2px solid var(--line);border-radius:18px;background:var(--card);min-width:0}
@@ -985,7 +985,7 @@
   .tabs b{display:block;font-size:.95rem}
   .tabs small{display:block;font-size:.74rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tabs .on{background:var(--accent);color:#1b0f0b}
-  .tabpanel{display:grid;gap:14px;align-content:start;padding:4px 2px}
+  .tabpanel{display:grid;gap:14px;align-content:start;padding:4px 2px 12px}
   .tabpanel .howto{margin:0;color:var(--muted);font-size:.94rem;line-height:1.4}
   .tabpanel .rule{font-size:.9rem;line-height:1.35}
   .tabpanel summary{cursor:pointer;padding:8px 0;font-weight:650}
@@ -1028,12 +1028,12 @@
     [data-screen=setup] #stage > *,[data-screen=stats] #stage > *{margin-bottom:16px;break-inside:avoid}
     [data-screen=setup] #stage > details{break-inside:auto}
     [data-screen=setup] #stage > :last-child{break-before:column}
-    [data-screen=setup] #btns{display:flex;flex-wrap:wrap;justify-content:center;position:sticky;bottom:0;padding:12px 0;background:var(--bg);z-index:3}
+    [data-screen=setup] #btns{display:flex;flex-wrap:wrap;justify-content:center;position:sticky;bottom:0;padding:12px 0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 18px -12px rgba(0,0,0,.18);z-index:3}
     [data-screen=setup] #btns > button{flex:1 1 200px}
     [data-screen=setup] #btns > .primary{flex:3 1 340px}
     [data-screen=setup] #btns > .linkbtn{flex:0 1 auto}
-    [data-screen=setup] main{max-width:min(820px,max(640px,calc(100vw - 540px)))}
-    [data-screen=setup] #stage{padding:16px 20px;gap:10px}
+    [data-screen=setup] main{max-width:min(820px,max(640px,calc(100vw - 540px)));padding-bottom:16px}
+    [data-screen=setup] #stage{padding:16px 20px 24px;gap:10px}
     [data-screen=setup] #stage{display:flex;columns:auto}
     [data-screen=setup] #stage > *{margin-bottom:0}
     .games.five{grid-template-columns:repeat(4,1fr)}
@@ -1047,13 +1047,13 @@
     .roundcard div{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px}
     .roundcard button{min-height:56px}
     [data-step=main] main{align-self:stretch;width:auto;max-width:none;margin:0 max(214px,calc((100% - 1160px) / 2)) 0 max(22px,calc((100% - 1160px) / 2));gap:12px}
-    [data-step=main] #stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 24px;align-items:start}
+    [data-step=main] #stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 24px;align-items:start}
     [data-step=main] #stage > *{grid-column:1 / -1}
     [data-step=main] #setuphead{text-align:left}
     [data-step=main] .lens,[data-step=main] .lens.n2,[data-step=main] .lens.n4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
     [data-step=main] .roundcard div{grid-auto-flow:column;grid-template-columns:none;padding-top:8px}
     [data-step=main] .roundcard button{min-height:46px}
-    [data-step=main] .tabpanel{min-height:120px;gap:12px}
+    [data-step=main] .tabpanel{min-height:108px;gap:10px}
     [data-step=main] .setuptop{margin-block:-6px}
     [data-step=main] #btns{padding:8px 0}
     [data-step=main] #btns > .primary{order:9}
@@ -1686,8 +1686,10 @@
   html.tvover .recap .highlight span{display:flex;align-items:center;gap:.35rem;color:var(--ink);font-weight:600;font-size:.85rem}
   .highlight svg{width:1em;height:1em;color:var(--accent-text);vertical-align:middle}
   html.tvover #btns.results-actions{gap:.5rem;align-items:stretch}
-  html.tvover #btns.results-actions > button[data-a]{display:flex;align-items:center;justify-content:center;gap:.38em;background:var(--panel);color:var(--ink);font-size:clamp(14px,.79rem,28px);font-weight:700;text-decoration:none;min-width:0;flex:1 1 0;padding:.55em .25em;white-space:normal;line-height:1.2;min-height:44px;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px var(--line)}
+  html.tvover #btns.results-actions > button[data-a]{display:flex;align-items:center;justify-content:center;gap:.38em;background:var(--panel);color:var(--ink);font-size:clamp(14px,.79rem,28px);font-weight:700;text-decoration:none;min-width:0;flex:1 1 0;padding:.55em .45em;white-space:normal;line-height:1.2;min-height:46px;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px var(--line)}
+  html.tvover #btns.results-actions > button.primary[data-a]{background:var(--accent);border-color:var(--accent);color:#1b0f0b;flex:1.45 1 0;box-shadow:0 2px color-mix(in srgb,var(--accent) 65%,#000)}
   .results-actions svg{width:1.15em;flex:none;color:var(--accent-text)}
+  html.tvover #btns.results-actions > button.primary[data-a] svg{color:inherit}
   html.tvover #btns.results-actions > button[data-a]:hover{border-color:var(--accent)}
 
   .bonus{align-self:center;display:inline-block;width:fit-content;background:var(--line);color:var(--muted);padding:.28em .85em;border-radius:2em;font-size:.74rem;letter-spacing:.02em;text-transform:none}
@@ -1789,8 +1791,13 @@
 .feature10 small{display:block;font-weight:500;margin-top:5px}
 #sheet p a{color:var(--accent-text);font-weight:700}
 #sheet textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border-radius:10px}
+.sheet .inner{position:relative}
+.sheet .sheet-x{position:sticky;top:0;align-self:flex-end;margin:-6px -6px -42px 0;z-index:3;width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);flex:none}
+.sheet .sheet-x:hover{color:var(--ink);border-color:var(--accent)}
+.sheet .inner > :is(h2,.answer),.sheet .prefs > h2,.sheet .roomtitle h2{padding-right:40px}
+.sheet .inner:has(.wearpage) > .sheet-x{display:none}
 
-  .titlewrap .libraryline{display:block;margin-top:4px;font-weight:700}
+  .titlewrap .sub .libraryline{display:block;margin-top:4px;font-weight:700}
   [data-screen=home] #stage .solo-sleeve{background:#cfe4ff;color:#172f52}
   .solo-sleeve:after{filter:hue-rotate(195deg)}
   [data-screen=home] #stage .newhere{min-height:72px;padding:10px 82px 10px 18px}
@@ -2041,7 +2048,7 @@
           }
         }
       }
-      dialog.innerHTML = (n == null ? dressingRoom() : wearHtml(n,preview)) + '<button class="linkbtn" data-k="close">Close</button>';
+      dialog.innerHTML = '<button class="sheet-x" data-k="close" aria-label="Close">×</button>' + (n == null ? dressingRoom() : wearHtml(n,preview)) + '<button class="linkbtn" data-k="close">Close</button>';
       var scroll = dialog.querySelector(".wearscroll");
       if(scroll) scroll.scrollTop = sy;
       if(k === "all") dialog.querySelector("[role=status]").textContent = "Done. Everyone’s wearing whatever suits them.";
@@ -2424,7 +2431,7 @@
   function soloScore(){ return halfPts() ? game.players[0].points : soloRight(); }
   function perSong(m){ return m === "shazam" ? 1.5 : 2; }
   function soloMax(){ return halfPts() ? soloN() * perSong(game.mode) : soloN(); }
-  function soloUnit(n){ return !halfPts() ? "right" : n > 0 && n <= 1 ? "point" : "points"; }
+  function soloUnit(n){ return !halfPts() ? "right" : n === 1 ? "point" : "points"; }
   function entryPts(r){ return (r.ok ? 1 : 0) + (r.e.title ? 0.5 : 0) + (r.e.artist ? 0.5 : 0); }
   function soloRight(){ return soloResults().filter(function(r){ return r.ok; }).length; }
   var SOLO_COUNTS = [5, 10, 20], SOLO_MAX = 100, TARGETS = [5, 8, 10, 15, 20], TARGET_MAX = 50;   // Custom lets you type any round from 1 to 100
@@ -2956,7 +2963,7 @@
   }, true);
   function openSheet(label, html, onTap){
     var sheet = document.getElementById("sheet");
-    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="' + esc(label) + '">' + html + '<button class="linkbtn" data-k="close">Close</button></div></div>';
+    sheet.innerHTML = '<div class="sheet" data-a="closesheet"><div class="inner" role="dialog" aria-modal="true" aria-label="' + esc(label) + '"><button class="sheet-x" data-k="close" aria-label="Close">×</button>' + html + '<button class="linkbtn" data-k="close">Close</button></div></div>';
     var finish = function(){ if(view === "stats") render(); };
     sheet.onclick = function(e){
       var b = e.target.closest("[data-k]");
@@ -5328,15 +5335,18 @@
       if(homeBtn) homeBtn.insertAdjacentHTML("beforebegin", sideHtml);
       else btns.insertAdjacentHTML("beforeend", sideHtml);
     }
-    if(!solo){
-      var labels = {setup:"New game",replayceleb:"Replay celebration",undo:"Undo turn",allrounds:"Scores",playlist:"Playlist",share:"Share results"};
+    if(!isDaily()){
+      var labels = solo
+        ? {challenge: (isChallenge() && !game.week ? "Send score back" : "Challenge friend"), practicemenu:"Practice", solo:"Play solo", stats:"Your stats", setup:"Change setup", playlist:"Playlist", share:"Share results", gohome:"Home"}
+        : {setup:"New game",replayceleb:"Replay celebration",undo:"Undo turn",allrounds:"Scores",playlist:"Playlist",share:"Share results"};
+      var icons = {practicemenu:"practice"};
       btns.classList.add("results-actions");
       btns.querySelectorAll("button[data-a]").forEach(function(button){
         var key = button.dataset.a;
         if(!labels[key]) return;
         button.title = button.textContent;
         if(key === "undo") button.setAttribute("aria-label", button.title);
-        button.innerHTML = modeIcon(key) + labels[key];
+        button.innerHTML = modeIcon(icons[key] || key) + labels[key];
       });
     }
     fitOver();
@@ -5404,7 +5414,7 @@
       stage.querySelectorAll(":scope > [data-a=rest], :scope > [data-a=stop], :scope > .oyt, :scope > .problem").forEach(function(e){ two.appendChild(e); });
       (stage.querySelector(".tvflip > div") || stage).appendChild(two);
     }else if(song && !vidFail){   // the cover has Play on it, and YouTube would show the title to the room
-      btns.querySelectorAll(":scope > a.btn" + (game.mode === "closest" && !vidOpen() ? ", :scope > [data-a=play]" : "")).forEach(function(e){ e.remove(); });
+      btns.querySelectorAll(":scope > a.btn" + ((game.mode === "closest" || game.mode === "shazam") && !vidOpen() ? ", :scope > [data-a=play]" : "")).forEach(function(e){ e.remove(); });
     }
     var gaps = !isAttack() && !!row.querySelector(".gap");
     keys.textContent = song && !revealed ? "Keyboard: Space plays or pauses" + (judge.locked ? (judge.thief ? " · ← → pick a spot to steal" : "") + " · Enter flips the card" : gaps ? " · ← → pick a spot · Enter locks it in" : "") : "";
@@ -5436,6 +5446,7 @@
     }else if(e.key === " " && idle){ e.preventDefault(); if(!e.repeat && !vidOpen()) toggleRecord(); }
     else if(e.key === "Enter" && idle && !e.repeat && (n || judge && judge.locked) && judge && judge.gap !== null){ e.preventDefault(); lockIn(); }
   });
+  var lastScreen = "";
   function render(){
     shelfCache = null;
     if(view !== "game" || !game || !game.over) clearConfetti();
@@ -5448,6 +5459,10 @@
     if(view === "learn" && learn) DJZ.show(learn.guide); else if(view === "setup" && draft && draft.guide) DJZ.show(draft.guide); else DJZ.hide();
   }
   function renderView(){
+    if(view !== lastScreen){
+      document.querySelectorAll("footer details[open]").forEach(function(d){ d.open = false; });
+      lastScreen = view;
+    }
     updateWake();
     dailyPeek();
     document.body.dataset.game = inGame() ? game.mode : "";
@@ -5602,7 +5617,8 @@
       practice:"M4 12a8 8 0 1 1 2.5 5.8M4 20v-5h5",
       daily:"M4 5h16v16H4zM4 10h16M8 2v5m8-5v5M9 15.5l2 2 4-4",
       closest:"M12 2a10 10 0 1 0 10 10M12 7a5 5 0 1 0 5 5M12 12l9-9m-4 0h4v4",
-      shazam:"M14 2 4 14h7l-1 8 10-12h-7z"
+      shazam:"M14 2 4 14h7l-1 8 10-12h-7z",
+      gohome:"M3 10L12 3L21 10V21H15V14H9V21H3Z"
     };
     return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
   }
@@ -6572,7 +6588,7 @@
       btns.innerHTML =
         '<button class="primary" data-a="random">' + (isChallenge() ? "Next song" : "Random card") + '</button>' +
         boardHtml() +
-        (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">' + (skipLimit() ? "Pass to the next player" : "Skip this song") + '</button>');
+        (isSolo() ? '' : '<button class="linkbtn" data-a="skipturn">Pass to the next player</button>');
       return;
     }
     var head = '<div class="minibar">' + (isSolo() ? (closest ? "🎯 Guess the year · " + (soloLeft() ? soloSoFar() : tolText(soloTol()) + " counts") : "⚡ Name it as fast as you can")
@@ -7071,6 +7087,7 @@
     var trophies = (game.solo.unlocked || []).filter(function(name){ return !wearGift(name); });
     var half = halfPts(), n = soloScore(), res = soloResults(), of = res.length, s = game.solo, race = soloRace(), goal = soloN(), max = soloMax();
     var warm = (game.log || []).filter(function(e){ return e.draw; })[0];
+    var warmPts = half && warm ? entryPts({ e: warm }) : 0;
     var tlItems = game.mode === "timeline" ? soloTimelineItems() : [];
     var hasTl = tlItems.length >= 2;
     if(!hasTl) soloView = "order";
@@ -7082,7 +7099,7 @@
     var bestTxt = s.newBest ? (s.prevBest == null ? "First score saved as your best" : "New best! Old best was " + unit(s.prevBest))
                             : (s.prevBest != null ? "Your best is " + unit(s.prevBest) : "");
     var listHtml = soloView === "timeline" ? renderSoloTimeline(tlItems, half) :
-      (warm ? '<button class="minibar soloitem" data-a="hear" data-id="' + esc(warm.song) + '">🎴 <span><b>' + esc((songById(warm.song) || {}).title || "") + '</b> · ' + esc((songById(warm.song) || {}).artist || "") + ' · warm-up · +' + (ptsText(entryPts({ e: warm })) || "0") + '</span></button>' : '') +
+      (warm ? '<button class="minibar soloitem" data-a="hear" data-id="' + esc(warm.song) + '">🎴 <span><b>' + esc((songById(warm.song) || {}).title || "") + '</b> · ' + esc((songById(warm.song) || {}).artist || "") + ' · warm-up bonus · +' + (ptsText(entryPts({ e: warm })) || "0") + '</span></button>' : '') +
       res.map(function(r){
         var e = r.e, sg = songById(e.song) || DATA.songs[e.card] || {}, extra = "";
         if(game.mode === "closest"){ var g = e.guesses && e.guesses[game.players[0].id]; extra = typeof g === "number" ? " · you said " + g : " · no guess"; if(e.off) extra += " · +" + e.off[game.players[0].id]; }
@@ -7102,7 +7119,7 @@
     document.getElementById("lenrow").innerHTML = "";
     document.getElementById("stage").innerHTML =
       '<div class="turnbanner" style="background:' + game.players[0].color + '"><div class="ticon soloist" data-mood="' + mood + '" aria-hidden="true">' + musician(game.players[0], mood) + '</div>' +
-      '<div class="winner">' + esc(headline) + '</div>' + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
+      '<div class="winner">' + esc(headline) + '</div>' + (warmPts > 0 ? '<div class="tstats">Includes +' + ptsText(warmPts) + ' warm-up bonus</div>' : '') + (bestTxt ? '<div class="tsub">' + esc(bestTxt) + '</div>' : '') +
       (trophies.length ? '<div class="trophy-unlock">🏆 New ' + (trophies.length === 1 ? 'trophy' : 'trophies') + ' · ' + esc(trophies.join(", ")) + '</div>' : '') +
       (game.week ? '<div class="tsub"><b>Weekly 10 · ' + esc(mixLabel(game.mix)) + ' complete</b></div>' : isChallenge() ? '<div class="row2"><b>You · '+ptsText(soloScore())+'</b><b>Friend · '+ptsText(game.challenge.score)+'</b></div><div class="tsub"><b>' + esc(challengeResult()) + '</b></div>' : '') +
       (isDaily() ? dailyWeek(game.daily.no) + '<div class="squares" role="img" aria-label="' + n + ' of 10 right">' + squares(dailyMarks()) + '</div>' +
@@ -8422,7 +8439,8 @@
         break;
       case "endturn":
         endTurn(); window.scrollTo(0, 0);
-        if(inGame() && !game.otIntro && game.mode === "classic" && Store.getJSON("tr_auto",false)) openScanner();
+        if(inGame() && isSolo() && !isTry() && !game.over && game.mode !== "classic" && !isAttack()) randomSong();
+        else if(inGame() && !game.otIntro && game.mode === "classic" && Store.getJSON("tr_auto",false)) openScanner();
         break;
       case "lock": lockIn(); break;
       case "unlock": if(judge && !revealed){ clearSteal(judge); render(); } break;
