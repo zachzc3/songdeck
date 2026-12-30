@@ -39,6 +39,13 @@ Since v1.2.0 the game is `game.html`. Notes below from before that call it `inde
 - The two sites have separate storage, so scores aren’t shared between them. `transfer.html` copies them from the old address to the new one.
 - Links and scores shared from either site point to the public one.
 
+## Stealing and progress bars (`songdeck-v1.3.0`)
+
+- **Stealing** is a setting (Bonuses, off by default) for group Timeline and Higher or Lower on the phone. `game.steals` turns it on and `p.steals` is what each player has left. Start with 2, hold up to 3 (`STEALS_START`, `STEALS_MAX`).
+- After Lock in, the turn waits (`judge.locked`) for one other player to steal (`judge.thief`, `thiefGap`, `took`). It costs one steal, hit or miss. If nobody has a steal, the card flips right away.
+- It replaces the Challenge card option while it's on. Real-card games keep their own steals, paid for with chips.
+- **Progress bars** (`goalBar()`) show points toward the target in group games that have one.
+
 ## THE RULE: every QR code must always open its own card
 
 **The physical cards are already printed and can't be reprinted.** The website can change;

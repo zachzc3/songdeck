@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.2.0">
+<meta name="build" content="songdeck-v1.3.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -151,6 +151,16 @@
   .board button>span:last-child{min-width:0;flex:1}
   .board b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
   .board button:only-child{grid-column:1/-1}
+  .goalbar{display:block;height:6px;margin:4px 0 2px;border-radius:99px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden}
+  .goalbar i{display:block;height:100%;border-radius:99px;background:var(--team,var(--accent));transition:width .4s ease-out}
+  .stealcall{display:grid;gap:4px;justify-items:center;text-align:center;padding:12px;margin:8px 0;border-radius:16px;border:2px dashed var(--accent);background:var(--panel)}
+  .stealcall b{font-size:1.45rem;line-height:1.15;color:var(--ink)}
+  .stealcall small,.stealcall span{color:var(--muted);line-height:1.35}
+  .stealnote{padding:8px 12px;margin:6px 0;border-radius:12px;border:1px solid var(--line);color:var(--ink);font-size:.95rem;line-height:1.35;text-align:center}
+  .stealnote.won{border:2px solid #7a3b8c}
+  .stealing{justify-content:center}
+  .stealing + .sub{text-align:center}
+  .steal button small{display:block;font-weight:600;font-size:.78em;opacity:.85}
   .board button.now{border-color:var(--team,var(--ink));background:color-mix(in srgb,var(--team,var(--accent)) 14%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--team,var(--accent)) 45%,transparent)}
   .board .sc{display:block;color:var(--ink);font-weight:750;font-variant-numeric:tabular-nums}
   .board .meta{display:block;color:var(--muted);font-size:.82em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1102,12 +1112,17 @@
   html.tv .board.many button{padding:.3rem .6rem;gap:.5rem}
   html.tv .board.many .sc{font-size:.92rem}
   html.tv .board.many .meta{font-size:.7rem}
+  html.tv .board.many :is(.sc,.meta){display:inline;margin-right:.4em;white-space:nowrap}
+  html.tv .board.many .goalbar{height:4px;margin:2px 0 0}
+  html.tv .board.many b{display:block}
   html.tv .board .avatar{width:2.4rem !important;height:2.4rem !important;font-size:1.3rem !important}
   html.tv .board b{font-size:1.1rem}
   html.tv .board .sc{font-size:1.13rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
   html.tv .board .meta{font-size:.82rem;font-weight:600;color:var(--muted)}
   html.tv .board button.now{background:var(--team);border-color:var(--team);color:#111;box-shadow:none}
   html.tv .board button.now .sc{color:#111}
+  html.tv .board button.now .goalbar{background:#0003}
+  html.tv .board button.now .goalbar i{background:#111}
   html.tv .board button.now .meta{color:#111;opacity:.74}
   /* song and answer */
   html.tv #stage .minibar{font-size:1.9rem;line-height:1.15;gap:.8rem}
@@ -1798,7 +1813,9 @@
 <div id="sheet"></div>
 <aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav">
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v1.2 · New home: knowthatbeat.com</strong>
+    <div class="story"><strong>v1.3 · Steal the song</strong>
+    <p>New in group Timeline and Higher or Lower: turn on Stealing under Bonuses. After a player locks in, call a steal to take the song, the title or the artist. The scoreboard now has bars that show how close everyone is to winning.</p>
+    <strong>v1.2 · New home: knowthatbeat.com</strong>
     <p>Know That Beat has its own address. Played at the old one? <a href="./transfer.html">Bring your scores</a> in the same browser.</p>
     <strong>v1.1 · New name: Know That Beat</strong>
     <p>Track Record is now Know That Beat. It’s the same game with a new logo. Your scores, streaks and trophies are all still here.</p>
@@ -2069,6 +2086,17 @@
        (!(g.log || []).length || (g.rounds && g.rounds.every(function(x){ return Object.keys(x.d || {}).every(function(id){ return !x.d[id][1]; }); }) && !g.rounds.some(function(x){ return x.k === "start"; })))) g.bonus = "half";
   }
   function halfPts(){ return !!game && game.bonus === "half"; }
+  // Stealing (group Timeline and Higher or Lower, a setting). After a player locks in, one other player can call a steal before the
+  // flip: a different spot, and any title or artist the player didn't name. Each try uses one of their steals (p.steals). Naming both
+  // the title and artist on your own turn earns one back. judge: locked, thief (player id), thiefGap, took { title, artist }.
+  // Real cards have their own steals, paid for with chips.
+  var STEALS_START = 2, STEALS_MAX = 3;
+  function stealsFit(d){ return !d.solo && !d.survive && timersFit(d.mode); }
+  function stealsOn(){ return !!(game && game.steals) && rowGame() && !isSolo(); }
+  function stealers(){ var p = currentPlayer(); return !stealsOn() || isDraw() ? [] : game.players.filter(function(q){ return q !== p && q.steals > 0; }); }
+  function stealsText(n){ return n + (n === 1 ? " steal" : " steals"); }
+  function took(j, k){ return !!(j.thief && j.took && j.took[k]); }
+  function clearSteal(j){ delete j.locked; delete j.thief; delete j.thiefGap; delete j.took; j.steal = null; }
   function bonusTag(){ return surviving() ? "0.5 ❤️" : halfPts() ? "+0.5 pt" : "+1 chip"; }
   function ptsText(n){ n = +n || 0; return n % 1 ? (+n.toFixed(1)).toString() : "" + n; }
   function scoreText(p){ if(offGame()) return offScore(p); if(surviving()) return lifeText(p); return ptsText(p.points) + (p.points === 1 ? "\u00a0pt" : "\u00a0pts") + (halfPts() ? "" : " · " + p.chips + "\u00a0chips"); }
@@ -2700,7 +2728,7 @@
   function shotSecs(x){ return x.shot === true ? 20 : Math.max(0, Math.min(CUSTOM_MAX, +x.shot || 0)); }
   function shotLeft(x){ x = newTimers(x); return x.shot - (x.from === "stop" ? judge.quiet || 0 : judge.t || 0); }
   function anyTimer(){ var x = game && game.timers; return !!x && !!(x.speed || x.shot || x.chess); }
-  function timing(){ return anyTimer() && !!song && !!judge && !revealed && !judge.shared && !judge.redo && !isDraw(); }
+  function timing(){ return anyTimer() && !!song && !!judge && !revealed && !judge.shared && !judge.redo && !judge.locked && !isDraw(); }
   function bankOf(p){ return Math.max(0, (+p.bank || 0) - (p === currentPlayer() && judge && !revealed ? judge.t || 0 : 0)); }
   function spendBank(p){ if(p && p.bank != null && judge && judge.t) p.bank = Math.max(0, p.bank - judge.t); }
   function isAttack(){ return !!(game && game.solo && game.solo.kind === "attack"); }
@@ -4190,7 +4218,7 @@
       draft.players.push(newPlayer(0, []));
       draft.players.push(newPlayer(1, [draft.players[0].color]));
     }
-    if(fromGame && game) draft.rules = Object.assign({},game.rules);
+    if(fromGame && game){ draft.rules = Object.assign({},game.rules); draft.steals = !!game.steals; }
     draft.fromGame = !!(fromGame && game);
     enterAt(draft.fromGame ? "main" : "game");
     view = "setup";
@@ -4234,7 +4262,11 @@
              players: players, turn: 0, round: 1, over: false, winner: null, log: [], used: [] };
     if(!draft.solo) game.night = carryNight(players);
     if(survive) game.survive = { chance: !!draft.chance, heartPoints: heartCost(draft) };
-    else if(draft.mode === "timeline" && !draft.solo) game.rules = draft.rules || {};
+    else if(draft.mode === "timeline" && !draft.solo) game.rules = Object.assign({}, draft.rules);
+    if(draft.steals && stealsFit(draft)){
+      game.steals = true; players.forEach(function(q){ q.steals = STEALS_START; });
+      if(game.rules) delete game.rules.challenge;     // stealing does the same job
+    }
     if(!(draft.solo && rnd.kind === "attack") && typeof setupSkips(draft) === "number"){ game.skips = setupSkips(draft); players.forEach(function(q){ q.skips = game.skips; }); }
     if(draft.mode === "closest" && (draft.solo ? rnd.kind === "limit" : draft.score === "years")){
       game.limit = +(draft.solo ? rnd.n : draft.limit) || LIMIT_DEFAULT; game.bonus = "chips";
@@ -4342,6 +4374,7 @@
     var ln = g.rounds[i], e = g.log[ln.li], on = !e[what];
     e[what] = on;
     if(what !== "year" && g.survive) return;      // hearts are worked out from the log
+    if(what !== "year" && on && e.took && e.took[what]){ delete e.took[what]; addTo(g, i, e.thief, 0, -0.5); }   // only one player gets it
     if(what !== "year") return addTo(g, i, ln.p, g.bonus === "half" ? 0 : 1, (on ? 1 : -1) * (g.bonus === "half" ? 0.5 : 1));
     addTo(g, i, ln.p, 0, (on ? 1 : -1) * ((ln.w ? 3 : 1) + (ln.sp ? 0.5 : 0)));                       // double or nothing: +2 or -1
     (ln.ch || []).forEach(function(id){ addTo(g, i, id, 0, on ? -1 : 1); });    // a challenge pays only on a miss
@@ -4675,11 +4708,12 @@
       if(j.exact && Number(j.exact) === Number(song.year)) pts += 1;
     }
     if(halfPts()) pts += n / 2; else chips = n;
-    if(pts > 0 && !chips && !j.steal && !(j.challenges || []).length)
-      return '<div class="willscore">' + esc(p.name) + ' earns ' + ptsText(pts) + (pts === 1 ? ' point!' : ' points!') + '</div>';
+    var earned = stealsOn() && j.title && j.artist && p.steals < STEALS_MAX ? " " + esc(p.name) + " also earns a steal." : "";
+    if(pts > 0 && !chips && !j.steal && !j.thief && !(j.challenges || []).length)
+      return '<div class="willscore">' + esc(p.name) + ' earns ' + ptsText(pts) + (pts === 1 ? ' point!' : ' points!') + earned + '</div>';
     got.push(esc(p.name) + " " + signed(pts) + (chips ? " · " + chipText(chips) : ""));
-    game.players.forEach(function(q){ if(j.steal === q.id) got.push(esc(q.name) + " +1 · −" + STEAL_COST + " chips"); else if(!j.right && (j.challenges || {})[q.id]) got.push(esc(q.name) + " +1"); });
-    return '<div class="willscore">This song: ' + got.join(", ") + '</div>';
+    game.players.forEach(function(q){ if(j.thief === q.id) got.push(esc(q.name) + " " + signed((j.steal ? 1 : 0) + (took(j, "title") ? 0.5 : 0) + (took(j, "artist") ? 0.5 : 0))); else if(j.steal === q.id) got.push(esc(q.name) + " +1 · −" + STEAL_COST + " chips"); else if(!j.right && (j.challenges || {})[q.id]) got.push(esc(q.name) + " +1"); });
+    return '<div class="willscore">This song: ' + got.join(", ") + (earned ? "." + earned : "") + '</div>';
   }
   // ---- Undo last turn (group games): a copy of the game from just before "Score it", with the song that was up.
   // One step back. It's kept on the phone too, so it survives a reload.
@@ -4717,7 +4751,7 @@
   function reopen(){
     if(!canReopen()) return;
     revealed = false; peek = false;
-    if(rowGame()){ judge.right = null; judge.year = false; judge.steal = null; }
+    if(rowGame()){ judge.right = null; judge.year = false; clearSteal(judge); }
     render(); window.scrollTo(0, 0);
   }
   // Nobody has a point or chip yet, as after a round of first cards: the chart would be flat lines. Years off and Survival always have something to show.
@@ -4755,7 +4789,7 @@
     } else if(song && judge){
       if(judge.steal){
         var thief = game.players.filter(function(x){ return x.id === judge.steal; })[0];
-        if(thief){ changeScore(thief, "chips", -STEAL_COST, "steal"); changeScore(thief, "points", 1, "steal"); }
+        if(thief){ if(!game.steals) changeScore(thief, "chips", -STEAL_COST, "steal"); changeScore(thief, "points", 1, "steal"); }
       }else if(judge.year){
         changeScore(p, "points", 1, "year");
         if(judge.fast) changeScore(p, "points", 0.5, "speed");
@@ -4763,8 +4797,14 @@
       if(game.rules && !draw) scoreSideCalls(p);
       if(judge.title)  giveBonus(p, "title");
       if(judge.artist) giveBonus(p, "artist");
+      if(judge.thief){
+        var taker2 = playerById(judge.thief);
+        ["title","artist"].forEach(function(k){ if(took(judge, k)) giveBonus(taker2, k); });
+        taker2.steals = Math.max(0, taker2.steals - 1);
+      }
+      if(stealsOn() && judge.title && judge.artist) p.steals = Math.min(STEALS_MAX, p.steals + 1);
       game.log.push({ at: Date.now(), player: p.id, card: song.cardId, song: song.id, gap: judge.gap, put: put, miss: miss, seconds: judge.right && judge.t > 0 ? judge.t : undefined, peeked: judge.peeked || undefined, predictions: judge.predictions, draw: draw || undefined,
-                      year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null });
+                      year: !!judge.year, title: !!judge.title, artist: !!judge.artist, stolenBy: judge.steal || null, thief: judge.thief || undefined, took: judge.thief ? judge.took : undefined });
 
     }
     if(song && judge && isSolo() && game.log.length){
@@ -4892,7 +4932,7 @@
     delete game.wager;
     game.players.forEach(function(p){ delete p.challenged; });
     if(game.solo){ game.solo.newBest = false; game.solo.prevBest = null; delete game.solo.seenAwards; delete game.solo.unlocked; }
-    game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(typeof game.skips === "number") p.skips = game.skips; if(offGame()){ p.off = 0; p.outAt = 0; } });
+    game.players.forEach(function(p){ p.points = 0; p.chips = 0; p.turns = 0; if(game.steals) p.steals = STEALS_START; if(typeof game.skips === "number") p.skips = game.skips; if(offGame()){ p.off = 0; p.outAt = 0; } });
     if(onPhone(game)) game.bonus = "half";
     resetClocks(); attackFlash = null;
     delete game.overtime; delete game.otIntro;
@@ -5299,7 +5339,8 @@
     side.innerHTML = boardHtml(true);
     if(side.firstChild) side.firstChild.classList.toggle("many", game.players.length > 5);
     if(game.players.length > 5 && HILO[game.mode]) side.querySelectorAll(".sc").forEach(function(e){ e.childNodes[2].remove(); e.childNodes[1].remove(); });   // no room for wrong and streak
-    if(game.players.length > 5) side.querySelectorAll(".sc").forEach(function(e){ e.innerHTML = e.innerHTML.replace(/<br>/g, " · ").replace(/ left$/, ""); });   // one line each, so eight fit
+    if(game.players.length > 5) side.querySelectorAll(".sc").forEach(function(e){ e.innerHTML = e.innerHTML.replace(/<br>/g, " · ").replace(/ left$/, "").replace(/^([\d.]+) of (\d+)(\s|&nbsp;)pts$/, "$1/$2"); });   // one line each, so eight fit
+    if(game.players.length > 5) side.querySelectorAll(".meta").forEach(function(e){ e.textContent = e.textContent.replace(/ left$/, ""); });
     side.querySelectorAll("button").forEach(function(b, i){ b.style.setProperty("--team", game.players[i].color); });
     var srow = document.querySelector("#btns > .srow, #stage > .srow");
     if(srow){
@@ -5335,7 +5376,7 @@
       btns.querySelectorAll(":scope > a.btn" + (game.mode === "closest" && !vidOpen() ? ", :scope > [data-a=play]" : "")).forEach(function(e){ e.remove(); });
     }
     var gaps = !isAttack() && !!row.querySelector(".gap");
-    keys.textContent = song && !revealed ? "Keyboard: Space plays or pauses" + (gaps ? " · ← → pick a spot · Enter locks it in" : "") : "";
+    keys.textContent = song && !revealed ? "Keyboard: Space plays or pauses" + (judge.locked ? (judge.thief ? " · ← → pick a spot to steal" : "") + " · Enter flips the card" : gaps ? " · ← → pick a spot · Enter locks it in" : "") : "";
     fitTv();
   }
   if(wide.addEventListener) wide.addEventListener("change", function(){ if(DATA && view === "game") render(); });
@@ -5352,10 +5393,17 @@
     if((e.key === "ArrowLeft" || e.key === "ArrowRight") && n && judge){
       e.preventDefault();
       var step = (e.key === "ArrowRight" ? 1 : -1) * (game.mode === "streams" ? -1 : 1);
+      if(judge.locked){      // the spots left for a steal: n is one short, because the player's own is taken
+        if(!judge.thief) return;
+        var tg = judge.thiefGap == null ? (step > 0 ? -1 : n + 1) : judge.thiefGap;
+        do{ tg += step; }while(tg === judge.gap);
+        if(tg >= 0 && tg <= n){ judge.thiefGap = tg; render(); }
+        return;
+      }
       judge.gap = judge.gap === null ? (step > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, judge.gap + step));
       render();
     }else if(e.key === " " && idle){ e.preventDefault(); if(!e.repeat && !vidOpen()) toggleRecord(); }
-    else if(e.key === "Enter" && idle && !e.repeat && n && judge && judge.gap !== null){ e.preventDefault(); lockIn(); }
+    else if(e.key === "Enter" && idle && !e.repeat && (n || judge && judge.locked) && judge && judge.gap !== null){ e.preventDefault(); lockIn(); }
   });
   function render(){
     shelfCache = null;
@@ -5891,9 +5939,14 @@
       box("chess", "Chess clock", "Everyone gets a set amount of time for the whole game. It runs on your turn. Use it up and you get " + OVER_SECS + " seconds a song.") +
       (x.chess ? seg("bank", BANKS.map(function(n){ return { v:n, t: minsText(n) + " each" }; }), x.chess) : "") + '</div>';
   }
+  function stealField(d){
+    return '<div class="fld"><label>Stealing</label>' + seg("steals", [{ v:"", t:"Off" }, { v:"1", t:"On" }], d.steals ? "1" : "") +
+      '<div class="sub">' + (d.steals ? "After a player locks in, one other player can steal before the flip. Fix a wrong spot to take the point and the song. Name a title or artist they missed for 0.5 each.<br><br>Everyone starts with " + stealsText(STEALS_START) + ". Each try uses one. Name both the title and artist on your own turn to earn another. You can hold " + STEALS_MAX + "." :
+        "Turn it on to let players steal songs, titles and artists from each other.") + '</div></div>';
+  }
   function optionalRules(d){
     return '<div class="fld"><label>Optional rules · group timeline</label>' +
-      Object.keys(options).map(function(k){
+      Object.keys(options).filter(function(k){ return k !== "challenge" || !d.steals; }).map(function(k){
         return '<label class="rule"><input type="checkbox" data-rule="' + k + '"' + (d.rules && d.rules[k] ? " checked" : "") +
           '><span><b>' + options[k][0] + '</b><br>' + options[k][1] + '</span></label>';
       }).join("") + '</div>';
@@ -5948,7 +6001,7 @@
     return o;
   }
   function savedSettings(d){
-    var o = {}; ["mode","hilo","table","survive","chance","heartPoints","pick","bonus","by","timers","clip","target","snip","skips","limit","score","round","tol","years","mix","rules","solo","players"].forEach(function(k){ if(d[k] !== undefined) o[k] = d[k]; });
+    var o = {}; ["mode","hilo","table","survive","chance","heartPoints","pick","bonus","by","timers","clip","target","snip","skips","limit","score","round","tol","years","mix","rules","steals","solo","players"].forEach(function(k){ if(d[k] !== undefined) o[k] = d[k]; });
     return o;
   }
   function saveLast(d){
@@ -6186,7 +6239,7 @@
   function setupTabs(d){
     var solo = d.solo, lim = solo && d.round.kind === "limit", att = solo && d.round.kind === "attack", yo = !solo && d.mode === "closest" && d.score === "years", t = d.timers || {}, skips = setupSkips(d);
     var fld = function(name, html){ return '<div class="fld"><label>' + name + '</label>' + html + '</div>'; };
-    var extra = d.rules && d.mode === "timeline" && !d.survive && !solo ? Object.keys(d.rules).filter(function(k){ return k !== "sudden" && d.rules[k]; }).length : 0;
+    var extra = d.rules && d.mode === "timeline" && !d.survive && !solo ? Object.keys(d.rules).filter(function(k){ return k !== "sudden" && !(k === "challenge" && d.steals) && d.rules[k]; }).length : 0;
     var tabs = [{ k:"rules", t:"Rules", s: d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "By year") : d.mode === "classic" ? "Real cards" : HILO[d.mode] || (lim ? "Years off" : d.mode === "closest" && solo ? "Counts " + tolText(d.tol == null ? 2 : d.tol) : d.mode === "shazam" ? "Name it first" : "Closest year"), h: function(){
         return ['<p class="howto">' + esc(gameText(d)) + '</p>',
           CARDS && !solo && !d.survive && tileOf(d.mode) === "timeline" ? fld("Keep the timeline", seg("table", [{ v:"timeline", t:"On this screen" }, { v:"classic", t:"With the real cards" }], d.mode)) : "",
@@ -6210,9 +6263,9 @@
             '<div class="sub">' + (groupMode(d.mode) ? "Everyone plays the same song." : "Everyone gets equal turns in regulation.") + '</div>') : "",
           !yo && !d.survive && d.players.length > 1 ? tiebreakField(d) : ""];
       } });
-    tabs.push({ k:"bonus", t:"Bonuses", s: [att ? "" : typeof skips === "number" ? skips + (skips === 1 ? " skip" : " skips") : "Any skips", solo ? (halfRound(d) ? "half points" : "") : extra ? extra + " extra" : "", !solo && timersFit(d.mode) && (t.speed || t.shot || t.chess) ? "timers" : ""].filter(Boolean).join(", ") || "None", h: function(){
+    tabs.push({ k:"bonus", t:"Bonuses", s: [att ? "" : typeof skips === "number" ? skips + (skips === 1 ? " skip" : " skips") : "Any skips", solo ? (halfRound(d) ? "half points" : "") : stealsFit(d) && d.steals ? "steals" : "", solo ? "" : extra ? extra + " extra" : "", !solo && timersFit(d.mode) && (t.speed || t.shot || t.chess) ? "timers" : ""].filter(Boolean).join(", ") || "None", h: function(){
         return [att ? '<p class="howto">Time attack has no bonuses or skips. It’s just you and the clock.</p>' : skipField(d), solo ? (lim || att ? "" : soloBonusField(d)) : !yo && !d.survive ? bonusField(d) : "",
-          !solo && timersFit(d.mode) ? timersField(d) : "", !solo && d.mode === "timeline" && !d.survive ? optionalRules(d) : ""];
+          stealsFit(d) ? stealField(d) : "", !solo && timersFit(d.mode) ? timersField(d) : "", !solo && d.mode === "timeline" && !d.survive ? optionalRules(d) : ""];
       } });
     [tabs[0], tabs[1]] = [tabs[1], tabs[0]];   // Songs, Rules, Win, Bonuses
     return tabs;
@@ -6384,6 +6437,10 @@
 
   // ------------------------------------------------------------ render: game
   var lastBoardTurn;
+  // how close each player is to the target. Overtime and games without a target just show the score.
+  function hasGoal(){ return !!game && !isSolo() && !surviving() && !offGame() && game.target > 0; }
+  function boardScore(p){ return hasGoal() && !game.overtime ? ptsText(p.points) + " of " + game.target + "\u00a0pts" + (halfPts() ? "" : " · " + p.chips + "\u00a0chips") : scoreText(p); }
+  function goalBar(p){ return hasGoal() ? '<span class="goalbar" aria-hidden="true"><i style="width:' + Math.min(100, Math.round(p.points / game.target * 100)) + '%"></i></span>' : ""; }
   function boardHtml(buildingSide){
     if(isSolo()) return "";
     var chess = game.timers && game.timers.chess;
@@ -6395,10 +6452,11 @@
       var meta = [];
       if(game.mode === "streams" || game.mode === "billboard") meta.push(streamStats(p).wrong + ' wrong · streak ' + streamStats(p).streak);
       if(chess) meta.push('⏱ ' + mmss(Math.ceil(bankOf(p))));
+      if(stealsOn()) meta.push(stealsText(p.steals) + ' left');
       if(skipLimit() && game.skips) meta.push(skipsText(p.skips || 0) + ' left');
       return '<button data-edit="' + i + '" style="--team:' + p.color + '" class="' + (i === game.turn ? "now" + (active ? " active-turn" : "") + (changed ? " turn-in" : "") : "") + '">' + avatar(p, 28) +
-             '<span><b>' + esc(p.name) + '</b><span class="sc">' + scoreText(p) + '</span>' +
-             meta.map(function(m){ return '<span class="meta">' + m + '</span>'; }).join("") + '</span></button>';
+             '<span><b>' + esc(p.name) + '</b><span class="sc">' + boardScore(p) + '</span>' +
+             meta.map(function(m){ return '<span class="meta">' + m + '</span>'; }).join("") + goalBar(p) + '</span></button>';
     }).join("") + '</div>';
   }
   function renderGame(){
@@ -6613,19 +6671,21 @@
       return '<div class="sitem ' + (cls || "") + '" data-song="' + id + '" style="--stripe:' + stripe + '"><span class="st">' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '<span class="tt">' + (cls === "missed" ? '<span class="x" role="img" aria-label="Missed">✗</span> ' : '') + esc(sg.title) + '</span><span class="ta">' + esc(sg.artist) + (sg.year && !tl ? " · " + sg.year : "") + '</span></span>' +
              '<span class="sn">' + rowNum(id) + '</span></div>';
     }
+    function continueRow(i){ if(i < row.length) h.push(item(row[i], missed[row[i]] ? "missed" : "")); }
     for(var i=0;i<=row.length;i++){
       if(opts.gaps){
-        var picked = judge && judge.gap === i;
-        h.push('<button class="gap' + (picked ? " pick" : "") + '" aria-pressed="' + !!picked + '" data-gap="' + i + '">' +
+        if(opts.steal && judge.gap === i){ h.push('<div class="yours theirs">' + esc(p.name) + ' put it here</div>'); continueRow(i); continue; }
+        var picked = judge && (opts.steal ? judge.thiefGap === i : judge.gap === i);
+        h.push('<button class="gap' + (picked ? " pick" : "") + '"' + (opts.steal && !judge.thief ? " disabled" : "") + ' aria-pressed="' + !!picked + '" data-gap="' + i + '">' +
           (picked ? '<span class="placement-disc" aria-hidden="true">?</span>' : "") + gapLabel(row,i) + '</button>');
       } else if(i === showAt){
-        h.push('<div class="slot"></div>' + item(song.id, showCls, showCls === "ghost" ? (keepsMisses() ? "It goes here" : "Right spot · not added") : "") + '<div class="slot"></div>');
+        h.push('<div class="slot"></div>' + item(song.id, showCls, showCls === "ghost" ? (keepsMisses() ? "It goes here" : judge.steal && game.steals ? "Right spot · " + esc(playerById(judge.steal).name) + " takes it" : "Right spot · not added") : "") + '<div class="slot"></div>');
       } else if(opts.result === "bad" && judge && judge.gap === i){
         h.push('<div class="yours">✗ You put it here</div>');
       } else if(i > 0 && i < row.length){
         h.push('<div class="slot"></div>');
       }
-      if(i < row.length) h.push(item(row[i], missed[row[i]] ? "missed" : ""));
+      continueRow(i);
     }
     h.push('<div class="end">' + (tl ? "▼ newest" : isChart() ? "▼ lowest peak" : "▼ fewest streams") + '</div></div>');
     return h.join("");
@@ -6775,6 +6835,7 @@
       else if(isDraw()) parts.push('<div class="sub">' + (surviving() && !secondChance() ? "Listen, then flip your first card." : "Name the song and artist for a bonus.") + '</div>');
       else if(isTry()) parts.push('<div class="sub" role="status">' + tryStep() + '</div>');
       else parts.push('<div class="sub">' + (isAttack() ? (playing() || wantPlay ? (judge.heard ? "Tap a gap. It counts right away." : adHold ? "The gaps unlock when the song starts." : "Loading the song. The gaps unlock when it starts.") : "Paused. Tap Play above to carry on.") : isTimeline() ? "Where does this song belong?" : "Tap a gap to place the song by " + rowWord() + ".") + (anyTimer() ? '<br>' + timerNames() : '') + '</div>');
+      if(judge.locked) parts.splice(1, parts.length, '<div class="stealcall" role="status"><small>' + esc(p.name) + ' says</small><b>' + esc(gapLabel(rowOf(p), judge.gap)) + '</b><span>Think that’s wrong? Know the title or artist? Call a steal before the flip.</span></div>');
     } else {
       var n = song.streams || 0;
       var before = streamStats(p), after = streamStats(p, judge.right);
@@ -6786,6 +6847,11 @@
       else parts.push('<div role="status" class="sresult ' + (judge.right ? "ok" : "bad") + '">' + (judge.right ? (game.wager || surviving() ? "✓ Right spot!" : "✓ Right spot! +1 point") + (judge.fast ? " · ⚡ fast +0.5" : "") : judge.late && judge.gap === null ? "⏳ Out of time" : isDaily() && gapMiss(rowOf(p), judge.gap, timeVal(song.id)) <= NEAR_YEARS ? "🟨 So close" : "✗ Not quite") +
                  '<span class="why">' + esc(resultWhy()) + '</span>' +
                  '<span class="tally">' + (streakNote ? streakNote + ' · ' : '') + after.right + ' right · ' + after.wrong + ' wrong</span></div>');
+      if(judge.thief && judge.thiefGap != null){
+        var tq = esc(playerById(judge.thief).name);
+        parts.push('<div class="stealnote' + (judge.steal ? " won" : "") + '" role="status">' + (judge.steal ? "<b>" + tq + " stole it!</b> +1 point, and the song joins " + tq + "’s " + (isTimeline() ? "timeline" : "row") + "." :
+          judge.right ? esc(p.name) + " had it right, so " + tq + " can’t steal the spot." : tq + "’s spot was wrong too.") + '</div>');
+      }
       if(!isDraw()) parts.push(sideResult());
       if(isTimeline()) parts.push('<div class="stream-big">' + ((byMonth() && monthText(song.id, true)) || song.year || "—") + '</div>');
       else if(isChart()){ var ch = chartOf(song.id) || { peak:"—", atPeak:0, weeks:0 };
@@ -6800,12 +6866,13 @@
     if(!revealed){
       if(peek || (adHold && !isAttack())) h.push(playButtons()[0]);   // the cover, with its Pause, is off
       var ready = judge && judge.gap !== null;
-      if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
+      if(judge.locked) h.push(stealHtml(p));
+      else if(isDraw()) h.push('<button class="primary" data-a="reveal">Flip card</button>');
       else if(isAttack()) h.push(rowHtml(p, { gaps: playing() || wantPlay }).replace(/<button class="gap/g, judge.heard ? "$&" : '<button disabled class="gap'));
       else if(isTry() && !ready) h.push(rowHtml(p, { gaps:true }));   // no greyed-out button over the last gap
-      else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "<span>Lock in &amp; reveal</span><small>" + esc(gapLabel(rowOf(p), judge.gap)) + "</small>" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
-      h.push(skipButton(p));
-      if(!isTry()) h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (fixedSongs() || isAttack() || skipLimit() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
+      else h.push(rowHtml(p, { gaps:true }) + sideCalls(p) + '<button class="primary stickybar" data-a="lock"' + (ready ? "" : " disabled") + '>' + (ready ? "<span>" + (stealers().length ? "Lock in" : "Lock in &amp; reveal") + "</span><small>" + esc(gapLabel(rowOf(p), judge.gap)) + "</small>" : (isTimeline() ? "Tap a spot on your timeline" : "Tap a spot in your row")) + '</button>');
+      if(!judge.locked) h.push(skipButton(p));
+      if(!isTry() && !judge.locked) h.push('<details><summary>Song options</summary><div class="row2"><button data-a="restart">Restart clip</button>' + (fixedSongs() || isAttack() || skipLimit() ? '' : '<button data-a="random">Different song</button>') + '</div>' +
              (fixedSongs() ? '' : '<a class="btn" href="' + ytWatchUrl(song) + '" target="_blank" rel="noopener">YouTube ↗</a>') + '</details>');
     } else {
       h.push(streamsJudgeHtml(p));
@@ -6852,9 +6919,28 @@
     if(below) return (isTimeline() ? "Older than " : "More streams than ") + below.title + " (" + rowNum(row[i]) + ").";
     return "";
   }
+  // between locking in and the flip, when someone can steal
+  function stealHtml(p){
+    var q = judge.thief && playerById(judge.thief), row = rowOf(p), g = judge.thiefGap;
+    return '<div class="judge"><div class="lbl">' + (q ? "Stealing" : "Anyone stealing?") + '</div><div class="steal seg stealing">' + stealers().map(function(o){
+        return '<button data-thief="' + o.id + '" aria-pressed="' + (q === o) + '" class="' + (q === o ? "on" : "") + '">' + musician(o) + ' ' + esc(o.name) + '<small>' + stealsText(o.steals) + '</small></button>';
+      }).join("") + '</div>' + (q ? '<div class="sub">' + esc(q.name) + ', tap the right spot. If you know the title or artist, say it now.</div>' : '') + '</div>' +
+      rowHtml(p, { gaps:true, steal:true }) +
+      '<button class="primary stickybar" data-a="lock"><span>Flip card</span><small>' + (!q ? "No steals" : g != null ? esc(q.name) + ": " + esc(gapLabel(row, g)) : esc(q.name) + ": title or artist only") + '</small></button>' +
+      (q ? '' : '<button class="linkbtn" data-a="unlock">Change ' + esc(p.name) + '’s spot</button>');
+  }
   function streamsJudgeHtml(p){
     if((isSolo() && !halfPts()) || (surviving() && !secondChance())) return "";
     var j = judge, h = ['<div class="judge"><div class="lbl">' + (isSolo() ? 'Did you name it? Tap what you got' : surviving() ? 'What did ' + esc(p.name) + ' name?' : 'Bonus for ') + (isSolo() || surviving() ? '' : esc(p.name)) + '</div>'];
+    if(j.thief){
+      var q = playerById(j.thief), who = function(k, label){
+        return '<div class="lbl">' + label + ' · ' + bonusTag() + '</div><div class="row2">' + [p, q].map(function(o){
+          var on = o === p ? j[k] : took(j, k);
+          return '<button data-nm="' + k + '" data-pid="' + o.id + '" aria-pressed="' + !!on + '" class="' + (on ? "on" : "") + '">' + (on ? "✓ " : "") + esc(o.name) + '</button>';
+        }).join("") + '</div>';
+      };
+      return '<div class="judge"><div class="sub">Who named it? If ' + esc(p.name) + ' said it before locking in, it can’t be stolen.</div>' + who("title", "Title") + who("artist", "Artist") + '</div>';
+    }
     h.push('<div class="row2"><button data-j="title" class="' + (j.title ? "on" : "") + '">' + (j.title ? "✓ " : "") + 'Title · ' + bonusTag() + '</button>' +
            '<button data-j="artist" class="' + (j.artist ? "on" : "") + '">' + (j.artist ? "✓ " : "") + 'Artist · ' + bonusTag() + '</button></div>');
     var others = game.players.filter(function(o){ return o.id !== p.id && o.chips >= STEAL_COST; });
@@ -6870,8 +6956,10 @@
   function lockIn(){
     if(!song || !judge || judge.gap === null) return;
     if(judge.exact && judge.exact.length !== 4){ alert("Enter four digits or clear the year."); return; }
+    if(!judge.locked && !judge.late && stealers().length){ judge.locked = true; render(); window.scrollTo(0, 0); return; }   // a chance to steal before the flip
     var row = rowOf(currentPlayer());
     judge.right = gapFits(row, judge.gap, songVal(song));
+    if(judge.thief) judge.steal = !judge.right && judge.thiefGap != null && gapFits(row, judge.thiefGap, songVal(song)) ? judge.thief : null;
     judge.fast = !!(anyTimer() && game.timers.speed && !isDraw() && !judge.late && judge.started && judge.t <= FAST_SECS);
     judge.year = judge.right;        // endTurn gives the point for a right placement
     revealed = true; stopTimers(); clearFail();
@@ -7888,6 +7976,7 @@
         surviving() ? '<div class="sub">' + scoreText(p) + '</div><div class="sub">Counted wrong? Use Fix in Scores by round.</div>' :
         '<div class="stepper"><span class="lbl">Points</span><button data-sc="points" data-d="-1">−</button><span class="v">' + ptsText(p.points) + '</span><button data-sc="points" data-d="1">+</button></div>') +
         (halfPts() || offGame() ? '' : '<div class="stepper"><span class="lbl">Chips</span><button data-sc="chips" data-d="-1">−</button><span class="v">' + p.chips + '</span><button data-sc="chips" data-d="1">+</button></div>') +
+        (stealsOn() ? '<div class="stepper"><span class="lbl">Steals</span><button data-sc="steals" data-d="-1" aria-label="One steal less">−</button><span class="v">' + p.steals + '</span><button data-sc="steals" data-d="1" aria-label="One steal more">+</button></div>' : '') +
         '<div class="fld"><span class="lbl">Song length</span>' +
           playerLenSeg("eclip", p.clip, game.clip) + '</div>' +
         '<button class="primary" data-a="closesheet">Done</button></div></div>';
@@ -7899,6 +7988,12 @@
       if(t.closest("[data-sc]")){
         var b = t.closest("[data-sc]");
         var fld = b.dataset.sc, had = p[fld] || 0;
+        if(fld === "steals"){
+          p.steals = Math.max(0, Math.min(STEALS_MAX, had + (+b.dataset.d)));
+          keepInUndo(p, function(q){ q.steals = Math.max(0, Math.min(STEALS_MAX, q.steals + p.steals - had)); });
+          if(judge && judge.thief === p.id && !p.steals && !revealed){ judge.thief = null; judge.thiefGap = null; }
+          saveGame(); draw(); return;
+        }
         startRounds(game);
         changeScore(p, fld, +b.dataset.d * (halfPts() ? 0.5 : 1), "edit");
         noteEdit(game, p.id, fld, (p[fld] || 0) - had);
@@ -7941,6 +8036,7 @@
     }else if(game.mode === "shazam"){
       tips.push("Hear a short clip of the song. " + (isSolo() ? "Did you name it before flipping?" : "First player to name the song scores the point — tap for a few more seconds if nobody gets it."));
     }
+    if(stealsOn()) tips.push("Stealing: after a player locks in, one other player can call a steal before the flip. The right spot wins the point and the song when the player is wrong. A title or artist they didn’t name is worth 0.5. Each try uses one steal. Name both on your own turn to earn another, up to " + STEALS_MAX + ".");
     if(skipLimit() && game.skips) tips.push("Skips: " + skipsText(game.skips) + " per " + (isSolo() ? "game" : "player or team") + ". A song that won’t play swaps for free.");
     if(game.timers && (game.timers.speed || game.timers.shot || game.timers.chess)) tips.push("Timers are active for this game — watch the clock while placing.");
     var sheet = document.getElementById("sheet");
@@ -8104,6 +8200,7 @@
       else if(k === "hilo") draft.mode = v;
       else if(k === "bank") draft.timers.chess = +v;
       else if(k === "bonus") draft.bonus = v;
+      else if(k === "steals") draft.steals = !!v;
       else if(k === "table"){ draft.mode = v; if(v === "classic") draft.by = "year"; }
       else if(k === "pick") draft.pick = v;
       else if(k === "by") draft.by = v;
@@ -8163,6 +8260,15 @@
     // game screen
     var jb = t.closest("button[data-j]");
     if(jb && judge){ var key = jb.dataset.j; judge[key] = !judge[key]; if(key === "year" && judge.year) judge.steal = null; render(); return; }
+    var th = t.closest("button[data-thief]");
+    if(th && judge && judge.locked && !revealed){ judge.thief = judge.thief === th.dataset.thief ? null : th.dataset.thief; judge.thiefGap = null; render(); return; }
+    var nm = t.closest("button[data-nm]");
+    if(nm && judge && judge.thief){
+      var nk = nm.dataset.nm, mine = nm.dataset.pid !== judge.thief, had = mine ? judge[nk] : took(judge, nk);
+      judge.took = judge.took || {};
+      judge[nk] = mine && !had; judge.took[nk] = !mine && !had;     // one or the other, or nobody
+      render(); return;
+    }
     var stb = t.closest("button[data-steal]");
     if(stb && judge){ judge.steal = judge.steal === stb.dataset.steal ? null : stb.dataset.steal; if(judge.steal) judge.year = false; render(); return; }
     var jp = t.closest("button[data-jp]");
@@ -8190,8 +8296,8 @@
     }
     var gb = t.closest("button[data-gap]");
     if(gb && judge && !revealed && isAttack()){ attackPlace(+gb.dataset.gap); return; }
-    if(gb && judge && !revealed){ var gi = +gb.dataset.gap; judge.gap = judge.gap === gi ? null : gi;
-      if(judge.gap !== null && navigator.vibrate && Store.getJSON("tr_tap",false)) navigator.vibrate(15);
+    if(gb && judge && !revealed){ var gi = +gb.dataset.gap, gk = judge.locked ? "thiefGap" : "gap"; judge[gk] = judge[gk] === gi ? null : gi;
+      if(judge[gk] !== null && navigator.vibrate && Store.getJSON("tr_tap",false)) navigator.vibrate(15);
       render();
       var selected = document.querySelector('#btns button[data-gap="' + gi + '"]');
       if(selected && selected.offsetWidth){
@@ -8293,6 +8399,7 @@
         if(inGame() && !game.otIntro && game.mode === "classic" && Store.getJSON("tr_auto",false)) openScanner();
         break;
       case "lock": lockIn(); break;
+      case "unlock": if(judge && !revealed){ clearSteal(judge); render(); } break;
       case "undo": undoTurn(); break;
       case "reopen": reopen(); break;
       case "skipturn": if(isSolo()){ stopTimers(); judge = null; song = null; render(); break; }
