@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.3.4">
+<meta name="build" content="songdeck-v1.3.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1797,13 +1797,17 @@
 .sheet .inner > :is(h2,.answer),.sheet .prefs > h2,.sheet .roomtitle h2{padding-right:40px}
 .sheet .inner:has(.wearpage) > .sheet-x{display:none}
 
-  .titlewrap .sub .libraryline{display:block;margin-top:4px;color:var(--muted)}
   /* Home: Vinny stands at the tail of the speech bubble, so he's the one saying it */
+  .vinnysays{display:flex;flex-direction:column;align-items:center;max-width:100%}
+  .saysit:not(:has(.sayer)) + .homesay{margin-top:18px}
   .saysit{display:flex;align-items:flex-end;justify-content:center}
   .saysit:has(.sayer) .tl{display:none}
+  .homesay .vinny-note{text-align:center}
   .saysit .sayer{flex:none;width:clamp(84px,24vw,124px);margin:0 0 -8px 2px}
   .saysit .sayer svg{display:block;width:100%;height:auto;overflow:visible}
   .saysit .shout:after{right:7%}
+  .titlewrap:has(.sayer) .homesay:not(:empty){position:relative;box-sizing:border-box;width:0;min-width:100%;margin:10px 0 0;padding:9px 14px;border-radius:16px;text-wrap:balance;background:var(--panel);border:1px solid var(--line)}
+  .titlewrap:has(.sayer) .homesay:not(:empty):before{content:"";position:absolute;top:-7px;right:calc(clamp(84px,24vw,124px) / 2 - 6px);width:12px;height:12px;background:inherit;border:solid var(--line);border-width:1px 0 0 1px;transform:rotate(45deg)}
   .titlewrap:has(.sayer) .homesay .vinny-note > span{display:none}
   [data-screen=home] #stage .solo-sleeve{background:#cfe4ff;color:#172f52}
   .solo-sleeve:after{filter:hue-rotate(195deg)}
@@ -5661,7 +5665,7 @@
   }
   function homeSay(){
     var style = Store.getRaw("tr_banter", "playful");
-    if(newHere() || style === "off") return "";
+    if(style === "off") return "";
     if(homeTurn === null) nextHomeLine();
     if(homeTurn.family) return vinnyNote(style==="family" ? homeTurn.family : homeTurn.playful);
     var lines = HOME_LINES.filter(function(x){ return style !== "family" || !x[1]; });
@@ -5697,12 +5701,11 @@
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    // Vinny says the logo. New players get what the game is, everyone else gets his line of the day.
-    var say = homeSay(), facts = fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + " songs · 1937–2026 · Free forever · No sign-up";
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home"><div class="saysit">' + logoHtml("big") + (CARDS ? '' : '<span class="sayer" aria-hidden="true">' + DJZ.relaxed + '</span>') + '</div>' +
+    // Vinny says the logo, then his line of the day in the bubble under him. New players also get what the game is.
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home"><div class="vinnysays"><div class="saysit">' + logoHtml("big") + (CARDS ? '' : '<span class="sayer" aria-hidden="true">' + DJZ.relaxed + '</span>') + '</div>' +
+      '<div class="homesay">' + homeSay() + '</div></div>' +
       '<p class="homeline">' + (CARDS ? "You know the songs. Prove it." : "Prove it.") + '</p>' +
-      (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span><span class="libraryline">' + facts + '</span></small>' : '') +
-      '<div class="homesay">' + say + '</div></div>';
+      (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span></small>' : '') + '</div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
