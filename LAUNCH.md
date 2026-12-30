@@ -1,4 +1,40 @@
-# Moving Track Record
+# Moving Know That Beat to knowthatbeat.com
+
+Planned Dec 30, 2026. Nothing has been switched yet.
+
+**Never set the custom domain on this repo (songdeck).** The printed QR codes open `zachzc3.github.io/songdeck/?s=...`, so this repo keeps that address for good. The public game gets a second repo with the custom domain.
+
+| Address | Repo | What it does after the move |
+| --- | --- | --- |
+| `knowthatbeat.com` | new, public | The public game |
+| `zachzc3.github.io/songdeck/?s=s001` | songdeck | Printed cards: goes to `cards.html`, as now |
+| `zachzc3.github.io/songdeck/?c=...` | songdeck | Old challenge links: go to the new site, code included |
+| `zachzc3.github.io/songdeck/` | songdeck | New visitors go to the new site. Players with saved games choose to bring their scores or just play |
+
+## Code changes
+- songdeck: the engine moves from `index.html` to `game.html`; `cards.html`, `sw.js`, `build/check_deck.py` and the README follow it. `index.html` becomes the small page that sorts visitors. Its `?s=` hand-off comes first and never goes.
+- New repo: same game, no `cards.html`; a `?s=` link there goes back to the old address. Own absolute URLs in the share tags, 404 page and manifest.
+- `newSite` set in `js/transfer.js` on both. Shares from the cards site point at the new site.
+- songdeck stays the place where edits happen. The new repo needs the same release, plus the weekly song updates (streams, video swaps), copied over automatically.
+
+## Order
+1. Create the repo, publish the game there and check it.
+2. Verify the domain on the GitHub account, then set it in the new repo's Pages settings. **Only then** change DNS.
+3. Porkbun DNS: remove the two parking records. Add A records for `@`: 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153. Add CNAME `www` to `zachzc3.github.io`. No wildcard record.
+4. Wait for HTTPS (up to 24 hours), then turn on Enforce HTTPS.
+5. Test the new site on real phones. The old address still runs the game as before.
+6. Switch the old address, scan real cards at once, and update the main site's link.
+
+Undo step 6 by restoring the old `index.html`. Saved games at the old address are never deleted.
+
+## Rehearsed
+With both addresses simulated in Chromium: cards s001, s250, s500, s750 and s963 opened the right songs, a challenge link kept its code, a new visitor was sent on, and saved data moved with the original kept. Not covered: real phones, installed home-screen apps, offline use, YouTube playback, camera.
+
+An app installed on an iPhone home screen can keep its own storage, so those players may need Settings, Save a backup, then Restore on the new site.
+
+---
+
+# Earlier notes on moving
 
 Serve this directory over HTTPS, including the manifest, service worker, fonts, JS, images and data files. Preserve query strings such as printed card links (?s=) and challenges (?c=). Keep the GitHub Pages URL and its storage available. A redirect of the entire old origin would break access to browser saves.
 
