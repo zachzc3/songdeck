@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Track Record · Cards</title>
+<link rel="manifest" href="./manifest-cards.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<!-- Zach's site, for the printed cards. It runs the public page (index.html) from this address, which is how that page
+     knows to turn on the scanner and Real cards (see CARDS there). There's no second copy of the game to keep up to date.
+     Every printed QR code ends up here: never rename or remove this file. -->
+<script>
+fetch("./index.html", { cache:"no-cache" }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(page){
+  page = page.replace('href="./manifest.webmanifest"', 'href="./manifest-cards.webmanifest"')
+    .replace(/<title>[^<]*<\/title>/, "<title>Track Record · Cards</title>")
+    .replace('name="apple-mobile-web-app-title" content="Track Record"', 'name="apple-mobile-web-app-title" content="TR Cards"')
+    .replace("</head>", '<meta name="robots" content="noindex"><script src="./js/scanner.js"></scr' + 'ipt></head>');
+  document.open(); document.write(page); document.close();
+}).catch(function(){
+  document.body.innerHTML = '<p>Couldn’t open Track Record. Check your connection.</p><button onclick="location.reload()">Try again</button>';
+});
+</script>
+</head>
+<body style="font:16px system-ui,sans-serif;padding:24px"></body>
+</html>

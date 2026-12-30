@@ -1,0 +1,31 @@
+{
+  "id": "./cards.html",
+  "name": "Track Record Cards",
+  "short_name": "TR Cards",
+  "description": "You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.",
+  "start_url": "./cards.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f3eb",
+  "theme_color": "#f7f3eb",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

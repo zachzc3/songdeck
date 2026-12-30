@@ -155,6 +155,12 @@ def main():
     if not page or not cache or page.group(1) != cache.group(1):
         errors.append("the build in index.html's <meta> and CACHE in sw.js must be the same")
 
+    # ---- the printed QR codes open index.html?s=..., which has to hand them to cards.html
+    if 'location.replace("./cards.html" + location.search' not in open(os.path.join(root, "index.html"), encoding="utf-8").read():
+        errors.append("index.html no longer passes ?s= card links to cards.html, so the printed QR codes would stop working")
+    if not os.path.exists(os.path.join(root, "cards.html")):
+        errors.append("cards.html is missing: every printed QR code opens it")
+
     for w in warnings:
         print("warning:", w)
     for e in errors:

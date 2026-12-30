@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.0.2">
+<meta name="build" content="songdeck-v1.0.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -15,6 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Track Record">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Track Record · Music Trivia Game</title>
+<script>
+  // The printed cards' QR codes all open this address with ?s=<card id>, and can't be reprinted. Cards are played on
+  // cards.html, so pass them along. Never remove this.
+  if(!/\/cards(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).has("s")) location.replace("./cards.html" + location.search + location.hash);
+</script>
 <script>
   (function(){
     function pick(){
@@ -1788,7 +1793,9 @@
 <div id="sheet"></div>
 <aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav">
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v1.0.2 · Reports and star glasses</strong>
+    <div class="story"><strong>v1.0.3 · One song library</strong>
+    <p>Every game now draws from the full song library, so there’s one less thing to set up.</p>
+    <strong>v1.0.2 · Reports and star glasses</strong>
     <p>Send a bug report or a song problem straight from the game. Challenge a friend with the same songs to earn the Opening act trophy and star glasses for the band. The monthly recap now names your top artist.</p>
     <strong>v1.0.1 · Monthly recap, Weekly 10 and 20 Song packs</strong>
     <p>Polished the Monthly recap card and save button, widened Weekly 10 to the full 1,454-song library and showed this week’s theme on Home, added #1 hits, R&amp;B &amp; soul and Global beats for an even 20 Song packs, and tidied the solo and challenge finish buttons.</p>
@@ -1836,7 +1843,6 @@
 
 <script defer src="https://www.youtube.com/iframe_api"></script>
 <script src="./js/store.js"></script>
-<script src="./js/scanner.js"></script>
 <script src="./js/backup.js"></script>
 <script src="./js/djz.js"></script>
 <script src="./js/band.js"></script>
@@ -1850,11 +1856,13 @@
  *  - Free play: the old one-phone DJ screen, no players or scores.
  *  - Classic plays exactly the song on the card. Buckhouse is the same
  *    with more songs: Random can also play the ones in extras.json (no card).
- *  The printed QR codes (?s=<card id>) work in both modes. */
+ *  Two sites run this page: the public one (./), with no sign of the printed cards, and Zach's (cards.html), with
+ *  the scanner, Real cards and the choice of song library. CARDS says which. The printed QR codes open cards.html. */
 (function(){
   "use strict";
   var Store = window.SongDeckStore;
-  var Scanner = window.SongDeckScanner;
+  var CARDS = /\/cards(\.html)?$/.test(location.pathname);
+  var Scanner = window.SongDeckScanner;   // only on cards.html
 
   var LENGTHS = [
     { key:"15",   label:"15s",       secs:15 },
@@ -1993,7 +2001,7 @@
   // 3 chips to steal a card. Points = cards placed right on the timeline.
   // Game modes on the home page. Add a new mode here (and teach setSong how to pick for it).
   var MODES = [
-    { key:"timeline",  name:"Timeline", short:"Hear a song. Guess where it fits in time.", icon:"📅", desc:"Each team builds its own timeline, on the phone or with the real cards. Place each song by when it came out." },
+    { key:"timeline",  name:"Timeline", short:"Hear a song. Guess where it fits in time.", icon:"📅", desc:"Each team builds its own timeline" + (CARDS ? ", on the phone or with the real cards" : "") + ". Place each song by when it came out." },
     { key:"survival",  name:"Survival", short:"Last one standing wins.", icon:"❤️", desc:"Teams take turns placing songs. Miss the year and you’re out. Last team standing wins." },
     { key:"hilo",      name:"Higher or Lower", short:"Which song was bigger?", icon:"📊", desc:"Does the song rank higher or lower than yours? Play by Spotify streams or Billboard peak." },
     { key:"closest",   name:"Closest Year", short:"Every year counts.", icon:"🎯", desc:"Everyone guesses the year at once. Closest gets the point, or add up your years off and outlast the rest." },
@@ -2014,15 +2022,23 @@
   // Which songs are in play: "card" (Classic, the songs with a card) or "more" (Buckhouse, those plus the
   // songs in extras.json, which have no card and only come up with Random). A card always plays its own song.
   // Extras can join Month + year once their release month is in dates.json. In Higher or Lower, only those with streams or a chart peak play.
+  // The choice is only on cards.html. The public site always plays everything.
   // false hides the choice everywhere, so every game plays only card songs.
   var BUCKHOUSE = true;
   function canMore(m){ return BUCKHOUSE && m !== "classic"; }
-  function moreOn(g){ return !!g && g.pick === "more" && canMore(g.mode); }
-  function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : mode === "buckhouse"; }
-  function gameName(){ if(game && game.week) return "Weekly 10"; return isTry() ? "Practice turn" : isDaily() ? "Daily 10" : game.practice ? (game.practice.weak ? "Weak spots" : "Practice my misses") : (game.challenge ? "Challenge · " : "") + (surviving() ? "Survival" : modeName(game.mode)) + (moreOn(game) && !packBy((game.mix || {}).pack) ? " · More songs" : ""); }
+  function moreOn(g){ return !!g && (!CARDS || g.pick === "more") && canMore(g.mode); }
+  function moreSongs(){ return inGame() ? moreOn(game) : view === "setup" && draft ? moreOn(draft) : !CARDS || mode === "buckhouse"; }
+  function gameName(){ if(game && game.week) return "Weekly 10"; return isTry() ? "Practice turn" : isDaily() ? "Daily 10" : game.practice ? (game.practice.weak ? "Weak spots" : "Practice my misses") : (game.challenge ? "Challenge · " : "") + (surviving() ? "Survival" : modeName(game.mode)) + (CARDS && moreOn(game) && !packBy((game.mix || {}).pack) ? " · More songs" : ""); }
   // Streams, Closest year, Name That Track and Timeline are saved under their own key, so classic.html (which reads sd_mode) never sees them.
   var NIGHT_KEY = "tr_night", NIGHT_HOURS = 12;
-  var GAME_KEY = "sd_game", MODE_KEY = "sd_mode_streams";
+  // Both sites share records, but each keeps its own game in progress.
+  var GAME_KEY = CARDS ? "tr_cards_game" : "sd_game", UNDO_KEY = CARDS ? "tr_cards_undo" : "sd_undo", MODE_KEY = "sd_mode_streams";
+  (function(){   // a real-cards game saved before the split moves to cards.html
+    var g = Store.getJSON("sd_game", null);
+    if(!g || (g.mode !== "classic" && g.mode !== "buckhouse")) return;
+    if(!Store.getJSON("tr_cards_game", null)){ Store.setJSON("tr_cards_game", g); Store.setJSON("tr_cards_undo", Store.getJSON("sd_undo", null)); }
+    Store.setJSON("sd_game", null); Store.setJSON("sd_undo", null);
+  })();
   var OWN_KEY_MODES = { streams:1, billboard:1, closest:1, shazam:1, timeline:1 };
   function setMode(m){
     if(OWN_KEY_MODES[m]){ Store.setRaw(MODE_KEY, m); return m; }
@@ -2644,7 +2660,7 @@
     var mine = ptsText(soloScore()) + "/" + ptsText(soloMax()) + (halfPts() ? " points" : ""), their = isChallenge() && !game.week ? ptsText(game.challenge.score) + "/" + ptsText(soloMax()) : "";
     var pk = packBy((game.mix || {}).pack), tag = pk ? " (" + pk.t + ")" : " (" + modeName(game.mode) + ")";
     var text = (their ? "Track Record" + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on Track Record" + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") + " " + DARE +
-      "\n" + location.origin + location.pathname.replace(/index\.html$/, "") + "?c=" + challengeCode();
+      "\n" + shareHome() + "?c=" + challengeCode();
     try{
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("Copied. Paste it to a friend."); }
@@ -3953,7 +3969,7 @@
       : view === "free" ? "Free play · "
       : "";
     var hub = !inGame() && view !== "setup" && view !== "free";
-    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : hub && totalX ? fullNum(c + totalX) + " songs · " + fullNum(c) + " deck cards · " + fullNum(totalX) + " bonus tracks" : fullNum(c) + " deck cards" + (x ? " + " + x + " bonus songs" : ""));
+    document.getElementById("status").textContent = prefix + (lim ? lim + " · " + songsText(songsIn(null).length) : !CARDS ? fullNum(hub ? c + totalX : c + x) + " songs" : hub && totalX ? fullNum(c + totalX) + " songs · " + fullNum(c) + " deck cards · " + fullNum(totalX) + " bonus tracks" : fullNum(c) + " deck cards" + (x ? " + " + x + " bonus songs" : ""));
     document.getElementById("version").textContent = ver;
   }
   function songById(id){
@@ -3962,7 +3978,7 @@
   }
   function cardById(id){
     if(!DATA || !DATA.songs) return null;
-    id = Scanner.normalizeId(id) || ("" + id).toLowerCase().trim();
+    id = (Scanner && Scanner.normalizeId(id)) || ("" + id).toLowerCase().trim();
     return DATA.songs[id] ? id : null;
   }
   function makeSong(songId, cardId, m){
@@ -4128,7 +4144,7 @@
   }
 
   function openScanner(skip){
-    if(!inGame() || game.mode !== "classic") return;
+    if(!Scanner || !inGame() || game.mode !== "classic") return;
     stopTimers(); render();
     Scanner.open({
       accept: function(id){ return !!cardById(id); },
@@ -4651,7 +4667,7 @@
   }
   // ---- Undo last turn (group games): a copy of the game from just before "Score it", with the song that was up.
   // One step back. It's kept on the phone too, so it survives a reload.
-  var UNDO_KEY = "sd_undo", undo = Store.getJSON(UNDO_KEY, null);
+  var undo = Store.getJSON(UNDO_KEY, null);
   if(undo && game && game.bonus === "half") dropChips(undo.game);
   function setUndo(u){ undo = u; Store.setJSON(UNDO_KEY, u); }
   function canUndo(){ return !!(game && undo && undo.game && !isSolo() && undo.game.started === game.started); }
@@ -5367,7 +5383,7 @@
     if(isDaily() && !peek && !judge.peeked) return '<button data-vid="1">' + (freePeek() ? "Ad playing? Show video" : SQUARES[3] + " Peek (marks this song)") + '</button>';
     return '<button data-vid="1" class="' + (peek ? "active" : "") + '">' + (peek ? "Cover video" : "&#128065; Peek at video") + "</button>";
   }
-  function moreLine(){ return '<div class="bonus">Bonus track</div>'; }
+  function moreLine(){ return !CARDS ? "" : '<div class="bonus">Bonus track</div>'; }
   function songStageParts(){
     var len = currentLen(), p = [];
     if(note) p.push('<div role="status" class="note">' + esc(note) + '</div>');
@@ -5381,7 +5397,7 @@
       p.push('<div class="big">' + (song.year || "—") + '</div>');
       p.push('<div class="answer">' + esc(song.title) + '</div>');
       p.push('<div class="sub">' + esc(song.artist) + '</div>');
-      p.push('<div class="sub">' + [song.length, genreOf(song), song.bonus || (inGame() && game.mode !== "classic") ? "" : song.id].filter(Boolean).map(esc).join(" · ") + '</div>');
+      p.push('<div class="sub">' + [song.length, genreOf(song), !CARDS || song.bonus || (inGame() && game.mode !== "classic") ? "" : song.id].filter(Boolean).map(esc).join(" · ") + '</div>');
       if(song.streams) p.push('<div class="sub">&#127925; ' + fmtNum(song.streams) + ' Spotify streams</div>');
       if(song.bonus) p.push(moreLine());
     }
@@ -5816,13 +5832,13 @@
       body = head("Get to the target first") + '<div class="points">' +
         '<div><b class="n">+1 point</b><span><b>Right spot</b>A standard game goes to 10.</span></div>' +
         '<div><b class="n">+0.5 pt</b><span><b>Name the title or the artist</b>Half a point each, so one song can be worth 2.</span></div>' +
-        '<div><b class="n">Chips</b><span><b>Only with the printed cards</b>You can play for chips instead of half points. ' + CHIPS_PER_POINT + ' chips make a point, or spend ' + STEAL_COST + ' to steal a card someone missed.</span></div></div>';
+        (!CARDS ? '</div>' : '<div><b class="n">Chips</b><span><b>Only with the printed cards</b>You can play for chips instead of half points. ' + CHIPS_PER_POINT + ' chips make a point, or spend ' + STEAL_COST + ' to steal a card someone missed.</span></div></div>');
       say = "This is how you score. First to the target wins.";
       next = '<button class="primary" data-a="learnnext">Got it</button>';
     }else{
       body = head("You’re ready to play") + '<div class="points">' +
         '<div><b class="n">1 phone</b><span><b>With friends</b>Pass it around. Everyone builds their own timeline.</span></div>' +
-        '<div><b class="n">Cards</b><span><b>With the printed deck</b>Pick Real cards in setup, scan a card, and build your timeline on the table.</span></div>' +
+        (CARDS ? '<div><b class="n">Cards</b><span><b>With the printed deck</b>Pick Real cards in setup, scan a card, and build your timeline on the table.</span></div>' : '') +
         '<div><b class="n">Solo</b><span><b>On your own</b>Play a round, or the Daily 10: the same 10 songs for everyone.</span></div></div>';
       say = learn.card ? "You’re ready! Go back to your card, or try a practice turn." : "You’re ready! Do a practice turn, or start a game.";
       next = (learn.card ? '<button class="primary" data-a="learncard">Back to my card</button><button data-a="try">Try a practice turn</button>' : '<button class="primary" data-a="try">Try a practice turn</button>') + '<div class="row2"><button data-newmode="timeline">Group game</button><button data-a="solo">Play solo</button></div><button data-learnmode="survival">Learn the other games</button>';
@@ -5892,6 +5908,7 @@
   function lastDraft(d){
     var o = Store.getJSON(d.solo ? LAST.solo : LAST.group, null);
     if(d.first || !o || !!o.solo !== !!d.solo || !["timeline","classic","streams","billboard","closest","shazam"].includes(o.mode)) return null;
+    if(!CARDS){ if(o.mode === "classic") return null; delete o.table; }
     if(o.survive && (d.solo || o.mode !== "timeline")) return null;
     if(o.hilo && !["streams","billboard"].includes(o.hilo) || o.table && !["timeline","classic"].includes(o.table)) return null;
     var y = o.years, m = o.mix, r = o.round;
@@ -6155,7 +6172,7 @@
     var extra = d.rules && d.mode === "timeline" && !d.survive && !solo ? Object.keys(d.rules).filter(function(k){ return k !== "sudden" && d.rules[k]; }).length : 0;
     var tabs = [{ k:"rules", t:"Rules", s: d.mode === "timeline" ? (d.by === "month" ? "Month + year" : "By year") : d.mode === "classic" ? "Real cards" : HILO[d.mode] || (lim ? "Years off" : d.mode === "closest" && solo ? "Counts " + tolText(d.tol == null ? 2 : d.tol) : d.mode === "shazam" ? "Name it first" : "Closest year"), h: function(){
         return ['<p class="howto">' + esc(gameText(d)) + '</p>',
-          !solo && !d.survive && tileOf(d.mode) === "timeline" ? fld("Keep the timeline", seg("table", [{ v:"timeline", t:"On this screen" }, { v:"classic", t:"With the real cards" }], d.mode)) : "",
+          CARDS && !solo && !d.survive && tileOf(d.mode) === "timeline" ? fld("Keep the timeline", seg("table", [{ v:"timeline", t:"On this screen" }, { v:"classic", t:"With the real cards" }], d.mode)) : "",
           byField(d),
           solo && d.mode === "closest" && !lim ? fld("Counts as right", seg("tol", [{ v:0, t:"Exact year" }, { v:1, t:"Within 1" }, { v:2, t:"Within 2" }, { v:3, t:"Within 3" }], d.tol == null ? 2 : d.tol)) : ""];
       } },
@@ -6264,6 +6281,7 @@
                                   : "1 chip each. 7 chips trade for a point, or pay 3 to steal a card.") + '</div></div>';
   }
   function pickField(d){
+    if(!CARDS) return '<div class="fld"><label>Song library</label><div role="status">' + yearsCountHtml(d.years) + '</div></div>';
     var ranges = freezeYears(d.years).ranges;
     var empty = d.years.kind !== "all" && !ranges.length;
     var cards = empty ? [] : cardsIn(ranges);
@@ -6325,7 +6343,7 @@
     } else if(y.kind === "dates"){
       h.push('<div class="daterow">' + monthYearPick("from", "From", y.from || "1980-01-01") + monthYearPick("to", "To", y.to || "1984-12-31") + '</div>');
     }
-    if(y.kind === "dates") h.push('<div class="sub">Both months are included. Bonus songs without a month require a full year in range.</div>');
+    if(y.kind === "dates") h.push('<div class="sub">Both months are included. ' + (CARDS ? "Bonus songs" : "Songs") + ' without a month require a full year in range.</div>');
     h.push('</div>');
     return h.join("");
   }
@@ -7192,7 +7210,7 @@
       }
     }catch(e){ if(!preview.querySelector("img")) preview.textContent = "Couldn’t draw the podium. You can still share the scores."; }
   }
-  function shareHome(){ return location.origin + location.pathname.replace(/index\.html$/, ""); }
+  function shareHome(){ return location.origin + location.pathname.replace(/(index\.html|cards(\.html)?)$/, ""); }   // always the public site
   function shareAddress(){ return shareHome().replace(/^https?:\/\//, "").replace(/\/$/, ""); }
   // The dare under every shared score, on the picture and in the words.
   var DARE = "What’s your Track Record?", CARD_FONT = 'px "Space Grotesk","DM Sans",sans-serif';
@@ -7801,10 +7819,10 @@
 
   function renderFree(){
     var row = document.getElementById("moderow");
-    var html = !BUCKHOUSE ? "" : '<div class="modetog">' +
+    var html = !BUCKHOUSE || !CARDS ? "" : '<div class="modetog">' +
       '<button data-mode="classic" class="' + (mode !== "buckhouse" ? "active" : "") + '">Card songs</button>' +
       '<button data-mode="buckhouse" class="' + (mode === "buckhouse" ? "active" : "") + '">More songs</button></div>';
-    if(mode === "buckhouse"){
+    if(CARDS && mode === "buckhouse"){
       var n = Store.played().ids.length;
       html += '<button class="newgame" data-a="newgame">New game' + (n ? " · " + n + " played" : "") + '</button>';
     }
@@ -7814,9 +7832,9 @@
     }).join("") + '<button data-len="custom" class="' + (/^c/.test(clipKey) ? "active" : "") + '">' + (/^c/.test(clipKey) ? "Custom: " + lenByKey(clipKey).label : "Custom…") + '</button>' + videoButton();
     var stage = document.getElementById("stage"), btns = document.getElementById("btns");
     if(!song){
-      stage.innerHTML = '<div class="answer">Free play</div><div class="sub">Pick a random song or open a printed QR code with your phone’s camera.</div>';
+      stage.innerHTML = '<div class="answer">Free play</div><div class="sub">Pick a random song' + (CARDS ? ' or open a printed QR code with your phone’s camera' : ' and see if you know it') + '.</div>';
       btns.innerHTML =
-        '<button class="primary" data-a="random">Random Card (no cards needed)</button>' +
+        '<button class="primary" data-a="random">' + (CARDS ? "Random Card (no cards needed)" : "Random song") + '</button>' +
         '<button class="linkbtn" data-a="setup">' + (game && !game.over ? "Back to the game" : "Set up a game with players and scores") + '</button>' +
         (Object.keys(TAGS).length ? '<details' + (freeMix.kind !== "all" ? " open" : "") + '><summary>Choose song types</summary>' + mixField(freeMix) + '</details>' : "");
       return;
@@ -7826,7 +7844,7 @@
     if(vidFail && !revealed) h.push(swapButton());
     if(!revealed) h.splice(helloOn() ? 1 : h.length, 0, '<button data-a="reveal">Flip card</button>');
     if(helloOn() && !revealed && !note) stage.innerHTML = "";   // the welcome says it, and Flip card has to be on screen
-    h.push('<div class="row3"><button data-a="replay">Replay</button><button class="primary" data-a="random">Random</button><button data-a="next">Next card</button></div>');
+    h.push('<div class="row3"><button data-a="replay">Replay</button><button class="primary" data-a="random">Random</button><button data-a="next">' + (CARDS ? "Next card" : "Next song") + '</button></div>');
 
     btns.innerHTML = h.join("");
   }
@@ -8452,6 +8470,7 @@
       return;
     }
     startStats();
+    if(q && !CARDS) return;   // on its way to cards.html
     if(q) return openCard(q);
     var updated = false;   // the page just switched to a newer version from the home screen: stay there, even with a game to resume
     try{ updated = !!sessionStorage.getItem("tr_updated"); sessionStorage.removeItem("tr_updated"); }catch(e){}
