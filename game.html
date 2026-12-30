@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.3.1">
+<meta name="build" content="songdeck-v1.3.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1789,6 +1789,22 @@
 .feature10 small{display:block;font-weight:500;margin-top:5px}
 #sheet p a{color:var(--accent-text);font-weight:700}
 #sheet textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border-radius:10px}
+
+  .titlewrap .libraryline{display:block;margin-top:4px;font-weight:700}
+  [data-screen=home] #stage .solo-sleeve{background:#cfe4ff;color:#172f52}
+  .solo-sleeve:after{filter:hue-rotate(195deg)}
+  [data-screen=home] #stage .newhere{min-height:72px;padding:10px 82px 10px 18px}
+  #stage .newhere strong{font-size:1.13rem}
+  #stage .newhere .dj{width:72px;height:68px;right:10px}
+  [data-screen=home] #stage .duo [data-a=weekly]{background:#ffe2ad;color:#442d11;border-color:#edc689}
+  .duo [data-a=weekly] :is(.mname,.mdesc,svg){color:#442d11}
+  @media(min-width:960px){
+    [data-screen=home] #stage > .sleeve{grid-column:span 6;display:flex;flex-direction:column;padding:22px}
+    [data-screen=home] #stage .sleeve strong{font-size:clamp(28px,3vw,36px)}
+    [data-screen=home] .sleeve:after{left:71%}
+    .sleeve .starts{margin-top:auto;padding-top:14px}
+    [data-screen=home] #stage > .duo{grid-column:1/-1;grid-template-columns:1fr 1fr}
+  }
 </style>
 <meta name="description" content="Know that beat? Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
 <meta property="og:type" content="website">
@@ -5647,7 +5663,7 @@
     var list=document.querySelector(".moregames");
     if(!list) return;
     list.dataset.pref=wide.matches ? "tr_modes_wide" : "tr_modes_phone";
-    list.open=Store.getJSON(list.dataset.pref,wide.matches);
+    list.open=Store.getJSON(list.dataset.pref,false);
     list.dataset.defaultOpen=String(list.open);
   }
   if(wide.addEventListener) wide.addEventListener("change",restoreModes);
@@ -5657,7 +5673,7 @@
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">' + (CARDS ? "You know the songs. Prove it." : "Prove it.") + '</p>' + (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">' + (CARDS ? "You know the songs. Prove it." : "Prove it.") + '</p>' + '<small class="sub">' + (newHere() ? '<span>Guess the year. Name the track. Rank the hits.</span>' : '') + '<span class="libraryline">' + fullNum(Object.keys(DATA.songs).length + Object.keys(EXTRAS).length) + ' songs · 1937–2026 · Free forever · No sign-up</span></small>' + '<div class="homesay">' + homeSay() + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -5675,18 +5691,18 @@
     var fresh = newHere() && !learned;
     var returning = !fresh || returningVisitor;
     var timelineBest = soloBest("timeline");
-    if(!returning) h.push('<button class="newhere" data-a="learn"><small>New here?</small><strong>Learn to play</strong><small>' + DJZ.name + ' shows you how, with real songs.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
-    h.push('<div class="sleeve' + (returning ? ' returning' : '') + '"><span>TIMELINE</span><strong>Play with friends</strong><div class="timeline-intro">Hear a song. Guess where it fits in time.</div><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length : 2) + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>' +
-      '<div class="duo">' + dailyCard() + '<button class="modecard" data-a="solo">' + modeIcon("solo") + '<span><span class="mname">Play solo</span><span class="mdesc">' + (timelineBest == null ? 'Beat your own best score.' : 'Timeline · Best ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) + '</span></span></button></div>');
-    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs · Weekly 10</span><span class="mdesc">This week: ' + esc(packBy(weeklySet().pack).t) + ' · ' + PACKS.length + ' themed packs.</span></span></button>' +
-      practiceCard() + '</div>');
+    h.push('<div class="sleeve"><span>TIMELINE</span><strong>Play with friends</strong><div class="timeline-intro">Hear a song. Guess where it fits in time.</div><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length : 2) + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>');
+    h.push('<div class="sleeve solo-sleeve"><span>TIMELINE</span><strong>Play solo</strong><div class="timeline-intro">' +
+      (timelineBest == null ? 'Beat your own best score.' : 'Personal best · ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) +
+      '</div><p class="sleeve-sub">' + SOLO_OF + ' songs · All years · 30s</p><div class="starts"><button data-a="instantsolo">Quick Play →</button><button data-a="solo">Custom game</button></div></div>');
+    h.push('<div class="duo">' + dailyCard() + '<button class="modecard" data-a="weekly">' + modeIcon("packs") + '<span><span class="mname">Weekly 10</span><span class="mdesc">' + esc(packBy(weeklySet().pack).t) + ' · New set Mondays</span></span></button></div>');
+    if(!returning) h.push('<button class="newhere" data-a="learn"><strong>New here? Learn to play</strong><small>Try a song with ' + esc(DJZ.name) + '.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
+    h.push('<div class="cards"><button class="modecard" data-a="packs">' + modeIcon("packs") + '<span><span class="mname">Song packs</span><span class="mdesc">' + PACKS.length + ' themed packs</span></span></button>' + practiceCard() + '</div>');
     var modes = groupModes().filter(function(m){ return m.key !== "timeline"; });
     h.push('<div><details class="moregames"><summary>More ways to play</summary><div class="tiles4">' +
       modes.map(function(m){
         return '<button class="t-' + m.key + '" data-newmode="' + m.key + '">' + modeIcon(m.key) + sleeveArt(m.key) + '<b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
-      }).join("") + '</div></details><div class="modechoices">' + modes.map(function(m){
-        return '<button class="modehint" data-newmode="' + m.key + '"><i class="t-' + m.key + '">' + modeIcon(m.key) + '</i>' + esc(m.name) + '</button>';
-      }).join("") + '</div></div>');
+      }).join("") + '</div></details></div>');
     var cast = (lastPlayers() || []).map(function(p){ return ICONS.indexOf(p.icon); });
     ICONS.forEach(function(_,i){ if(cast.indexOf(i) < 0) cast.push(i); });
     var preview = cast.filter(function(i){ return i >= 0; }).map(function(i){
@@ -5707,7 +5723,7 @@
       var d = this; d.classList.toggle("artgo", d.open);
       setTimeout(function(){ d.classList.remove("artgo"); }, 3200);
     });
-    document.getElementById("btns").innerHTML = '<div class="homelinks"><button class="linkbtn" data-a="freeplay" aria-label="Free play, no scoring">' + modeIcon("try") + 'Free play</button><button class="linkbtn" data-a="learn">' + modeIcon("info") + 'How to play</button></div>';
+    document.getElementById("btns").innerHTML = '<div class="homelinks"><button class="linkbtn" data-a="freeplay" aria-label="Free play, no scoring">' + modeIcon("try") + 'Free play</button>' + (returning ? '<button class="linkbtn" data-a="learn">' + modeIcon("info") + 'How to play</button>' : '') + '</div>';
   }
 
   // ------------------------------------------------------------ tutorial
@@ -6028,13 +6044,14 @@
     var o = lastDraft({ solo: false });
     return o && o.players.length > 1 ? o.players : null;
   }
-  function quickPlay(okReplace){
+  function quickPlay(okReplace, solo){
     if(!okReplace && game && !game.over)   // asked over home, so Cancel stays there
-      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ quickPlay(true); });
-    var who = lastPlayers();
+      return confirmSheet("Replace saved game?", "Replace the saved " + gameName() + " game? Its scores and progress will be lost.", "Replace game", function(){ quickPlay(true, solo); });
+    var who = !solo && lastPlayers();
     startSetup(false);
     if(who){ draft.players = who; who.forEach(function(p, i){ p.color = band.colors[ICONS.indexOf(p.icon)] || p.color || COLORS[i % COLORS.length]; }); }
     Object.assign(draft, { mode: "timeline", pick: "more", target: 5, clip: "30", timers: newTimers({}) });
+    if(solo) Object.assign(draft, { solo:true, bonus:"chips", tol:2, round:{ kind:"songs", n:SOLO_OF } });
     render();   // the name boxes on the page have to match these players before startGame reads them
     startGame(true, true);
   }
@@ -8363,6 +8380,7 @@
         if(confirm("Reshuffle the deck? Songs you've already played can come up again.")){ Store.setJSON("tr_deck", []); document.getElementById("decktext").textContent = "Deck reshuffled. " + deckText(); }
         break;
       case "instant": quickPlay(); break;
+      case "instantsolo": quickPlay(false, true); break;
       case "quickstart":
         draft.target = 5; draft.clip = "30"; draft.timers = newTimers({});
         startGame(); break;
