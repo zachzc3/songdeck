@@ -1,14 +1,14 @@
 {
- "checked": "2026-12-28 00:01 UTC",
+ "checked": "2026-12-30 21:10 UTC",
  "country": "US",
  "total": 1454,
  "cards": 963,
  "bonus": 491,
  "counts": {
-  "allowed": 1453,
-  "ok": 1
+  "allowed": 1450,
+  "ok": 4
  },
- "selfTest": "caught 13 of 13 known-blocked videos, cleared 5 of 5 known-good ones",
+ "selfTest": "caught 12 of 13 known-blocked videos, cleared 5 of 5 known-good ones",
  "partial": false,
  "results": [
   {
@@ -17,7 +17,7 @@
    "year": 1939,
    "title": "We'll Meet Again",
    "artist": "Vera Lynn",
-   "yt": "h1xrofiEa4w",
+   "yt": "oMhMe5a4tcE",
    "status": "allowed",
    "detail": ""
   },
@@ -107,7 +107,7 @@
    "year": 1949,
    "title": "Rudolph, The Red-Nosed Reindeer",
    "artist": "Gene Autry",
-   "yt": "7iIlwYWMo7k",
+   "yt": "xjLTDaCUYuQ",
    "status": "allowed",
    "detail": ""
   },
@@ -827,7 +827,7 @@
    "year": 1965,
    "title": "(I Can't Get No) Satisfaction",
    "artist": "The Rolling Stones",
-   "yt": "nrIPxlFzDi0",
+   "yt": "MSSxnv1_J2g",
    "status": "allowed",
    "detail": ""
   },
@@ -2187,7 +2187,7 @@
    "year": 1970,
    "title": "Your Song",
    "artist": "Elton John",
-   "yt": "GlPlfCy1urI",
+   "yt": "FT3D1Cu6g10",
    "status": "allowed",
    "detail": ""
   },
@@ -2517,7 +2517,7 @@
    "year": 1979,
    "title": "Comfortably Numb",
    "artist": "Pink Floyd",
-   "yt": "_FrOQC-zEog",
+   "yt": "FkdrfdxXakQ",
    "status": "allowed",
    "detail": ""
   },
@@ -3837,7 +3837,7 @@
    "year": 1986,
    "title": "Don't Dream It's Over",
    "artist": "Crowded House",
-   "yt": "J9gKyRmic20",
+   "yt": "TLLIGimgXSY",
    "status": "allowed",
    "detail": ""
   },
@@ -4287,7 +4287,7 @@
    "year": 1983,
    "title": "Dixieland Delight",
    "artist": "Alabama",
-   "yt": "Xqgr7R4zUMg",
+   "yt": "YJqZvMdHM9o",
    "status": "allowed",
    "detail": ""
   },
@@ -4777,7 +4777,7 @@
    "year": 1995,
    "title": "Gangsta's Paradise",
    "artist": "Coolio, L.V.",
-   "yt": "fPO76Jlnz6c",
+   "yt": "-5qqrMu_AZc",
    "status": "allowed",
    "detail": ""
   },
@@ -5977,7 +5977,7 @@
    "year": 2003,
    "title": "Toxic",
    "artist": "Britney Spears",
-   "yt": "LOZuxwVk7TU",
+   "yt": "7l1A2gShWZo",
    "status": "allowed",
    "detail": ""
   },
@@ -6307,7 +6307,7 @@
    "year": 2001,
    "title": "Clint Eastwood",
    "artist": "Gorillaz",
-   "yt": "1V_xRb0x9aw",
+   "yt": "hu-JryC9aC0",
    "status": "allowed",
    "detail": ""
   },
@@ -6518,7 +6518,7 @@
    "title": "Whenever, Wherever",
    "artist": "Shakira",
    "yt": "weRHyjj34ZE",
-   "status": "allowed",
+   "status": "ok",
    "detail": ""
   },
   {
@@ -6997,7 +6997,7 @@
    "year": 2010,
    "title": "Club Can't Handle Me",
    "artist": "Flo Rida, David Guetta",
-   "yt": "SgM3r8xKfGE",
+   "yt": "88gZ5bw7GU4",
    "status": "allowed",
    "detail": ""
   },
@@ -7657,7 +7657,7 @@
    "year": 2019,
    "title": "Circles",
    "artist": "Post Malone",
-   "yt": "9gkRJONZPSA",
+   "yt": "pQV0WEdT_OE",
    "status": "allowed",
    "detail": ""
   },
@@ -7837,7 +7837,7 @@
    "year": 2005,
    "title": "Sugar, We're Goin Down",
    "artist": "Fall Out Boy",
-   "yt": "Ufb70h78eO4",
+   "yt": "cNxtK20qzI8",
    "status": "allowed",
    "detail": ""
   },
@@ -8677,7 +8677,7 @@
    "year": 2007,
    "title": "Don't Stop The Music",
    "artist": "Rihanna",
-   "yt": "yd8jh9QYfEs",
+   "yt": "OfWIGJpOih8",
    "status": "allowed",
    "detail": ""
   },
@@ -8697,7 +8697,7 @@
    "year": 2007,
    "title": "Love Song",
    "artist": "Sara Bareilles",
-   "yt": "qi7Yh16dA0w",
+   "yt": "gCAKccvoA1o",
    "status": "allowed",
    "detail": ""
   },
@@ -8717,7 +8717,7 @@
    "year": 2011,
    "title": "Give Me Everything",
    "artist": "Pitbull, Ne-Yo, Afrojack, Nayer",
-   "yt": "EPo5wWmKEaI",
+   "yt": "VLGbfEf7o7c",
    "status": "allowed",
    "detail": ""
   },
@@ -9677,7 +9677,7 @@
    "year": 1950,
    "title": "Mona Lisa",
    "artist": "Nat King Cole",
-   "yt": "NIDX18Xl16s",
+   "yt": "cR7EP6sXWFg",
    "status": "allowed",
    "detail": ""
   },
@@ -9907,7 +9907,7 @@
    "year": 1973,
    "title": "Rock the Boat",
    "artist": "The Hues Corporation",
-   "yt": "iKr9wZpjBqE",
+   "yt": "KRVnaN29GvM",
    "status": "allowed",
    "detail": ""
   },
@@ -9937,7 +9937,7 @@
    "year": 1974,
    "title": "Killer Queen",
    "artist": "Queen",
-   "yt": "2ZBtPf7FOoM",
+   "yt": "qlCpcQToJ4Y",
    "status": "allowed",
    "detail": ""
   },
@@ -10007,7 +10007,7 @@
    "year": 1985,
    "title": "Raspberry Beret",
    "artist": "Prince and the Revolution",
-   "yt": "l7vRSu_wsNc",
+   "yt": "wHorjNMh6jY",
    "status": "allowed",
    "detail": ""
   },
@@ -10137,7 +10137,7 @@
    "year": 1990,
    "title": "Enjoy the Silence",
    "artist": "Depeche Mode",
-   "yt": "aGSKrC7dGcY",
+   "yt": "8DPAUVmJHss",
    "status": "allowed",
    "detail": ""
   },
@@ -10337,7 +10337,7 @@
    "year": 2005,
    "title": "Gold Digger",
    "artist": "Kanye West feat. Jamie Foxx",
-   "yt": "6vwNcNOTVzY",
+   "yt": "uVL4d8P44eM",
    "status": "allowed",
    "detail": ""
   },
@@ -10357,7 +10357,7 @@
    "year": 2005,
    "title": "Hung Up",
    "artist": "Madonna",
-   "yt": "vt1PkRXjKGw",
+   "yt": "6bynGPiON8g",
    "status": "allowed",
    "detail": ""
   },
@@ -10617,7 +10617,7 @@
    "year": 2009,
    "title": "Best I Ever Had",
    "artist": "Drake",
-   "yt": "KbjaLGsOHaE",
+   "yt": "Zfp3KfYH0xA",
    "status": "allowed",
    "detail": ""
   },
@@ -10657,7 +10657,7 @@
    "year": 2014,
    "title": "Problem",
    "artist": "Ariana Grande feat. Iggy Azalea",
-   "yt": "iS1g8G_njx8",
+   "yt": "zAbDLXFHz2o",
    "status": "allowed",
    "detail": ""
   },
@@ -10707,7 +10707,7 @@
    "year": 2016,
    "title": "Can't Stop the Feeling!",
    "artist": "Justin Timberlake",
-   "yt": "ru0K8uYEZWw",
+   "yt": "YxRothF-QE4",
    "status": "allowed",
    "detail": ""
   },
@@ -10777,7 +10777,7 @@
    "year": 2018,
    "title": "In My Feelings",
    "artist": "Drake",
-   "yt": "DRS_PpOrUZ4",
+   "yt": "SD1tkI5-3dI",
    "status": "allowed",
    "detail": ""
   },
@@ -10787,7 +10787,7 @@
    "year": 2019,
    "title": "Sucker",
    "artist": "Jonas Brothers",
-   "yt": "CnAmeh0-E-U",
+   "yt": "tdKmewyZPXE",
    "status": "allowed",
    "detail": ""
   },
@@ -10797,7 +10797,7 @@
    "year": 2019,
    "title": "The Box",
    "artist": "Roddy Ricch",
-   "yt": "UNZqm3dxd2w",
+   "yt": "uLHqpjW3aDs",
    "status": "allowed",
    "detail": ""
   },
@@ -10977,7 +10977,7 @@
    "year": 1958,
    "title": "Run Rudolph Run",
    "artist": "Chuck Berry",
-   "yt": "YiadNVhaGwk",
+   "yt": "QWr1iHBSf04",
    "status": "allowed",
    "detail": ""
   },
@@ -11428,7 +11428,7 @@
    "title": "You Should Be Dancing",
    "artist": "Bee Gees",
    "yt": "TFfws7uhtXQ",
-   "status": "allowed",
+   "status": "ok",
    "detail": ""
   },
   {
@@ -11827,7 +11827,7 @@
    "year": 1983,
    "title": "Hello",
    "artist": "Lionel Richie",
-   "yt": "mHONNcZbwDY",
+   "yt": "jEj35Befk64",
    "status": "allowed",
    "detail": ""
   },
@@ -11857,7 +11857,7 @@
    "year": 1984,
    "title": "Against All Odds (Take a Look at Me Now)",
    "artist": "Phil Collins",
-   "yt": "wuvtoyVi7vY",
+   "yt": "UjDRcVJB-78",
    "status": "allowed",
    "detail": ""
   },
@@ -11997,7 +11997,7 @@
    "year": 1986,
    "title": "Papa Don't Preach",
    "artist": "Madonna",
-   "yt": "G333Is7VPOg",
+   "yt": "6CuZARbr8o4",
    "status": "allowed",
    "detail": ""
   },
@@ -12007,7 +12007,7 @@
    "year": 1986,
    "title": "True Colors",
    "artist": "Cyndi Lauper",
-   "yt": "LPn0KFlbqX8",
+   "yt": "ExkmlgRNIhM",
    "status": "allowed",
    "detail": ""
   },
@@ -12327,7 +12327,7 @@
    "year": 1996,
    "title": "Return of the Mack",
    "artist": "Mark Morrison",
-   "yt": "uB1D9wWxd2w",
+   "yt": "Qvdf9ZZcAVg",
    "status": "allowed",
    "detail": ""
   },
@@ -12387,7 +12387,7 @@
    "year": 1997,
    "title": "Men in Black",
    "artist": "Will Smith",
-   "yt": "fiBLgEx6svA",
+   "yt": "n_79rogIuV4",
    "status": "allowed",
    "detail": ""
   },
@@ -12537,8 +12537,8 @@
    "year": 2000,
    "title": "Because I Got High",
    "artist": "Afroman",
-   "yt": "WeYsTmIzjkw",
-   "status": "allowed",
+   "yt": "P5rSoAC0q08",
+   "status": "ok",
    "detail": ""
   },
   {
@@ -12607,7 +12607,7 @@
    "year": 2002,
    "title": "Get Busy",
    "artist": "Sean Paul",
-   "yt": "oPQ3o14ksaM",
+   "yt": "4JpAGTmtVEg",
    "status": "allowed",
    "detail": ""
   },
@@ -12687,7 +12687,7 @@
    "year": 2005,
    "title": "Candy Shop",
    "artist": "50 Cent feat. Olivia",
-   "yt": "XxwRotc4OR8",
+   "yt": "YXe3EOv009Y",
    "status": "allowed",
    "detail": ""
   },
@@ -12737,7 +12737,7 @@
    "year": 2005,
    "title": "Temperature",
    "artist": "Sean Paul",
-   "yt": "dW2MmuA1nI4",
+   "yt": "55wZaTkes1c",
    "status": "allowed",
    "detail": ""
   },
@@ -12907,7 +12907,7 @@
    "year": 2008,
    "title": "Heartless",
    "artist": "Kanye West",
-   "yt": "Co0tTeuUVhU",
+   "yt": "KXWhkYTWmQ0",
    "status": "allowed",
    "detail": ""
   },
@@ -13028,7 +13028,7 @@
    "title": "Thrift Shop",
    "artist": "Macklemore & Ryan Lewis feat. Wanz",
    "yt": "27WDAYaVS-s",
-   "status": "allowed",
+   "status": "ok",
    "detail": ""
   },
   {
@@ -13047,7 +13047,7 @@
    "year": 2013,
    "title": "Mirrors",
    "artist": "Justin Timberlake",
-   "yt": "uuZE_IRwLNI",
+   "yt": "ZFlpVBFSEis",
    "status": "allowed",
    "detail": ""
   },
@@ -13117,7 +13117,7 @@
    "year": 2014,
    "title": "Cheerleader",
    "artist": "OMI (Felix Jaehn Remix)",
-   "yt": "rXF9ziZ3AU4",
+   "yt": "irCD8WvvS88",
    "status": "allowed",
    "detail": ""
   },
@@ -13267,7 +13267,7 @@
    "year": 2018,
    "title": "Girls Like You",
    "artist": "Maroon 5 feat. Cardi B",
-   "yt": "aJOTlE1K90k",
+   "yt": "7mk1f7qQu_U",
    "status": "allowed",
    "detail": ""
   },
@@ -13317,7 +13317,7 @@
    "year": 2021,
    "title": "deja vu",
    "artist": "Olivia Rodrigo",
-   "yt": "cii6ruuycQA",
+   "yt": "C4hwsb1HPaU",
    "status": "allowed",
    "detail": ""
   },
@@ -13637,7 +13637,7 @@
    "year": 1984,
    "title": "I'm on Fire",
    "artist": "Bruce Springsteen",
-   "yt": "lrpXArn3hII",
+   "yt": "ipZzsy2jc2c",
    "status": "allowed",
    "detail": ""
   },
@@ -13947,7 +13947,7 @@
    "year": 2003,
    "title": "99 Problems",
    "artist": "JAY-Z",
-   "yt": "MzTLMp-vh9s",
+   "yt": "31GjRnXfUjo",
    "status": "allowed",
    "detail": ""
   },
@@ -14037,7 +14037,7 @@
    "year": 2005,
    "title": "Fix You",
    "artist": "Coldplay",
-   "yt": "k4V3Mo61fJM",
+   "yt": "bzRMneypG04",
    "status": "allowed",
    "detail": ""
   },
@@ -14117,7 +14117,7 @@
    "year": 2008,
    "title": "Waking Up in Vegas",
    "artist": "Katy Perry",
-   "yt": "1-pUaogoX5o",
+   "yt": "Y50YAb8N2QI",
    "status": "allowed",
    "detail": ""
   },
@@ -14177,7 +14177,7 @@
    "year": 2011,
    "title": "I Wanna Go",
    "artist": "Britney Spears",
-   "yt": "T-sxSd1uwoU",
+   "yt": "AHpXjp4N3Io",
    "status": "allowed",
    "detail": ""
   },
@@ -14198,7 +14198,7 @@
    "title": "Sexy and I Know It",
    "artist": "LMFAO",
    "yt": "wyx6JDQCslE",
-   "status": "ok",
+   "status": "allowed",
    "detail": ""
   },
   {
@@ -14247,7 +14247,7 @@
    "year": 2013,
    "title": "Stolen Dance",
    "artist": "Milky Chance",
-   "yt": "dAuAyA9dBBU",
+   "yt": "5kFdNzc0E4c",
    "status": "allowed",
    "detail": ""
   },
@@ -14257,7 +14257,7 @@
    "year": 2014,
    "title": "A Sky Full of Stars",
    "artist": "Coldplay",
-   "yt": "VPRjCeoBqrI",
+   "yt": "zp7NtW_hKJI",
    "status": "allowed",
    "detail": ""
   },
@@ -14387,7 +14387,7 @@
    "year": 2017,
    "title": "There's Nothing Holdin' Me Back",
    "artist": "Shawn Mendes",
-   "yt": "dT2owtxkU8k",
+   "yt": "Bt6TmXqRCb4",
    "status": "allowed",
    "detail": ""
   },
@@ -14397,7 +14397,7 @@
    "year": 2017,
    "title": "Unforgettable",
    "artist": "French Montana feat. Swae Lee",
-   "yt": "CTFtOOh47oo",
+   "yt": "LkvAjalYnWw",
    "status": "allowed",
    "detail": ""
   },
@@ -14457,7 +14457,7 @@
    "year": 2019,
    "title": "Boy With Luv",
    "artist": "BTS feat. Halsey",
-   "yt": "XsX3ATc3FbA",
+   "yt": "i4ywHpSXThs",
    "status": "allowed",
    "detail": ""
   },
@@ -14527,7 +14527,7 @@
    "year": 2023,
    "title": "Cupid",
    "artist": "FIFTY FIFTY",
-   "yt": "Qc7_zRjH808",
+   "yt": "62TrmUvQGjo",
    "status": "allowed",
    "detail": ""
   },
@@ -14537,7 +14537,7 @@
    "year": 2023,
    "title": "HOT TO GO!",
    "artist": "Chappell Roan",
-   "yt": "xaPNR-_Cfn0",
+   "yt": "qK_HZVYq9rw",
    "status": "allowed",
    "detail": ""
   },

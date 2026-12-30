@@ -1,11 +1,11 @@
 # Card videos that won't play on the page
 
-Checked 2026-12-28 00:01 UTC from US: 1454 videos (963 cards, 491 bonus songs).
+Checked 2026-12-30 21:10 UTC from US: 1454 videos (963 cards, 491 bonus songs).
 
-Self-test: caught 13 of 13 known-blocked videos, cleared 5 of 5 known-good ones.
+Self-test: caught 12 of 13 known-blocked videos, cleared 5 of 5 known-good ones.
 
-- Plays on the page: **1**
-- Public, and YouTube reports no block (playback itself not tested): **1453**
+- Plays on the page: **4**
+- Public, and YouTube reports no block (playback itself not tested): **1450**
 
 No video was found blocked.
 
