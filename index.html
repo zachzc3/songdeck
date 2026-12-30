@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.0.3">
+<meta name="build" content="songdeck-v1.1.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./icons/vinny.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Track Record">
+<meta name="apple-mobile-web-app-title" content="Know That Beat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Track Record · Music Trivia Game</title>
+<title>Know That Beat · Music Trivia Game</title>
 <script>
   // The printed cards' QR codes all open this address with ?s=<card id>, and can't be reprinted. Cards are played on
   // cards.html, so pass them along. Never remove this.
@@ -178,11 +178,16 @@
   #ytcover.tinted{inset:-1px;border:0;border-radius:15px}
   #ytcover.tinted .covcd, #ytcover.tinted .covsub{color:#111}
   #ytcover.tinted .covsub{opacity:.7}
-  /* ---- Track Record title: the O in RECORD is a spinning record, and a
+  /* ---- The title: the O (in KNOW, or RECORD on the cards site) is a spinning record, and a
      timeline of years runs underneath. All CSS, no image files. */
   .logo{display:flex;flex-direction:column;align-items:center;line-height:.92;user-select:none}
   .logo .lw{font-weight:900;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
   .logo .lw.rec{color:var(--accent-text)}
+  /* the public logo is a shout: its colors are fixed, so white stays readable in every theme */
+  .logo .shout{position:relative;background:#c94c26;border-radius:.42em;padding:.3em .42em .28em;transform:rotate(-3deg);box-shadow:0 .07em 0 rgba(0,0,0,.28);margin:.1em 0 .28em}
+  .logo .shout .lw{color:#fff;font-size:.74em;line-height:.98;text-align:center}
+  .logo .shout .lw.beat{font-size:1.18em}
+  .logo .shout:after{content:"";position:absolute;right:14%;bottom:-.3em;border:.2em solid transparent;border-top-color:#c94c26;border-right-color:#c94c26}
   .vinyl{display:inline-block;width:.74em;height:.74em;border-radius:50%;vertical-align:-.02em;margin:0 .03em;position:relative;
          background:
            radial-gradient(circle, var(--bg) 0 5%, var(--accent) 5.5% 30%, #0b0b0d 31% 34%, transparent 35%),
@@ -1766,26 +1771,26 @@
 #sheet p a{color:var(--accent-text);font-weight:700}
 #sheet textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border-radius:10px}
 </style>
-<meta name="description" content="You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
+<meta name="description" content="Know that beat? Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Track Record">
-<meta property="og:description" content="You know the songs. Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
+<meta property="og:title" content="Know That Beat">
+<meta property="og:description" content="Know that beat? Prove it. Guess the year. Name the track. Rank the hits. Free to play solo or with friends.">
 <meta property="og:url" content="https://zachzc3.github.io/songdeck/">
-<meta property="og:image" content="https://zachzc3.github.io/songdeck/og.jpg?v=157">
-<meta property="og:image:alt" content="Track Record. You know the songs. Prove it.">
+<meta property="og:image" content="https://zachzc3.github.io/songdeck/og.jpg?v=110">
+<meta property="og:image:alt" content="Know That Beat. Prove it.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Track Record"><span class="logo mini"><span class="lw">TRACK REC<span class="vinyl"></span>RD</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><select class="tvbtn" id="tvbtn" aria-label="Game display"><option value="desktop">Desktop view</option><option value="tv">TV view</option><option value="phone">Phone view</option></select><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v5"/><circle cx="12" cy="14" r="8"/><path d="M4.6 11h14.8M4.6 17h14.8M12 6c-4.5 4.5-4.5 11.5 0 16M12 6c4.5 4.5 4.5 11.5 0 16"/></svg></button></span></span></div>
+<div id="topbar"><span class="tbleft"><button id="prefsbtn" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 2.7-1.1 2 3.5-2.3 2v3.4l2.3 2-2 3.5-2.7-1.1-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.1-2-3.5 2.3-2v-3.4l-2.3-2 2-3.5 2.7 1.1 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="homebtn" aria-label="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><span class="brand" aria-label="Know That Beat"><span class="logo mini"><span class="lw">KN<span class="vinyl"></span>W THAT BEAT</span></span></span></span><span id="turnclock" class="off" role="timer"></span><span class="tbright"><button class="tvbtn" id="fullbtn">Full screen</button><select class="tvbtn" id="tvbtn" aria-label="Game display"><option value="desktop">Desktop view</option><option value="tv">TV view</option><option value="phone">Phone view</option></select><span id="themebtn" role="group" aria-label="Appearance"><button type="button" data-t="light" aria-label="Light mode" title="Light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" data-t="dark" aria-label="Dark mode" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.2 9.2 0 1 0 21 14Z"/></svg></button><button type="button" data-t="party" aria-label="Party mode" title="Party"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v5"/><circle cx="12" cy="14" r="8"/><path d="M4.6 11h14.8M4.6 17h14.8M12 6c-4.5 4.5-4.5 11.5 0 16M12 6c4.5 4.5 4.5 11.5 0 16"/></svg></button></span></span></div>
 <div id="ytbox"><div id="yt"></div><div id="ytshield" class="off">title hidden</div><div id="ytcover">&#9834; audio only</div></div>
 
 <main>
   <div class="moderow" id="moderow"></div>
   <div class="lenrow" id="lenrow"></div>
   <div id="tvside"></div>
-  <div class="stage" id="stage"><div role="status" class="opening"><span class="record"></span>Opening Track Record…</div></div>
+  <div class="stage" id="stage"><div role="status" class="opening"><span class="record"></span>Opening the game…</div></div>
   <div id="tvline"></div>
   <div class="btns" id="btns"></div>
   <div id="tvkeys"></div>
@@ -1793,7 +1798,9 @@
 <div id="sheet"></div>
 <aside id="connection" role="status" hidden>Offline · Reconnect for music</aside><footer><span id="status">loading&hellip;</span><div class="footnav">
   <details name="foot"><summary>What’s new</summary><a href="./news.html">Release notes</a>
-    <div class="story"><strong>v1.0.3 · One song library</strong>
+    <div class="story"><strong>v1.1 · New name: Know That Beat</strong>
+    <p>Track Record is now Know That Beat. It’s the same game with a new logo. Your scores, streaks and trophies are all still here.</p>
+    <strong>v1.0.3 · One song library</strong>
     <p>Every game now draws from the full song library, so there’s one less thing to set up.</p>
     <strong>v1.0.2 · Reports and star glasses</strong>
     <p>Send a bug report or a song problem straight from the game. Challenge a friend with the same songs to earn the Opening act trophy and star glasses for the band. The monthly recap now names your top artist.</p>
@@ -1862,6 +1869,13 @@
   "use strict";
   var Store = window.SongDeckStore;
   var CARDS = /\/cards(\.html)?$/.test(location.pathname);
+  var NAME = CARDS ? "Track Record" : "Know That Beat";   // the printed cards' site keeps the first name
+  var FILE = NAME.toLowerCase().replace(/ /g, "-");   // for saved pictures
+  if(CARDS){
+    var brand = document.querySelector("#topbar .brand");
+    brand.setAttribute("aria-label", NAME);
+    brand.querySelector(".lw").innerHTML = 'TRACK REC<span class="vinyl"></span>RD';
+  }
   var Scanner = window.SongDeckScanner;   // only on cards.html
 
   var LENGTHS = [
@@ -2567,7 +2581,7 @@
   async function shareDaily(){
     var n = game.daily.no, run = runText(dailyRun(n));
     var marks = dailyMarks();
-    var text = "Track Record Daily 10 · #" + n + "\n" + squares(marks.slice(0,5)) + "\n" + squares(marks.slice(5)) + "\n" + soloRight() + "/10 · " + yearsText(dailyOff()) + " off" + (/3/.test(dailyMarks()) ? "\n👁️ = peeked" : "") + (run ? "\n" + run : "") + "\n" + DARE + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
+    var text = NAME + " Daily 10 · #" + n + "\n" + squares(marks.slice(0,5)) + "\n" + squares(marks.slice(5)) + "\n" + soloRight() + "/10 · " + yearsText(dailyOff()) + " off" + (/3/.test(dailyMarks()) ? "\n👁️ = peeked" : "") + (run ? "\n" + run : "") + "\n" + DARE + "\n" + location.origin + location.pathname.replace(/index\.html$/, "");
     try{
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); alert("Copied. Paste it into your group chat."); }
@@ -2659,7 +2673,7 @@
   async function shareChallenge(){
     var mine = ptsText(soloScore()) + "/" + ptsText(soloMax()) + (halfPts() ? " points" : ""), their = isChallenge() && !game.week ? ptsText(game.challenge.score) + "/" + ptsText(soloMax()) : "";
     var pk = packBy((game.mix || {}).pack), tag = pk ? " (" + pk.t + ")" : " (" + modeName(game.mode) + ")";
-    var text = (their ? "Track Record" + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on Track Record" + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") + " " + DARE +
+    var text = (their ? NAME + tag + " challenge: you got " + their + ", I got " + mine + "." : "I got " + mine + " on " + NAME + tag + ". Same " + songsText(soloN()) + ": can you " + (soloScore() >= soloMax() ? "match" : "beat") + " me?") + " " + DARE +
       "\n" + shareHome() + "?c=" + challengeCode();
     try{
       if(navigator.share) await navigator.share({ text: text });
@@ -2935,7 +2949,7 @@
     inp.select();
   }
   function openBackup(){
-    var text = Backup.write(mineNow()), name = "track-record-backup-" + new Date().toLocaleDateString("en-CA") + ".txt";
+    var text = Backup.write(mineNow()), name = FILE + "-backup-" + new Date().toLocaleDateString("en-CA") + ".txt";
     function saved(sheet, words){ Store.setRaw("tr_backup_at", "" + Date.now()); sheet.querySelector("[role=status]").textContent = words; }
     openSheet("Save a backup", '<div class="answer"><b>Save a backup</b></div><div class="sub">It has your stats, best scores, Daily 10 history, misses, the songs you’ve heard, each character’s accessories, and the player names you’ve used with their characters. It doesn’t have a game in progress.</div>' +
       '<button class="primary" data-k="file">Save as a file</button><button data-k="copy">Copy as a code</button><div class="sub" role="status"></div>' +
@@ -2971,7 +2985,7 @@
     function oops(words){ var el = sheet.querySelector(".oops"); if(el) el.textContent = words; }
     sheet.querySelector("input[type=file]").onchange = function(){
       var f = this.files[0]; this.value = ""; if(!f) return;
-      if(f.size > Backup.MAX) return oops("That’s too big to be a Track Record backup.");
+      if(f.size > Backup.MAX) return oops("That’s too big to be a " + NAME + " backup.");
       var rd = new FileReader();
       rd.onload = function(){ look(rd.result); };
       rd.onerror = function(){ oops("That file can’t be opened. Try again, or paste the code."); };
@@ -3283,7 +3297,7 @@
     key=key||keys[0];
     var raw=key && Array.isArray(months[key]) ? months[key] : [];
     var rows=raw.filter(function(row){ return !!songById(row[0]); });
-    if(!key || !rows.length) return openSheet("Monthly recap",'<h2>Your Track Record</h2><p>Play a scored solo song to start your monthly recap. Tracking starts with version 1.0.</p>',function(){});
+    if(!key || !rows.length) return openSheet("Monthly recap",'<h2>Your monthly recap</h2><p>Play a scored solo song to start your monthly recap. Tracking starts with version 1.0.</p>',function(){});
     var modes={}, decades={}, artists=new Map(), right=0, run=0, best=0;
     rows.forEach(function(row){
       var s=songById(row[0]), ok=row[2], m=row[1];
@@ -3308,7 +3322,7 @@
     var x=c.getContext("2d");
     x.fillStyle="#241d1a";x.fillRect(0,0,1080,1080);
     function line(t,y,size,color){x.fillStyle=color||"#fff6e8";x.font="bold "+size+CARD_FONT;x.fillText(t,72,y,930);}
-    line("TRACK RECORD",110,46,"#ff9062"); line(label,168,32,"#e8dfd3");
+    line(NAME.toUpperCase(),110,46,"#ff9062"); line(label,168,32,"#e8dfd3");
     var drewVinny=false;
     try{
       var art=(window.DJZ && (DJZ.relaxed || DJZ.art)) || "";
@@ -3329,11 +3343,11 @@
     lines.forEach(function(t,i){line(t,420+i*76,44);});
     line(DARE,954,46,"#ff9062");line(shareAddress(),1014,30,"#e8dfd3");
     var img=c.toDataURL(), text=[label,title].concat(lines,DARE,url).join("\n");
-    openSheet("Your Track Record",'<h2>Your Track Record</h2><img class="share-card" alt="'+esc(text)+'" src="'+img+'"><div class="sub">Last 200 scored solo songs per month · 12 active months on this device</div><button class="primary" data-k="share">Share recap</button><a class="btn" download="track-record-'+key+'.png" href="'+img+'">Save recap image</a>'+keys.filter(function(k){return k!==key;}).map(function(k){return '<button data-k="'+k+'">'+k+'</button>';}).join(""),async function(k){
+    openSheet("Your monthly recap",'<h2>Your monthly recap</h2><img class="share-card" alt="'+esc(text)+'" src="'+img+'"><div class="sub">Last 200 scored solo songs per month · 12 active months on this device</div><button class="primary" data-k="share">Share recap</button><a class="btn" download="'+FILE+'-'+key+'.png" href="'+img+'">Save recap image</a>'+keys.filter(function(k){return k!==key;}).map(function(k){return '<button data-k="'+k+'">'+k+'</button>';}).join(""),async function(k){
       if(k!=="share") return monthRecap(k);
       try{
         if(navigator.share){
-          var file=new File([await new Promise(function(done){c.toBlob(done);})],"track-record-"+key+".png",{type:"image/png"});
+          var file=new File([await new Promise(function(done){c.toBlob(done);})],FILE+"-"+key+".png",{type:"image/png"});
           return await navigator.share(navigator.canShare && navigator.canShare({files:[file]})?{files:[file],text:DARE+" "+url}:{text:text});
         }
         await navigator.clipboard.writeText(text);alert("Recap copied.");
@@ -3354,8 +3368,8 @@
     else window.open(REPORT.repo + "/issues/new?title=" + q + "&body=" + d, "_blank", "noopener");
   }
   function reportDraft(){
-    var safe = REPORT.security ? "mailto:" + REPORT.security + "?subject=" + encodeURIComponent("Track Record security") : REPORT.repo + "/security/advisories/new";
-    openSheet("Report a bug",'<h2>Report a bug</h2><p>Say what went wrong. ' + REPORT_HOW + ' Leave out names, backups and private links.</p><textarea aria-label="Bug report" rows="8" maxlength="3000">Track Record '+esc(buildTag())+'\nGame: '+esc(game?gameName():"Home")+'\nPhone or browser:\nWhat I did:\nWhat happened:</textarea><button class="primary" data-k="send">Send report</button><button data-k="copy">Copy instead</button><small role="status"></small>' +
+    var safe = REPORT.security ? "mailto:" + REPORT.security + "?subject=" + encodeURIComponent(NAME + " security") : REPORT.repo + "/security/advisories/new";
+    openSheet("Report a bug",'<h2>Report a bug</h2><p>Say what went wrong. ' + REPORT_HOW + ' Leave out names, backups and private links.</p><textarea aria-label="Bug report" rows="8" maxlength="3000">'+NAME+' '+esc(buildTag())+'\nGame: '+esc(game?gameName():"Home")+'\nPhone or browser:\nWhat I did:\nWhat happened:</textarea><button class="primary" data-k="send">Send report</button><button data-k="copy">Copy instead</button><small role="status"></small>' +
       '<p class="sub">Found a security problem? <a href="' + safe + '" target="_blank" rel="noopener">Report it privately</a>.</p>',async function(k,sheet){
       var field=sheet.querySelector("textarea"), told=sheet.querySelector("small");
       if(k==="send"){ sendReport("Bug report", field.value); told.textContent="Finish sending it in the page that opened."; return; }
@@ -3365,10 +3379,10 @@
   }
 
   function renderStats(){
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<p class="homeline">' + DARE + '</p></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap">' + logoHtml("mid") + '<p class="homeline">' + (CARDS ? DARE : "Prove it.") + '</p></div>';
     document.getElementById("lenrow").innerHTML = "";
     var tabs = '<div class="statnav" role="group" aria-label="Your progress"><button data-a="cabinet" aria-pressed="' + !statsDetail + '">Trophies</button><button data-a="detailscores" aria-pressed="' + statsDetail + '">Stats</button></div>';
-    tabs += '<button class="feature10" data-a="monthly">Your Track Record · Monthly recap</button>';
+    tabs += '<button class="feature10" data-a="monthly">Your monthly recap</button>';
     if(!statsDetail){
       document.getElementById("stage").innerHTML = tabs + trophyCabinet();
       document.getElementById("btns").innerHTML = '<button data-a="gohome">Home</button>';
@@ -3386,7 +3400,7 @@
         decs.map(function(d){ var x = stats.dec[d]; return '<div class="drow"><b>' + d + 's</b><div class="bar" aria-hidden="true"><i style="width:' + 100 * x[0] / x[1] + '%"></i></div><span class="num">' + of(x) + '</span></div>'; }).join("") + '</div>');
       var gens = Object.keys(stats.gen || {}).sort(function(x, y){ return stats.gen[y][1] - stats.gen[x][1]; }).slice(0, 8);
       if(gens.length) h.push('<div class="fld genres"><label>Placed right by genre</label>' + gens.map(function(g){ var x = stats.gen[g]; return '<div class="drow"><b>' + esc(spotName({ k: g })) + '</b><div class="bar" aria-hidden="true"><i style="width:' + 100 * x[0] / x[1] + '%"></i></div><span class="num">' + of(x) + '</span></div>'; }).join("") + '</div>');
-    } else h.push('<div class="sub">Nothing here yet. Play Track Record solo or the Daily 10, and this shows how you do in each decade.</div>');
+    } else h.push('<div class="sub">Nothing here yet. Play Timeline solo or the Daily 10, and this shows how you do in each decade.</div>');
     var more = [];
     if(stats.title[1]) more.push(line("Titles named", of(stats.title)));
     if(stats.artist[1]) more.push(line("Artists named", of(stats.artist)));
@@ -5078,7 +5092,7 @@
     return id + " · " + s.title + " · " + s.artist + " · " + s.year + " · " + problemText(id) + " · https://youtu.be/" + reports[id].yt;
   }
   async function sendProblems(share){
-    var text = "Track Record song problems\n" + problemIds().map(problemLine).join("\n");
+    var text = NAME + " song problems\n" + problemIds().map(problemLine).join("\n");
     if(share === "send") return sendReport("Song problems", text);
     try{
       if(share) await navigator.share({ text: text });
@@ -5419,8 +5433,9 @@
       var left = 4 + i * 23;
       return '<i class="' + (i === on ? "on" : "") + '" style="left:' + left + '%"></i>' + (size === "big" ? '<span style="left:' + left + '%">' + y + '</span>' : "");
     }).join("") + '</div>';
-    return '<div class="logo ' + size + '" role="img" aria-label="Track Record">' +
-      '<div class="lw">TRACK</div><div class="lw rec">REC<span class="vinyl"></span>RD</div>' + tl +
+    return '<div class="logo ' + size + '" role="img" aria-label="' + NAME + '">' +
+      (CARDS ? '<div class="lw">TRACK</div><div class="lw rec">REC<span class="vinyl"></span>RD</div>'
+             : '<div class="shout"><div class="lw">KN<span class="vinyl"></span>W THAT</div><div class="lw beat">BEAT?</div></div>') + tl +
       (tagline ? '<div class="tag">' + esc(tagline) + '</div>' : "") + '</div>';
   }
 
@@ -5559,7 +5574,7 @@
       '<div class="fld"><label>Appearance</label>' + seg("appearance",[{v:"light",t:"Light"},{v:"dark",t:"Dark"},{v:"party",t:"Party"}],window.SongDeckTheme.pick()) + '</div>' +
       banterSetting() + shuffleField() +
       '<div class="fld"><label>Progress</label><div class="row2"><button data-a="backup">Save a backup</button><button data-a="restore">Restore a backup</button></div></div>' +
-      '<button data-a="reportbug">Report a bug</button><button data-a="installgame">Install Track Record</button>' +
+      '<button data-a="reportbug">Report a bug</button><button data-a="installgame">Install ' + NAME + '</button>' +
       '<details><summary>How shuffling works</summary><p>Songs don’t repeat, even in a new game, until every song you’re playing with has come up. Balanced favours decades heard less in the last 20 picks, with everything before 1960 as one group. Artist variety avoids the same artist twice in a row when possible.</p></details>' +
       '<div class="fld"><label>Deck</label><div class="sub" id="decktext">' + deckText() + '</div><button data-a="reshuffle">Reshuffle deck</button></div></div>', function(){});
   }
@@ -5577,7 +5592,7 @@
       returningVisitor = visits >= LEARN_VISITS;
       if(!returningVisitor) Store.setRaw("tr_home_seen", "" + (visits + 1));
     }
-    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">You know the songs. Prove it.</p>' + (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
+    document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home">' + logoHtml("big") + '<p class="homeline">' + (CARDS ? "You know the songs. Prove it." : "Prove it.") + '</p>' + (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span> <span>Free, solo or with friends. No account needed.</span></small>' : '') + '<div class="homesay">' + homeSay() + '</div></div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
     if(live){
@@ -7102,7 +7117,7 @@
       '<button data-a="sharelist" data-links="' + esc(links.join(" ")) + '">Share playlist link</button></div>';
   }
   async function shareList(b){
-    var text = "Our Track Record playlist\n" + b.dataset.links.split(" ").join("\n");
+    var text = "Our " + NAME + " playlist\n" + b.dataset.links.split(" ").join("\n");
     try{
       if(navigator.share) await navigator.share({ text: text });
       else { await navigator.clipboard.writeText(text); b.textContent = "Link copied!"; }
@@ -7141,7 +7156,7 @@
     }
     box(0,0,1080,1080,0,cream);
     box(36,110,1008,862,52,banner.style.backgroundColor);
-    label("TRACK RECORD",540,78,48,900);
+    label(NAME.toUpperCase(),540,78,48,900);
     label(banner.querySelector(".winner").textContent,540,230,82,940);
     label(banner.querySelector(".tsub").textContent,540,296,39,930);
     var spots = Array.from(banner.querySelectorAll(".spot")), width = Math.min(400,960/spots.length);
@@ -7173,7 +7188,7 @@
   }
   async function sharePodium(){
     var banner = document.querySelector("#stage .turnbanner");
-    var text = ["Track Record · " + gameName(), banner.querySelector(".winner").textContent,
+    var text = [NAME + " · " + gameName(), banner.querySelector(".winner").textContent,
       banner.querySelector(".tsub").textContent].concat(Array.from(document.querySelectorAll("#stage .minibar"),function(el){
         var row = el.cloneNode(true);
         row.querySelectorAll("svg").forEach(function(svg){ svg.remove(); });
@@ -7199,13 +7214,13 @@
       if(!blob) throw Error("No image");
       if(!preview.isConnected) return;
       var url = URL.createObjectURL(blob);
-      preview.innerHTML = '<img class="share-card" alt="Final podium" src="' + url + '"><a class="btn" download="track-record.png" href="' + url + '">Save image</a>';
+      preview.innerHTML = '<img class="share-card" alt="Final podium" src="' + url + '"><a class="btn" download="' + FILE + '.png" href="' + url + '">Save image</a>';
       var cleanup = new MutationObserver(function(){
         if(!preview.isConnected){ URL.revokeObjectURL(url); cleanup.disconnect(); }
       });
       cleanup.observe(sheet,{childList:true});
       if(navigator.share && navigator.canShare && window.File){
-        file = new File([blob],"track-record.png",{type:"image/png"});
+        file = new File([blob],FILE + ".png",{type:"image/png"});
         if(navigator.canShare({files:[file]})) preview.querySelector("a").insertAdjacentHTML("beforebegin",'<button class="primary" data-k="image">Share image</button>');
       }
     }catch(e){ if(!preview.querySelector("img")) preview.textContent = "Couldn’t draw the podium. You can still share the scores."; }
@@ -7213,7 +7228,7 @@
   function shareHome(){ return location.origin + location.pathname.replace(/(index\.html|cards(\.html)?)$/, ""); }   // always the public site
   function shareAddress(){ return shareHome().replace(/^https?:\/\//, "").replace(/\/$/, ""); }
   // The dare under every shared score, on the picture and in the words.
-  var DARE = "What’s your Track Record?", CARD_FONT = 'px "Space Grotesk","DM Sans",sans-serif';
+  var DARE = CARDS ? "What’s your Track Record?" : "Know that beat? Prove it.", CARD_FONT = 'px "Space Grotesk","DM Sans",sans-serif';
   function cardFoot(ctx){
     ctx.textAlign = "center";
     ctx.fillStyle = "#b13f1b"; ctx.font = "bold 46" + CARD_FONT; ctx.fillText(DARE, 540, 1024, 970);
@@ -7248,7 +7263,7 @@
       ctx.fillText(text,x,y,width);
     }
     box(0,0,1080,1080,0,cream);
-    label("TRACK RECORD",540,74,44,900,ink);
+    label(NAME.toUpperCase(),540,74,44,900,ink);
     box(36,104,1008,874,52,pk ? pk.c : game.players[0].color);
     // mode/pack badge pill
     ctx.font = "bold 25" + CARD_FONT;
@@ -7342,13 +7357,13 @@
     var banner = document.querySelector("#stage .turnbanner");
     var headline = banner && banner.querySelector(".winner") ? banner.querySelector(".winner").textContent : (soloScore() + "/" + soloMax());
     var bar = res.map(function(r){ return r.ok ? "🟩" : "🟥"; }).join("");
-    var text = isDaily() ? "" : ["Track Record · " + (pk ? pk.t : gameName()), headline, bar].concat(
+    var text = isDaily() ? "" : [NAME + " · " + (pk ? pk.t : gameName()), headline, bar].concat(
       res.map(function(r){
         var sg = songById(r.e.song) || DATA.songs[r.e.card] || {};
         return (r.ok ? "✓ " : "✗ ") + (sg.year || "") + " " + (sg.title || "") + " — " + (sg.artist || "");
       })
     ).concat([DARE, shareHome()]).join("\n");
-    var fname = "track-record-" + (isDaily() ? "daily-" + game.daily.no : pk ? pk.k : "solo") + ".png";
+    var fname = FILE + "-" + (isDaily() ? "daily-" + game.daily.no : pk ? pk.k : "solo") + ".png";
     var file, sheet = openSheet("Share results", '<h2>Share results</h2><div class="preview" role="status">Drawing your scorecard…</div>' +
       '<button data-k="text">Share text</button>', async function(key){
       if(key === "text"){
@@ -7386,7 +7401,7 @@
     // the message is the final score, not the whole table, the drawings or the buttons
     var skip = document.querySelectorAll("#stage .rounds, #stage .podium, #stage [data-a=rematch], #stage [data-a=share], #stage .dare, #stage .vinny-note svg");
     skip.forEach(function(e){ e.style.display = "none"; });
-    var result = "Track Record · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ").trim() + "\n" + DARE + "\n" + shareHome();
+    var result = NAME + " · " + gameName() + "\n" + document.querySelector("#stage").innerText.split("Tonight’s playlist")[0].replace(/^(\d+\.)\n/gm, "$1 ").trim() + "\n" + DARE + "\n" + shareHome();
     skip.forEach(function(e){ e.style.display = ""; });
     try{
       if(navigator.share) await navigator.share({text:result});
@@ -7486,7 +7501,7 @@
     var title = champs.length === 1 ? "GAME NIGHT CHAMPION" : "GAME NIGHT CHAMPIONS";
     box(0,0,1080,1080,0,cream);
     box(36,104,1008,872,48,gold);
-    label("TRACK RECORD · GAME NIGHT RECAP",540,74,38,940);
+    label(NAME.toUpperCase() + " · GAME NIGHT RECAP",540,74,38,940);
     label("★ " + title + " ★",540,174,36,920);
     var shown = champs.slice(0,3);
     var artwork = await Promise.all(shown.map(async function(p){
@@ -7525,7 +7540,7 @@
     var sum = nightSummary(night);
     var title = champs.length === 1 ? "Game Night champion" : "Game Night champions";
     var lines = [
-      "Track Record · Game Night Recap",
+      NAME + " · Game Night Recap",
       "★ " + title + ": " + namesText(champs) + " (" + best + (best === 1 ? " win" : " wins") + (champs.length > 1 ? " each" : "") + " in " + night.games + " games)"
     ].concat(all.map(function(p,i){ return (i + 1) + ". " + p.name + " — " + (night.wins[p.id] || 0) + ((night.wins[p.id] || 0) === 1 ? " win" : " wins"); }));
     if(sum.history.length) lines.push("", "Games played:" , sum.history.map(function(g){ return "Game " + g.no + " (" + g.mode + "): " + (g.winners && g.winners.length ? g.winners.join(" & ") : "Finished"); }).join("\n"));
@@ -7553,13 +7568,13 @@
       if(!blob) throw Error("No image");
       if(!preview.isConnected) return;
       var url = URL.createObjectURL(blob);
-      preview.innerHTML = '<img class="share-card" alt="Game Night recap" src="' + url + '"><a class="btn" download="track-record-game-night.png" href="' + url + '">Save image</a>';
+      preview.innerHTML = '<img class="share-card" alt="Game Night recap" src="' + url + '"><a class="btn" download="' + FILE + '-game-night.png" href="' + url + '">Save image</a>';
       var cleanup = new MutationObserver(function(){
         if(!preview.isConnected){ URL.revokeObjectURL(url); cleanup.disconnect(); }
       });
       cleanup.observe(sheet,{childList:true});
       if(navigator.share && navigator.canShare && window.File){
-        file = new File([blob],"track-record-game-night.png",{type:"image/png"});
+        file = new File([blob],FILE + "-game-night.png",{type:"image/png"});
         if(navigator.canShare({files:[file]})) preview.querySelector("a").insertAdjacentHTML("beforebegin",'<button class="primary" data-k="image">Share image</button>');
       }
     }catch(e){ if(!preview.querySelector("img")) preview.textContent = "Couldn’t draw the recap card. You can still share the text."; }
@@ -7808,7 +7823,7 @@
     var learned = Store.getRaw("tr_learned", "");
     return '<div class="hello' + (revealed ? '' : ' pre') + '" role="region" aria-label="Welcome"><button class="x" data-a="hellooff" aria-label="Close the welcome message">✕</button>' +
       (revealed ? '<b>Did you get the year?</b><p>In a full game you place each song on your timeline and race your friends.</p>'
-                : '<b>' + (learned ? "Back to your card" : "Welcome to Track Record!") + '</b><p>Play the song and guess what year it came out. Then tap Flip card to see if you’re right.</p>') +
+                : '<b>' + (learned ? "Back to your card" : "Welcome to " + NAME + "!") + '</b><p>Play the song and guess what year it came out. Then tap Flip card to see if you’re right.</p>') +
       '<div class="row2">' + (learned ? '' : '<button data-a="learn">Learn to play</button>') + '<button' + (revealed ? ' class="primary"' : '') + ' data-a="hellogame">' + (revealed ? "Start a game" : "Start with this card") + '</button></div></div>';
   }
   function helloGame(){   // they're holding a card, so the game starts on Real cards. A card that's still a mystery is the first one played.
@@ -8340,7 +8355,7 @@
       case "stats": trophyFilter = "all"; statsDetail = b.hasAttribute("data-detail"); goHome(); view = "stats"; render(); window.scrollTo(0, 0); break;
       case "installgame":
         if(installEvent){ var ev=installEvent; installEvent=null; ev.prompt(); }
-        else openSheet("Install Track Record",'<h2>Install Track Record</h2><p>On iPhone or iPad, open this game in Safari, tap Share and choose Add to Home Screen.</p><p>On Android or desktop, open your browser menu and choose Install app or Add to Home screen if available.</p><p>Music still needs an internet connection.</p>',function(){});
+        else openSheet("Install " + NAME,'<h2>Install ' + NAME + '</h2><p>On iPhone or iPad, open this game in Safari, tap Share and choose Add to Home Screen.</p><p>On Android or desktop, open your browser menu and choose Install app or Add to Home screen if available.</p><p>Music still needs an internet connection.</p>',function(){});
         break;
       case "backup": openBackup(); break;
       case "restore": openRestore(); break;

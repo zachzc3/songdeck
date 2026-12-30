@@ -1,4 +1,4 @@
-/* Track Record — save and restore stats.
+/* Know That Beat / Track Record — save and restore stats.
  *
  * A backup is one line of text: "TR1." + the data as base64url + "." + a check number. The file and the code you copy are the same
  * text, so either one restores on any device. Nothing is sent anywhere. It holds stats, best scores, Daily 10 results,
@@ -111,10 +111,10 @@
     read: function(text, known){
       text = String(text || "").replace(/\s+/g, "");   // messaging apps add line breaks
       if(!text) return { error: "Choose your backup file or paste your code first." };
-      if(text.length > MAX) return { error: "That’s too big to be a Track Record backup." };
+      if(text.length > MAX) return { error: "That’s too big to be a backup from this game." };
       var newer = /^TR(\d+)\./.exec(text), m = /^TR1\.([\w-]+)\.([a-z0-9]+)$/.exec(text);
       if(newer && +newer[1] > 1) return { error: "This backup is from a newer version of the site. Refresh the page and try again." };
-      if(!newer) return { error: "That isn’t a Track Record backup. A code starts with TR1." };
+      if(!newer) return { error: "That isn’t a backup from this game. A code starts with TR1." };
       if(!m || check(m[1]) !== m[2]) return { error: "This backup isn’t complete. Copy the whole code, or use the file instead." };
       try{ return { data: clean(JSON.parse(unb64(m[1])), known) }; }
       catch(e){ return { error: "This backup can’t be read." }; }

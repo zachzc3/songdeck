@@ -14,7 +14,7 @@
 fetch("./index.html", { cache:"no-cache" }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(page){
   page = page.replace('href="./manifest.webmanifest"', 'href="./manifest-cards.webmanifest"')
     .replace(/<title>[^<]*<\/title>/, "<title>Track Record · Cards</title>")
-    .replace('name="apple-mobile-web-app-title" content="Track Record"', 'name="apple-mobile-web-app-title" content="TR Cards"')
+    .replace('name="apple-mobile-web-app-title" content="Know That Beat"', 'name="apple-mobile-web-app-title" content="TR Cards"')
     .replace("</head>", '<meta name="robots" content="noindex"><script src="./js/scanner.js"></scr' + 'ipt></head>');
   document.open(); document.write(page); document.close();
 }).catch(function(){

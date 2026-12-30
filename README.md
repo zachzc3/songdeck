@@ -1,6 +1,8 @@
-# Track Record (repo name: songdeck)
+# Know That Beat (repo name: songdeck)
 
-Track Record is a music trivia game: guess the year, the streams or the song.
+Called Track Record until v1.1 (Dec 30, 2026), so older notes below use that name. The printed-card site (`cards.html`) still does: see `NAME` in `index.html`.
+
+Know That Beat is a music trivia game: guess the year, the streams or the song.
 Tagline: **You know the songs. Prove it.** (since `songdeck-v157`)
 It has two halves that belong together:
 
