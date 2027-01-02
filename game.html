@@ -2365,6 +2365,18 @@
     c[id] = val;
     Store.setJSON("tr_clips", c);
   }
+  // previews.json holds the matches Zach has checked (build/match_previews.py). Loaded only when
+  // Quick clips is on. Resolves to its songs, or null if the site doesn't have the file yet: then
+  // the live lookup below is used. Any other failure rejects, and the next song tries again.
+  var previewsAsk = null;
+  function loadPreviews(){
+    if(!previewsAsk) previewsAsk = fetch("./previews.json", { cache:"no-cache" }).then(function(r){
+      if(r.status === 404) return null;
+      if(!r.ok) throw new Error(r.status);
+      return r.json().then(function(j){ if(!j || !j.songs) throw new Error("bad previews.json"); return j.songs; });
+    }).catch(function(e){ previewsAsk = null; throw e; });
+    return previewsAsk;
+  }
   // Start the lookup as soon as the song is drawn, so Play usually just plays what was found.
   function clipMaybe(id){
     if(!CLIPS_UNLOCKED || CARDS) return;
@@ -2372,6 +2384,19 @@
     if(view === "learn" || isTry()) return;
     if(inGame() && game && game.mode === "shazam") return;
     if(!songById(id) || clipLookup[id]) return;
+    var mine = clipLookup[id] = { status: "pending" };
+    loadPreviews().then(function(list){
+      if(clipLookup[id] !== mine) return;
+      if(!list){ delete clipLookup[id]; clipLive(id); return; }
+      var c = Object.prototype.hasOwnProperty.call(list, id) && list[id];
+      clipLookup[id] = c && c.url ? { status: "found", p: c.url, l: c.link } : { status: "none" };   // not in the list: YouTube
+      if(song && song.id === id && !playing()) render();   // the cover shows the real clip length
+    }).catch(function(){
+      if(clipLookup[id] === mine) clipLookup[id] = { status: "fail" };   // YouTube for this song
+    });
+  }
+  // No previews.json: ask Apple from this browser, and remember the match.
+  function clipLive(id){
     var c = Store.getJSON("tr_clips", {}) || {};
     if(c[id]){
       clipLookup[id] = c[id].none ? { status: "none" } : (c[id].p ? { status: "found", p: c[id].p, l: c[id].l } : { status: "fail" });
@@ -4281,6 +4306,7 @@
     var dates = fetchJSON("./dates.json").then(function(j){ DATES = (j && j.dates) || {}; NO_MONTH = (j && j.noMonth) || {}; PLAY_MONTH = (j && j.playMonth) || {}; }).catch(function(){ DATES = {}; });
     var charts = fetchJSON("./charts.json").then(function(j){ CHARTS = (j && j.charts) || {}; }).catch(function(){ CHARTS = {}; });
     var tags = fetchJSON("./tags.json").then(function(j){ TAGS = j || {}; }).catch(function(){ TAGS = {}; });
+    if(CLIPS_UNLOCKED && !CARDS && Store.getRaw("tr_music", "full") === "clips") loadPreviews().catch(function(){});   // ready before the first song
     return Promise.all([deck, extras, dates, charts, tags]).then(function(){
       updateStatus();
       Store.emit("ready", { cards: Object.keys(DATA.songs || {}).length, extras: Object.keys(EXTRAS).length });

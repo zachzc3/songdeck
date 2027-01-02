@@ -18,6 +18,8 @@ What fails:
   - an extras id that isn't "x" plus digits, or that clashes with a card id
   - an extras year that isn't a whole number, or a yt id that isn't 11 characters
   - an extra that duplicates a card or another extra (same title + artist)
+  - previews.json (Quick clips), if it's there: an id that isn't a song, or a link
+    that isn't https on an Apple host
 What only warns:
   - a card's yt id changed (you may swap a dead video, and that's fine)
 
@@ -29,6 +31,7 @@ import os
 import re
 import sys
 import unicodedata
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECTED_CARDS = 963
@@ -51,6 +54,14 @@ def norm(s):
 def first_artist(a):
     # "Nelly, Kelly Rowland" / "Judy Garland/Wizard of Oz" / "X & Y" -> first name only
     return norm(re.split(r",|/|&| feat\.? | ft\.? | and ", str(a or ""), maxsplit=1)[0])
+
+
+def apple_url(u):
+    try:
+        p = urllib.parse.urlsplit(str(u or ""))
+        return p.scheme == "https" and (p.hostname or "").endswith(".apple.com")
+    except ValueError:
+        return False
 
 
 def main():
@@ -147,6 +158,23 @@ def main():
         warnings.append(f"{len(untagged)} songs have no row in build/tags.csv: " + ", ".join(untagged[:10]))
     for i in sorted(set(tags) - set(songs) - set(ex)):
         errors.append(f"tags.json has {i}, which isn't a song")
+
+    # ---- previews.json (Quick clips). Optional: without it the game looks clips up itself
+    try:
+        previews = load("previews.json")
+    except FileNotFoundError:
+        previews = {}
+    clips = previews.get("songs", {})
+    if previews and (previews.get("meta") or {}).get("count") != len(clips):
+        errors.append(f"previews.json meta.count is {(previews.get('meta') or {}).get('count')} but it holds {len(clips)} songs")
+    for i, c in clips.items():
+        if i not in songs and i not in ex:
+            errors.append(f"previews.json has {i}, which isn't a song")
+        if not isinstance(c.get("id"), int) or isinstance(c.get("id"), bool):
+            errors.append(f"previews.json {i} id {c.get('id')!r} isn't a whole number")
+        for field in ("url", "link"):
+            if not apple_url(c.get(field)):
+                errors.append(f"previews.json {i} {field} isn't an https Apple link: {c.get(field)!r}")
 
     # ---- open tabs update themselves only if the page and sw.js name the same build
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
