@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
-<meta name="build" content="songdeck-v1.4.0">
+<meta name="build" content="songdeck-v1.4.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3eb">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -511,7 +511,10 @@
   .homesay{text-align:center;margin:6px 0 2px;font-size:.95rem;line-height:1.25}
   .homesay:empty{display:none}
   .homesay .vinny-note{text-align:left}
-  .titlewrap[data-view=home] .homeline{font-size:clamp(1.3rem,1.1rem + .8vw,1.75rem);letter-spacing:-.02em}
+  .titlewrap[data-view=home]:has(.sayer){gap:6px}
+  .titlewrap[data-view=home]:has(.sayer) > .sub{margin:0}
+  .duo button[data-a=daily]{box-shadow:inset 0 0 0 2px #23816c}
+  .duo .daily-run{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:12px;background:#103e37;color:white;font-size:.82rem}
   .homeline{margin:14px 0 4px;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
   /* for new players: Vinny, standing still, points at the words. Purple so it isn't lost next to the orange sleeve */
   [data-screen=home] #stage .newhere{position:relative;overflow:hidden;display:block;width:100%;min-height:104px;padding:16px 132px 16px 20px;text-align:left;background:#5b34a3;color:#fff;border:0}
@@ -2821,12 +2824,12 @@
   }
   function dailyCard(){
     var no = dailyNo(), done = dailyResults()[no], g = dailySaved(), on = g && g.daily.no === no && !g.over, run = runText(dailyRun(no));
-    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + " · See your results" : on ? "Continue · Song " + (g.players[0].turns + 1) + " of 10" : "Ten songs. One shot. Every day.";
+    var text = done ? "Today: " + done.right + " out of 10" + (done.off ? " · " + yearsText(done.off) + " off" : "") + (g && g.daily.no === no && g.over ? " · View & share" : " · Complete") : on ? "Continue · Song " + (g.players[0].turns + 1) + " of 10" : run ? "Play today to keep it going." : "Play today to start a streak.";
     var results = dailyResults(), days = Object.keys(results);
     var best = days.reduce(function(top, n){ return Math.max(top, results[n].right); }, 0);
     return '<button class="modecard" data-a="daily">' + modeIcon("daily") +
       '<span><span class="mname">Daily 10' + (done ? ' ✓' : '') + '</span><span class="mdesc">' +
-      text + (days.length ? '<br>Best ' + best + '/10' : '') + (run ? '<br><strong>' + run + '</strong>' : '') +
+      text + (days.length ? '<br>Best ' + best + '/10' : '') + (run ? '<br><strong class="daily-run">' + run + '</strong>' : '') +
       '</span><span class="reset' + (done ? "" : " pending") + '" data-day="' + no + '">' + untilReset(no) + '</span></span></button>';
   }
   function untilReset(no){
@@ -5896,7 +5899,9 @@
     }
     if(result && result.right===10 && once("tr_score_line",no,"A perfect ten! Take a bow.","Ten out of ten. Okay, who gave you the answers?")) return;
     if(result && result.right===9 && once("tr_score_line",no,"Nine out of ten! One away from a perfect score.","Nine out of ten. I bet you know which one.")) return;
-    if(run>=5 && run%5===0 && once("tr_run_line", (result?no:no-1),run+" days straight. Keep it going!",run+" days straight. Somebody’s hooked.")) return;
+    var milestone = run===3 || (run>=5 && run%5===0);
+    if(milestone && once("tr_run_line", (result?no:no-1),run+" days straight. Keep it going!",run+" days straight. Somebody’s hooked.")) return;
+    if(result && result.right<9 && !milestone && once("tr_score_line",no,result.right>=7 ? "Great ear! Come back tomorrow for another ten." : "You made it through all ten! See you tomorrow.",result.right>=7 ? "Sharp ears! You know your way around a record store." : "Tomorrow’s a fresh set. I’ll save you a spot.")) return;
     if(now-latest<86400000 && once("tr_trophy_line",latest,"Something shiny just landed in your cabinet!")) return;
     var index=Number(Store.getRaw("tr_line",0))||0;
     Store.setRaw("tr_line",String(index+1));
@@ -5947,7 +5952,7 @@
     // Vinny says the logo, then his line of the day in the bubble under him. New players also get what the game is.
     document.getElementById("moderow").innerHTML = '<div class="titlewrap" data-view="home"><div class="vinnysays"><div class="saysit">' + logoHtml("big") + (CARDS ? '' : '<span class="sayer" aria-hidden="true">' + DJZ.relaxed + '</span>') + '</div>' +
       '<div class="homesay">' + homeSay() + '</div></div>' +
-      '<p class="homeline">' + (CARDS ? "You know the songs. Prove it." : "Prove it.") + '</p>' +
+      (CARDS ? '<p class="homeline">You know the songs. Prove it.</p>' : '') +
       (newHere() ? '<small class="sub"><span>Guess the year. Name the track. Rank the hits.</span></small>' : '') + '</div>';
     document.getElementById("lenrow").innerHTML = "";
     var h = [], live = game && !game.over;
@@ -5968,7 +5973,7 @@
     var timelineBest = soloBest("timeline");
     h.push('<div class="sleeve"><span>TIMELINE</span><strong>Play with friends</strong><div class="timeline-intro">Hear a song. Guess where it fits in time.</div><p class="sleeve-sub">' + (lastPlayers() ? lastPlayers().length : 2) + ' players · First to 5 · 30s</p><div class="starts"><button data-a="instant">Quick Play →</button><button data-newmode="timeline">Custom game</button></div></div>');
     h.push('<div class="sleeve solo-sleeve"><span>TIMELINE</span><strong>Play solo</strong><div class="timeline-intro">' +
-      (timelineBest == null ? 'Beat your own best score.' : 'Personal best · ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) +
+      (timelineBest == null ? 'How well do you know your music?' : 'Personal best · ' + esc(ptsText(timelineBest)) + '/' + SOLO_OF) +
       '</div><p class="sleeve-sub">' + SOLO_OF + ' songs · All years · 30s</p><div class="starts"><button data-a="instantsolo">Quick Play →</button><button data-a="solo">Custom game</button></div></div>');
     h.push('<div class="duo">' + dailyCard() + '<button class="modecard" data-a="weekly">' + modeIcon("weekly") + '<span><span class="mname">Weekly 10</span><span class="mdesc">' + esc(packBy(weeklySet().pack).t) + ' · New set Mondays</span></span></button></div>');
     if(!returning) h.push('<button class="newhere" data-a="learn"><strong>New here? Learn to play</strong><small>Try a song with ' + esc(DJZ.name) + '.</small><span class="dj" aria-hidden="true">' + (DJZ.art || "") + '</span></button>');
